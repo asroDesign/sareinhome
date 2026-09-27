@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { db } from "@/db";
+import { chatConversations, chatMessages, properties } from "@/db/schema";
+import { asc, desc, eq, sql } from "drizzle-orm";
+import { toFa } from "@/lib/format";
+import { Card, EmptyState, PageHeader } from "../_ui";
+
+export const dynamic = "force-dynamic";
+
+export default async function ChatsAdminPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const sp = await searchParams;
+  const activeId = Number(sp.id ?? 0);
+
+  const list = await db
+    .select({
+      c: chatConversations, propTitle: properties.title, propSlug: properties.slug,
+      msgCount: sql<number>`(select count(*)::int from chat_messages where conversation_id = ${chatConversations.id})`,
+    })
+    .from(chatConversations)
+    .leftJoin(properties, eq(chatConversations.propertyId, properties.id))
+    .orderBy(desc(chatConversations.lastMessageAt))
+    .limit(80);
+
+  let messages: Array<typeof chatMessages.$inferSelect> = [];
+  if (activeId) {
+    messages = await db
+      .select()
+      .from(chatMessages)
+      .where(eq(chatMessages.conversationId, activeId))
+      .orderBy(asc(chatMessages.createdAt));
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="💬 مدیریت چت‌ها" subtitle={`${toFa(list.length)} گفتگو`} />
+      {list.length === 0 ? <EmptyState title="هنوز چتی ایجاد نشده" icon="💬" /> : (
+        <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
+          <Card className="max-h-[75vh] overflow-y-auto">
+            <div className="space-y-2">
+              {list.map(({ c, propTitle, msgCount }) => (
+                <Link key={c.id} href={`/admin/chat?id=${c.id}`} className={`block rounded-xl border p-3 text-xs ${activeId === c.id ? "border-emerald-500 bg-emerald-50" : "border-slate-200 hover:bg-slate-50"}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800">{c.guestName}</span>
+                    <span className="text-[10px] text-slate-500">{toFa(msgCount)} پیام</span>
+                  </div>
+                  <div className="mt-1 text-[10px] text-slate-500 font-num">{c.guestPhone}</div>
+                  {propTitle ? <div className="mt-1 line-clamp-1 text-[10px] text-slate-500">📌 {propTitle}</div> : null}
+                </Link>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="max-h-[75vh] overflow-y-auto">
+            {activeId === 0 ? (
+              <div className="grid h-full place-items-center text-slate-400">
+                <div className="text-center">
+                  <div className="text-4xl">💬</div>
+                  <div className="mt-2 text-sm">یک گفتگو را انتخاب کنید</div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {messages.map((m) => (
+                  <div key={m.id} className={`flex ${m.sender === "guest" ? "justify-start" : "justify-end"}`}>
+                    <div className={`max-w-[75%] rounded-2xl px-4 py-2 text-xs leading-6 ${m.sender === "guest" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-800"}`}>
+                      <div>{m.body}</div>
+                      <div className="mt-1 flex items-center justify-between gap-2 text-[9px] opacity-70 font-num">
+                        <span>{new Date(m.createdAt).toLocaleString("fa-IR")}</span>
+                        {m.filtered ? <span className="rounded bg-rose-500 px-1 text-white">فیلتر شده</span> : null}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

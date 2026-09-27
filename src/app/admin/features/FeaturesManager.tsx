@@ -1,0 +1,186 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { toFa } from "@/lib/format";
+
+type Feat = { id: number; key: string; label: string; groupName: string; icon: string | null };
+type Cat = { id: number; name: string; slug: string; icon: string | null; features: number[] };
+
+export default function FeaturesManager({ features, categories }: { features: Feat[]; categories: Cat[] }) {
+  const router = useRouter();
+  const [activeCat, setActiveCat] = useState<number>(categories[0]?.id ?? 0);
+  const [busy, setBusy] = useState(false);
+
+  // New feature form
+  const [nfKey, setNfKey] = useState("");
+  const [nfLabel, setNfLabel] = useState("");
+  const [nfGroup, setNfGroup] = useState("عمومی");
+  const [nfIcon, setNfIcon] = useState("");
+
+  const groups = useMemo(() => {
+    const map = new Map<string, Feat[]>();
+    for (const f of features) {
+      if (!map.has(f.groupName)) map.set(f.groupName, []);
+      map.get(f.groupName)!.push(f);
+    }
+    return Array.from(map.entries());
+  }, [features]);
+
+  const activeCatObj = categories.find((c) => c.id === activeCat);
+  const linked = new Set(activeCatObj?.features ?? []);
+
+  const toggle = async (featureId: number) => {
+    if (!activeCat) return;
+    setBusy(true);
+    try {
+      await fetch("/api/admin/features/link", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ categoryId: activeCat, featureId, action: linked.has(featureId) ? "unlink" : "link" }),
+      });
+      router.refresh();
+    } finally { setBusy(false); }
+  };
+
+  const addFeature = async () => {
+    if (!nfKey.trim() || !nfLabel.trim()) return;
+    setBusy(true);
+    try {
+      const r = await fetch("/api/admin/features", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: nfKey.trim(), label: nfLabel.trim(), groupName: nfGroup.trim() || "عمومی", icon: nfIcon || null }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setNfKey(""); setNfLabel(""); setNfIcon("");
+        router.refresh();
+      } else alert(d.error ?? "خطا");
+    } finally { setBusy(false); }
+  };
+
+  const removeFeature = async (id: number) => {
+    if (!confirm("این امکان حذف شود؟ از تمام دسته‌ها نیز حذف می‌شود.")) return;
+    setBusy(true);
+    try {
+      await fetch(`/api/admin/features/${id}`, { method: "DELETE" });
+      router.refresh();
+    } finally { setBusy(false); }
+  };
+
+  const selectAll = async () => {
+    setBusy(true);
+    try {
+      await fetch("/api/admin/features/link", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ categoryId: activeCat, all: true, action: "link" }),
+      });
+      router.refresh();
+    } finally { setBusy(false); }
+  };
+  const clearAll = async () => {
+    if (!confirm("همه امکانات از این دسته حذف شود؟")) return;
+    setBusy(true);
+    try {
+      await fetch("/api/admin/features/link", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ categoryId: activeCat, all: true, action: "unlink" }),
+      });
+      router.refresh();
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+      {/* Categories sidebar */}
+      <div>
+        <div className="mb-2 text-xs font-bold text-slate-500">انتخاب دسته</div>
+        <div className="max-h-[70vh] space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2">
+          {categories.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setActiveCat(c.id)}
+              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-xs transition ${
+                activeCat === c.id ? "bg-emerald-100 font-bold text-emerald-800" : "hover:bg-slate-50"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span className="text-base">{c.icon}</span>
+                {c.name}
+              </span>
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 font-num">
+                {toFa(c.features.length)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Features grid */}
+      <div className="space-y-4">
+        {/* Add-new form */}
+        <div className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 p-4">
+          <div className="mb-2 text-xs font-bold text-emerald-900">+ افزودن امکان جدید</div>
+          <div className="grid gap-2 md:grid-cols-[80px_1fr_1fr_1fr_120px]">
+            <input value={nfIcon} onChange={(e) => setNfIcon(e.target.value)} placeholder="🏠" className="rounded-lg border border-slate-200 px-2 py-2 text-center text-lg" />
+            <input value={nfKey} onChange={(e) => setNfKey(e.target.value)} placeholder="key-en" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
+            <input value={nfLabel} onChange={(e) => setNfLabel(e.target.value)} placeholder="عنوان فارسی" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input value={nfGroup} onChange={(e) => setNfGroup(e.target.value)} placeholder="گروه (مثلاً ساختمان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <button onClick={addFeature} disabled={busy || !nfKey || !nfLabel} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-40">+ افزودن</button>
+          </div>
+        </div>
+
+        {activeCatObj ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-100 p-3">
+              <div className="text-sm">
+                <span className="font-bold text-slate-900">دسته انتخاب شده:</span>{" "}
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-700">
+                  {activeCatObj.icon} {activeCatObj.name}
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={selectAll} disabled={busy} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">✓ انتخاب همه</button>
+                <button onClick={clearAll} disabled={busy} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">پاک‌کردن همه</button>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {groups.map(([groupName, items]) => (
+                <div key={groupName}>
+                  <div className="mb-2 text-[11px] font-bold text-slate-500">{groupName}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {items.map((f) => {
+                      const isLinked = linked.has(f.id);
+                      return (
+                        <div key={f.id} className="group relative">
+                          <button
+                            onClick={() => toggle(f.id)}
+                            disabled={busy}
+                            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                              isLinked
+                                ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                                : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                            }`}
+                          >
+                            {isLinked ? "✓" : ""} {f.icon ?? ""} {f.label}
+                          </button>
+                          <button
+                            onClick={() => removeFeature(f.id)}
+                            className="absolute -top-1 -left-1 hidden h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[10px] text-white group-hover:flex"
+                            title="حذف کامل"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}

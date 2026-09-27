@@ -1,0 +1,409 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { db } from "@/db";
+import { properties } from "@/db/schema";
+import { eq, sql } from "drizzle-orm";
+import { getPropertyBySlug, getRelatedProperties } from "@/lib/queries";
+import { PropertyCard } from "@/components/PropertyCard";
+import { SITE_URL, DEAL_LABELS } from "@/lib/constants";
+import { featureDefinitions } from "@/db/schema";
+
+import { formatArea, formatNumber, formatPrice, timeAgo, toFa } from "@/lib/format";
+import { ChatDrawer } from "@/components/ChatDrawer";
+import { BookingWidget, MediaTabs, PriceChart, ReportButton, ShareBar, SmartPrice } from "@/components/PropertyExtras";
+import { PropertyReviews } from "@/components/PropertyReviews";
+import { PropertyGallery } from "@/components/PropertyGallery";
+import { AddToCaseFileButton, FavoriteToggle, PrintButton } from "@/components/PropertyActions";
+import { Icon, type IconName } from "@/components/Icon";
+import { bookings, priceHistory } from "@/db/schema";
+import { and, asc, inArray, lte } from "drizzle-orm";
+import { getSessionUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const row = await getPropertyBySlug(slug);
+  if (!row) return { title: "آگهی یافت نشد" };
+  const p = row.property;
+  return {
+    title: p.metaTitle ?? p.title,
+    description: p.metaDescription ?? p.description.slice(0, 155),
+    keywords: p.metaKeywords ?? undefined,
+    alternates: { canonical: `${SITE_URL}/properties/${p.slug}` },
+    openGraph: {
+      title: p.title,
+      description: p.metaDescription ?? p.description.slice(0, 155),
+      images: p.coverImage ? [p.coverImage] : [],
+      type: "article",
+    },
+  };
+}
+
+export default async function PropertyPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const row = await getPropertyBySlug(slug);
+  if (!row) notFound();
+
+  const p = row.property;
+  const cat = row.category;
+
+  // Increment view count (fire-and-forget)
+  await db.update(properties).set({ views: sql`${properties.views} + 1` }).where(eq(properties.id, p.id));
+
+  const related = await getRelatedProperties(p.id, cat.id, p.cityId, 4);
+
+  // Check whether the current logged-in user has a past confirmed booking
+  // for this property → they're allowed to leave a review.
+  const currentUser = await getSessionUser();
+  let canReview = false;
+  if (currentUser && cat.dealType === "daily") {
+    const past = await db
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(and(
+        eq(bookings.propertyId, p.id),
+        eq(bookings.guestPhone, currentUser.phone),
+        inArray(bookings.status, ["confirmed", "completed"]),
+        lte(bookings.checkOut, new Date()),
+      ))
+      .limit(1);
+    canReview = past.length > 0;
+  }
+
+  const chart = p.neighborhoodId
+    ? await db
+        .select()
+        .from(priceHistory)
+        .where(eq(priceHistory.neighborhoodId, p.neighborhoodId))
+        .orderBy(asc(priceHistory.monthKey))
+    : [];
+
+  // Compute suggested price on-the-fly using similar properties (for sale-type only)
+  let smartPriceStats: {
+    avg: number | null; min: number | null; max: number | null; samples: number;
+  } = { avg: null, min: null, max: null, samples: 0 };
+  if (p.area && (cat.dealType === "sale" || cat.dealType === "preSale")) {
+    const areaLow = Math.round(p.area * 0.8);
+    const areaHigh = Math.round(p.area * 1.2);
+    const [row] = await db.execute<{ avg: number | null; min: number | null; max: number | null; samples: number }>(sql`
+      select
+        avg(price_per_meter)::bigint::int as avg,
+        min(price_per_meter)::bigint::int as min,
+        max(price_per_meter)::bigint::int as max,
+        count(*)::int as samples
+      from properties
+      where category_id = ${cat.id}
+        and city_id = ${p.cityId}
+        and status = 'published'
+        and price_per_meter is not null
+        and area between ${areaLow} and ${areaHigh}
+        and id <> ${p.id}
+    `).then((r) => r.rows);
+    smartPriceStats = {
+      avg: row?.avg ?? null,
+      min: row?.min ?? null,
+      max: row?.max ?? null,
+      samples: row?.samples ?? 0,
+    };
+  }
+  const displaySuggestedTotal = p.manualPriceOverride && p.suggestedPrice
+    ? p.suggestedPrice
+    : smartPriceStats.avg && p.area
+      ? smartPriceStats.avg * p.area
+      : p.suggestedPrice;
+  const displaySuggestedPerMeter = p.manualPriceOverride && p.suggestedPricePerMeter
+    ? p.suggestedPricePerMeter
+    : smartPriceStats.avg ?? p.suggestedPricePerMeter;
+
+  // Load feature definitions dynamically
+  const featureKeys = p.features ?? [];
+  const featureRows = featureKeys.length
+    ? await db
+        .select({ key: featureDefinitions.key, label: featureDefinitions.label, groupName: featureDefinitions.groupName, icon: featureDefinitions.icon })
+        .from(featureDefinitions)
+        .where(inArray(featureDefinitions.key, featureKeys))
+    : [];
+  const featureGroups: Record<string, typeof featureRows> = {};
+  for (const f of featureRows) {
+    if (!featureGroups[f.groupName]) featureGroups[f.groupName] = [];
+    featureGroups[f.groupName].push(f);
+  }
+
+  const dealLabel = DEAL_LABELS[cat.dealType] ?? cat.dealType;
+
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.title,
+    description: p.description,
+    image: [p.coverImage, ...(p.images ?? [])].filter(Boolean),
+    brand: { "@type": "Organization", name: "املاک‌یاب" },
+    offers: p.price
+      ? {
+          "@type": "Offer",
+          priceCurrency: "IRR",
+          price: p.price,
+          availability: "https://schema.org/InStock",
+          url: `${SITE_URL}/properties/${p.slug}`,
+        }
+      : undefined,
+  };
+
+  const placeJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Residence",
+    name: p.title,
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "IR",
+      addressRegion: row.province?.name,
+      addressLocality: row.city?.name,
+      streetAddress: p.address ?? undefined,
+    },
+    geo: p.lat && p.lng ? { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng } : undefined,
+    numberOfRooms: p.rooms ?? undefined,
+    floorSize: p.area
+      ? { "@type": "QuantitativeValue", value: p.area, unitCode: "MTK" }
+      : undefined,
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "خانه", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "آگهی‌ها", item: `${SITE_URL}/properties` },
+      { "@type": "ListItem", position: 3, name: cat.name, item: `${SITE_URL}/properties?categorySlug=${cat.slug}` },
+      { "@type": "ListItem", position: 4, name: p.title, item: `${SITE_URL}/properties/${p.slug}` },
+    ],
+  };
+
+  const images = [p.coverImage, ...(p.images ?? [])].filter(Boolean) as string[];
+  const priceLabel = cat.dealType === "daily"
+    ? `${formatPrice(p.dailyPrice)} / شب`
+    : cat.dealType === "rent"
+      ? `ودیعه ${formatPrice(p.mortgagePrice)} + اجاره ${formatPrice(p.rentPrice)}`
+      : cat.dealType === "mortgage"
+        ? `رهن کامل ${formatPrice(p.mortgagePrice)}`
+        : formatPrice(p.price);
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]) }} />
+
+      <div className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <nav className="flex items-center gap-2 overflow-hidden text-xs text-slate-500">
+            <Link href="/" aria-label="خانه" className="shrink-0 hover:text-emerald-700"><Icon name="Home2" size={15} /></Link>
+            <Icon name="ArrowLeft2" size={13} className="shrink-0 text-slate-300" />
+            <Link href="/properties" className="shrink-0 hover:text-emerald-700">آگهی‌ها</Link>
+            <Icon name="ArrowLeft2" size={13} className="shrink-0 text-slate-300" />
+            <Link href={`/properties?categorySlug=${cat.slug}`} className="shrink-0 hover:text-emerald-700">{cat.name}</Link>
+            <Icon name="ArrowLeft2" size={13} className="shrink-0 text-slate-300" />
+            <span className="truncate font-medium text-slate-800">{p.title}</span>
+          </nav>
+        </div>
+      </div>
+
+      <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,#ecfdf5_0,transparent_28rem)]">
+      <div className="mx-auto grid max-w-7xl gap-7 px-4 py-7 lg:grid-cols-[minmax(0,1fr)_370px] lg:py-10">
+        {/* Main */}
+        <main className="min-w-0 space-y-6">
+          <section>
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm">{dealLabel}</span>
+              <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700">{cat.name}</span>
+              {p.isVerified ? <Badge icon="BadgeCheck" label="تایید شده" className="border-emerald-200 bg-emerald-50 text-emerald-700" /> : null}
+              {p.isFeatured ? <Badge icon="Sparkles" label="ویژه" className="border-amber-200 bg-amber-50 text-amber-700" /> : null}
+              {p.isUrgent ? <Badge icon="Activity" label="فوری" className="border-rose-200 bg-rose-50 text-rose-700" /> : null}
+            </div>
+            <h1 className="max-w-3xl text-2xl font-black leading-[1.6] tracking-tight text-slate-950 sm:text-3xl">{p.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1.5"><Icon name="MapPin" size={16} className="text-emerald-600" />{row.neighborhood?.name}، {row.city?.name}، {row.province?.name}</span>
+              <span className="flex items-center gap-1.5"><Icon name="Eye" size={15} />{toFa(formatNumber(p.views + 1))} بازدید</span>
+              <span className="flex items-center gap-1.5"><Icon name="Heart" size={15} />{toFa(formatNumber(p.favoritesCount))} علاقه‌مندی</span>
+              <span className="flex items-center gap-1.5"><Icon name="Clock" size={15} />{timeAgo(p.publishedAt)}</span>
+            </div>
+          </section>
+
+          <PropertyGallery images={images} alt={p.title} />
+
+          <section className="rounded-[1.75rem] border border-slate-200/80 bg-white p-5 shadow-[0_18px_50px_-35px_rgba(15,23,42,.3)] sm:p-7">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-bold text-slate-400">مشخصات اصلی ملک</div>
+                <h2 className="mt-1 text-lg font-extrabold text-slate-900">همه‌چیز در یک نگاه</h2>
+              </div>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-500">کد آگهی {toFa(p.id)}</span>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Spec icon="Ruler" label="متراژ" value={formatArea(p.area)} />
+              <Spec icon="BedDouble" label="اتاق خواب" value={p.rooms ? `${toFa(p.rooms)} خواب` : "—"} />
+              <Spec icon="Bath" label="سرویس" value={p.bathrooms ? toFa(p.bathrooms) : "—"} />
+              <Spec icon="Buildings2" label="طبقه" value={p.floor !== null ? `${toFa(p.floor)} از ${toFa(p.totalFloors)}` : "—"} />
+              <Spec icon="Calendar1" label="سال ساخت" value={p.yearBuilt ? toFa(p.yearBuilt) : "—"} />
+              <Spec icon="Compass" label="جهت" value={p.direction ?? "—"} />
+              <Spec icon="FileCheck2" label="نوع سند" value={p.documentType ?? "—"} />
+              <Spec icon="LandPlot" label="مساحت زمین" value={formatArea(p.landArea)} />
+            </div>
+          </section>
+
+          {/* Description */}
+          <div className="rounded-[1.75rem] border border-slate-200/80 bg-white p-6 sm:p-7">
+            <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Icon name="DocumentText" size={20} /></span><h2 className="text-lg font-extrabold text-slate-900">درباره این ملک</h2></div>
+            <p className="mt-5 whitespace-pre-line text-sm leading-8 text-slate-600">{p.description}</p>
+          </div>
+
+          {/* Media (Photos, Videos, Tour, Floor plan, 3D, Brochure) */}
+          <MediaTabs
+            images={images}
+            videos={p.videos ?? []}
+            virtualTourUrl={p.virtualTourUrl}
+            floorPlanUrl={p.floorPlanUrl}
+            threeDModelUrl={p.threeDModelUrl}
+            brochureUrl={p.brochureUrl}
+          />
+
+          {/* Features (dynamic, grouped) */}
+          {featureRows.length > 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Icon name="Sparkles" size={20} className="text-emerald-600" />امکانات ملک</h2>
+              <div className="mt-4 space-y-5">
+                {Object.entries(featureGroups).map(([groupName, items]) => (
+                  <div key={groupName}>
+                    <div className="mb-2 text-[11px] font-bold text-slate-500">{groupName}</div>
+                    <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                      {items.map((f) => (
+                        <div key={f.key} className="flex items-center gap-2 rounded-lg border border-emerald-100 bg-emerald-50/50 px-3 py-2 text-xs font-medium text-emerald-900">
+                          <Icon name="TickCircle" size={16} className="shrink-0 text-emerald-600" />
+                          {f.label}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Location */}
+          {p.lat && p.lng ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="text-lg font-bold text-slate-900">موقعیت روی نقشه</h2>
+              <p className="mt-1 text-xs text-slate-500">{p.address}</p>
+              <div className="mt-4 aspect-video overflow-hidden rounded-xl border border-slate-200">
+                <iframe
+                  title="نقشه"
+                  className="h-full w-full"
+                  loading="lazy"
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - 0.01},${p.lat - 0.01},${p.lng + 0.01},${p.lat + 0.01}&layer=mapnik&marker=${p.lat},${p.lng}`}
+                />
+              </div>
+            </div>
+          ) : null}
+
+          {/* Smart price evaluation */}
+          <SmartPrice
+            currentPrice={p.price}
+            suggestedTotal={displaySuggestedTotal}
+            suggestedPerMeter={displaySuggestedPerMeter}
+            minPerMeter={smartPriceStats.min}
+            maxPerMeter={smartPriceStats.max}
+            samples={smartPriceStats.samples}
+            area={p.area}
+            manualOverride={p.manualPriceOverride}
+          />
+
+          {/* Price chart */}
+          {chart.length > 0 ? <PriceChart data={chart} /> : null}
+
+          {/* Reviews (only for daily rentals) */}
+          {cat.dealType === "daily" ? (
+            <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} />
+          ) : null}
+
+          {/* Related */}
+          {related.length > 0 ? (
+            <div>
+              <h2 className="mb-4 text-lg font-bold text-slate-900">آگهی‌های مشابه</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {related.map((rp) => (
+                  <PropertyCard key={rp.id} p={rp} />
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </main>
+
+        {/* Sidebar */}
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="overflow-hidden rounded-[1.75rem] border border-emerald-200 bg-white shadow-[0_24px_60px_-32px_rgba(5,150,105,.45)]">
+            <div className="bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white">
+              <div className="text-xs font-medium text-emerald-100">قیمت پیشنهادی فروشنده</div>
+              <div className="mt-2 text-xl font-black leading-9 font-num">{priceLabel}</div>
+              {p.pricePerMeter && cat.dealType === "sale" ? <div className="mt-1 text-[11px] text-emerald-100">هر متر {formatPrice(p.pricePerMeter)}</div> : null}
+            </div>
+            <div className="space-y-2 p-4">
+              <a href={`tel:${row.agency?.phone ?? "02100000000"}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"><Icon name="Call" size={18} color="white" variant="Bold" /> تماس با ثبت‌کننده</a>
+              <ChatDrawer propertyId={p.id} propertyTitle={p.title} />
+              <div className="grid grid-cols-2 gap-2 pt-1"><FavoriteToggle propertyId={p.id} /><PrintButton /></div>
+            </div>
+          </div>
+          {row.agency ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="mb-3 text-xs font-bold text-slate-500">ثبت کننده آگهی</div>
+              <Link href={`/agencies/${row.agency.slug}`} className="flex items-center gap-3">
+                <div className="h-14 w-14 overflow-hidden rounded-full bg-slate-100">
+                  {row.agency.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={row.agency.logoUrl} alt={row.agency.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center text-slate-400"><Icon name="Buildings2" size={24} /></div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-bold text-slate-900">{row.agency.name}</div>
+                  <div className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Icon name="Star1" size={13} className="text-amber-500" variant="Bold" />{toFa(row.agency.rating.toFixed(1))} ({toFa(row.agency.reviewsCount)} نظر)</div>
+                </div>
+              </Link>
+            </div>
+          ) : null}
+
+          {cat.dealType === "daily" && p.dailyPrice ? (
+            <BookingWidget
+              propertyId={p.id}
+              pricePerNight={p.dailyPrice}
+              options={{
+                askGuestCount: p.askGuestCount ?? true,
+                askCarCount: p.askCarCount ?? false,
+                maxGuests: p.maxGuests,
+                maxCars: p.maxCars,
+              }}
+            />
+          ) : null}
+
+          <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} />
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4"><AddToCaseFileButton propertyId={p.id} /><div className="mt-2"><ReportButton propertyId={p.id} /></div></div>
+        </aside>
+      </div>
+      </div>
+    </>
+  );
+}
+
+function Badge({ icon, label, className }: { icon: IconName; label: string; className: string }) {
+  return <span className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold ${className}`}><Icon name={icon} size={13} />{label}</span>;
+}
+
+function Spec({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  return (
+    <div className="group rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5 transition hover:border-emerald-200 hover:bg-emerald-50/50">
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-emerald-700 shadow-sm"><Icon name={icon} size={18} /></span>
+      <div className="mt-3 text-[10px] font-medium text-slate-400">{label}</div>
+      <div className="mt-0.5 text-sm font-extrabold text-slate-800">{value}</div>
+    </div>
+  );
+}

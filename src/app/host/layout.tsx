@@ -1,0 +1,51 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/auth";
+import PanelShell from "@/components/PanelShell";
+
+export default async function HostLayout({ children }: { children: ReactNode }) {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/host");
+
+  if (user.role !== "host" && user.role !== "admin") {
+    return (
+      <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10 text-center">
+        <div>
+          <div className="text-6xl">🏖️</div>
+          <h1 className="mt-4 text-xl font-extrabold text-slate-900">پنل میزبانی هنوز فعال نیست</h1>
+          <p className="mt-2 text-sm text-slate-500">
+            برای دسترسی به پنل میزبان اجاره روزانه، ابتدا درخواست خود را ارسال کنید.
+            پس از تایید مدیر، پنل برای شما فعال می‌شود.
+          </p>
+          <div className="mt-6 flex justify-center gap-2">
+            <Link href="/host/request" className="rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 px-6 py-3 text-sm font-bold text-white">
+              📩 ارسال درخواست میزبانی
+            </Link>
+            <Link href="/dashboard" className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700">
+              پنل کاربری
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <PanelShell
+      user={user}
+      title="پنل میزبان"
+      accent="from-amber-500 to-orange-600"
+      links={[
+        { href: "/host", label: "پیشخوان", icon: "Home2" },
+        { href: "/host/listings", label: "اقامتگاه‌های من", icon: "House2" },
+        { href: "/host/bookings", label: "رزروها", icon: "Calendar1" },
+        { href: "/host/inquiries", label: "استعلام‌های ورودی", icon: "MessageQuestion" },
+        { href: "/host/calendar", label: "تقویم و قیمت‌گذاری", icon: "Calendar" },
+        { href: "/host/wallet", label: "کیف پول", icon: "Wallet2" },
+      ]}
+    >
+      {children}
+    </PanelShell>
+  );
+}

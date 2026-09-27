@@ -1,0 +1,502 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { formatPrice, toFa } from "@/lib/format";
+import { PurchaseModal } from "@/app/packages/PurchaseButton";
+
+type Opt = {
+  id: number; name: string; slug: string; dealType: string;
+  isPaid: boolean; requiresPackage: boolean; freeListingPrice: number;
+};
+type CityOpt = { id: number; name: string; slug: string; provinceName: string };
+type PkgOpt = {
+  id: number; name: string; price: number; durationDays: number;
+  maxImages: number; maxVideos: number; allowVirtualTour: boolean; allowFeatured: boolean;
+};
+type AgencyOpt = { id: number; name: string; slug: string; subscriptionActive: boolean; subscriptionExpiresAt: Date | null };
+type CurrentUser = { id: number; name: string; phone: string; role: string };
+type DynamicFeature = { id: number; key: string; label: string; groupName: string; icon: string | null };
+
+export default function SubmitForm({
+  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages,
+}: {
+  currentUser: CurrentUser;
+  isAgencyOnly: boolean;
+  ownedAgencies: AgencyOpt[];
+  categories: Opt[]; cities: CityOpt[]; packages: PkgOpt[];
+}) {
+  const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState<null | { id: number; slug: string; expiresAt?: string; suggestedPrice?: number | null }>(null);
+
+  // Listing type: personal or agency (forced agency if agency-only user)
+  const [listingBy, setListingBy] = useState<"personal" | "agency">(isAgencyOnly ? "agency" : "personal");
+  const [agencyId, setAgencyId] = useState<number>(ownedAgencies[0]?.id ?? 0);
+  const [packageId, setPackageId] = useState<number>(packages[0]?.id ?? 0);
+
+  // Inline purchase modal state
+  const [purchasePkg, setPurchasePkg] = useState<number | null>(null);
+
+  const [form, setForm] = useState<Record<string, string | number | boolean | string[]>>({
+    categoryId: categories[0]?.id ?? 1,
+    cityId: cities[0]?.id ?? 1,
+    title: "", description: "", address: "",
+    area: 100, landArea: 0, rooms: 2, bathrooms: 1, floor: 3, totalFloors: 5, yearBuilt: 1400,
+    documentType: "تک برگ", direction: "جنوبی",
+    price: 0, rentPrice: 0, mortgagePrice: 0, dailyPrice: 0, bookingCommissionRate: 10,
+    // Daily-rental capacity options
+    maxGuests: 6, maxCars: 2, askGuestCount: true, askCarCount: false,
+    features: [],
+    coverImage: "", images: [], videos: [],
+    virtualTourUrl: "", floorPlanUrl: "", threeDModelUrl: "", brochureUrl: "",
+    ownerName: currentUser.name, ownerPhone: currentUser.phone,
+  });
+
+  const currentCategory = useMemo(
+    () => categories.find((c) => c.id === Number(form.categoryId)),
+    [categories, form.categoryId]
+  );
+  const currentPackage = useMemo(() => packages.find((p) => p.id === packageId), [packages, packageId]);
+
+  // Load dynamic features for the selected category
+  const [dynamicFeatures, setDynamicFeatures] = useState<Record<string, DynamicFeature[]>>({});
+  useEffect(() => {
+    const catId = Number(form.categoryId);
+    if (!catId) return;
+    let cancelled = false;
+    (async () => {
+      const r = await fetch(`/api/categories/${catId}/features`);
+      const d = await r.json();
+      if (!cancelled && d.ok) setDynamicFeatures(d.groups ?? {});
+    })();
+    return () => { cancelled = true; };
+  }, [form.categoryId]);
+
+  const update = <K extends string>(k: K, v: unknown) => setForm((f) => ({ ...f, [k]: v as never }));
+  const toggleFeature = (key: string) => {
+    const current = (form.features as string[]) ?? [];
+    update("features", current.includes(key) ? current.filter((x) => x !== key) : [...current, key]);
+  };
+  const addUrl = (field: "images" | "videos", url: string) => {
+    if (!url.trim()) return;
+    update(field, [...((form[field] as string[]) ?? []), url.trim()]);
+  };
+  const removeUrl = (field: "images" | "videos", idx: number) => {
+    const list = (form[field] as string[]) ?? [];
+    update(field, list.filter((_, i) => i !== idx));
+  };
+
+  // ─── Category-level pricing status ───────────────────────────────
+  const requiresPayment = currentCategory?.requiresPackage || (currentCategory?.isPaid && (currentCategory?.freeListingPrice ?? 0) > 0);
+  const perPostFee = currentCategory?.freeListingPrice ?? 0;
+
+  const submit = async () => {
+    setSubmitting(true);
+    try {
+      const payload = {
+        ...form,
+        packageId: requiresPayment || listingBy === "agency" ? packageId : null,
+        agencyId: listingBy === "agency" ? agencyId : null,
+        userId: currentUser.id,
+      };
+      const res = await fetch("/api/properties", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.ok) setDone({ id: data.id, slug: data.slug, expiresAt: data.expiresAt, suggestedPrice: data.suggestedPrice });
+      else alert(data.error ?? "خطا در ثبت آگهی");
+    } finally { setSubmitting(false); }
+  };
+
+  if (done) {
+    return (
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
+        <div className="text-5xl">🎉</div>
+        <h2 className="mt-4 text-xl font-extrabold text-emerald-800">آگهی شما با موفقیت ثبت شد!</h2>
+        <p className="mt-2 text-sm text-emerald-700">آگهی پس از بررسی توسط کارشناسان منتشر می‌شود.</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link href={`/properties/${done.slug}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">مشاهده آگهی</Link>
+          <Link href="/dashboard" className="rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-emerald-700">پنل کاربری</Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* Listing-by toggle */}
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3">
+        <div className="mb-2 text-xs font-bold text-slate-700">ثبت به عنوان:</div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={isAgencyOnly}
+            onClick={() => setListingBy("personal")}
+            className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "personal" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}
+          >
+            👤 مالک شخصی
+          </button>
+          <button
+            type="button"
+            disabled={ownedAgencies.length === 0}
+            onClick={() => setListingBy("agency")}
+            className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "agency" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}
+          >
+            🏢 آژانس {ownedAgencies.length === 0 ? "(بدون آژانس ثبت شده)" : ""}
+          </button>
+        </div>
+        {listingBy === "agency" && ownedAgencies.length > 0 ? (
+          <div className="mt-3">
+            <select value={agencyId} onChange={(e) => setAgencyId(Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+              {ownedAgencies.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} {a.subscriptionActive ? "• اشتراک فعال" : "• بدون اشتراک"}
+                </option>
+              ))}
+            </select>
+            <div className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-500">
+              🔒 شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید.
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Category paid warning */}
+      {currentCategory && requiresPayment && listingBy === "personal" ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-orange-50 p-4 text-xs text-amber-900">
+          <div className="flex-1">
+            {currentCategory.requiresPackage
+              ? <>🎫 برای ثبت آگهی در دسته «<b>{currentCategory.name}</b>» تهیه پکیج الزامی است.</>
+              : <>💰 ثبت آگهی در دسته «<b>{currentCategory.name}</b>» به‌ازای هر آگهی <b className="font-num">{formatPrice(perPostFee)}</b> هزینه دارد.</>}
+          </div>
+          <button
+            type="button"
+            onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
+            className="rounded-lg bg-amber-600 px-3 py-2 text-[11px] font-bold text-white hover:bg-amber-700"
+          >
+            🎁 خرید پکیج
+          </button>
+        </div>
+      ) : null}
+
+      {/* Purchase modal (inline) */}
+      {purchasePkg ? (
+        <PurchaseModal
+          packageId={purchasePkg}
+          onClose={() => setPurchasePkg(null)}
+          defaultUser={{ name: currentUser.name, phone: currentUser.phone }}
+        />
+      ) : null}
+
+      {/* Stepper */}
+      <div className="mb-6 flex items-center gap-3">
+        {[
+          { n: 1, l: "دسته و موقعیت" },
+          { n: 2, l: "مشخصات" },
+          { n: 3, l: "قیمت و امکانات" },
+          { n: 4, l: "رسانه‌ها" },
+          { n: 5, l: "پکیج و ثبت" },
+        ].map((s, i, arr) => (
+          <div key={s.n} className="flex flex-1 items-center gap-2">
+            <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold ${step >= s.n ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-500"}`}>
+              {toFa(s.n)}
+            </div>
+            <div className="hidden text-xs font-semibold text-slate-700 md:block">{s.l}</div>
+            {i < arr.length - 1 ? <div className={`h-1 flex-1 rounded-full ${step > s.n ? "bg-emerald-600" : "bg-slate-200"}`} /> : null}
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        {step === 1 && (
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="نوع آگهی">
+              <select value={form.categoryId as number} onChange={(e) => update("categoryId", Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} {c.requiresPackage ? "🎫" : c.isPaid ? "💰" : "🎁"}
+                  </option>
+                ))}
+              </select>
+              <div className="mt-1 text-[10px] text-slate-400">🎁 رایگان • 💰 پرداختی • 🎫 نیازمند پکیج</div>
+            </Field>
+            <Field label="شهر">
+              <select value={form.cityId as number} onChange={(e) => update("cityId", Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+                {cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.provinceName})</option>)}
+              </select>
+            </Field>
+            <Field label="آدرس کامل" full>
+              <input value={form.address as string} onChange={(e) => update("address", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: ولنجک، خیابان شهید عربی، کوچه دوم" />
+            </Field>
+            <Field label="عنوان آگهی" full>
+              <input value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
+            </Field>
+            <Field label="توضیحات کامل" full>
+              <textarea value={form.description as string} onChange={(e) => update("description", e.target.value)} rows={4} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="امکانات، دسترسی‌ها، ویژگی‌ها و ..." />
+            </Field>
+          </div>
+        )}
+        {step === 2 && (
+          <div className="grid gap-4 md:grid-cols-3">
+            <NumField label="متراژ (متر)" v={form.area as number} on={(v) => update("area", v)} />
+            <NumField label="متراژ زمین (متر)" v={form.landArea as number} on={(v) => update("landArea", v)} />
+            <NumField label="تعداد خواب" v={form.rooms as number} on={(v) => update("rooms", v)} />
+            <NumField label="تعداد سرویس" v={form.bathrooms as number} on={(v) => update("bathrooms", v)} />
+            <NumField label="طبقه" v={form.floor as number} on={(v) => update("floor", v)} />
+            <NumField label="تعداد کل طبقات" v={form.totalFloors as number} on={(v) => update("totalFloors", v)} />
+            <NumField label="سال ساخت (شمسی)" v={form.yearBuilt as number} on={(v) => update("yearBuilt", v)} />
+            <Field label="نوع سند">
+              <select value={form.documentType as string} onChange={(e) => update("documentType", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+                {["تک برگ", "شش دانگ", "قولنامه‌ای", "وکالتی", "سرقفلی", "مشاع"].map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </Field>
+            <Field label="جهت">
+              <select value={form.direction as string} onChange={(e) => update("direction", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+                {["شمالی", "جنوبی", "شرقی", "غربی", "دو نبش"].map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </Field>
+          </div>
+        )}
+        {step === 3 && (
+          <div className="space-y-6">
+            <div className="grid gap-4 md:grid-cols-3">
+              {(currentCategory?.dealType === "sale" || currentCategory?.dealType === "preSale") && (
+                <NumField label="قیمت فروش (تومان)" v={form.price as number} on={(v) => update("price", v)} />
+              )}
+              {currentCategory?.dealType === "rent" && (
+                <>
+                  <NumField label="اجاره ماهانه (تومان)" v={form.rentPrice as number} on={(v) => update("rentPrice", v)} />
+                  <NumField label="ودیعه / رهن (تومان)" v={form.mortgagePrice as number} on={(v) => update("mortgagePrice", v)} />
+                </>
+              )}
+              {currentCategory?.dealType === "mortgage" && (
+                <NumField label="مبلغ رهن کامل (تومان)" v={form.mortgagePrice as number} on={(v) => update("mortgagePrice", v)} />
+              )}
+              {currentCategory?.dealType === "daily" && (
+                <>
+                  <NumField label="اجاره هر شب (تومان) — پیش‌فرض" v={form.dailyPrice as number} on={(v) => update("dailyPrice", v)} />
+                  <NumField label="کمیسیون رزرو (٪)" v={form.bookingCommissionRate as number} on={(v) => update("bookingCommissionRate", v)} />
+                  <div className="col-span-full rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+                    <div className="mb-3 text-xs font-bold text-emerald-900">🏖️ گزینه‌های اقامتگاه</div>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-white p-3 text-xs">
+                        <input type="checkbox" checked={!!form.askGuestCount} onChange={(e) => update("askGuestCount", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+                        <span>👥 پرسیدن تعداد نفرات در فرم رزرو</span>
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-white p-3 text-xs">
+                        <input type="checkbox" checked={!!form.askCarCount} onChange={(e) => update("askCarCount", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+                        <span>🚗 پرسیدن تعداد ماشین در فرم رزرو</span>
+                      </label>
+                      {form.askGuestCount ? (
+                        <NumField label="حداکثر ظرفیت نفرات" v={form.maxGuests as number} on={(v) => update("maxGuests", v)} />
+                      ) : null}
+                      {form.askCarCount ? (
+                        <NumField label="حداکثر ظرفیت پارکینگ" v={form.maxCars as number} on={(v) => update("maxCars", v)} />
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="col-span-full rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">
+                    💡 پس از ثبت، می‌توانید از پنل میزبان قیمت‌های متفاوت برای تاریخ‌های خاص (نوروز، تعطیلات) تعریف کنید.
+                  </div>
+                </>
+              )}
+            </div>
+            <div>
+              <div className="mb-3 text-xs font-bold text-slate-700">امکانات ملک (بر اساس دسته)</div>
+              {Object.keys(dynamicFeatures).length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+                  برای این دسته امکاناتی تعریف نشده — از پنل مدیریت اضافه کنید.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {Object.entries(dynamicFeatures).map(([groupName, items]) => (
+                    <div key={groupName}>
+                      <div className="mb-2 text-[11px] font-bold text-slate-500">{groupName}</div>
+                      <div className="flex flex-wrap gap-2">
+                        {items.map((f) => {
+                          const active = (form.features as string[])?.includes(f.key);
+                          return (
+                            <button
+                              type="button"
+                              key={f.id}
+                              onClick={() => toggleFeature(f.key)}
+                              className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${active ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}
+                            >
+                              {active ? "✓ " : ""}{f.icon ?? ""}{" "}{f.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        {step === 4 && (
+          <div className="space-y-5">
+            <div className="rounded-xl bg-emerald-50/50 p-3 text-xs text-emerald-800">
+              🎬 تصاویر، ویدیوها، تور مجازی، نقشه ساختمان، فایل ۳ بعدی و بروشور را از طریق لینک اضافه کنید.
+              <br />
+              <span className="text-[10px] opacity-80">محدودیت‌ها طبق پکیج انتخابی اعمال می‌شود.</span>
+            </div>
+            <UrlListField label="تصویر کاور آگهی" value={(form.coverImage as string) || ""} onChange={(v) => update("coverImage", v)} />
+            <UrlListField label={`تصاویر (${toFa((form.images as string[])?.length ?? 0)}/${toFa(currentPackage?.maxImages ?? 5)})`} multi values={(form.images as string[]) ?? []} onAdd={(u) => addUrl("images", u)} onRemove={(i) => removeUrl("images", i)} disabled={((form.images as string[]) ?? []).length >= (currentPackage?.maxImages ?? 5)} />
+            <UrlListField label={`ویدیوها (${toFa((form.videos as string[])?.length ?? 0)}/${toFa(currentPackage?.maxVideos ?? 0)})`} multi values={(form.videos as string[]) ?? []} onAdd={(u) => addUrl("videos", u)} onRemove={(i) => removeUrl("videos", i)} disabled={((form.videos as string[]) ?? []).length >= (currentPackage?.maxVideos ?? 0)} disabledHint="پکیج شما اجازه آپلود ویدیو نمی‌دهد. پکیج طلایی یا بالاتر انتخاب کنید." />
+            {currentPackage?.allowVirtualTour ? (
+              <UrlListField label="🌐 لینک تور مجازی ۳۶۰°" value={(form.virtualTourUrl as string) || ""} onChange={(v) => update("virtualTourUrl", v)} placeholder="https://kuula.co/... یا https://theasys.io/..." />
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-300 p-3 text-[11px] text-slate-500">
+                🔒 برای افزودن تور مجازی، پکیج آژانس (Enterprise) را انتخاب کنید.
+              </div>
+            )}
+            <UrlListField label="📐 نقشه ساختمان (تصویر)" value={(form.floorPlanUrl as string) || ""} onChange={(v) => update("floorPlanUrl", v)} />
+            <UrlListField label="🧊 فایل سه‌بعدی (لینک Sketchfab یا GLB)" value={(form.threeDModelUrl as string) || ""} onChange={(v) => update("threeDModelUrl", v)} />
+            <UrlListField label="📄 بروشور PDF" value={(form.brochureUrl as string) || ""} onChange={(v) => update("brochureUrl", v)} />
+          </div>
+        )}
+        {step === 5 && (
+          <div className="space-y-6">
+            {(requiresPayment || listingBy === "agency") ? (
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-700">🎁 انتخاب پکیج انتشار</span>
+                  <button
+                    type="button"
+                    onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                  >
+                    🎫 خرید پکیج
+                  </button>
+                </div>
+                <div className="grid gap-3 md:grid-cols-3">
+                  {packages.map((p) => (
+                    <div
+                      key={p.id}
+                      onClick={() => setPackageId(p.id)}
+                      className={`cursor-pointer rounded-xl border-2 p-4 text-right transition ${packageId === p.id ? "border-emerald-500 bg-emerald-50" : "border-slate-200 hover:bg-slate-50"}`}
+                    >
+                      <div className="text-sm font-bold text-slate-900">{p.name}</div>
+                      <div className="mt-1 text-lg font-extrabold text-emerald-700 font-num">
+                        {p.price === 0 ? "رایگان" : formatPrice(p.price)}
+                      </div>
+                      <div className="mt-2 space-y-1 text-[10px] text-slate-500">
+                        <div>🕒 {toFa(p.durationDays)} روز اعتبار</div>
+                        <div>📷 {toFa(p.maxImages)} تصویر • 🎥 {toFa(p.maxVideos)} ویدیو</div>
+                        {p.allowVirtualTour ? <div>✓ تور مجازی ۳۶۰°</div> : null}
+                        {p.allowFeatured ? <div>⭐ نمایش ویژه</div> : null}
+                      </div>
+                      {p.price > 0 ? (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setPurchasePkg(p.id); }}
+                          className="mt-3 w-full rounded-lg border border-emerald-300 bg-white py-1.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100"
+                        >
+                          خرید این پکیج ←
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-emerald-50 p-4 text-center text-sm text-emerald-800">
+                🎁 ثبت آگهی در این دسته کاملاً <b>رایگان</b> است.
+              </div>
+            )}
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="نام و نام خانوادگی">
+                <input value={form.ownerName as string} onChange={(e) => update("ownerName", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" />
+              </Field>
+              <Field label="شماره تماس">
+                <input value={form.ownerPhone as string} onChange={(e) => update("ownerPhone", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" placeholder="09xxxxxxxxx" />
+              </Field>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3 text-[11px] leading-6 text-slate-600">
+              پس از ثبت آگهی، مدت اعتبار شما {toFa(currentPackage?.durationDays ?? 30)} روز خواهد بود. در پایان این مدت، آگهی به‌طور خودکار به آرشیو منتقل می‌شود.
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 flex justify-between border-t border-slate-100 pt-6">
+          <button type="button" disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 disabled:opacity-40">
+            ← مرحله قبل
+          </button>
+          {step < 5 ? (
+            <button type="button" onClick={() => setStep((s) => Math.min(5, s + 1))} className="rounded-lg bg-emerald-600 px-6 py-2 text-sm font-bold text-white hover:bg-emerald-700">
+              مرحله بعد →
+            </button>
+          ) : (
+            <button type="button" disabled={submitting} onClick={submit} className="rounded-lg bg-gradient-to-l from-emerald-600 to-teal-600 px-8 py-2 text-sm font-bold text-white shadow-sm hover:shadow-md disabled:opacity-60">
+              {submitting ? "در حال ثبت..." : "✓ ثبت آگهی"}
+            </button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
+  return (
+    <label className={`block ${full ? "md:col-span-2" : ""}`}>
+      <span className="mb-2 block text-xs font-bold text-slate-700">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function NumField({ label, v, on }: { label: string; v: number; on: (n: number) => void }) {
+  return (
+    <Field label={label}>
+      <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" />
+    </Field>
+  );
+}
+
+function UrlListField({
+  label, value, onChange, values, onAdd, onRemove, multi, placeholder, disabled, disabledHint,
+}: {
+  label: string;
+  value?: string;
+  onChange?: (v: string) => void;
+  values?: string[];
+  onAdd?: (v: string) => void;
+  onRemove?: (i: number) => void;
+  multi?: boolean;
+  placeholder?: string;
+  disabled?: boolean;
+  disabledHint?: string;
+}) {
+  const [pending, setPending] = useState("");
+  return (
+    <div>
+      <div className="mb-2 text-xs font-bold text-slate-700">{label}</div>
+      {!multi ? (
+        <input value={value ?? ""} onChange={(e) => onChange?.(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder={placeholder ?? "https://..."} />
+      ) : (
+        <>
+          <div className="flex gap-2">
+            <input value={pending} onChange={(e) => setPending(e.target.value)} disabled={disabled} className="flex-1 rounded-lg border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-50" placeholder={placeholder ?? "https://..."} />
+            <button type="button" disabled={disabled || !pending.trim()} onClick={() => { onAdd?.(pending); setPending(""); }} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">+ افزودن</button>
+          </div>
+          {disabled && disabledHint ? <div className="mt-1 text-[10px] text-amber-700">{disabledHint}</div> : null}
+          {values && values.length > 0 ? (
+            <div className="mt-2 space-y-1">
+              {values.map((u, i) => (
+                <div key={i} className="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2 text-xs">
+                  <span className="line-clamp-1 flex-1 text-slate-700">{u}</span>
+                  <button type="button" onClick={() => onRemove?.(i)} className="text-rose-600">✕</button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

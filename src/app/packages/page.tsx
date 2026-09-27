@@ -1,0 +1,187 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { db } from "@/db";
+import { packages } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { formatPrice, toFa } from "@/lib/format";
+import { SITE_URL } from "@/lib/constants";
+import { PurchaseButton } from "./PurchaseButton";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "پکیج‌های ثبت آگهی املاک",
+  description: "پکیج‌های اقتصادی، طلایی و آژانس برای ثبت آگهی املاک با امکانات نردبان، فوری، ویژه، تور مجازی و اولویت نمایش.",
+  alternates: { canonical: `${SITE_URL}/packages` },
+};
+
+export default async function PackagesPage() {
+  const list = await db.select().from(packages).where(eq(packages.isActive, true));
+
+  const featureRows: Array<{ key: keyof typeof packages.$inferSelect; label: string; kind?: "count" | "bool" }> = [
+    { key: "maxListings", label: "تعداد آگهی فعال", kind: "count" },
+    { key: "maxImages", label: "تعداد تصویر برای هر آگهی", kind: "count" },
+    { key: "maxVideos", label: "تعداد ویدیو", kind: "count" },
+    { key: "durationDays", label: "مدت اعتبار (روز)", kind: "count" },
+    { key: "priorityBoost", label: "اولویت نمایش (+)", kind: "count" },
+    { key: "allowFeatured", label: "نمایش ویژه ⭐", kind: "bool" },
+    { key: "allowUrgent", label: "نمایش فوری 🔥", kind: "bool" },
+    { key: "allowLadder", label: "نردبان و ارتقا 📈", kind: "bool" },
+    { key: "allowColored", label: "آگهی رنگی 🎨", kind: "bool" },
+    { key: "allowHomeFeature", label: "نمایش در صفحه اول 🏠", kind: "bool" },
+    { key: "allowSlider", label: "نمایش در اسلایدر 🎞️", kind: "bool" },
+    { key: "allowVirtualTour", label: "تور مجازی ۳۶۰° 🌐", kind: "bool" },
+    { key: "allow3dFile", label: "فایل ۳ بعدی 🧊", kind: "bool" },
+  ];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      {/* Hero */}
+      <div className="text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+          🎁 پکیج‌های شفاف و اقتصادی
+        </div>
+        <h1 className="mt-4 text-3xl font-extrabold text-slate-900 md:text-4xl">پکیج خود را انتخاب کنید</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-8 text-slate-500">
+          سه پکیج اقتصادی، طلایی و آژانس با امکانات متنوع — همه با ضمانت بازگشت وجه ۷ روزه و پرداخت امن زرین‌پال.
+        </p>
+      </div>
+
+      {/* Package cards */}
+      <div className="mt-12 grid gap-6 md:grid-cols-3">
+        {list.map((p, idx) => {
+          const isGold = p.slug === "gold";
+          const finalPrice = Math.round(p.price * (1 - p.discountPercent / 100));
+          return (
+            <div
+              key={p.id}
+              className={`card-hover relative flex flex-col overflow-hidden rounded-3xl transition ${
+                isGold
+                  ? "border-2 border-emerald-500 bg-white shadow-2xl ring-8 ring-emerald-500/10"
+                  : "border border-slate-200 bg-white shadow-sm"
+              }`}
+            >
+              {isGold ? (
+                <div className="absolute -top-0 right-0 left-0 bg-gradient-to-l from-emerald-500 to-teal-600 py-1.5 text-center text-[11px] font-extrabold text-white">
+                  ⭐ پیشنهاد ویژه املاک‌یاب
+                </div>
+              ) : null}
+
+              <div className={`p-6 ${isGold ? "pt-10" : ""}`}>
+                <div className="mb-1 text-4xl">{idx === 0 ? "🎁" : idx === 1 ? "🥇" : "🏆"}</div>
+                <div className="text-xl font-extrabold text-slate-900">{p.name}</div>
+                <p className="mt-1 text-xs leading-6 text-slate-500">{p.description}</p>
+
+                <div className="my-6 text-center">
+                  {p.discountPercent > 0 ? (
+                    <div className="mb-1 flex items-center justify-center gap-2">
+                      <span className="text-xs text-slate-400 line-through font-num">{formatPrice(p.price)}</span>
+                      <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{toFa(p.discountPercent)}٪ تخفیف</span>
+                    </div>
+                  ) : null}
+                  <div className={`text-3xl font-extrabold font-num ${isGold ? "text-emerald-700" : "text-slate-900"}`}>
+                    {p.price === 0 ? "رایگان" : formatPrice(finalPrice)}
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-500">
+                    {p.price === 0 ? "بدون هزینه" : `به مدت ${toFa(p.durationDays)} روز`}
+                  </div>
+                </div>
+
+                {/* Highlights (top 4) */}
+                <ul className="space-y-2 border-t border-slate-100 pt-4 text-xs">
+                  <Highlight text={`تا ${toFa(p.maxListings)} آگهی فعال`} />
+                  <Highlight text={`${toFa(p.maxImages)} تصویر برای هر آگهی`} />
+                  {p.maxVideos > 0 ? <Highlight text={`${toFa(p.maxVideos)} ویدیو`} /> : null}
+                  {p.allowFeatured ? <Highlight text="نمایش ویژه ⭐" /> : null}
+                  {p.allowLadder ? <Highlight text="نردبان و ارتقاء 📈" /> : null}
+                  {p.allowVirtualTour ? <Highlight text="تور مجازی ۳۶۰°" /> : null}
+                </ul>
+
+                <PurchaseButton packageId={p.id} isGold={isGold} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Comparison table */}
+      <div className="mt-14">
+        <h2 className="mb-1 text-xl font-extrabold text-slate-900">مقایسه دقیق پکیج‌ها</h2>
+        <p className="mb-4 text-sm text-slate-500">تمام امکانات هر پکیج در یک نگاه</p>
+        <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
+          <table className="w-full text-right text-xs">
+            <thead>
+              <tr className="border-b border-slate-100 bg-slate-50">
+                <th className="p-4 text-slate-600">امکانات</th>
+                {list.map((p) => (
+                  <th key={p.id} className={`p-4 text-center ${p.slug === "gold" ? "bg-emerald-50 text-emerald-800" : "text-slate-700"}`}>
+                    <div className="font-extrabold">{p.name}</div>
+                    <div className="mt-1 text-[10px] font-num opacity-70">{p.price === 0 ? "رایگان" : formatPrice(Math.round(p.price * (1 - p.discountPercent / 100)))}</div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {featureRows.map((f) => (
+                <tr key={String(f.key)} className="hover:bg-slate-50/50">
+                  <td className="p-3 font-bold text-slate-700">{f.label}</td>
+                  {list.map((p) => {
+                    const v = (p as unknown as Record<string, unknown>)[f.key as string];
+                    return (
+                      <td key={p.id} className={`p-3 text-center ${p.slug === "gold" ? "bg-emerald-50/40" : ""}`}>
+                        {f.kind === "bool" ? (
+                          v ? <span className="text-emerald-600">✓</span> : <span className="text-slate-300">—</span>
+                        ) : (
+                          <span className="font-num font-bold text-slate-700">{toFa(String(v ?? 0))}</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* FAQ callouts */}
+      <div className="mt-14 grid gap-4 md:grid-cols-3">
+        <FaqCard icon="🔒" title="پرداخت امن" text="پرداخت از طریق درگاه رسمی زرین‌پال با رمزنگاری کامل." />
+        <FaqCard icon="↩️" title="ضمانت بازگشت" text="اگر تا ۷ روز راضی نبودید، مبلغ به کیف پول شما بازمی‌گردد." />
+        <FaqCard icon="🎟️" title="کد تخفیف" text="در صفحه پرداخت می‌توانید کد تخفیف خود را وارد کنید." />
+      </div>
+
+      {/* CTA */}
+      <div className="mt-10 rounded-3xl bg-gradient-to-l from-slate-900 to-slate-800 p-8 text-white md:p-12">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <div className="text-2xl font-extrabold">آژانس هستید؟</div>
+            <p className="mt-2 max-w-md text-sm text-white/75">پکیج آژانس با پروفایل اختصاصی، اسلایدر صفحه اول، تور مجازی و پشتیبانی ۲۴ ساعته را از دست ندهید.</p>
+          </div>
+          <Link href="/support" className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 hover:bg-slate-100">
+            مشاوره رایگان 📞
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Highlight({ text }: { text: string }) {
+  return (
+    <li className="flex items-center gap-2 text-slate-700">
+      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">✓</span>
+      {text}
+    </li>
+  );
+}
+
+function FaqCard({ icon, title, text }: { icon: string; title: string; text: string }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
+      <div className="text-3xl">{icon}</div>
+      <div className="mt-2 font-bold text-slate-900">{title}</div>
+      <p className="mt-1 text-xs leading-6 text-slate-500">{text}</p>
+    </div>
+  );
+}
