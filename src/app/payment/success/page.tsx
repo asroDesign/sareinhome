@@ -3,10 +3,12 @@ import { db } from "@/db";
 import { bookings, orders, packages, properties } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
+import { getSessionUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function PaymentSuccess({ searchParams }: { searchParams: Promise<{ orderId?: string; bookingId?: string; authority?: string }> }) {
+export default async function PaymentSuccess({ searchParams }: { searchParams: Promise<{ orderId?: string; bookingId?: string; authority?: string; status?: string }> }) {
   const sp = await searchParams;
   const orderId = Number(sp.orderId ?? 0);
   const bookingId = Number(sp.bookingId ?? 0);
@@ -29,8 +31,9 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
     }
   }
   if (bookingId) {
-    await fetch(`${process.env.APP_URL ?? "http://127.0.0.1:3000"}/api/payment/booking?id=${bookingId}`, { cache: "no-store" }).catch(() => {});
     const [b] = await db.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
+    const viewer = await getSessionUser();
+    if (!b || !viewer?.isVerified || viewer.phone !== b.guestPhone) notFound();
     booking = b ?? null;
     if (b) {
       const [p] = await db.select({ title: properties.title }).from(properties).where(eq(properties.id, b.propertyId)).limit(1);
@@ -40,10 +43,10 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16">
-      <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-10 text-center">
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-500 text-4xl text-white shadow-lg">✓</div>
-        <h1 className="mt-6 text-2xl font-extrabold text-emerald-800">پرداخت موفق!</h1>
-        <p className="mt-2 text-sm text-emerald-700">{booking ? (booking.status === "pending" ? "پرداخت انجام شد؛ رزرو منتظر تأیید میزبان است." : "رزرو شما قطعی شد.") : "پکیج شما با موفقیت فعال شد."}</p>
+      <div className={`rounded-3xl border p-10 text-center ${booking && booking.paymentStatus !== "paid" ? "border-rose-200 bg-rose-50" : "border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50"}`}>
+        <div className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-4xl text-white shadow-lg ${booking && booking.paymentStatus !== "paid" ? "bg-rose-500" : "bg-emerald-500"}`}>{booking && booking.paymentStatus !== "paid" ? "×" : "✓"}</div>
+        <h1 className={`mt-6 text-2xl font-extrabold ${booking && booking.paymentStatus !== "paid" ? "text-rose-800" : "text-emerald-800"}`}>{booking && booking.paymentStatus !== "paid" ? "پرداخت تکمیل نشد" : "پرداخت موفق!"}</h1>
+        <p className="mt-2 text-sm text-slate-700">{booking ? (booking.paymentStatus !== "paid" ? "مبلغی ثبت نشده است. می‌توانید دوباره برای پرداخت اقدام کنید." : "رزرو شما قطعی شد.") : "پکیج شما با موفقیت فعال شد."}</p>
 
         {booking ? (
           <div className="mt-6 space-y-2 rounded-2xl bg-white p-5 text-right text-sm text-slate-700">

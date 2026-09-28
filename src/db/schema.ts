@@ -340,6 +340,7 @@ export const orders = pgTable("orders", {
   userId: integer("user_id").references(() => users.id),
   packageId: integer("package_id").references(() => packages.id),
   propertyId: integer("property_id").references(() => properties.id),
+  bookingId: integer("booking_id"),
   discountCodeId: integer("discount_code_id").references(() => discountCodes.id),
   amount: bigint("amount", { mode: "number" }).notNull(),
   discountAmount: bigint("discount_amount", { mode: "number" }).notNull().default(0),
@@ -364,11 +365,106 @@ export const walletTx = pgTable("wallet_transactions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ─── Double-entry accounting ──────────────────────────────────────
+export const financeAccounts = pgTable("finance_accounts", {
+  id: serial("id").primaryKey(),
+  code: varchar("code", { length: 20 }).notNull().unique(),
+  name: varchar("name", { length: 160 }).notNull(),
+  type: varchar("type", { length: 16 }).notNull(), // asset | liability | equity | revenue | expense
+  parentCode: varchar("parent_code", { length: 20 }),
+  isSystem: boolean("is_system").notNull().default(true),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const financeEntries = pgTable("finance_entries", {
+  id: serial("id").primaryKey(),
+  number: integer("number").notNull().unique(),
+  description: text("description").notNull(),
+  refType: varchar("ref_type", { length: 32 }),
+  refId: integer("ref_id"),
+  status: varchar("status", { length: 16 }).notNull().default("posted"),
+  createdBy: integer("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("finance_entries_ref_uq").on(t.refType, t.refId),
+  index("finance_entries_created_idx").on(t.createdAt),
+]);
+
+export const financeLines = pgTable("finance_lines", {
+  id: serial("id").primaryKey(),
+  entryId: integer("entry_id").notNull().references(() => financeEntries.id, { onDelete: "cascade" }),
+  accountId: integer("account_id").notNull().references(() => financeAccounts.id),
+  debit: bigint("debit", { mode: "number" }).notNull().default(0),
+  credit: bigint("credit", { mode: "number" }).notNull().default(0),
+  counterpartyUserId: integer("counterparty_user_id").references(() => users.id, { onDelete: "set null" }),
+  description: text("description"),
+}, (t) => [
+  index("finance_lines_entry_idx").on(t.entryId),
+  index("finance_lines_account_idx").on(t.accountId),
+  index("finance_lines_party_idx").on(t.counterpartyUserId),
+]);
+
+// A host's available wallet amount is reserved while a payout is reviewed.
+export const hostPayoutRequests = pgTable("host_payout_requests", {
+  id: serial("id").primaryKey(),
+  hostId: integer("host_id").notNull().references(() => users.id),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  iban: varchar("iban", { length: 34 }).notNull(),
+  hostNote: text("host_note"),
+  adminNote: text("admin_note"),
+  trackingCode: varchar("tracking_code", { length: 100 }),
+  status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | paid | rejected | cancelled
+  requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+}, (t) => [index("host_payout_requests_host_idx").on(t.hostId), index("host_payout_requests_status_idx").on(t.status)]);
+
+// Host identity, settlement account, and per-host business terms.
+export const hostProfiles = pgTable("host_profiles", {
+  id: serial("id").primaryKey(),
+  hostId: integer("host_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  entityType: varchar("entity_type", { length: 16 }).notNull().default("individual"), // individual | legal
+  identityStatus: varchar("identity_status", { length: 20 }).notNull().default("incomplete"), // incomplete | submitted | verified | needs_info
+  profile: jsonb("profile").$type<Record<string, string>>().notNull().default({}),
+  accountHolder: varchar("account_holder", { length: 200 }),
+  bankAccount: varchar("bank_account", { length: 40 }),
+  iban: varchar("iban", { length: 34 }),
+  commissionRate: integer("commission_rate"),
+  payoutLimit: bigint("payout_limit", { mode: "number" }),
+  activityBlocked: boolean("activity_blocked").notNull().default(true),
+  blockReason: text("block_reason"),
+  adminNote: text("admin_note"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("host_profiles_host_uq").on(t.hostId), index("host_profiles_status_idx").on(t.identityStatus)]);
+
+export const hostDocuments = pgTable("host_documents", {
+  id: serial("id").primaryKey(),
+  hostId: integer("host_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  type: varchar("type", { length: 40 }).notNull(),
+  title: varchar("title", { length: 160 }).notNull(),
+  status: varchar("status", { length: 16 }).notNull().default("pending"), // requested | pending | approved | rejected
+  required: boolean("required").notNull().default(false),
+  blocksActivity: boolean("blocks_activity").notNull().default(false),
+  requestNote: text("request_note"),
+  reviewNote: text("review_note"),
+  fileName: varchar("file_name", { length: 240 }),
+  mimeType: varchar("mime_type", { length: 100 }),
+  fileData: text("file_data"), // base64-encoded document, served only through an authenticated route
+  uploadedAt: timestamp("uploaded_at", { withTimezone: true }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewedBy: integer("reviewed_by").references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("host_documents_host_idx").on(t.hostId), index("host_documents_status_idx").on(t.status)]);
+
 // ─── Bookings ──────────────────────────────────────────────────────
 export const bookings = pgTable(
   "bookings",
   {
     id: serial("id").primaryKey(),
+    reservationCode: varchar("reservation_code", { length: 32 }),
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
+    fundsReleasedAt: timestamp("funds_released_at", { withTimezone: true }),
     propertyId: integer("property_id").notNull().references(() => properties.id),
     hostId: integer("host_id").references(() => users.id),
     guestName: varchar("guest_name", { length: 120 }).notNull(),
@@ -390,7 +486,7 @@ export const bookings = pgTable(
     remainingAtProperty: bigint("remaining_at_property", { mode: "number" }).notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("bookings_prop_idx").on(t.propertyId)]
+  (t) => [index("bookings_prop_idx").on(t.propertyId), uniqueIndex("bookings_reservation_code_uq").on(t.reservationCode)]
 );
 
 // ─── Host booking cancellation requests ──────────────────────────

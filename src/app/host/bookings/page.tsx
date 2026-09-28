@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { bookingCancellationRequests, bookings, categories, properties } from "@/db/schema";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
@@ -12,7 +13,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "رزروهای دریافتی", robots: { index: false } };
 
 export default async function HostBookingsPage() {
-  const user = (await getSessionUser())!;
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/host/bookings");
 
   const propIds = await db
     .select({ id: properties.id })
@@ -55,6 +57,7 @@ export default async function HostBookingsPage() {
           commission: b.commission, hostShare: b.hostShare, status: b.status,
           paymentStatus: b.paymentStatus, paymentMethod: b.paymentMethod,
           amountDueNow: b.amountDueNow, remainingAtProperty: b.remainingAtProperty,
+          reservationCode: b.reservationCode, checkedInAt: b.checkedInAt?.toISOString() ?? null, fundsReleasedAt: b.fundsReleasedAt?.toISOString() ?? null,
           createdAt: formatJalali(b.createdAt), propTitle, propSlug, propCover,
           cancellation: cancellation ? {
             id: cancellation.id, status: cancellation.status, reason: cancellation.reason,

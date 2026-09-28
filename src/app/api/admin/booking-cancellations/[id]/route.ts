@@ -5,6 +5,7 @@ import { bookingCancellationRequests, bookings, properties, users, walletTx } fr
 import { getSessionUser } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
 import { formatPrice } from "@/lib/format";
+import { postBookingRefund } from "@/lib/accounting";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       .where(and(eq(bookingCancellationRequests.id, requestId), eq(bookingCancellationRequests.status, "pending")))
       .limit(1);
     if (!request) return { error: "این درخواست قبلاً بررسی شده یا وجود ندارد", status: 409 } as const;
+    if (data.decision === "approved" && (request.booking.checkedInAt || request.booking.fundsReleasedAt)) {
+      return { error: "پس از ثبت پذیرش مهمان، لغو و بازپرداخت خودکار ممکن نیست؛ این مورد باید دستی بررسی شود.", status: 409 } as const;
+    }
 
     if (data.decision === "rejected") {
       await tx.update(bookingCancellationRequests).set({
@@ -54,6 +58,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         description: `بازپرداخت کنسلی رزرو ${request.booking.id}`, refId: `booking-cancel-${request.booking.id}`,
       });
       await tx.update(users).set({ walletBalance: newBalance }).where(eq(users.id, guest.id));
+      await postBookingRefund(tx, request.booking, guest.id, refundAmount, admin.id);
     }
 
     await tx.update(bookings).set({

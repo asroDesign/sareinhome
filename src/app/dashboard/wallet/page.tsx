@@ -15,7 +15,7 @@ export default async function WalletPage() {
           <Icon name="Wallet2" size={26} color="#059669" variant="Bold" />
           کیف پول من
         </h1>
-        <p className="mt-1 text-sm text-slate-500">شارژ، تسویه و تاریخچه تراکنش‌ها</p>
+        <p className="mt-1 text-sm text-slate-500">موجودی اعتبار و تاریخچه بازپرداخت‌ها</p>
       </div>
       <div className="max-w-md">
         <HostWallet userId={user.id} />

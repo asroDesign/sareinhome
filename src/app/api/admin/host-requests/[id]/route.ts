@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { hostRequests, users } from "@/db/schema";
+import { hostProfiles, hostRequests, users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
 import { sendTemplateSms } from "@/lib/sms";
@@ -27,6 +27,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // If approved, upgrade the user to host role
   if (patch.status === "approved") {
     await db.update(users).set({ role: "host" }).where(eq(users.id, row.userId));
+    await db.insert(hostProfiles).values({ hostId: row.userId }).onConflictDoNothing();
     await sendTemplateSms("host_approved", row.phone, { hostName: row.fullName });
     await notify({
       userId: row.userId, kind: "booking_new",

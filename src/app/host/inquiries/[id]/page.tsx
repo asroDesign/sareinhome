@@ -2,16 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { categories, cities, inquiries, inquiryResponses, properties } from "@/db/schema";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
 import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import InquiryResponseForm from "./InquiryResponseForm";
+import { findAvailableInquiryMatches } from "@/lib/inquiry-matching";
 
 export const dynamic = "force-dynamic";
 
 export default async function HostInquiryDetail({ params }: { params: Promise<{ id: string }> }) {
-  const user = (await getSessionUser())!;
+  const user = await getSessionUser();
+  if (!user?.isVerified) notFound();
   const { id } = await params;
   const [inq] = await db
     .select({ i: inquiries, cityName: cities.name })
@@ -21,7 +23,13 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
     .limit(1);
   if (!inq) notFound();
 
-  // Host's daily-rental properties in the same city
+  const matches = inq?.i.cityId ? await findAvailableInquiryMatches({
+    cityId: inq.i.cityId, checkIn: inq.i.checkIn, checkOut: inq.i.checkOut, guests: inq.i.guests,
+  }) : [];
+  if (user.role !== "admin" && !matches.some((match) => match.hostId === user.id)) notFound();
+  const eligibleIds = matches.filter((match) => match.hostId === user.id).map((match) => match.propertyId);
+
+  // Only show the signed-in host's listings that still match the requested dates and capacity.
   const myProps = await db
     .select({ id: properties.id, title: properties.title, dailyPrice: properties.dailyPrice, cover: properties.coverImage })
     .from(properties)
@@ -30,6 +38,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
       eq(categories.dealType, "daily"),
       inq.i.cityId ? eq(properties.cityId, inq.i.cityId) : eq(categories.dealType, "daily"),
       user.role === "admin" ? undefined as never : eq(properties.userId, user.id),
+      user.role === "admin" ? undefined as never : inArray(properties.id, eligibleIds),
     ));
 
   // Existing responses by this host

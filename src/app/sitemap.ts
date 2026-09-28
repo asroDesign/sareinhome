@@ -4,6 +4,10 @@ import { agencies, blogPosts, blogCategories, categories, properties } from "@/d
 import { eq } from "drizzle-orm";
 import { SITE_URL } from "@/lib/constants";
 
+// Property and blog URLs come from PostgreSQL, which may not be available
+// during a production build. Generate the sitemap when it is requested instead.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [propRows, agencyRows, catRows, postRows, blogCatRows] = await Promise.all([
     db.select({ slug: properties.slug, updated: properties.publishedAt }).from(properties).where(eq(properties.status, "published")),

@@ -1,8 +1,9 @@
 import { db } from "@/db";
 import { categories, properties } from "@/db/schema";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import HostCalendarClient from "./HostCalendarClient";
 import type { Metadata } from "next";
 
@@ -10,14 +11,15 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "تقویم قیمت‌گذاری اقامتگاه", robots: { index: false } };
 
 export default async function HostCalendarPage({ searchParams }: { searchParams: Promise<{ propertyId?: string }> }) {
-  const user = (await getSessionUser())!;
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/host/calendar");
   const sp = await searchParams;
 
   const myProps = await db
     .select({ id: properties.id, title: properties.title, dailyPrice: properties.dailyPrice, cover: properties.coverImage })
     .from(properties)
     .innerJoin(categories, eq(properties.categoryId, categories.id))
-    .where(and(eq(categories.dealType, "daily"), user.role === "admin" ? undefined as never : eq(properties.userId, user.id)))
+    .where(and(eq(categories.dealType, "daily"), eq(properties.status, "published"), gt(properties.dailyPrice, 0), user.role === "admin" ? undefined as never : eq(properties.userId, user.id)))
     .orderBy(desc(properties.createdAt));
 
   const active = sp.propertyId ? Number(sp.propertyId) : myProps[0]?.id ?? 0;

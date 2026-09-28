@@ -31,21 +31,19 @@ export async function sendSms({ phone, body, template, provider }: SendSmsOption
 
   try {
     if (apiKey) {
-      // Live send — reference implementation (uncomment & wire up per provider docs):
-      //
-      // if (p === "sms.ir") {
-      //   const res = await fetch("https://api.sms.ir/v1/send/bulk", {
-      //     method: "POST",
-      //     headers: { "Content-Type": "application/json", "X-API-KEY": apiKey, ACCEPT: "application/json" },
-      //     body: JSON.stringify({ lineNumber: process.env.SMS_IR_LINE, MessageText: body, Mobiles: [phone] }),
-      //   });
-      //   status = res.ok ? "sent" : "failed";
-      // } else if (p === "kavenegar") {
-      //   const url = `https://api.kavenegar.com/v1/${apiKey}/sms/send.json?receptor=${phone}&message=${encodeURIComponent(body)}`;
-      //   const res = await fetch(url);
-      //   status = res.ok ? "sent" : "failed";
-      // }
-      status = "sent";
+      if (p === "sms.ir") {
+        const lineNumber = process.env.SMS_IR_LINE;
+        if (!lineNumber) throw new Error("SMS_IR_LINE is required for SMS.ir bulk sending.");
+        const res = await fetch("https://api.sms.ir/v1/send/bulk", {
+          method: "POST", headers: { "Content-Type": "application/json", "X-API-KEY": apiKey, ACCEPT: "application/json" },
+          body: JSON.stringify({ lineNumber, MessageText: body, Mobiles: [phone] }), signal: AbortSignal.timeout(15000),
+        });
+        status = res.ok ? "sent" : "failed";
+      } else {
+        const params = new URLSearchParams({ receptor: phone, message: body });
+        const res = await fetch(`https://api.kavenegar.com/v1/${encodeURIComponent(apiKey)}/sms/send.json?${params}`, { signal: AbortSignal.timeout(15000) });
+        status = res.ok ? "sent" : "failed";
+      }
     } else {
       status = "sandbox";
     }
@@ -65,7 +63,7 @@ export async function sendSms({ phone, body, template, provider }: SendSmsOption
  * Send an SMS using a stored template. Interpolates `{{var}}` placeholders in the body.
  *
  * If the template uses `method="pattern"` and there's an API key, the provider's
- * pattern-send endpoint would be called with `patternCode` + params. In sandbox
+ * pattern-send endpoint is called with `patternCode` + params. In sandbox
  * or if the pattern isn't defined, we fall back to interpolating the body.
  */
 export async function sendTemplateSms(
@@ -93,29 +91,33 @@ export async function sendTemplateSms(
   try {
     if (apiKey) {
       if (tpl.method === "pattern" && tpl.patternCode) {
-        // Live pattern-send implementation (uncomment & wire up):
-        //
-        // if (provider === "sms.ir") {
-        //   const res = await fetch("https://api.sms.ir/v1/send/verify", {
-        //     method: "POST",
-        //     headers: { "Content-Type": "application/json", "X-API-KEY": apiKey },
-        //     body: JSON.stringify({
-        //       Mobile: phone,
-        //       TemplateId: Number(tpl.patternCode),
-        //       Parameters: Object.entries(vars).map(([k, v]) => ({ Name: k, Value: String(v) })),
-        //     }),
-        //   });
-        //   status = res.ok ? "sent" : "failed";
-        // } else if (provider === "kavenegar") {
-        //   const params = new URLSearchParams({ receptor: phone, template: tpl.patternCode });
-        //   Object.entries(vars).slice(0, 10).forEach(([, v], i) => params.set(`token${i > 0 ? i : ""}`, String(v)));
-        //   const res = await fetch(`https://api.kavenegar.com/v1/${apiKey}/verify/lookup.json?${params}`);
-        //   status = res.ok ? "sent" : "failed";
-        // }
-        status = "sent";
+        if (provider === "sms.ir") {
+          const res = await fetch("https://api.sms.ir/v1/send/verify", {
+            method: "POST", headers: { "Content-Type": "application/json", "X-API-KEY": apiKey, ACCEPT: "application/json" },
+            body: JSON.stringify({ Mobile: phone, TemplateId: Number(tpl.patternCode), Parameters: Object.entries(vars).slice(0, 10).map(([Name, value]) => ({ Name, Value: String(value) })) }),
+            signal: AbortSignal.timeout(15000),
+          });
+          status = res.ok ? "sent" : "failed";
+        } else {
+          const params = new URLSearchParams({ receptor: phone, template: tpl.patternCode });
+          Object.entries(vars).slice(0, 10).forEach(([, value], i) => params.set(i === 0 ? "token" : `token${i + 1}`, String(value)));
+          const res = await fetch(`https://api.kavenegar.com/v1/${encodeURIComponent(apiKey)}/verify/lookup.json?${params}`, { signal: AbortSignal.timeout(15000) });
+          status = res.ok ? "sent" : "failed";
+        }
       } else {
-        // Raw send — same as sendSms
-        status = "sent";
+        if (provider === "sms.ir") {
+          const lineNumber = process.env.SMS_IR_LINE;
+          if (!lineNumber) throw new Error("SMS_IR_LINE is required for SMS.ir bulk sending.");
+          const res = await fetch("https://api.sms.ir/v1/send/bulk", {
+            method: "POST", headers: { "Content-Type": "application/json", "X-API-KEY": apiKey, ACCEPT: "application/json" },
+            body: JSON.stringify({ lineNumber, MessageText: rendered, Mobiles: [phone] }), signal: AbortSignal.timeout(15000),
+          });
+          status = res.ok ? "sent" : "failed";
+        } else {
+          const params = new URLSearchParams({ receptor: phone, message: rendered });
+          const res = await fetch(`https://api.kavenegar.com/v1/${encodeURIComponent(apiKey)}/sms/send.json?${params}`, { signal: AbortSignal.timeout(15000) });
+          status = res.ok ? "sent" : "failed";
+        }
       }
     } else {
       status = "sandbox";

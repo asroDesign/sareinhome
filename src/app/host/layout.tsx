@@ -2,7 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
+import { db } from "@/db";
+import { hostProfiles } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import PanelShell from "@/components/PanelShell";
+import HostAccessGuard from "./HostAccessGuard";
 
 export default async function HostLayout({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
@@ -31,6 +35,11 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
     );
   }
 
+  const [profile] = user.role === "host"
+    ? await db.select({ identityStatus: hostProfiles.identityStatus, activityBlocked: hostProfiles.activityBlocked }).from(hostProfiles).where(eq(hostProfiles.hostId, user.id)).limit(1)
+    : [];
+  const accessAllowed = user.role === "admin" || (profile?.identityStatus === "verified" && !profile.activityBlocked);
+
   return (
     <PanelShell
       user={user}
@@ -38,14 +47,15 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
       accent="from-amber-500 to-orange-600"
       links={[
         { href: "/host", label: "پیشخوان", icon: "Home2" },
+        { href: "/host/verification", label: "احراز هویت و حساب تسویه", icon: "Warning2" },
         { href: "/host/listings", label: "اقامتگاه‌های من", icon: "House2" },
         { href: "/host/bookings", label: "رزروها", icon: "Calendar1" },
         { href: "/host/inquiries", label: "استعلام‌های ورودی", icon: "MessageQuestion" },
         { href: "/host/calendar", label: "تقویم و قیمت‌گذاری", icon: "Calendar" },
-        { href: "/host/wallet", label: "کیف پول", icon: "Wallet2" },
+        { href: "/host/wallet", label: "مالی و تسویه", icon: "Wallet2" },
       ]}
     >
-      {children}
+      <HostAccessGuard allowed={accessAllowed}>{children}</HostAccessGuard>
     </PanelShell>
   );
 }

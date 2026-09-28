@@ -426,7 +426,8 @@ export async function seedAll(): Promise<{ inserted: boolean; propertyCount: num
       views: rng(50, 5000),
       favoritesCount: rng(0, 300),
       publishedAt,
-      expiresAt: new Date(+publishedAt + 30 * 86400000),
+      // Keep generated demo listings active long enough to be visible after seeding.
+      expiresAt: new Date(Date.now() + 90 * 86400000),
       metaTitle: `${title} | املاک‌یاب`,
       metaDescription: `آگهی ${cat.name} به متراژ ${area} متر با ${rooms} خواب در ${neigh.name} ${city.name}.`,
       metaKeywords: `${cat.name},${city.name},${neigh.name},${area} متر`,

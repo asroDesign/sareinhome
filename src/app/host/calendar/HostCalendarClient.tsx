@@ -12,10 +12,14 @@ type Override = { id: number; date: string; price: number; isBlocked: boolean; r
 
 export default function HostCalendarClient({ propertyId, defaultPrice, title }: { propertyId: number; defaultPrice: number; title: string }) {
   const today = useMemo(() => gregorianToJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()), []);
+  const todayISO = useMemo(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()), []);
   const [viewY, setViewY] = useState(today.jy);
   const [viewM, setViewM] = useState(today.jm);
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [rangeFrom, setRangeFrom] = useState("");
+  const [rangeTo, setRangeTo] = useState("");
+  const [selectionMode, setSelectionMode] = useState<"single" | "range">("single");
   const [busy, setBusy] = useState(false);
 
   // Form for bulk update
@@ -25,8 +29,9 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
   const [commissionOnly, setCommissionOnly] = useState(false);
   const [note, setNote] = useState("");
 
+  const monthQuery = `from=${jalaliToISODate(viewY, viewM, 1)}&to=${jalaliToISODate(viewY, viewM, jalaliMonthLength(viewY, viewM))}`;
   const load = async () => {
-    const res = await fetch(`/api/host/calendar?propertyId=${propertyId}`);
+    const res = await fetch(`/api/host/calendar?propertyId=${propertyId}&${monthQuery}`);
     const d = await res.json();
     if (d.ok) {
       const map: Record<string, Override> = {};
@@ -34,7 +39,16 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
       setOverrides(map);
     }
   };
-  useEffect(() => { load(); }, [propertyId]);
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/host/calendar?propertyId=${propertyId}&${monthQuery}`).then((res) => res.json()).then((d) => {
+      if (!active || !d.ok) return;
+      const map: Record<string, Override> = {};
+      for (const o of d.overrides as Override[]) map[o.date] = o;
+      setOverrides(map);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [propertyId, monthQuery]);
 
   const daysInMonth = jalaliMonthLength(viewY, viewM);
   const firstG = jalaliToGregorian(viewY, viewM, 1);
@@ -51,13 +65,33 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
     setSelected(n);
   };
 
+  const selectRangeCell = (iso: string) => {
+    if (!rangeFrom || rangeTo) {
+      setRangeFrom(iso);
+      setRangeTo("");
+      setSelected((current) => new Set([...current, iso]));
+      return;
+    }
+    const from = iso < rangeFrom ? iso : rangeFrom;
+    const to = iso < rangeFrom ? rangeFrom : iso;
+    setRangeFrom(from);
+    setRangeTo(to);
+    const next = new Set(selected);
+    const start = new Date(`${from}T00:00:00Z`);
+    const end = new Date(`${to}T00:00:00Z`);
+    for (const day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
+      const date = day.toISOString().slice(0, 10);
+      if (date >= todayISO) next.add(date);
+    }
+    setSelected(next);
+  };
+
   const selectMonth = () => {
     const n = new Set(selected);
-    for (const c of cells) if (c) n.add(c.iso);
+    for (const c of cells) if (c && c.iso >= todayISO) n.add(c.iso);
     setSelected(n);
   };
-  const clearSelection = () => setSelected(new Set());
-
+  const clearSelection = () => { setSelected(new Set()); setRangeFrom(""); setRangeTo(""); };
   const submit = async () => {
     if (selected.size === 0) return;
     setBusy(true);
@@ -67,9 +101,11 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
         body: JSON.stringify({ propertyId, dates: Array.from(selected), price, isBlocked, requiresApproval, commissionOnly, note: note || null }),
       });
       const d = await r.json();
-      if (!d.ok) alert(d.error ?? "خطا");
+      if (!d.ok) { alert(d.error ?? "خطا"); return; }
       await load();
       setSelected(new Set());
+      setRangeFrom("");
+      setRangeTo("");
     } finally { setBusy(false); }
   };
 
@@ -103,16 +139,26 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
         <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
           {JALALI_WEEKDAYS_SHORT.map((w) => <div key={w}>{w}</div>)}
         </div>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-2">
+          <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-[10px] font-bold">
+            <button type="button" onClick={() => setSelectionMode("single")} className={`rounded-md px-3 py-1.5 ${selectionMode === "single" ? "bg-slate-900 text-white" : "text-slate-600"}`}>انتخاب تکی</button>
+            <button type="button" onClick={() => setSelectionMode("range")} className={`rounded-md px-3 py-1.5 ${selectionMode === "range" ? "bg-emerald-700 text-white" : "text-slate-600"}`}>انتخاب بازه</button>
+          </div>
+          {selectionMode === "range" ? <span className="text-[10px] text-slate-500">{rangeFrom && !rangeTo ? "تاریخ پایان را در تقویم انتخاب کنید" : rangeFrom && rangeTo ? `${rangeFrom} تا ${rangeTo}` : "تاریخ شروع را در تقویم انتخاب کنید"}</span> : null}
+        </div>
         <div className="grid grid-cols-7 gap-1.5">
           {cells.map((c, i) => {
             if (!c) return <div key={i} className="h-16"></div>;
             const ov = overrides[c.iso];
             const isSelected = selected.has(c.iso);
-            const isPast = c.iso < new Date().toISOString().slice(0, 10);
+            const isRangeStart = rangeFrom === c.iso;
+            const isRangeEnd = rangeTo === c.iso;
+            const isInRange = Boolean(rangeFrom && rangeTo && c.iso > rangeFrom && c.iso < rangeTo);
+            const isPast = c.iso < todayISO;
             return (
               <button
                 key={i}
-                onClick={() => toggleCell(c.iso)}
+                onClick={() => selectionMode === "range" ? selectRangeCell(c.iso) : toggleCell(c.iso)}
                 disabled={isPast}
                 className={[
                   "relative h-16 rounded-xl border p-1.5 text-right transition",
@@ -123,12 +169,14 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
                     : ov ? "border-amber-300 bg-amber-50 text-amber-900"
                     : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300",
                   isSelected ? "ring-2 ring-emerald-500" : "",
+                  isInRange ? "bg-emerald-100" : "",
+                  isRangeStart || isRangeEnd ? "border-emerald-600 bg-emerald-200" : "",
                 ].join(" ")}
               >
                 <div className="text-[11px] font-bold font-num">{toFa(c.jd)}</div>
                 {ov ? (
                   ov.isBlocked ? (
-                    <div className="mt-1 text-[8px] font-bold text-rose-600">🚫 بلاک</div>
+                    <div className="mt-1 text-[8px] font-bold text-rose-600">بلاک</div>
                   ) : (
                     <div className="mt-1 text-[8px] font-bold text-amber-700 font-num line-clamp-1">{formatPrice(ov.price).replace(" تومان", "")}{ov.requiresApproval ? " • تأیید" : ov.commissionOnly ? " • کمیسیون" : ""}</div>
                   )
@@ -156,7 +204,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
           <div className="mb-3 flex items-center justify-between">
-            <div className="text-sm font-bold text-emerald-900">✏️ اعمال روی {toFa(selected.size)} روز</div>
+            <div className="text-sm font-bold text-emerald-900">اعمال روی {toFa(selected.size)} روز</div>
             <div className="flex gap-1">
               <button onClick={selectMonth} className="rounded-md border border-emerald-300 px-2 py-0.5 text-[10px] font-bold text-emerald-700">همه ماه</button>
               <button onClick={clearSelection} className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600">پاک</button>
@@ -170,7 +218,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
 
           <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
             <input type="checkbox" checked={isBlocked} onChange={(e) => setIsBlocked(e.target.checked)} className="h-4 w-4 accent-rose-600" />
-            🚫 بلاک این تاریخ‌ها (قابل رزرو نباشد)
+            بلاک این تاریخ‌ها (قابل رزرو نباشد)
           </label>
 
           <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
@@ -195,7 +243,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <div className="mb-2 text-xs font-bold text-slate-500">قیمت‌های ویژه ثبت شده</div>
+          <div className="mb-2 text-xs font-bold text-slate-500">تغییرات ثبت‌شده در این ماه</div>
           <div className="max-h-64 space-y-1 overflow-y-auto">
             {Object.values(overrides).length === 0 ? (
               <div className="text-center text-[11px] text-slate-400">هیچ قیمت ویژه‌ای ثبت نشده</div>

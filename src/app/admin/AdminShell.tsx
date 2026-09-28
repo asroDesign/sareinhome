@@ -22,7 +22,9 @@ const NAV: NavItem[] = [
   { href: "/admin/inquiries", label: "استعلام‌های هوشمند", icon: "MessageQuestion", group: "daily" },
   { href: "/admin/inquiries-monitor", label: "مانیتور زنده استعلام", icon: "Activity", group: "daily" },
   { href: "/admin/host-requests", label: "درخواست میزبانی", icon: "AddSquare", group: "daily" },
+  { href: "/admin/hosts", label: "پرونده میزبانان", icon: "People", group: "daily" },
   { href: "/admin/host-payouts", label: "تسویه میزبانان", icon: "MoneyRecive", group: "daily" },
+  { href: "/admin/accounting", label: "حسابداری مالی", icon: "Chart", group: "business" },
 
   { href: "/admin/blog", label: "بلاگ", icon: "DocumentText", group: "seo" },
   { href: "/admin/home-builder", label: "صفحه‌ساز خانه", icon: "Element3", group: "seo" },

@@ -189,6 +189,56 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
         ? `رهن کامل ${formatPrice(p.mortgagePrice)}`
         : formatPrice(p.price);
 
+  // Stay listings have a booking-first detail page, separate from sale/rent ads.
+  if (cat.dealType === "daily") {
+    return (
+      <div className="min-h-screen bg-[#f6f8f7] pb-16">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]) }} />
+        <div className="mx-auto max-w-7xl px-4 pt-5">
+          <nav className="flex items-center gap-2 overflow-hidden text-xs text-slate-500">
+            <Link href="/" className="hover:text-emerald-700">خانه</Link><span>/</span>
+            <Link href="/daily" className="hover:text-emerald-700">اقامتگاه‌های روزانه</Link><span>/</span>
+            <span className="truncate font-semibold text-slate-800">{p.title}</span>
+          </nav>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap gap-2"><span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">اقامتگاه روزانه</span>{p.isVerified && <Badge icon="BadgeCheck" label="میزبان تأییدشده" className="border-sky-200 bg-sky-50 text-sky-700" />}</div>
+              <h1 className="mt-3 text-2xl font-black leading-relaxed text-slate-950 sm:text-3xl">{p.title}</h1>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500"><Icon name="MapPin" size={16} className="text-emerald-700" />{row.neighborhood?.name ? `${row.neighborhood.name}، ` : ""}{row.city?.name}، {row.province?.name}</p>
+            </div>
+            <div className="flex items-center gap-2"><FavoriteToggle propertyId={p.id} /><PrintButton /></div>
+          </div>
+          <div className="mt-5"><PropertyGallery images={images} alt={p.title} /></div>
+
+          <div className="mt-7 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_390px]">
+            <main className="min-w-0 space-y-5">
+              <section className="grid grid-cols-2 gap-3 rounded-3xl border border-slate-200 bg-white p-4 sm:grid-cols-4 sm:p-5">
+                <StayFact label="ظرفیت مهمان" value={p.maxGuests ? `${toFa(p.maxGuests)} نفر` : "با هماهنگی میزبان"} />
+                <StayFact label="اتاق خواب" value={p.rooms ? `${toFa(p.rooms)} اتاق` : "—"} />
+                <StayFact label="سرویس بهداشتی" value={p.bathrooms ? toFa(p.bathrooms) : "—"} />
+                <StayFact label="متراژ" value={formatArea(p.area)} />
+              </section>
+              <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+                <h2 className="text-lg font-extrabold text-slate-900">درباره اقامتگاه</h2>
+                <p className="mt-3 whitespace-pre-line text-sm leading-8 text-slate-600">{p.description}</p>
+              </section>
+              <MediaTabs images={images} videos={p.videos ?? []} virtualTourUrl={p.virtualTourUrl} floorPlanUrl={p.floorPlanUrl} threeDModelUrl={p.threeDModelUrl} brochureUrl={p.brochureUrl} />
+              {featureRows.length > 0 && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><h2 className="text-lg font-extrabold text-slate-900">امکانات اقامتگاه</h2><div className="mt-4 space-y-4">{Object.entries(featureGroups).map(([group, items]) => <div key={group}><div className="mb-2 text-xs font-bold text-slate-500">{group}</div><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{items.map((f) => <div key={f.key} className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-700"><span className="ml-2 text-emerald-700">✓</span>{f.label}</div>)}</div></div>)}</div></section>}
+              {p.lat && p.lng && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><h2 className="font-extrabold text-slate-900">موقعیت اقامتگاه</h2><p className="mt-1 text-sm text-slate-500">{p.address ?? `${row.city?.name}، ${row.province?.name}`}</p><div className="mt-4 aspect-[16/8] overflow-hidden rounded-2xl"><iframe title="موقعیت اقامتگاه روی نقشه" className="h-full w-full" loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - 0.01},${p.lat - 0.01},${p.lng + 0.01},${p.lat + 0.01}&layer=mapnik&marker=${p.lat},${p.lng}`} /></div></section>}
+              <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} />
+              {related.length > 0 && <section><h2 className="mb-4 text-lg font-extrabold text-slate-900">اقامتگاه‌های مشابه</h2><div className="grid gap-4 sm:grid-cols-2">{related.map((rp) => <PropertyCard key={rp.id} p={rp} />)}</div></section>}
+              <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} />
+            </main>
+            <aside className="space-y-4 lg:sticky lg:top-24">
+              <BookingWidget propertyId={p.id} pricePerNight={p.dailyPrice ?? 0} options={{ askGuestCount: p.askGuestCount ?? true, askCarCount: p.askCarCount ?? false, maxGuests: p.maxGuests, maxCars: p.maxCars }} />
+              <section className="rounded-3xl border border-slate-200 bg-white p-5"><h2 className="text-sm font-extrabold text-slate-900">درباره میزبان</h2><p className="mt-2 text-sm leading-7 text-slate-500">برای هماهنگی بیشتر، پیش از سفر با میزبان گفتگو کنید.</p><div className="mt-3"><ChatDrawer propertyId={p.id} propertyTitle={p.title} /></div><div className="mt-2"><ReportButton propertyId={p.id} /></div></section>
+            </aside>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]) }} />
@@ -392,6 +442,10 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
       </div>
     </>
   );
+}
+
+function StayFact({ label, value }: { label: string; value: string }) {
+  return <div className="rounded-2xl bg-slate-50 px-3 py-4 text-center"><div className="text-[11px] font-medium text-slate-500">{label}</div><div className="mt-1 text-sm font-extrabold text-slate-900">{value}</div></div>;
 }
 
 function Badge({ icon, label, className }: { icon: IconName; label: string; className: string }) {

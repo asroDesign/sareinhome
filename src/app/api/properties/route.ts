@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { slugify } from "@/lib/format";
 import { filterText, getBannedWords } from "@/lib/extraSeed";
 import { getSessionUser } from "@/lib/auth";
+import { hostCanOperate } from "@/lib/host-access";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,7 @@ export async function POST(req: Request) {
   const [cat] = await db.select().from(categories).where(eq(categories.id, raw.categoryId ?? 0)).limit(1);
   const [city] = await db.select().from(cities).where(eq(cities.id, raw.cityId ?? 0)).limit(1);
   if (!cat || !city) return NextResponse.json({ ok: false, error: "دسته‌بندی یا شهر نامعتبر." }, { status: 400 });
+  if (user.role === "host" && cat.dealType === "daily" && !(await hostCanOperate(user.id))) return NextResponse.json({ ok: false, error: "برای ثبت اقامتگاه روزانه ابتدا احراز هویت میزبان را تکمیل و از مدیر تأیید بگیرید." }, { status: 403 });
 
   // ─── Agency ownership + subscription check ────────────────────
   let effectiveAgencyId: number | null = null;
@@ -239,5 +241,4 @@ export async function GET(req: Request) {
     suggestedTotal: row?.avg ? row.avg * area : null,
   });
 }
-
 
