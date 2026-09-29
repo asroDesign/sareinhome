@@ -484,6 +484,9 @@ export const bookings = pgTable(
     paymentMethod: varchar("payment_method", { length: 16 }), // wallet | gateway
     amountDueNow: bigint("amount_due_now", { mode: "number" }).notNull().default(0),
     remainingAtProperty: bigint("remaining_at_property", { mode: "number" }).notNull().default(0),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancellationReason: text("cancellation_reason"),
+    refundAmount: bigint("refund_amount", { mode: "number" }).notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("bookings_prop_idx").on(t.propertyId), uniqueIndex("bookings_reservation_code_uq").on(t.reservationCode)]

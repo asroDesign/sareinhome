@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
 
@@ -8,6 +9,7 @@ export type MyBooking = {
   id: number; guestName: string; checkIn: string; checkOut: string; nights: number; guestCount: number; carCount: number;
   total: number; amountDueNow: number; remainingAtProperty: number; status: string; paymentStatus: string;
   reservationCode: string | null; propTitle: string | null; propSlug: string | null; propCover: string | null; createdAt: string;
+  canCancel: boolean; cancellationReason: string | null; refundAmount: number;
 };
 
 export function MyBookingsClient({ rows }: { rows: MyBooking[] }) {
@@ -24,9 +26,27 @@ export function MyBookingsClient({ rows }: { rows: MyBooking[] }) {
 }
 
 function BookingCard({ row: b }: { row: MyBooking }) {
+  const router = useRouter();
   const [printing, setPrinting] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const [cancelMessage, setCancelMessage] = useState("");
+  const [cancelling, setCancelling] = useState(false);
   const paid = b.paymentStatus === "paid";
   const printVoucher = () => { setPrinting(true); window.setTimeout(() => { window.print(); window.setTimeout(() => setPrinting(false), 400); }, 50); };
+  const cancel = async () => {
+    setCancelling(true); setCancelError("");
+    try {
+      const response = await fetch(`/api/bookings/${b.id}/cancel`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ reason: cancelReason }) });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error ?? "لغو رزرو ناموفق بود.");
+      setCancelOpen(false);
+      setCancelMessage(data.refundAmount > 0 ? `${formatPrice(data.refundAmount)} به کیف پول شما برگشت داده شد.` : "رزرو بدون پرداخت لغو شد.");
+      router.refresh();
+    } catch (error) { setCancelError(error instanceof Error ? error.message : "لغو رزرو ناموفق بود."); }
+    finally { setCancelling(false); }
+  };
   return <article className={`booking-card overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm ${printing ? "printing" : ""}`}>
     <div className="grid md:grid-cols-[220px_1fr]">
       <div className="relative h-48 bg-slate-100 md:h-full md:min-h-56">
@@ -38,13 +58,24 @@ function BookingCard({ row: b }: { row: MyBooking }) {
         <div className="absolute right-3 top-3"><Status status={b.status} /></div>
       </div>
       <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[11px] text-slate-500">رزرو شماره {toFa(b.id)}</div>{b.propSlug ? <Link href={`/properties/${b.propSlug}`} className="mt-1 block text-lg font-black text-slate-900 hover:text-emerald-700">{b.propTitle}</Link> : <h2 className="mt-1 text-lg font-black">اقامتگاه</h2>}</div><div className="text-left"><div className="text-lg font-black text-slate-900 font-num">{formatPrice(b.total)}</div><div className={`mt-1 text-[11px] font-bold ${paid ? "text-emerald-700" : "text-amber-700"}`}>{paid ? "پرداخت آنلاین انجام شده" : "پرداخت تکمیل نشده"}</div></div></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[11px] text-slate-500">رزرو شماره {toFa(b.id)}</div>{b.propSlug ? <Link href={`/properties/${b.propSlug}`} className="mt-1 block text-lg font-black text-slate-900 hover:text-emerald-700">{b.propTitle}</Link> : <h2 className="mt-1 text-lg font-black">اقامتگاه</h2>}</div><div className="text-left"><div className="text-lg font-black text-slate-900 font-num">{formatPrice(b.total)}</div><div className={`mt-1 text-[11px] font-bold ${paid ? "text-emerald-700" : b.paymentStatus === "refunded" ? "text-indigo-700" : "text-amber-700"}`}>{paid ? "پرداخت آنلاین انجام شده" : b.paymentStatus === "refunded" ? "مبلغ پرداختی برگشت داده شد" : "پرداخت تکمیل نشده"}</div></div></div>
         <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-xs sm:grid-cols-4"><Fact label="ورود" value={b.checkIn} /><Fact label="خروج" value={b.checkOut} /><Fact label="مدت اقامت" value={`${toFa(b.nights)} شب`} /><Fact label="مهمان‌ها" value={`${toFa(b.guestCount)} نفر`} /></div>
+        {b.status === "cancelled" && b.refundAmount > 0 ? <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">مبلغ {formatPrice(b.refundAmount)} به کیف پول برگشت داده شد. <Link className="font-bold underline" href="/dashboard/wallet">مشاهده کیف پول</Link></div> : null}
+        {b.cancellationReason && b.status === "cancelled" ? <div className="mt-2 text-[11px] text-slate-500">علت لغو: {b.cancellationReason}</div> : null}
+        {cancelMessage ? <div role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">{cancelMessage}</div> : null}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-500">{b.remainingAtProperty ? `پرداخت در محل: ${formatPrice(b.remainingAtProperty)}` : `ثبت درخواست: ${b.createdAt}`}</div>
-          {paid && b.reservationCode ? <button onClick={printVoucher} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800">چاپ ووچر</button> : null}
+          <div className="text-xs text-slate-500">{b.remainingAtProperty && b.status !== "cancelled" ? `پرداخت در محل: ${formatPrice(b.remainingAtProperty)}` : `ثبت درخواست: ${b.createdAt}`}</div>
+          <div className="flex flex-wrap gap-2">{paid && b.reservationCode && b.status !== "cancelled" ? <button onClick={printVoucher} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800">چاپ ووچر</button> : null}
+            {b.canCancel ? <button onClick={() => setCancelOpen(true)} className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-xs font-extrabold text-rose-700 hover:bg-rose-50">لغو رزرو</button> : null}</div>
         </div>
-        {paid && b.reservationCode ? <div className="voucher-print mt-5 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-5">
+        {cancelOpen ? <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
+          <h3 className="font-bold text-rose-900">تأیید لغو رزرو</h3>
+          <p className="mt-1 text-xs leading-6 text-slate-600">لغو فقط تا پیش از روز ورود ممکن است. {paid ? `مبلغ آنلاین ${formatPrice(b.amountDueNow)} به کیف پول شما برمی‌گردد؛ مبلغ قابل پرداخت در محل شامل بازپرداخت نیست.` : "چون پرداختی انجام نشده، مبلغی برای بازگشت وجود ندارد."}</p>
+          <label className="mt-3 block text-xs font-semibold text-slate-600">دلیل لغو (اختیاری)<textarea value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} maxLength={300} rows={2} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm" /></label>
+          {cancelError ? <p role="alert" className="mt-2 text-xs text-rose-700">{cancelError}</p> : null}
+          <div className="mt-3 flex gap-2"><button disabled={cancelling} onClick={cancel} className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{cancelling ? "در حال لغو…" : "لغو رزرو و بازگشت وجه"}</button><button disabled={cancelling} onClick={() => setCancelOpen(false)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600">انصراف</button></div>
+        </div> : null}
+        {paid && b.reservationCode && b.status !== "cancelled" ? <div className="voucher-print mt-5 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 pb-4"><div><div className="text-[11px] font-bold text-emerald-800">ووچر رزرو اقامتگاه</div><h2 className="mt-1 text-lg font-black text-slate-900">{b.propTitle ?? "اقامتگاه"}</h2></div><div className="text-center"><div className="text-[10px] text-slate-500">کد پذیرش</div><div className="mt-1 rounded-lg bg-white px-3 py-2 font-mono text-xl font-black tracking-[.2em] text-slate-900">{b.reservationCode}</div></div></div>
           <div className="grid grid-cols-2 gap-3 pt-4 text-xs sm:grid-cols-4"><Fact label="نام مهمان" value={b.guestName} /><Fact label="ورود" value={b.checkIn} /><Fact label="خروج" value={b.checkOut} /><Fact label="تعداد مهمان" value={`${toFa(b.guestCount)} نفر`} /></div>
           <p className="mt-4 text-[10px] leading-6 text-slate-500">این ووچر را هنگام ورود به میزبان ارائه دهید. کد پذیرش فقط برای همین رزرو معتبر است.</p>

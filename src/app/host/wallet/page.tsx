@@ -113,7 +113,7 @@ export default async function HostWalletPage() {
 
 function FinanceStat({ label, value, tone }: { label: string; value: number; tone: "amber" | "emerald" | "indigo" | "slate" }) {
   const colors = { amber: "border-amber-200 bg-amber-50 text-amber-800", emerald: "border-emerald-200 bg-emerald-50 text-emerald-800", indigo: "border-indigo-200 bg-indigo-50 text-indigo-800", slate: "border-slate-200 bg-white text-slate-800" };
-  return <div className={`rounded-2xl border p-4 ${colors[tone]}`}><div className="text-xs opacity-75">{label}</div><div className="mt-2 text-lg font-extrabold font-num">{formatPrice(value)}</div><div className="mt-1 text-[10px] opacity-60">تومان</div></div>;
+  return <div className={`rounded-2xl border p-4 ${colors[tone]}`}><div className="text-xs opacity-75">{label}</div><div className="mt-2 text-lg font-extrabold font-num">{formatPrice(value)}</div></div>;
 }
 
 function Status({ status }: { status: string }) {

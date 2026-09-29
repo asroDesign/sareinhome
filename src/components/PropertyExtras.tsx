@@ -316,10 +316,33 @@ export function BookingWidget({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quote, setQuote] = useState<{ total: number; amountDueNow: number; nights: number; requiresApproval: boolean; checkIn: string; checkOut: string } | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState("");
   const paymentStarted = useRef(false);
 
   const nights = checkIn && checkOut ? Math.max(1, Math.round((+new Date(checkOut) - +new Date(checkIn)) / 86400000)) : 0;
-  const total = nights * pricePerNight;
+
+  useEffect(() => {
+    if (!checkIn || !checkOut || nights < 1) {
+      const timer = window.setTimeout(() => { setQuote(null); setQuoteError(""); setQuoteLoading(false); }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setQuoteLoading(true); setQuoteError(""); setQuote(null);
+      try {
+        const params = new URLSearchParams({ propertyId: String(propertyId), checkIn, checkOut });
+        const response = await fetch(`/api/bookings/quote?${params}`, { cache: "no-store", signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error ?? "محاسبه مبلغ رزرو انجام نشد.");
+        setQuote({ total: Number(data.total), amountDueNow: Number(data.amountDueNow), nights: Number(data.nights), requiresApproval: Boolean(data.requiresApproval), checkIn, checkOut });
+      } catch (e) {
+        if (!controller.signal.aborted) setQuoteError(e instanceof Error ? e.message : "بررسی تاریخ‌ها انجام نشد.");
+      } finally { if (!controller.signal.aborted) setQuoteLoading(false); }
+    }, 250);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [propertyId, checkIn, checkOut, nights]);
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include", cache: "no-store" }).then((response) => response.json()).then((data) => {
@@ -454,7 +477,7 @@ export function BookingWidget({
     <div className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
       <div className="bg-slate-950 px-5 py-5 text-white">
         <div className="flex items-center justify-between gap-3">
-          <div><div className="text-xs font-medium text-slate-300">شروع قیمت برای هر شب</div><div className="mt-1 text-2xl font-black font-num">{formatPrice(pricePerNight)} <span className="text-xs font-medium text-slate-300">تومان</span></div></div>
+          <div><div className="text-xs font-medium text-slate-300">شروع قیمت برای هر شب</div><div className="mt-1 text-2xl font-black font-num">{formatPrice(pricePerNight)}</div></div>
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-emerald-300"><Icon name="Calendar1" size={23} /></div>
         </div>
         <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] text-slate-300"><span className="h-2 w-2 rounded-full bg-emerald-400" />تاریخ سفر را انتخاب کنید تا هزینه محاسبه شود</div>
@@ -525,15 +548,14 @@ export function BookingWidget({
       )}
 
       <div className="rounded-2xl border border-slate-200 p-4">
-        <div className="mb-3 text-xs font-extrabold text-slate-800">خلاصه هزینه</div>
-        <div className="flex items-center justify-between text-xs text-slate-600">
-          <span>{toFa(nights || 0)} شب × {formatPrice(pricePerNight)} تومان</span>
-          <span className="font-num text-slate-800">{formatPrice(nights * pricePerNight)}</span>
-        </div>
-        <div className="mt-3 flex items-end justify-between border-t border-dashed border-slate-200 pt-3">
-          <span className="text-xs font-bold text-slate-700">مبلغ تقریبی</span>
-          <span className="text-xl font-black text-emerald-700 font-num">{formatPrice(total)} <span className="text-[10px] font-semibold">تومان</span></span>
-        </div>
+        <div className="mb-3 flex items-center justify-between gap-2"><div className="text-xs font-extrabold text-slate-800">خلاصه هزینه</div>{quote?.requiresApproval ? <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800">پرداخت پس از تأیید میزبان</span> : null}</div>
+        {quoteLoading ? <div className="animate-pulse rounded-lg bg-slate-100 py-5 text-center text-xs text-slate-500">در حال بررسی قیمت و ظرفیت تاریخ‌ها…</div> : quote ? <>
+          <div className="flex items-center justify-between text-xs text-slate-600"><span>{toFa(quote.nights)} شب اقامت</span><span className="font-num text-slate-800">{formatPrice(quote.total)}</span></div>
+          <div className="mt-3 flex items-center justify-between border-t border-dashed border-slate-200 pt-3"><span className="text-xs font-bold text-slate-700">مبلغ اقامت</span><span className="text-xl font-black text-emerald-700 font-num">{formatPrice(quote.total)}</span></div>
+          {quote.amountDueNow < quote.total ? <div className="mt-3 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 text-xs"><span className="font-bold text-emerald-900">پرداخت آنلاین{quote.requiresApproval ? " پس از تأیید" : ""}</span><b className="font-num text-emerald-800">{formatPrice(quote.amountDueNow)}</b></div> : null}
+          <p className="mt-2 text-[10px] leading-5 text-slate-500">قیمت بر اساس تقویم همین اقامتگاه محاسبه شده و هنگام ثبت نهایی دوباره کنترل می‌شود.</p>
+        </> : <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">تاریخ ورود و خروج را انتخاب کنید تا مبلغ و ظرفیت بررسی شود.</p>}
+        {quoteError ? <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs leading-5 text-rose-700">{quoteError}</p> : null}
       </div>
 
       {error ? <div className="mt-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}
@@ -541,10 +563,10 @@ export function BookingWidget({
 
       <button
         onClick={submit}
-        disabled={name.trim().length < 2 || !checkIn || !checkOut || nights === 0 || loading || verifiedPhone !== phone}
+        disabled={name.trim().length < 2 || !checkIn || !checkOut || nights === 0 || loading || quoteLoading || !quote || quote.nights !== nights || quote.checkIn !== checkIn || quote.checkOut !== checkOut || !!quoteError || verifiedPhone !== phone}
         className="w-full rounded-xl bg-emerald-700 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/10 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {loading ? "در حال بررسی درخواست…" : "ادامه و ثبت درخواست رزرو"}
+        {loading ? "در حال بررسی درخواست…" : quoteLoading ? "در حال بررسی تاریخ و قیمت…" : quote?.requiresApproval ? "ارسال درخواست برای میزبان" : "ادامه و پرداخت امن"}
       </button>
       <p className="text-center text-[10px] leading-5 text-slate-400">درخواست شما پس از تکمیل اطلاعات برای میزبان ارسال می‌شود.</p>
       </div>

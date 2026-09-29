@@ -135,7 +135,7 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
               </>
             ) : <div className="grid h-40 w-full place-items-center rounded-xl bg-slate-100 text-sm text-slate-400 sm:h-24 sm:w-32">تصویر اقامتگاه</div>}
             <div className="min-w-0 flex-1"><h4 className="truncate text-sm font-extrabold text-slate-900">{item.prop?.title ?? "اقامتگاه"}</h4><p className="mt-1 text-xs leading-6 text-slate-500">{item.resp.message || "پیشنهاد میزبان برای تاریخ انتخابی شما"}</p><div className="mt-2 text-xs text-slate-500">{item.prop?.area ? `${toFa(item.prop.area)} متر` : ""}{item.prop?.rooms ? ` · ${toFa(item.prop.rooms)} اتاق` : ""}</div></div>
-            <div className="flex items-center justify-between gap-3 sm:block sm:text-left"><div className="text-sm font-black text-emerald-800 font-num">{formatPrice(item.resp.offerPrice)} <span className="text-[10px] font-semibold">تومان / شب</span></div>{item.prop && <Link href={`/properties/${item.prop.slug}`} className="mt-2 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white">مشاهده و رزرو</Link>}</div>
+            <div className="flex items-center justify-between gap-3 sm:block sm:text-left"><div className="text-sm font-black text-emerald-800 font-num">{formatPrice(item.resp.offerPrice)} <span className="text-[10px] font-semibold">/ شب</span></div>{item.prop && <Link href={`/properties/${item.prop.slug}`} className="mt-2 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white">مشاهده و رزرو</Link>}</div>
           </article>)}</div>
         )}
       </section>

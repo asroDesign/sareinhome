@@ -131,7 +131,7 @@ function JournalTable({ rows }: { rows: Array<{ entry: typeof financeEntries.$in
 
 function Kpi({ label, amount, tone }: { label: string; amount: number; tone: "emerald" | "amber" | "indigo" | "cyan" | "slate" }) {
   const color = { emerald: "border-emerald-200 bg-emerald-50 text-emerald-900", amber: "border-amber-200 bg-amber-50 text-amber-900", indigo: "border-indigo-200 bg-indigo-50 text-indigo-900", cyan: "border-cyan-200 bg-cyan-50 text-cyan-900", slate: "border-slate-200 bg-white text-slate-900" }[tone];
-  return <div className={`rounded-2xl border p-4 ${color}`}><p className="text-xs opacity-70">{label}</p><b className="mt-3 block text-lg font-extrabold font-num">{formatPrice(amount)}</b><span className="mt-1 block text-[10px] opacity-50">تومان</span></div>;
+  return <div className={`rounded-2xl border p-4 ${color}`}><p className="text-xs opacity-70">{label}</p><b className="mt-3 block text-lg font-extrabold font-num">{formatPrice(amount)}</b></div>;
 }
 
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) { return <div className={`flex items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm ${strong ? "font-extrabold" : "text-slate-600"}`}><span>{label}</span><b className="font-num">{value}</b></div>; }

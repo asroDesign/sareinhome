@@ -154,7 +154,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
                     <div className="text-[10px] text-slate-500">{toFa(b.commissionRate)}٪</div>
                   </TD>
                   <TD className="font-bold text-emerald-700 font-num">{formatPrice(b.hostShare)}</TD>
-                  <TD>{statusBadge(b.status)}</TD>
+                  <TD>{statusBadge(b.status)}{b.cancellationReason ? <div className="mt-1 max-w-48 text-[10px] text-slate-500">علت لغو: {b.cancellationReason}</div> : null}{b.refundAmount > 0 ? <div className="mt-1 text-[10px] font-bold text-emerald-700">بازگشت: {formatPrice(b.refundAmount)}</div> : null}</TD>
                   <TD><BookingActions id={b.id} status={b.status} cancellation={cancellation ? { id: cancellation.id, status: cancellation.status, reason: cancellation.reason } : null} /></TD>
                 </tr>
               ))}

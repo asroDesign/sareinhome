@@ -64,36 +64,38 @@ export default async function AdminDashboardPage() {
   void discountCodes; void faqs; void pkgTbl; void smsLogs; void users; void walletTx;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">📊 داشبورد مدیریت</h1>
-          <p className="mt-1 text-sm text-slate-500">نمای کلی عملکرد سامانه</p>
+    <div className="space-y-6 pb-8">
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-7 text-white shadow-xl shadow-slate-900/10 sm:px-9 sm:py-9">
+        <div className="absolute -left-16 -top-24 -z-10 h-72 w-72 rounded-full border border-white/10" />
+        <div className="absolute -left-2 -top-12 -z-10 h-48 w-48 rounded-full border border-white/10" />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div><div className="text-xs font-bold text-emerald-300">مرکز کنترل املاک‌یاب</div><h1 className="mt-3 text-2xl font-black sm:text-3xl">نمای کلی سامانه</h1><p className="mt-2 text-sm leading-7 text-slate-300">وضعیت کسب‌وکار، فعالیت‌های اخیر و موارد نیازمند رسیدگی را یکجا ببینید.</p></div>
+          <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-bold text-white transition hover:bg-white/10">مشاهده وب‌سایت <span className="mr-2">←</span></Link>
         </div>
-        <Link href="/" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
-          مشاهده سایت ←
-        </Link>
+      </section>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="کاربران" value={s.users} caption="حساب‌های ثبت‌شده" href="/admin/users" />
+        <StatCard label="آژانس‌ها" value={s.agencies} caption="آژانس‌های سامانه" href="/admin/agencies" />
+        <StatCard label="آگهی منتشرشده" value={s.published} caption="قابل مشاهده برای کاربران" href="/admin/properties?status=published" />
+        <StatCard label="نیازمند بررسی" value={s.pending} caption="آگهی‌های منتظر تأیید" href="/admin/properties?status=pending" emphasis />
+        <StatCard label="رزروها" value={s.bookings} caption="کل رزروهای اقامتگاه" href="/admin/bookings" />
+        <StatCard label="پرداخت موفق" value={s.paidOrders} caption="سفارش‌های پرداخت‌شده" href="/admin/orders" />
+        <StatCard label="درآمد سفارش‌ها" value={s.revenue} caption="مجموع پرداخت موفق" href="/admin/accounting" priceMode />
+        <StatCard label="کمیسیون رزرو" value={s.commission} caption="درآمد ثبت‌شده از رزروها" href="/admin/accounting" priceMode />
       </div>
 
-      {/* Key metrics */}
-      <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-4">
-        <StatCard label="کاربران" value={s.users} icon="👥" color="from-indigo-500 to-purple-600" href="/admin/users" />
-        <StatCard label="آژانس‌ها" value={s.agencies} icon="🏢" color="from-emerald-500 to-teal-600" href="/admin/agencies" />
-        <StatCard label="آگهی‌های منتشر شده" value={s.published} icon="🏠" color="from-amber-500 to-orange-600" href="/admin/properties?status=published" />
-        <StatCard label="در انتظار تایید" value={s.pending} icon="⏳" color="from-rose-500 to-pink-600" href="/admin/properties?status=pending" />
-        <StatCard label="آرشیو شده" value={s.archived} icon="📁" color="from-slate-500 to-slate-700" href="/admin/properties?status=archived" />
-        <StatCard label="سفارشات پرداخت شده" value={s.paidOrders} icon="💳" color="from-cyan-500 to-blue-600" href="/admin/orders" />
-        <StatCard label="درآمد پکیج‌ها" value={s.revenue} icon="💰" color="from-emerald-600 to-green-700" href="/admin/orders" priceMode />
-        <StatCard label="کمیسیون رزرو" value={s.commission} icon="💸" color="from-fuchsia-500 to-pink-600" href="/admin/bookings" priceMode />
-        <StatCard label="رزروها" value={s.bookings} icon="📅" color="from-violet-500 to-fuchsia-600" href="/admin/bookings" />
-        <StatCard label="گزارش تخلف" value={s.reports} icon="🚩" color="from-red-500 to-rose-600" href="/admin/reports" />
-        <StatCard label="تیکت‌های باز" value={s.openTickets} icon="🎫" color="from-orange-500 to-red-600" href="/admin/tickets" />
-        <StatCard label="پیامک ارسال شده" value={s.sms} icon="📱" color="from-teal-500 to-cyan-600" href="/admin/sms" />
-      </div>
+      <section className="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <Link href="/admin/tickets" className="flex items-center justify-between rounded-2xl border border-orange-200 bg-orange-50 p-4 transition hover:border-orange-300"><span><span className="block text-xs font-bold text-orange-950">تیکت‌های باز</span><span className="mt-1 block text-[10px] text-orange-800/70">پاسخ‌گویی پشتیبانی</span></span><b className="text-2xl text-orange-800 font-num">{toFa(s.openTickets)}</b></Link>
+        <Link href="/admin/reports" className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 p-4 transition hover:border-rose-300"><span><span className="block text-xs font-bold text-rose-950">گزارش‌های تخلف</span><span className="mt-1 block text-[10px] text-rose-800/70">گزارش‌های ثبت‌شده</span></span><b className="text-2xl text-rose-800 font-num">{toFa(s.reports)}</b></Link>
+        <Link href="/admin/host-requests" className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 p-4 transition hover:border-amber-300"><span><span className="block text-xs font-bold text-amber-950">درخواست میزبانی</span><span className="mt-1 block text-[10px] text-amber-800/70">بررسی و فعال‌سازی میزبان‌ها</span></span><span className="text-sm font-bold text-amber-800">مدیریت ←</span></Link>
+        <Link href="/admin/properties?status=archived" className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-slate-300"><span><span className="block text-xs font-bold text-slate-800">آگهی‌های آرشیو</span><span className="mt-1 block text-[10px] text-slate-500">آرشیوشده‌ها</span></span><b className="text-2xl text-slate-700 font-num">{toFa(s.archived)}</b></Link>
+        <Link href="/admin/sms" className="flex items-center justify-between rounded-2xl border border-cyan-200 bg-cyan-50 p-4 transition hover:border-cyan-300"><span><span className="block text-xs font-bold text-cyan-950">پیامک‌ها</span><span className="mt-1 block text-[10px] text-cyan-800/70">گزارش ارسال پیامک</span></span><b className="text-2xl text-cyan-800 font-num">{toFa(s.sms)}</b></Link>
+      </section>
 
       {/* Two-column grid of recent activity */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="🏠 آخرین آگهی‌ها" link={{ href: "/admin/properties", label: "مدیریت آگهی‌ها" }}>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel title="آخرین آگهی‌ها" link={{ href: "/admin/properties", label: "مدیریت آگهی‌ها" }}>
           <div className="divide-y divide-slate-100">
             {recentProps.map((p) => (
               <Link key={p.id} href={`/properties/${p.slug}`} className="flex items-center justify-between gap-3 py-3 text-xs hover:bg-slate-50">
@@ -109,7 +111,7 @@ export default async function AdminDashboardPage() {
           </div>
         </Panel>
 
-        <Panel title="💳 آخرین سفارشات پرداخت" link={{ href: "/admin/orders", label: "همه پرداخت‌ها" }}>
+        <Panel title="آخرین پرداخت‌ها" link={{ href: "/admin/orders", label: "همه پرداخت‌ها" }}>
           <div className="divide-y divide-slate-100">
             {recentOrders.length === 0 ? <div className="py-6 text-center text-xs text-slate-500">سفارشی ثبت نشده.</div> : null}
             {recentOrders.map((o) => (
@@ -127,7 +129,7 @@ export default async function AdminDashboardPage() {
           </div>
         </Panel>
 
-        <Panel title="📅 رزروهای اخیر" link={{ href: "/admin/bookings", label: "همه رزروها" }}>
+        <Panel title="رزروهای اخیر" link={{ href: "/admin/bookings", label: "همه رزروها" }}>
           <div className="divide-y divide-slate-100">
             {recentBookings.length === 0 ? <div className="py-6 text-center text-xs text-slate-500">رزروی ثبت نشده.</div> : null}
             {recentBookings.map((b) => (
@@ -145,7 +147,7 @@ export default async function AdminDashboardPage() {
           </div>
         </Panel>
 
-        <Panel title="🎫 تیکت‌های اخیر" link={{ href: "/admin/tickets", label: "همه تیکت‌ها" }}>
+        <Panel title="تیکت‌های اخیر" link={{ href: "/admin/tickets", label: "همه تیکت‌ها" }}>
           {recentTickets.map((t) => (
             <div key={t.id} className="border-b border-slate-100 py-2 text-xs">
               <div className="flex items-center justify-between">
@@ -159,7 +161,7 @@ export default async function AdminDashboardPage() {
           {recentTickets.length === 0 ? <div className="py-4 text-center text-xs text-slate-500">تیکتی نیست.</div> : null}
         </Panel>
 
-        <Panel title="🚩 گزارش‌های تخلف" link={{ href: "/admin/reports", label: "همه گزارش‌ها" }}>
+        <Panel title="گزارش‌های تخلف" link={{ href: "/admin/reports", label: "همه گزارش‌ها" }}>
           {recentReports.length === 0 ? <div className="py-4 text-center text-xs text-slate-500">گزارشی نیست.</div> : null}
           {recentReports.map((r) => (
             <div key={r.id} className="border-b border-slate-100 py-2 text-xs">
@@ -172,7 +174,7 @@ export default async function AdminDashboardPage() {
           ))}
         </Panel>
 
-        <Panel title="🎯 استعلام‌های هوشمند" link={{ href: "/admin/inquiries", label: "همه استعلام‌ها" }}>
+        <Panel title="استعلام‌های هوشمند" link={{ href: "/admin/inquiries", label: "همه استعلام‌ها" }}>
           {recentInquiries.length === 0 ? <div className="py-4 text-center text-xs text-slate-500">استعلامی نیست.</div> : null}
           {recentInquiries.map((i) => (
             <div key={i.id} className="border-b border-slate-100 py-2 text-xs">
@@ -188,41 +190,36 @@ export default async function AdminDashboardPage() {
   );
 }
 
-function StatCard({ label, value, icon, color, priceMode, href }: { label: string; value: number; icon: string; color: string; priceMode?: boolean; href?: string }) {
-  const inner = (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-sm transition hover:scale-[1.02] hover:shadow-md`}>
-      <div className="flex items-center justify-between">
-        <span className="text-2xl">{icon}</span>
-        <span className="text-xs opacity-80">{label}</span>
-      </div>
-      <div className="mt-3 text-lg font-extrabold font-num">
-        {priceMode ? formatPrice(value) : toFa(formatNumber(value))}
-      </div>
-    </div>
+function StatCard({ label, value, caption, priceMode, href, emphasis = false }: { label: string; value: number; caption: string; priceMode?: boolean; href: string; emphasis?: boolean }) {
+  return (
+    <Link href={href} className={`group rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${emphasis ? "border-amber-200 bg-amber-50/60 hover:border-amber-300 hover:shadow-amber-950/5" : "border-slate-200 bg-white hover:border-emerald-200 hover:shadow-emerald-950/5"}`}>
+      <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-slate-500">{label}</span><span className={`h-2 w-2 rounded-full ${emphasis ? "bg-amber-500" : "bg-emerald-500"}`} /></div>
+      <div className="mt-4 text-2xl font-black tracking-tight text-slate-900 font-num">{priceMode ? formatPrice(value) : toFa(formatNumber(value))}</div>
+      <div className="mt-2 text-[10px] text-slate-400 group-hover:text-slate-600">{caption}</div>
+    </Link>
   );
-  return href ? <Link href={href}>{inner}</Link> : inner;
 }
 
 function Panel({ title, children, link }: { title: string; children: React.ReactNode; link?: { href: string; label: string } }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="font-bold text-slate-900">{title}</div>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="font-extrabold text-slate-900">{title}</div>
         {link ? (
-          <Link href={link.href} className="text-xs font-bold text-emerald-700 hover:underline">{link.label} ←</Link>
+          <Link href={link.href} className="whitespace-nowrap text-[11px] font-bold text-emerald-700 hover:underline">{link.label} ←</Link>
         ) : null}
       </div>
       {children}
-    </div>
+    </section>
   );
 }
 
 function statusBadge(status: string) {
   switch (status) {
-    case "published": return "✅ منتشر";
-    case "pending": return "⏳ در انتظار";
-    case "rejected": return "❌ رد شده";
-    case "archived": return "📁 آرشیو";
+    case "published": return "منتشر";
+    case "pending": return "در انتظار";
+    case "rejected": return "رد شده";
+    case "archived": return "آرشیو";
     default: return status;
   }
 }

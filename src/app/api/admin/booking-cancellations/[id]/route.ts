@@ -63,6 +63,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     await tx.update(bookings).set({
       status: "cancelled", paymentStatus: request.booking.paymentStatus === "paid" ? "refunded" : request.booking.paymentStatus,
+      cancelledAt: new Date(), cancellationReason: request.request.reason, refundAmount,
     }).where(eq(bookings.id, request.booking.id));
     await tx.update(bookingCancellationRequests).set({
       status: "approved", reviewedBy: admin.id, reviewedAt: new Date(), rejectionReason: null,

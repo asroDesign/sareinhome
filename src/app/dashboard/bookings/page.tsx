@@ -25,6 +25,8 @@ export default async function MyBookingsPage() {
     nights: b.nights, guestCount: b.guestCount, carCount: b.carCount, total: b.total, amountDueNow: b.amountDueNow,
     remainingAtProperty: b.remainingAtProperty, status: b.status, paymentStatus: b.paymentStatus,
     reservationCode: b.reservationCode, propTitle, propSlug, propCover, createdAt: formatJalali(b.createdAt),
+    canCancel: ["pending", "confirmed"].includes(b.status) && !b.checkedInAt && !b.fundsReleasedAt && b.checkIn.toISOString().slice(0, 10) > new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()),
+    cancellationReason: b.cancellationReason, refundAmount: b.refundAmount,
   }));
   return <MyBookingsClient rows={view} />;
 }
