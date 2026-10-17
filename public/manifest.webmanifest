@@ -1,0 +1,32 @@
+{
+  "name": "املاک‌یاب — سامانه جامع آگهی املاک",
+  "short_name": "املاک‌یاب",
+  "description": "بزرگترین مرجع آگهی خرید، فروش، رهن، اجاره و رزرو روزانه املاک ایران",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "lang": "fa",
+  "dir": "rtl",
+  "categories": ["business", "lifestyle", "shopping"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "ثبت آگهی", "url": "/submit", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "پنل کاربری", "url": "/dashboard", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "نقشه املاک", "url": "/map", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

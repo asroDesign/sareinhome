@@ -1,0 +1,130 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/db";
+import { categories, cities, inquiries, inquiryResponses, properties } from "@/db/schema";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { getSessionUser } from "@/lib/auth";
+import { formatPrice, toFa } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
+import InquiryResponseForm from "./InquiryResponseForm";
+import { findAvailableInquiryMatches } from "@/lib/inquiry-matching";
+
+export const dynamic = "force-dynamic";
+
+export default async function HostInquiryDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await getSessionUser();
+  if (!user?.isVerified) notFound();
+  const { id } = await params;
+  const [inq] = await db
+    .select({ i: inquiries, cityName: cities.name })
+    .from(inquiries)
+    .leftJoin(cities, eq(inquiries.cityId, cities.id))
+    .where(eq(inquiries.id, Number(id)))
+    .limit(1);
+  if (!inq) notFound();
+
+  const matches = inq?.i.cityId ? await findAvailableInquiryMatches({
+    cityId: inq.i.cityId, checkIn: inq.i.checkIn, checkOut: inq.i.checkOut, guests: inq.i.guests,
+  }) : [];
+  if (user.role !== "admin" && !matches.some((match) => match.hostId === user.id)) notFound();
+  const eligibleIds = matches.filter((match) => match.hostId === user.id).map((match) => match.propertyId);
+
+  // Only show the signed-in host's listings that still match the requested dates and capacity.
+  const myProps = await db
+    .select({ id: properties.id, title: properties.title, dailyPrice: properties.dailyPrice, cover: properties.coverImage })
+    .from(properties)
+    .innerJoin(categories, eq(properties.categoryId, categories.id))
+    .where(and(
+      eq(categories.dealType, "daily"),
+      inq.i.cityId ? eq(properties.cityId, inq.i.cityId) : eq(categories.dealType, "daily"),
+      user.role === "admin" ? undefined as never : eq(properties.userId, user.id),
+      user.role === "admin" ? undefined as never : inArray(properties.id, eligibleIds),
+    ));
+
+  // Existing responses by this host
+  const propertyIds = myProps.map((p) => p.id);
+  const myResponses = propertyIds.length
+    ? await db
+        .select()
+        .from(inquiryResponses)
+        .where(and(eq(inquiryResponses.inquiryId, inq.i.id)))
+        .orderBy(desc(inquiryResponses.createdAt))
+    : [];
+  const respondedPropIds = new Set(myResponses.filter((r) => propertyIds.includes(r.propertyId)).map((r) => r.propertyId));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link href="/host" className="text-xs text-slate-500 hover:text-emerald-700">← بازگشت</Link>
+        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">🎯 پاسخ به استعلام رزرو</h1>
+      </div>
+
+      <div className="grid gap-3 rounded-3xl bg-gradient-to-l from-indigo-500 to-purple-600 p-6 text-white md:grid-cols-4">
+        <div>
+          <div className="text-xs opacity-80">درخواست‌دهنده</div>
+          <div className="mt-1 font-bold">{inq.i.requesterName}</div>
+          <div className="text-[11px] opacity-80 font-num">{inq.i.requesterPhone}</div>
+        </div>
+        <div>
+          <div className="text-xs opacity-80">شهر</div>
+          <div className="mt-1 font-bold">{inq.cityName ?? "—"}</div>
+        </div>
+        <div>
+          <div className="text-xs opacity-80">تاریخ</div>
+          <div className="mt-1 text-sm font-bold font-num">{formatJalali(inq.i.checkIn)} تا {formatJalali(inq.i.checkOut)}</div>
+        </div>
+        <div>
+          <div className="text-xs opacity-80">نفرات / بودجه</div>
+          <div className="mt-1 text-sm font-bold">{toFa(inq.i.guests)} نفر • {inq.i.budget ? formatPrice(inq.i.budget) : "بدون بودجه ثابت"}</div>
+        </div>
+        {inq.i.needs ? (
+          <div className="md:col-span-4 rounded-xl bg-white/10 p-3 text-sm">
+            <div className="text-xs opacity-80">امکانات مورد نیاز:</div>
+            <div className="mt-1">{inq.i.needs}</div>
+          </div>
+        ) : null}
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-bold text-slate-900">اقامتگاه‌های شما در این شهر</h2>
+        {myProps.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <div className="text-4xl">😕</div>
+            <div className="mt-3 font-bold text-slate-700">شما اقامتگاهی در این شهر ندارید</div>
+            <div className="mt-1 text-xs text-slate-500">فقط برای درخواست‌های در شهر اقامتگاه‌های خود می‌توانید پاسخ دهید.</div>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {myProps.map((p) => (
+              <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="flex items-center gap-3">
+                  {p.cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.cover} alt="" className="h-16 w-20 rounded-lg object-cover" />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="line-clamp-2 text-sm font-bold text-slate-800">{p.title}</div>
+                    <div className="mt-1 text-xs font-num text-emerald-700">{formatPrice(p.dailyPrice)}/شب</div>
+                  </div>
+                </div>
+                {respondedPropIds.has(p.id) ? (
+                  <div className="mt-3 rounded-lg bg-emerald-50 p-2 text-center text-xs font-bold text-emerald-700">
+                    ✅ برای این اقامتگاه پاسخ داده‌اید
+                  </div>
+                ) : (
+                  <InquiryResponseForm
+                    inquiryId={inq.i.id}
+                    propertyId={p.id}
+                    defaultPrice={p.dailyPrice ?? 0}
+                    hostName={user.name}
+                    hostPhone={user.phone}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

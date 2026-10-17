@@ -1,0 +1,57 @@
+import { db } from "@/db";
+import { hostRequests, users } from "@/db/schema";
+import { desc, eq } from "drizzle-orm";
+import { formatJalali } from "@/lib/jalali";
+import { toFa } from "@/lib/format";
+import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import HostRequestActions from "./HostRequestActions";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminHostRequestsPage() {
+  const list = await db
+    .select({ r: hostRequests, userName: users.name, userPhone: users.phone, userRole: users.role })
+    .from(hostRequests)
+    .leftJoin(users, eq(hostRequests.userId, users.id))
+    .orderBy(desc(hostRequests.createdAt));
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="🏖️ درخواست‌های پنل میزبانی" subtitle={`${toFa(list.length)} درخواست`} />
+      {list.length === 0 ? <EmptyState title="درخواستی نیست" icon="📭" /> : (
+        <Card>
+          <Table
+            head={<tr><TH>#</TH><TH>متقاضی</TH><TH>ملک</TH><TH>شهر</TH><TH>یادداشت</TH><TH>تاریخ</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
+          >
+            {list.map(({ r, userName, userPhone }) => (
+              <tr key={r.id} className="hover:bg-slate-50">
+                <TD className="font-num">{toFa(r.id)}</TD>
+                <TD>
+                  <div className="font-bold text-slate-800">{r.fullName}</div>
+                  <div className="text-[10px] text-slate-500 font-num">{r.phone}</div>
+                  <div className="text-[10px] text-slate-400">حساب: {userName ?? "—"} ({userPhone ?? ""})</div>
+                </TD>
+                <TD className="text-slate-600">{typeLabel(r.propertyType)}</TD>
+                <TD className="text-slate-600">{r.city ?? "—"}</TD>
+                <TD className="max-w-[240px] text-[11px] text-slate-500">{r.message ?? "—"}</TD>
+                <TD className="text-[10px] text-slate-500">{formatJalali(r.createdAt)}</TD>
+                <TD>
+                  {r.status === "pending" ? <Badge color="amber">در انتظار</Badge>
+                    : r.status === "approved" ? <Badge color="green">تایید شده</Badge>
+                    : <Badge color="rose">رد شده</Badge>}
+                </TD>
+                <TD><HostRequestActions id={r.id} status={r.status} /></TD>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function typeLabel(t: string | null) {
+  if (!t) return "—";
+  const m: Record<string, string> = { villa: "ویلا", suite: "سوئیت", apartment: "آپارتمان", ecolodge: "بومگردی", hotel: "هتل" };
+  return m[t] ?? t;
+}
