@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { db } from "@/db";
 import { smsLogs, smsTemplates } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -45,7 +46,7 @@ export async function sendSms({ phone, body, template, provider }: SendSmsOption
         status = res.ok ? "sent" : "failed";
       }
     } else {
-      status = "sandbox";
+      status = isDemoMode() ? "sandbox" : "failed";
     }
   } catch {
     status = "failed";
@@ -120,7 +121,7 @@ export async function sendTemplateSms(
         }
       }
     } else {
-      status = "sandbox";
+      status = isDemoMode() ? "sandbox" : "failed";
     }
   } catch { status = "failed"; }
 

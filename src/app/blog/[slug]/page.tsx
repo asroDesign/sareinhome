@@ -1,40 +1,47 @@
+import { cache } from "react";
+import { after } from "next/server";
+import { OptimizedImage } from "@/components/OptimizedImage";
+import { getSiteSettings } from "@/lib/settings";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { blogCategories, blogPosts } from "@/db/schema";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
-import { SITE_URL } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/site-url";
 import { toFa } from "@/lib/format";
 import { ShareBar } from "@/components/PropertyExtras";
 
 export const dynamic = "force-dynamic";
 
-async function getPost(slug: string) {
+const getPost = cache(async (slug: string) => {
   const rows = await db
     .select({ post: blogPosts, category: blogCategories })
     .from(blogPosts)
     .leftJoin(blogCategories, eq(blogPosts.categoryId, blogCategories.id))
-    .where(eq(blogPosts.slug, slug))
+    .where(and(eq(blogPosts.slug, slug), eq(blogPosts.isPublished, true)))
     .limit(1);
   return rows[0] ?? null;
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const SITE_URL = await getSiteUrl();
   const { slug } = await params;
   const row = await getPost(slug);
-  if (!row) return { title: "مقاله یافت نشد" };
+  if (!row) notFound();
   const p = row.post;
-  const description = p.metaDescription ?? p.excerpt ?? p.body.slice(0, 155);
-  const canonical = p.canonical ?? `${SITE_URL}/blog/${p.slug}`;
-  const images = [p.ogImage ?? p.coverImage].filter(Boolean) as string[];
+  const description = p.metaDescription?.trim() || p.excerpt?.trim() || p.body.replace(/[#*`]/g, "").replace(/\s+/g, " ").slice(0, 160);
+  const canonical = p.canonical?.trim() || `${SITE_URL}/blog/${encodeURIComponent(p.slug)}`;
+  const images = [p.ogImage?.trim() || p.coverImage].filter(Boolean) as string[];
   return {
-    title: p.metaTitle ?? p.title,
+    title: { absolute: p.metaTitle?.trim() || p.title },
+    robots: { index: !p.noIndex, follow: true },
     description,
     keywords: p.metaKeywords ?? undefined,
     alternates: { canonical },
     openGraph: {
       type: "article",
+      url: canonical, locale: "fa_IR",
       title: p.title,
       description,
       images,
@@ -48,6 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const SITE_URL = await getSiteUrl();
   const { slug } = await params;
   const row = await getPost(slug);
   if (!row) notFound();
@@ -55,7 +63,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const category = row.category;
 
   // Increment views
-  await db.update(blogPosts).set({ viewsCount: sql`${blogPosts.viewsCount} + 1` }).where(eq(blogPosts.id, p.id));
+  after(async () => { await db.update(blogPosts).set({ viewsCount: sql`${blogPosts.viewsCount} + 1` }).where(eq(blogPosts.id, p.id)); });
 
   // Related posts
   const related = await db
@@ -69,7 +77,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     .orderBy(desc(blogPosts.publishedAt))
     .limit(3);
 
-  const url = `${SITE_URL}/blog/${p.slug}`;
+  const url = p.canonical?.trim() || `${SITE_URL}/blog/${encodeURIComponent(p.slug)}`;
+  const settings = await getSiteSettings();
 
   // Full JSON-LD Article schema
   const articleLd = {
@@ -82,8 +91,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     author: { "@type": "Person", name: p.authorName },
     publisher: {
       "@type": "Organization",
-      name: "املاک‌یاب",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
+      name: settings.siteName,
+      logo: settings.siteLogoUrl ? { "@type": "ImageObject", url: new URL(settings.siteLogoUrl, SITE_URL).href } : undefined,
     },
     datePublished: p.publishedAt,
     dateModified: p.updatedAt,
@@ -109,13 +118,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([articleLd, breadcrumbLd]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([articleLd, breadcrumbLd]).replace(/</g, "\\u003c") }} />
 
       {/* Hero cover */}
       <section className="relative bg-slate-900">
         {p.coverImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.coverImage} alt={p.title} className="h-[380px] w-full object-cover opacity-60" />
+
+          <OptimizedImage src={p.coverImage} alt={p.coverAlt || p.title} width={1600} height={650} sizes="100vw" preload className="h-[380px] w-full object-cover opacity-60" />
         ) : <div className="h-[280px] bg-gradient-to-br from-emerald-800 to-teal-900"></div>}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
         <div className="absolute inset-0 flex flex-col justify-end">
@@ -135,9 +144,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {p.excerpt ? <p className="mt-3 max-w-3xl text-sm leading-8 text-white/85">{p.excerpt}</p> : null}
             <div className="mt-4 flex flex-wrap items-center gap-4 text-[11px] text-white/70">
               <span className="flex items-center gap-1"><span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-xs font-bold text-white">{p.authorName[0]}</span> نویسنده: {p.authorName}</span>
-              <span>⏱ {toFa(p.readingMinutes)} دقیقه مطالعه</span>
-              <span>👁 {toFa(p.viewsCount + 1)} بازدید</span>
-              {p.publishedAt ? <span>📅 {new Date(p.publishedAt).toLocaleDateString("fa-IR")}</span> : null}
+              <span>{toFa(p.readingMinutes)} دقیقه مطالعه</span>
+              <span>{toFa(p.viewsCount + 1)} بازدید</span>
+              {p.publishedAt ? <span>{new Date(p.publishedAt).toLocaleDateString("fa-IR")}</span> : null}
             </div>
           </div>
         </div>
@@ -167,12 +176,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 {related.map((r) => (
                   <Link key={r.id} href={`/blog/${r.slug}`} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2 hover:bg-slate-50">
                     {r.coverImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={r.coverImage} alt="" className="h-14 w-14 rounded-lg object-cover" />
+
+                      <OptimizedImage src={r.coverImage} alt="" width={56} height={56} sizes="56px" loading="lazy" className="h-14 w-14 rounded-lg object-cover" />
                     ) : null}
                     <div className="min-w-0 flex-1">
                       <div className="line-clamp-2 text-xs font-bold text-slate-800">{r.title}</div>
-                      <div className="mt-1 text-[10px] text-slate-500">⏱ {toFa(r.readingMinutes)} دقیقه</div>
+                      <div className="mt-1 text-[10px] text-slate-500">{toFa(r.readingMinutes)} دقیقه</div>
                     </div>
                   </Link>
                 ))}

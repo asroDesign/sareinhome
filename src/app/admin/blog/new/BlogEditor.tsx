@@ -12,15 +12,15 @@ type Post = {
   coverImage: string; ogImage: string; authorName: string; authorAvatar: string;
   categoryId: number | null; tags: string[]; readingMinutes: number;
   isPublished: boolean; isFeatured: boolean; canonical: string;
-  metaTitle: string; metaDescription: string; metaKeywords: string;
+  metaTitle: string; metaDescription: string; metaKeywords: string; coverAlt: string; noIndex: boolean;
 };
 
 const DEFAULT: Post = {
   slug: "", title: "", excerpt: "", body: "",
   coverImage: "", ogImage: "", authorName: "تیم املاک‌یاب", authorAvatar: "",
   categoryId: null, tags: [], readingMinutes: 4,
-  isPublished: true, isFeatured: false, canonical: "",
-  metaTitle: "", metaDescription: "", metaKeywords: "",
+  isPublished: false, isFeatured: false, canonical: "",
+  metaTitle: "", metaDescription: "", metaKeywords: "", coverAlt: "", noIndex: false,
 };
 
 export default function BlogEditor({
@@ -47,7 +47,6 @@ export default function BlogEditor({
       ...f,
       title,
       slug: f.slug && f.slug !== slugify(f.title) ? f.slug : slugify(title).slice(0, 80),
-      metaTitle: f.metaTitle || `${title} | املاک‌یاب`,
     }));
   };
 
@@ -78,7 +77,7 @@ export default function BlogEditor({
         setTimeout(() => router.push(`/admin/blog`), 500);
       }
       router.refresh();
-    } finally { setBusy(false); }
+    } catch { setError("ارتباط برقرار نشد؛ دوباره تلاش کنید."); } finally { setBusy(false); }
   };
 
   return (
@@ -125,13 +124,13 @@ export default function BlogEditor({
           </div>
           <label className="block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Meta Title (حداکثر ۶۰ کاراکتر)</span>
-            <input value={form.metaTitle} onChange={(e) => upd("metaTitle", e.target.value)} maxLength={70} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-            <div className="mt-1 text-[10px] text-slate-400">{toFa(form.metaTitle.length)}/۷۰</div>
+            <input value={form.metaTitle} onChange={(e) => upd("metaTitle", e.target.value)} maxLength={60} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <div className="mt-1 text-[10px] text-slate-400">{toFa(form.metaTitle.length)}/۶۰</div>
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Meta Description (حداکثر ۱۶۰ کاراکتر)</span>
-            <textarea value={form.metaDescription} onChange={(e) => upd("metaDescription", e.target.value)} maxLength={200} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-            <div className="mt-1 text-[10px] text-slate-400">{toFa(form.metaDescription.length)}/۲۰۰</div>
+            <textarea value={form.metaDescription} onChange={(e) => upd("metaDescription", e.target.value)} maxLength={160} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <div className="mt-1 text-[10px] text-slate-400">{toFa(form.metaDescription.length)}/۱۶۰</div>
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Meta Keywords (با ویرگول جدا کنید)</span>
@@ -142,14 +141,16 @@ export default function BlogEditor({
             <input value={form.canonical} onChange={(e) => upd("canonical", e.target.value)} placeholder="https://..." className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
           </label>
 
+          <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={form.noIndex} onChange={e => upd("noIndex", e.target.checked)} />عدم نمایه‌سازی در موتورهای جستجو (noindex)</label>
+          <p className="mt-3 text-xs leading-6 text-slate-500">عنوان سئو و توضیحات خالی از محتوای مقاله ساخته می‌شوند. Canonical را فقط برای نسخهٔ اصلی یک محتوای تکراری وارد کنید. پیش‌نویس‌ها در سایت عمومی نمایش داده نمی‌شوند.</p>
           {/* Google preview */}
           <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
-            <div className="text-[10px] font-bold text-slate-500">🔍 پیش‌نمایش گوگل</div>
+            <div className="text-[10px] font-bold text-slate-500">پیش‌نمایش نتیجه جستجو</div>
             <div className="mt-2 text-[13px] text-blue-700 hover:underline cursor-pointer line-clamp-1">
               {form.metaTitle || form.title || "عنوان مقاله شما"}
             </div>
             <div className="text-[11px] text-emerald-700 font-mono line-clamp-1">
-              amlak.example.com › blog › {form.slug || "your-slug"}
+              /blog/ {form.slug || "your-slug"}
             </div>
             <div className="mt-1 text-[11px] text-slate-600 leading-6 line-clamp-2">
               {form.metaDescription || form.excerpt || "توضیحات مقاله در اینجا نمایش داده خواهد شد..."}
@@ -198,6 +199,7 @@ export default function BlogEditor({
               <img src={form.coverImage} alt="" className="mt-2 aspect-video w-full rounded-lg object-cover" />
             ) : null}
           </label>
+          <label className="mt-3 block text-xs">متن جایگزین تصویر کاور<input value={form.coverAlt} onChange={e => upd("coverAlt", e.target.value)} maxLength={240} className="mt-2 w-full rounded-lg border border-slate-200 p-2" /></label>
           <label className="mt-3 block">
             <span className="mb-1 block text-[10px] font-bold text-slate-500">تصویر Open Graph (اختیاری)</span>
             <input value={form.ogImage} onChange={(e) => upd("ogImage", e.target.value)} placeholder="https://... (1200×630)" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs" />

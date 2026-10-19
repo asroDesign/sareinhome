@@ -4,18 +4,22 @@ import { db } from "@/db";
 import { blogCategories, blogPosts } from "@/db/schema";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { toFa } from "@/lib/format";
-import { SITE_URL } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+ const SITE_URL = await getSiteUrl();
+ return {
   title: "بلاگ املاک‌یاب — راهنما، اخبار و مقالات تخصصی املاک",
   description: "مقالات کاربردی درباره خرید، فروش، اجاره، سرمایه‌گذاری، حقوق و دکوراسیون املاک — به‌روزترین محتوای بازار مسکن ایران.",
   alternates: { canonical: `${SITE_URL}/blog` },
   openGraph: { title: "بلاگ املاک‌یاب", description: "راهنمای جامع بازار املاک ایران" },
 };
+}
 
 export default async function BlogIndex({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; page?: string }> }) {
+  const SITE_URL = await getSiteUrl();
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page ?? 1));
   const perPage = 9;

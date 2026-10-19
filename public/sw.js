@@ -1,6 +1,6 @@
 // املاک‌یاب Service Worker — v1
-const CACHE = "amlak-v1";
-const CORE = ["/", "/manifest.webmanifest"];
+const CACHE = "amlak-v2";
+const CORE = ["/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}));
@@ -14,26 +14,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first with cache fallback for GETs
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  // Skip Next.js RSC + API routes for freshness
-  if (url.pathname.startsWith("/_next/") || url.pathname.startsWith("/api/")) return;
-
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        const copy = res.clone();
-        if (res.status === 200) caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(req).then((r) => r || caches.match("/")))
-  );
-});
-
+// Keep live HTML, API and account data on the network; never cache private pages.
 // Web Push
 self.addEventListener("push", (event) => {
   let data = {};

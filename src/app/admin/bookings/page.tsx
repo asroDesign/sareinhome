@@ -1,3 +1,4 @@
+import { JalaliDateField } from "@/components/JalaliDateField";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/db";
@@ -98,8 +99,8 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
             <option value="cancelled">لغو شده</option>
             <option value="completed">انجام شده</option>
           </select>
-          <input type="date" name="from" defaultValue={sp.from ?? ""} title="از تاریخ" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="date" name="to" defaultValue={sp.to ?? ""} title="تا تاریخ" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <JalaliDateField name="from" defaultValue={sp.from ?? ""} label="از تاریخ" />
+          <JalaliDateField name="to" defaultValue={sp.to ?? ""} label="تا تاریخ" />
           <button className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">اعمال</button>
           <Link href="/admin/bookings" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">پاک‌سازی</Link>
         </form>

@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { and, desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
@@ -7,6 +8,10 @@ import { getSessionUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (!isDemoMode() && (!process.env.ZARINPAL_MERCHANT_ID || process.env.ZARINPAL_SANDBOX === "true")) {
+    return NextResponse.json({ ok: false, error: "درگاه پرداخت واقعی هنوز پیکربندی نشده است." }, { status: 503 });
+  }
+
   const user = await getSessionUser();
   if (!user?.isVerified) return NextResponse.json({ ok: false, error: "احراز شماره موبایل لازم است." }, { status: 401 });
   const body = await req.json().catch(() => null) as { bookingId?: number } | null;

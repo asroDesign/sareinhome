@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { db } from "@/db";
 import {
   bannedWords,
@@ -49,6 +50,7 @@ const TICKETS = [
 ];
 
 export async function extraSeed() {
+  if (!isDemoMode()) return;
   // Guard: skip everything if the core schema hasn't been created yet.
   const tableExists = await db.execute<{ exists: boolean }>(sql`
     select exists (

@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
+  date,
   serial,
   varchar,
   text,
@@ -367,6 +369,7 @@ export const walletTx = pgTable("wallet_transactions", {
 
 // ─── Double-entry accounting ──────────────────────────────────────
 export const financeAccounts = pgTable("finance_accounts", {
+  level: varchar("level", { length: 16 }).notNull().default("general"),
   id: serial("id").primaryKey(),
   code: varchar("code", { length: 20 }).notNull().unique(),
   name: varchar("name", { length: 160 }).notNull(),
@@ -377,6 +380,10 @@ export const financeAccounts = pgTable("finance_accounts", {
 });
 
 export const financeEntries = pgTable("finance_entries", {
+  documentDate: date("document_date").notNull().default(sql`(now() AT TIME ZONE 'Asia/Tehran')::date`),
+  documentType: varchar("document_type", { length: 20 }).notNull().default("automatic"),
+  idempotencyKey: varchar("idempotency_key", { length: 64 }).unique(),
+  attachmentReference: varchar("attachment_reference", { length: 240 }),
   id: serial("id").primaryKey(),
   number: integer("number").notNull().unique(),
   description: text("description").notNull(),
@@ -661,6 +668,8 @@ export const blogPosts = pgTable(
     excerpt: text("excerpt"),
     body: text("body").notNull(),
     coverImage: text("cover_image"),
+    coverAlt: varchar("cover_alt", { length: 240 }),
+    noIndex: boolean("no_index").notNull().default(false),
     ogImage: text("og_image"),
     authorName: varchar("author_name", { length: 120 }).notNull().default("تیم املاک‌یاب"),
     authorAvatar: text("author_avatar"),
@@ -897,3 +906,12 @@ export const priceEstimatorConfig = pgTable(
   },
   (t) => [index("price_cfg_scope_idx").on(t.scopeType, t.scopeId)]
 );
+
+export const financeAudit = pgTable("finance_audit", {
+ id: serial("id").primaryKey(),
+ actorId: integer("actor_id").references(() => users.id),
+ action: varchar("action", { length: 40 }).notNull(),
+ entityId: integer("entity_id"),
+ detail: jsonb("detail").$type<Record<string, unknown>>().notNull(),
+ createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

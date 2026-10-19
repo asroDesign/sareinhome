@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/db";
 import { agencies, blogPosts, blogCategories, categories, properties } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getSiteUrl } from "@/lib/site-url";
 
 // Property and blog URLs come from PostgreSQL, which may not be available
@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const SITE_URL = await getSiteUrl();
   const [propRows, agencyRows, catRows, postRows, blogCatRows] = await Promise.all([
-    db.select({ slug: properties.slug, updated: properties.publishedAt }).from(properties).where(eq(properties.status, "published")),
+    db.select({ slug: properties.slug, updated: properties.publishedAt }).from(properties).where(and(eq(properties.status, "published"), sql`(${properties.expiresAt} is null or ${properties.expiresAt} > now())`)),
     db.select({ slug: agencies.slug }).from(agencies),
     db.select({ slug: categories.slug }).from(categories),
-    db.select({ slug: blogPosts.slug, updated: blogPosts.updatedAt }).from(blogPosts).where(eq(blogPosts.isPublished, true)),
+    db.select({ slug: blogPosts.slug, updated: blogPosts.updatedAt }).from(blogPosts).where(and(eq(blogPosts.isPublished, true), eq(blogPosts.noIndex, false))),
     db.select({ slug: blogCategories.slug }).from(blogCategories),
   ]);
 

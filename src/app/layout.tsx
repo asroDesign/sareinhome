@@ -39,7 +39,6 @@ export async function generateMetadata(): Promise<Metadata> {
       description: s.siteDescription,
     },
     robots: { index: true, follow: true },
-    alternates: { canonical: "/" },
     manifest: "/manifest.webmanifest",
     icons: {
       icon: "/icon-192.png",

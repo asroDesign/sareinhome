@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { db } from "@/db";
 import {
   categories,
@@ -283,6 +284,7 @@ export async function isSchemaReady(): Promise<boolean> {
 }
 
 export async function seedAll(): Promise<{ inserted: boolean; propertyCount: number; skipped?: string }> {
+  if (!isDemoMode()) return { inserted: false, propertyCount: 0, skipped: "demo-disabled" };
   // If the schema isn't in the DB yet (fresh clone / first run), don't crash —
   // return a friendly message so the caller can render a helpful setup screen.
   if (!(await isSchemaReady())) {

@@ -25,7 +25,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
         mode="edit"
         categories={cats.map((c) => ({ id: c.id, name: c.name }))}
         initial={{
-          id: post.id,
+          id: post.id, coverAlt: post.coverAlt ?? "", noIndex: post.noIndex,
           slug: post.slug, title: post.title, excerpt: post.excerpt ?? "",
           body: post.body, coverImage: post.coverImage ?? "", ogImage: post.ogImage ?? "",
           authorName: post.authorName, authorAvatar: post.authorAvatar ?? "",

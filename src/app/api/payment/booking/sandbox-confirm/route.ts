@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
@@ -8,6 +9,8 @@ import { settleBookingOrder } from "@/lib/booking-payment";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (!isDemoMode()) return NextResponse.json({ ok: false }, { status: 404 });
+
   if (process.env.ZARINPAL_MERCHANT_ID && process.env.ZARINPAL_SANDBOX !== "true") {
     return NextResponse.json({ ok: false, error: "تأیید آزمایشی درگاه غیرفعال است." }, { status: 404 });
   }

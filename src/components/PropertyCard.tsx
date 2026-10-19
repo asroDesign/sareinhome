@@ -1,3 +1,4 @@
+import { OptimizedImage } from "@/components/OptimizedImage";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { formatArea, formatPrice, timeAgo, toFa } from "@/lib/format";
@@ -43,8 +44,9 @@ export function PropertyCard({ p }: { p: PropertyCardData }) {
     >
       <div className="relative aspect-[3/2] overflow-hidden bg-slate-100">
         {p.coverImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+
+          <OptimizedImage
+            width={600} height={400} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             src={p.coverImage}
             alt={p.title}
             loading="lazy"

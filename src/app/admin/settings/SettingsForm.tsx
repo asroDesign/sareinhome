@@ -8,11 +8,25 @@ import { useRouter } from "next/navigation";
 export default function SettingsForm({ initial }: { initial: SiteSettings }) {
   const router = useRouter();
   const [form, setForm] = useState<SiteSettings>(initial);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const upd = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => setForm({ ...form, [k]: v });
 
+  const uploadLogo = async (file?: File) => {
+    if (!file) return;
+    setUploading(true); setUploadError("");
+    try {
+      const body = new FormData(); body.append("file", file);
+      const res = await fetch("/api/admin/logo", { method: "POST", body });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "بارگذاری انجام نشد");
+      setForm(f => ({ ...f, siteLogoUrl: result.url })); router.refresh();
+    } catch (error) { setUploadError(error instanceof Error ? error.message : "خطا در بارگذاری"); }
+    finally { setUploading(false); }
+  };
   const save = async () => {
     setBusy(true);
     setSaved(false);
@@ -51,8 +65,10 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           <Field label="شعار سایت">
             <input value={form.siteTagline} onChange={(e) => upd("siteTagline", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </Field>
-          <Field label="لینک لوگو" full>
-            <input value={form.siteLogoUrl} onChange={(e) => upd("siteLogoUrl", e.target.value)} placeholder="https://.../logo.png" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <Field label="بارگذاری لوگوی سایت" full>
+            <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="تصویر لوگو" disabled={uploading} onChange={e => uploadLogo(e.target.files?.[0])} className="w-full rounded-xl border border-dashed border-emerald-300 bg-emerald-50 p-4 text-sm" />
+            <p className="mt-2 text-xs text-slate-500">PNG، JPEG یا WebP؛ حداکثر ۵۱۲ کیلوبایت. لوگو پس از بارگذاری ذخیره می‌شود.</p>
+            {uploading && <p role="status">در حال بارگذاری…</p>}{uploadError && <p role="alert" className="text-rose-700">{uploadError}</p>}
             {form.siteLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={form.siteLogoUrl} alt="لوگو" className="mt-2 h-16 w-16 rounded-xl object-cover" />
@@ -107,7 +123,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       </Section>
 
       <div className="flex items-center gap-3">
-        <button onClick={save} disabled={busy} className="flex items-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 px-6 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-50">
+        <button onClick={save} disabled={busy || uploading} className="flex items-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 px-6 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-50">
           {busy ? <Spinner size={16} /> : null}
           ذخیره تنظیمات
         </button>

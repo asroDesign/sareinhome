@@ -3,14 +3,14 @@ import type { NextResponse } from "next/server";
 import { db } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { and, eq, gt } from "drizzle-orm";
-import { randomBytes } from "crypto";
+import { randomBytes, randomInt } from "crypto";
 
 export const SESSION_COOKIE = "amlak_sid";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 
 export function generateOtp(): string {
   // 6-digit numeric code
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
 }
 
 export function normalizePhone(input: string): string {

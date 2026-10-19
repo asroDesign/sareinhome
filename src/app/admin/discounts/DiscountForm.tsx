@@ -1,4 +1,5 @@
 "use client";
+import { JalaliDatePicker } from "@/components/JalaliDatePicker";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -49,7 +50,7 @@ export default function DiscountForm({ packages }: { packages: { id: number; nam
         <option value={0}>همه پکیج‌ها</option>
         {packages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
-      <input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+      <JalaliDatePicker value={expiresAt} onChange={setExpiresAt} placeholder="تاریخ انقضا" />
       <button onClick={submit} disabled={busy || !code} className="md:col-span-4 rounded-lg bg-emerald-600 py-2 text-sm font-bold text-white disabled:opacity-40">+ ایجاد کد تخفیف</button>
     </div>
   );

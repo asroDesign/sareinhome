@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { listCities } from "@/lib/queries";
 import InquiryForm from "./InquiryForm";
-import { SITE_URL } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+ const SITE_URL = await getSiteUrl();
+ return {
   title: "استعلام هوشمند رزرو",
   description: "درخواست رزرو خود را ارسال کنید تا سیستم به‌طور خودکار به تمام میزبانان منطقه پیامک و اعلان بفرستد و بهترین پیشنهاد را دریافت کنید.",
   alternates: { canonical: `${SITE_URL}/inquiry` },
+ openGraph: { type: "website", url: `${SITE_URL}/inquiry`, title: "استعلام هوشمند رزرو اقامتگاه", description: "تاریخ سفر و مقصد را انتخاب کنید و پیشنهاد میزبان‌ها را مقایسه کنید.", locale: "fa_IR" },
 };
+}
 
 export default async function Page() {
   const cities = await listCities();

@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { otpCodes, users } from "@/db/schema";
@@ -37,7 +38,11 @@ export async function POST(req: Request) {
     expiresAt: new Date(Date.now() + OTP_TTL_MS),
   });
 
-  await sendOtp(phone, code);
+  const delivery = await sendOtp(phone, code);
+  if (!delivery.ok) {
+    await db.delete(otpCodes).where(and(eq(otpCodes.phone, phone), eq(otpCodes.code, code)));
+    return NextResponse.json({ ok: false, error: "ارسال پیامک انجام نشد. لطفاً با پشتیبانی تماس بگیرید." }, { status: 503 });
+  }
 
   // Auto-create user if not exists (register on first login)
   const existing = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
@@ -54,7 +59,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     phone,
-    devCode: isSandbox ? code : undefined, // dev-mode: show code so testers can see it
+    devCode: isDemoMode() && isSandbox ? code : undefined, // dev-mode: show code so testers can see it
     ttl: OTP_TTL_MS / 1000,
   });
 }

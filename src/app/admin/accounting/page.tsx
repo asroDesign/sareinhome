@@ -1,7 +1,10 @@
+import { validISODate } from "@/lib/finance-validation";
+import AccountingManager from "./AccountingManager";
+import { JalaliDateField } from "@/components/JalaliDateField";
 import Link from "next/link";
 import { desc, eq, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { financeAccounts, financeEntries, financeLines, hostPayoutRequests, users } from "@/db/schema";
+import { financeAccounts, financeEntries, financeLines, hostPayoutRequests, users, financeAudit, settings } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { formatPrice as basePrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
@@ -10,16 +13,16 @@ import HostPayoutActions from "./HostPayoutActions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "حسابداری مالی", robots: { index: false } };
 
-type Search = { tab?: string; from?: string; to?: string };
+type Search = { tab?: string; from?: string; to?: string; account?: string; page?: string };
 type AccountBalance = { id: number; code: string; name: string; type: string; parentCode: string | null; debit: number; credit: number };
 const tabs = [
-  ["summary", "نمای کلی"], ["journal", "دفتر روزنامه"], ["trial", "تراز آزمایشی"],
+  ["summary", "نمای کلی"], ["entry", "ثبت سند دستی"], ["accounts", "کدینگ حساب‌ها"], ["period", "بستن دوره دستی"], ["audit", "سوابق تغییرات"], ["journal", "دفتر روزنامه"], ["trial", "تراز آزمایشی"],
   ["ledger", "گردش حساب‌ها"], ["hosts", "حساب میزبانان"], ["payouts", "درخواست‌های تسویه"],
   ["profit", "سود و زیان"], ["balance", "ترازنامه"],
 ] as const;
 const accountTypeLabel: Record<string, string> = { asset: "دارایی", liability: "بدهی", equity: "حقوق صاحبان سهام", revenue: "درآمد", expense: "هزینه" };
 
-function validDate(value?: string) { return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined; }
+function validDate(value?: string) { return validISODate(value) ? value : undefined; }
 function net(row: AccountBalance) { return ["asset", "expense"].includes(row.type) ? row.debit - row.credit : row.credit - row.debit; }
 function formatPrice(amount: number) { return amount === 0 ? "۰ تومان" : basePrice(amount); }
 
@@ -28,20 +31,26 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
   if (!admin || admin.role !== "admin") return null;
   const sp = await searchParams;
   const tab = tabs.some(([key]) => key === sp.tab) ? sp.tab! : "summary";
+  const page = Math.max(1, Math.min(100000, Math.floor(Number(sp.page)) || 1));
   const from = validDate(sp.from), to = validDate(sp.to);
-  const fromSql = from ? sql`and e.created_at >= ${`${from}T00:00:00+03:30`}::timestamptz` : sql``;
-  const toSql = to ? sql`and e.created_at <= ${`${to}T23:59:59+03:30`}::timestamptz` : sql``;
+  const fromSql = from ? sql`and e.document_date >= ${from}::date` : sql``;
+  const toSql = to ? sql`and e.document_date <= ${to}::date` : sql``;
   const entriesFilter: SQL[] = [];
-  if (from) entriesFilter.push(sql`${financeEntries.createdAt} >= ${new Date(`${from}T00:00:00+03:30`)}`);
-  if (to) entriesFilter.push(sql`${financeEntries.createdAt} <= ${new Date(`${to}T23:59:59+03:30`)}`);
+  if (from) entriesFilter.push(sql`${financeEntries.documentDate} >= ${from}`);
+  if (to) entriesFilter.push(sql`${financeEntries.documentDate} <= ${to}`);
 
-  const [balanceResult, journal, payouts, hosts] = await Promise.all([
+  if (sp.account) entriesFilter.push(sql`${financeAccounts.code} in (
+    with recursive subtree as (
+      select code from finance_accounts where code = ${sp.account}
+      union select a.code from finance_accounts a join subtree p on a.parent_code = p.code
+    ) select code from subtree
+  )`);
+  const [balanceResult, journal, payouts, hosts, allAccounts, lockRows, auditRows] = await Promise.all([
     db.execute<AccountBalance>(sql`
       select a.id, a.code, a.name, a.type, a.parent_code as "parentCode",
         coalesce(sum(l.debit),0)::bigint as debit, coalesce(sum(l.credit),0)::bigint as credit
       from finance_accounts a
       left join (finance_lines l inner join finance_entries e on e.id = l.entry_id and e.status = 'posted' ${fromSql} ${toSql}) on l.account_id = a.id
-      where a.is_active = true
       group by a.id order by a.code
     `),
     db.select({ entry: financeEntries, line: financeLines, account: financeAccounts, partyName: users.name, partyPhone: users.phone })
@@ -49,7 +58,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
       .innerJoin(financeAccounts, eq(financeAccounts.id, financeLines.accountId))
       .leftJoin(users, eq(users.id, financeLines.counterpartyUserId))
       .where(entriesFilter.length ? sql`${sql.join(entriesFilter, sql` and `)}` : undefined)
-      .orderBy(desc(financeEntries.createdAt), desc(financeEntries.number)).limit(160),
+      .orderBy(desc(financeEntries.documentDate), desc(financeEntries.number), financeLines.id).limit(101).offset((page - 1) * 100),
     db.select({ request: hostPayoutRequests, hostName: users.name, phone: users.phone })
       .from(hostPayoutRequests).innerJoin(users, eq(hostPayoutRequests.hostId, users.id))
       .orderBy(sql`case when ${hostPayoutRequests.status} = 'pending' then 0 else 1 end`, desc(hostPayoutRequests.requestedAt)).limit(100),
@@ -64,13 +73,29 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
       left join finance_accounts a on a.id=l.account_id
       where u.role in ('host','admin') group by u.id order by available desc
     `),
+    db.select().from(financeAccounts).orderBy(financeAccounts.code),
+    db.select().from(settings).where(eq(settings.key, "finance_manual_closed_through")).limit(1),
+    tab === "audit" ? db.select({ audit: financeAudit, name: users.name }).from(financeAudit).leftJoin(users, eq(users.id, financeAudit.actorId)).orderBy(desc(financeAudit.id)).limit(100) : Promise.resolve([]),
   ]);
   const accounts = (balanceResult.rows as AccountBalance[]).map((a) => ({ ...a, debit: Number(a.debit), credit: Number(a.credit) }));
+  const rolledAccounts = accounts.map(a => ({ ...a }));
+  const rolledMap = new Map(rolledAccounts.map(a => [a.code, a]));
+  for (const account of accounts) {
+    let parent = account.parentCode;
+    const seen = new Set([account.code]);
+    while (parent && !seen.has(parent)) {
+      seen.add(parent);
+      const target = rolledMap.get(parent);
+      if (!target) break;
+      target.debit += account.debit; target.credit += account.credit;
+      parent = target.parentCode;
+    }
+  }
   const account = (code: string) => accounts.find((a) => a.code === code);
   const amount = (code: string) => account(code) ? net(account(code)!) : 0;
   const leafAccounts = accounts.filter((a) => !accounts.some((child) => child.parentCode === a.code));
   const sumType = (type: string) => leafAccounts.filter((a) => a.type === type).reduce((total, a) => total + net(a), 0);
-  const params = (key: string) => new URLSearchParams({ tab: key, ...(from ? { from } : {}), ...(to ? { to } : {}) }).toString();
+  const params = (key: string) => new URLSearchParams({ tab: key, ...(from ? { from } : {}), ...(to ? { to } : {}), ...(sp.account ? { account: sp.account } : {}) }).toString();
 
   return (
     <div className="space-y-5">
@@ -84,12 +109,15 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
       </nav>
       <form className="flex flex-wrap items-end gap-2 rounded-2xl bg-slate-50 p-3">
         <input type="hidden" name="tab" value={tab} />
-        <label className="text-[11px] font-bold text-slate-600">از تاریخ<input type="date" name="from" defaultValue={from} className="mt-1 block rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-num" /></label>
-        <label className="text-[11px] font-bold text-slate-600">تا تاریخ<input type="date" name="to" defaultValue={to} className="mt-1 block rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-num" /></label>
+        <label className="text-[11px] font-bold text-slate-600">از تاریخ<JalaliDateField name="from" defaultValue={from} label="از تاریخ" /></label>
+        <label className="text-[11px] font-bold text-slate-600">تا تاریخ<JalaliDateField name="to" defaultValue={to} label="تا تاریخ" /></label>
+        <label className="text-xs">حساب<select name="account" defaultValue={sp.account || ""} className="mt-1 block rounded-lg border border-slate-200 bg-white p-2"><option value="">همه حساب‌ها</option>{allAccounts.map(a => <option key={a.id} value={a.code}>{a.code} · {a.name}</option>)}</select></label>
         <button className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-bold text-white">اعمال بازه</button>
         {(from || to) ? <Link href={`/admin/accounting?tab=${tab}`} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">حذف فیلتر</Link> : null}
       </form>
 
+      {tab === "entry" || tab === "accounts" || tab === "period" ? <AccountingManager accounts={allAccounts} mode={tab} closedThrough={typeof lockRows[0]?.value === "string" ? lockRows[0].value : ""} /> : null}
+      {tab === "audit" ? <section className="rounded-2xl bg-white p-5"><h2 className="mb-4 font-bold">۱۰۰ تغییر اخیر حسابداری</h2>{auditRows.map(({audit,name}) => <details key={audit.id} className="border-b py-3 text-sm"><summary className="cursor-pointer">{name || "سیستم"} · {({ manual_posted: "ثبت سند دستی", manual_reversed: "برگشت سند", account_created: "تعریف حساب", account_updated: "ویرایش حساب", manual_period_changed: "تغییر دوره" } as Record<string,string>)[audit.action] || audit.action} · {formatJalali(audit.createdAt)}</summary><pre dir="ltr" className="mt-3 overflow-auto rounded-lg bg-slate-50 p-3 text-xs">{JSON.stringify(audit.detail,null,2)}</pre></details>)}</section> : null}
       {tab === "summary" ? <>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <Kpi label="وجوه ثبت‌شده نزد سایت" amount={amount("1101")} tone="emerald" />
@@ -108,10 +136,10 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
         <section className="rounded-2xl border border-slate-200 bg-white p-5"><div className="mb-3 flex items-center justify-between"><h2 className="font-bold">آخرین اسناد مالی</h2><Link href={`/admin/accounting?${params("journal")}`} className="text-xs font-bold text-emerald-700">دفتر روزنامه</Link></div><JournalTable rows={journal.slice(0, 12)} /></section>
       </> : null}
 
-      {tab === "journal" ? <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-3 font-bold">دفتر روزنامه</h2><p className="mb-4 text-xs text-slate-500">آرتیکل‌های بدهکار و بستانکار هر سند همراه با مرجع مالی</p><JournalTable rows={journal} /></section> : null}
+      {tab === "journal" || tab === "ledger" ? <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-3 font-bold">دفتر روزنامه</h2><p className="mb-4 text-xs text-slate-500">آرتیکل‌های بدهکار و بستانکار هر سند همراه با مرجع مالی</p><JournalTable rows={journal.slice(0,100)} /><div className="mt-5 flex flex-wrap items-center gap-5 text-sm">{page>1 && <Link href={`/admin/accounting?${params(tab)}&page=${page-1}`}>صفحه قبل</Link>}<span>صفحه {toFa(page)} · ۱۰۰ آرتیکل در هر صفحه</span>{journal.length>100 && <Link href={`/admin/accounting?${params(tab)}&page=${page+1}`}>صفحه بعد</Link>}<a href={`/api/admin/accounting/export?${params(tab)}`} className="font-bold text-emerald-800">دریافت CSV تمام ردیف‌های این فیلتر</a></div></section> : null}
 
-      {tab === "trial" || tab === "ledger" ? <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-1 font-bold">{tab === "trial" ? "تراز آزمایشی" : "گردش حساب‌ها"}</h2><p className="mb-4 text-xs text-slate-500">{tab === "trial" ? "گردش بدهکار و بستانکار و مانده طبیعی کدینگ حساب‌ها" : "برای مشاهده گردش یک حساب، اسناد دفتر روزنامه را با فیلتر بازه مرور کنید."}</p>
-        <table className="w-full min-w-[700px] text-right text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">کد</th><th className="p-3">حساب</th><th className="p-3">گروه</th><th className="p-3">گردش بدهکار</th><th className="p-3">گردش بستانکار</th><th className="p-3">مانده طبیعی</th></tr></thead><tbody className="divide-y divide-slate-100">{accounts.map((a) => <tr key={a.code}><td className="p-3 font-num">{a.code}</td><td className="p-3">{a.parentCode ? <span className="pl-2 text-slate-300">└</span> : null}{a.name}</td><td className="p-3 text-slate-500">{accountTypeLabel[a.type]}</td><td className="p-3 font-num">{formatPrice(a.debit)}</td><td className="p-3 font-num">{formatPrice(a.credit)}</td><td className="p-3 font-bold font-num">{formatPrice(net(a))}</td></tr>)}</tbody><tfoot className="bg-slate-50 font-extrabold"><tr><td colSpan={3} className="p-3">جمع کل</td><td className="p-3">{formatPrice(accounts.reduce((s, a) => s + a.debit, 0))}</td><td className="p-3">{formatPrice(accounts.reduce((s, a) => s + a.credit, 0))}</td><td className="p-3">{formatPrice(accounts.reduce((s, a) => s + a.debit, 0) - accounts.reduce((s, a) => s + a.credit, 0))}</td></tr></tfoot></table>
+      {tab === "trial" ? <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-1 font-bold">تراز آزمایشی</h2><p className="mb-4 text-xs text-slate-500">گردش بدهکار و بستانکار و مانده طبیعی کدینگ حساب‌ها</p>
+        <table className="w-full min-w-[700px] text-right text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">کد</th><th className="p-3">حساب</th><th className="p-3">گروه</th><th className="p-3">گردش بدهکار</th><th className="p-3">گردش بستانکار</th><th className="p-3">مانده طبیعی</th></tr></thead><tbody className="divide-y divide-slate-100">{rolledAccounts.map((a) => <tr key={a.code}><td className="p-3 font-num">{a.code}</td><td className="p-3">{a.parentCode ? <span className="pl-2 text-slate-300">└</span> : null}{a.name}</td><td className="p-3 text-slate-500">{accountTypeLabel[a.type]}</td><td className="p-3 font-num">{formatPrice(a.debit)}</td><td className="p-3 font-num">{formatPrice(a.credit)}</td><td className="p-3 font-bold font-num">{formatPrice(net(a))}</td></tr>)}</tbody><tfoot className="bg-slate-50 font-extrabold"><tr><td colSpan={3} className="p-3">جمع کل</td><td className="p-3">{formatPrice(accounts.reduce((s, a) => s + a.debit, 0))}</td><td className="p-3">{formatPrice(accounts.reduce((s, a) => s + a.credit, 0))}</td><td className="p-3">{formatPrice(accounts.reduce((s, a) => s + a.debit, 0) - accounts.reduce((s, a) => s + a.credit, 0))}</td></tr></tfoot></table>
       </section> : null}
 
       {tab === "hosts" ? <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5"><h2 className="mb-3 font-bold">حساب تفصیلی میزبانان</h2><table className="w-full min-w-[760px] text-right text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">میزبان</th><th className="p-3">در انتظار پذیرش</th><th className="p-3">قابل پرداخت</th><th className="p-3">قفل‌شده</th><th className="p-3">کمیسیون رزرو</th><th className="p-3">درخواست باز</th></tr></thead><tbody className="divide-y divide-slate-100">{hosts.rows.map((h) => <tr key={h.id}><td className="p-3"><b>{h.name}</b><div dir="ltr" className="mt-1 text-[10px] text-slate-400">{h.phone}</div></td><td className="p-3 font-num">{formatPrice(Number(h.pending))}</td><td className="p-3 font-bold text-emerald-700 font-num">{formatPrice(Number(h.available))}</td><td className="p-3 font-num">{formatPrice(Number(h.locked))}</td><td className="p-3 font-num">{formatPrice(Number(h.commission))}</td><td className="p-3 font-num">{toFa(Number(h.payoutCount))}</td></tr>)}{!hosts.rows.length ? <tr><td colSpan={6} className="p-8 text-center text-slate-400">میزبانی ثبت نشده است.</td></tr> : null}</tbody></table></section> : null}
@@ -126,7 +154,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
 }
 
 function JournalTable({ rows }: { rows: Array<{ entry: typeof financeEntries.$inferSelect; line: typeof financeLines.$inferSelect; account: typeof financeAccounts.$inferSelect; partyName: string | null; partyPhone: string | null }> }) {
-  return <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-right text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">تاریخ</th><th className="p-3">سند</th><th className="p-3">شرح</th><th className="p-3">حساب</th><th className="p-3">طرف حساب</th><th className="p-3">بدهکار</th><th className="p-3">بستانکار</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(({ entry, line, account, partyName, partyPhone }) => <tr key={line.id}><td className="p-3 whitespace-nowrap">{formatJalali(entry.createdAt)}</td><td className="p-3 font-num">{toFa(entry.number)}</td><td className="p-3">{entry.description}</td><td className="p-3">{account.code} · {account.name}</td><td className="p-3">{partyName ?? (partyPhone ? <span dir="ltr">{partyPhone}</span> : "—")}</td><td className="p-3 font-num">{line.debit ? formatPrice(line.debit) : "—"}</td><td className="p-3 font-num">{line.credit ? formatPrice(line.credit) : "—"}</td></tr>)}{!rows.length ? <tr><td colSpan={7} className="p-8 text-center text-slate-400">سندی در این بازه وجود ندارد.</td></tr> : null}</tbody></table></div>;
+  return <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-right text-xs"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">تاریخ</th><th className="p-3">سند</th><th className="p-3">شرح</th><th className="p-3">حساب</th><th className="p-3">طرف حساب</th><th className="p-3">بدهکار</th><th className="p-3">بستانکار</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(({ entry, line, account, partyName, partyPhone }) => <tr key={line.id}><td className="p-3 whitespace-nowrap">{formatJalali(new Date(entry.documentDate + "T12:00:00Z"))}</td><td className="p-3 font-num"><Link href={`/admin/accounting/entries/${entry.id}`} className="font-bold text-emerald-800 underline">{toFa(entry.number)} · روکش</Link></td><td className="p-3">{entry.description}</td><td className="p-3">{account.code} · {account.name}</td><td className="p-3">{partyName ?? (partyPhone ? <span dir="ltr">{partyPhone}</span> : "—")}</td><td className="p-3 font-num">{line.debit ? formatPrice(line.debit) : "—"}</td><td className="p-3 font-num">{line.credit ? formatPrice(line.credit) : "—"}</td></tr>)}{!rows.length ? <tr><td colSpan={7} className="p-8 text-center text-slate-400">سندی در این بازه وجود ندارد.</td></tr> : null}</tbody></table></div>;
 }
 
 function Kpi({ label, amount, tone }: { label: string; amount: number; tone: "emerald" | "amber" | "indigo" | "cyan" | "slate" }) {

@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { chatConversations, chatMessages, properties, users } from "@/db/schema";
@@ -104,7 +105,7 @@ export async function POST(req: Request) {
   // Simulate an auto owner-response for demo when guest posts.
   // Schedule it 3 seconds in the future via `createdAt` so client polling picks it up naturally
   // (avoids relying on setTimeout after HTTP response, which is unreliable in serverless).
-  if ((data.sender ?? "guest") === "guest") {
+  if (isDemoMode() && (data.sender ?? "guest") === "guest") {
     const replies = [
       "سلام. بله در دسترس است. برای بازدید هماهنگ می‌کنیم.",
       "ممنون از پیامتون. تا لحظاتی دیگر پاسخ شما را ارسال می‌کنیم.",

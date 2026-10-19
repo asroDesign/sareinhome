@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/db";
 import {
   agencies,
@@ -29,7 +30,7 @@ export type PropertyFilters = {
 };
 
 export async function listProperties(filters: PropertyFilters = {}) {
-  const wheres: SQL[] = [eq(properties.status, "published")];
+  const wheres: SQL[] = [sql`${properties.status} = 'published' and (${properties.expiresAt} is null or ${properties.expiresAt} > now())`];
 
   if (filters.q) {
     wheres.push(
@@ -126,7 +127,7 @@ export async function listProperties(filters: PropertyFilters = {}) {
   return { items: rows, total: countRes[0]?.c ?? 0 };
 }
 
-export async function getPropertyBySlug(slug: string) {
+export const getPropertyBySlug = cache(async (slug: string) => {
   const rows = await db
     .select({
       property: properties,
@@ -142,10 +143,10 @@ export async function getPropertyBySlug(slug: string) {
     .leftJoin(provinces, eq(properties.provinceId, provinces.id))
     .leftJoin(neighborhoods, eq(properties.neighborhoodId, neighborhoods.id))
     .leftJoin(agencies, eq(properties.agencyId, agencies.id))
-    .where(eq(properties.slug, slug))
+    .where(and(eq(properties.slug, slug), sql`${properties.status} = 'published' and (${properties.expiresAt} is null or ${properties.expiresAt} > now())`))
     .limit(1);
   return rows[0] ?? null;
-}
+});
 
 export async function getRelatedProperties(propertyId: number, categoryId: number, cityId: number | null, limit = 6) {
   // Prefer same category AND same city; if not enough, fall back to same city (any category), then any category.
@@ -183,7 +184,7 @@ export async function getRelatedProperties(propertyId: number, categoryId: numbe
       .limit(limit);
   }
 
-  const commonExcl = and(eq(properties.status, "published"), sql`${properties.id} <> ${propertyId}`)!;
+  const commonExcl = and(sql`${properties.status} = 'published' and (${properties.expiresAt} is null or ${properties.expiresAt} > now())`, sql`${properties.id} <> ${propertyId}`)!;
 
   // 1. Same city + same category
   let rows: Awaited<ReturnType<typeof run>> = [];
@@ -241,7 +242,7 @@ export async function getStats() {
     agencies: number;
   }>(sql`
     select
-      (select count(*)::int from properties where status = 'published') as properties,
+      (select count(*)::int from properties where status = 'published' and (expires_at is null or expires_at > now())) as properties,
       (select count(*)::int from properties where is_verified = true) as verified,
       (select count(*)::int from properties where is_featured = true) as featured,
       (select count(*)::int from agencies) as agencies

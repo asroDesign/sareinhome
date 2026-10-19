@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -27,18 +28,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const SITE_URL = await getSiteUrl();
   const { slug } = await params;
   const row = await getPropertyBySlug(slug);
-  if (!row) return { title: "آگهی یافت نشد" };
+  if (!row) notFound();
   const p = row.property;
   return {
     title: p.metaTitle ?? p.title,
-    description: p.metaDescription ?? p.description.slice(0, 155),
+    description: p.metaDescription?.trim() || p.description.slice(0, 155),
     keywords: p.metaKeywords ?? undefined,
     alternates: { canonical: `${SITE_URL}/properties/${p.slug}` },
     openGraph: {
       title: p.title,
-      description: p.metaDescription ?? p.description.slice(0, 155),
+      description: p.metaDescription?.trim() || p.description.slice(0, 155),
       images: p.coverImage ? [p.coverImage] : [],
-      type: "article",
+      type: "website",
+      url: `${SITE_URL}/properties/${encodeURIComponent(p.slug)}`,
+      locale: "fa_IR",
     },
   };
 }
@@ -53,13 +56,25 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
   const cat = row.category;
 
   // Increment view count (fire-and-forget)
-  await db.update(properties).set({ views: sql`${properties.views} + 1` }).where(eq(properties.id, p.id));
+  after(async () => { await db.update(properties).set({ views: sql`${properties.views} + 1` }).where(eq(properties.id, p.id)); });
 
-  const related = await getRelatedProperties(p.id, cat.id, p.cityId, 4);
-
-  // Check whether the current logged-in user has a past confirmed booking
-  // for this property → they're allowed to leave a review.
-  const currentUser = await getSessionUser();
+  const relatedPromise = getRelatedProperties(p.id, cat.id, p.cityId, 4);
+  const userPromise = getSessionUser();
+  const chartPromise = p.neighborhoodId
+    ? db
+        .select()
+        .from(priceHistory)
+        .where(eq(priceHistory.neighborhoodId, p.neighborhoodId))
+        .orderBy(asc(priceHistory.monthKey))
+    : Promise.resolve([]);
+  const featureKeys = p.features ?? [];
+  const featureRowsPromise = featureKeys.length
+    ? db
+        .select({ key: featureDefinitions.key, label: featureDefinitions.label, groupName: featureDefinitions.groupName, icon: featureDefinitions.icon })
+        .from(featureDefinitions)
+        .where(inArray(featureDefinitions.key, featureKeys))
+    : Promise.resolve([]);
+  const [related, currentUser, chart, featureRows] = await Promise.all([relatedPromise, userPromise, chartPromise, featureRowsPromise]);
   let canReview = false;
   if (currentUser && cat.dealType === "daily") {
     const past = await db
@@ -75,13 +90,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     canReview = past.length > 0;
   }
 
-  const chart = p.neighborhoodId
-    ? await db
-        .select()
-        .from(priceHistory)
-        .where(eq(priceHistory.neighborhoodId, p.neighborhoodId))
-        .orderBy(asc(priceHistory.monthKey))
-    : [];
+
 
   // Compute suggested price on-the-fly using similar properties (for sale-type only)
   let smartPriceStats: {
@@ -92,9 +101,9 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     const areaHigh = Math.round(p.area * 1.2);
     const [row] = await db.execute<{ avg: number | null; min: number | null; max: number | null; samples: number }>(sql`
       select
-        avg(price_per_meter)::bigint::int as avg,
-        min(price_per_meter)::bigint::int as min,
-        max(price_per_meter)::bigint::int as max,
+        avg(price_per_meter)::bigint as avg,
+        min(price_per_meter)::bigint as min,
+        max(price_per_meter)::bigint as max,
         count(*)::int as samples
       from properties
       where category_id = ${cat.id}
@@ -105,9 +114,9 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
         and id <> ${p.id}
     `).then((r) => r.rows);
     smartPriceStats = {
-      avg: row?.avg ?? null,
-      min: row?.min ?? null,
-      max: row?.max ?? null,
+      avg: row?.avg == null ? null : Number(row.avg),
+      min: row?.min == null ? null : Number(row.min),
+      max: row?.max == null ? null : Number(row.max),
       samples: row?.samples ?? 0,
     };
   }
@@ -121,14 +130,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
     : smartPriceStats.avg ?? p.suggestedPricePerMeter;
 
   // Load feature definitions dynamically
-  const featureKeys = p.features ?? [];
-  const featureRows = featureKeys.length
-    ? await db
-        .select({ key: featureDefinitions.key, label: featureDefinitions.label, groupName: featureDefinitions.groupName, icon: featureDefinitions.icon })
-        .from(featureDefinitions)
-        .where(inArray(featureDefinitions.key, featureKeys))
-    : [];
-  const featureGroups: Record<string, typeof featureRows> = {};
+  const featureGroups: Record<string, Array<(typeof featureRows)[number]>> = {};
   for (const f of featureRows) {
     if (!featureGroups[f.groupName]) featureGroups[f.groupName] = [];
     featureGroups[f.groupName].push(f);
@@ -147,7 +149,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
       ? {
           "@type": "Offer",
           priceCurrency: "IRR",
-          price: p.price,
+          price: p.price * 10,
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/properties/${p.slug}`,
         }
@@ -196,7 +198,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
   if (cat.dealType === "daily") {
     return (
       <div className="min-h-screen bg-[#f8f7f3] pb-16">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }} />
         <div className="mx-auto max-w-7xl px-4 pt-5">
           <nav className="flex items-center gap-2 overflow-hidden text-xs text-slate-500">
             <Link href="/" className="hover:text-emerald-700">خانه</Link><span>/</span>
@@ -244,7 +246,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }} />
 
       <div className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 py-4">

@@ -3,3 +3,6 @@ node_modules
 .env
 .DS_Store
 drizzle.config.json
+
+.next-release-check
+.release-check

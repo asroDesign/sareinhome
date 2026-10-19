@@ -3,6 +3,7 @@
  * Gives the developer a clear, step-by-step recovery path.
  */
 export function SetupNeeded({ error }: { error?: string }) {
+  if (process.env.NODE_ENV === "production") return <section className="mx-auto max-w-xl px-5 py-24 text-center"><h1 className="text-2xl font-bold">سرویس موقتاً در دسترس نیست</h1><p className="mt-4 text-slate-600">لطفاً کمی بعد دوباره تلاش کنید.</p></section>;
   return (
     <div className="mx-auto grid min-h-[80vh] max-w-3xl place-items-center px-4 py-16">
       <div className="w-full rounded-3xl border border-amber-300 bg-white p-8 shadow-lg">

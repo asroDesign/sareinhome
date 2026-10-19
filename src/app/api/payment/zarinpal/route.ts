@@ -1,3 +1,4 @@
+import { isDemoMode } from "@/lib/demo";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { discountCodes, orders, packages } from "@/db/schema";
@@ -13,6 +14,11 @@ export const dynamic = "force-dynamic";
  */
 
 export async function POST(req: Request) {
+  if (!isDemoMode()) return NextResponse.json({ ok: false, error: "درگاه پکیج‌ها نیازمند اتصال واقعی است؛ پرداخت آزمایشی غیرفعال است." }, { status: 503 });
+  if (!isDemoMode() && (!process.env.ZARINPAL_MERCHANT_ID || process.env.ZARINPAL_SANDBOX === "true")) {
+    return NextResponse.json({ ok: false, error: "درگاه پرداخت واقعی هنوز پیکربندی نشده است." }, { status: 503 });
+  }
+
   const data = (await req.json().catch(() => null)) as {
     packageId?: number;
     userName?: string;
@@ -100,6 +106,7 @@ export async function POST(req: Request) {
 
 // GET ?orderId=... — verify (mock)
 export async function GET(req: Request) {
+  if (!isDemoMode()) return NextResponse.json({ ok: false, error: "تأیید آزمایشی پرداخت غیرفعال است" }, { status: 404 });
   const url = new URL(req.url);
   const orderId = url.searchParams.get("orderId");
   if (!orderId) return NextResponse.json({ ok: false }, { status: 400 });

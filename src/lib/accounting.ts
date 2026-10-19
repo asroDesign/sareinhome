@@ -32,7 +32,7 @@ export async function postJournal(
   const clean = lines.filter((line) => (line.debit ?? 0) > 0 || (line.credit ?? 0) > 0);
   const debit = clean.reduce((sum, line) => sum + (line.debit ?? 0), 0);
   const credit = clean.reduce((sum, line) => sum + (line.credit ?? 0), 0);
-  if (debit <= 0 || debit !== credit) throw new Error(`سند مالی نامتوازن است (${debit} / ${credit})`);
+  if (!Number.isSafeInteger(debit) || !Number.isSafeInteger(credit) || debit <= 0 || debit !== credit) throw new Error(`سند مالی نامتوازن است (${debit} / ${credit})`);
   if (clean.some((line) => !Number.isSafeInteger(line.debit ?? 0) || !Number.isSafeInteger(line.credit ?? 0) || (line.debit ?? 0) < 0 || (line.credit ?? 0) < 0 || ((line.debit ?? 0) > 0 && (line.credit ?? 0) > 0))) {
     throw new Error("مبلغ آرتیکل مالی معتبر نیست.");
   }

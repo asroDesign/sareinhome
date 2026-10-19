@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { OptimizedImage } from "@/components/OptimizedImage";
 import { Icon } from "@/components/Icon";
 import { toFa } from "@/lib/format";
 
@@ -59,8 +60,10 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
             style={{ transform: `translateX(${index * 100}%)` }} // RTL: shift positively
           >
             {images.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+
+              <OptimizedImage
+                width={1440} height={900} sizes="(max-width: 768px) 100vw, 1200px"
+                loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "low"}
                 key={i}
                 src={src}
                 alt={`${alt} ${i + 1}`}
@@ -116,8 +119,8 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
                 index === i ? "ring-2 ring-emerald-500 ring-offset-2" : "opacity-65 hover:opacity-100"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`${alt}، تصویر ${i + 1}`} className="h-full w-full object-cover" />
+              { }
+              <OptimizedImage width={112} height={80} sizes="112px" loading="lazy" src={src} alt={`${alt}، تصویر ${i + 1}`} className="h-full w-full object-cover" />
               {index === i ? <span className="absolute inset-x-2 bottom-1 h-0.5 rounded-full bg-white shadow" /> : null}
             </button>
           ))}

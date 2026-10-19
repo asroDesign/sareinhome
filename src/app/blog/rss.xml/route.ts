@@ -1,11 +1,12 @@
 import { db } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
-import { SITE_URL } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const SITE_URL = await getSiteUrl();
   const posts = await db.select().from(blogPosts).where(eq(blogPosts.isPublished, true)).orderBy(desc(blogPosts.publishedAt)).limit(50);
 
   const items = posts.map((p) => `

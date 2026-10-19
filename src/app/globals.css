@@ -102,3 +102,18 @@ body {
 .page-in {
   animation: fadeIn 0.35s ease-out;
 }
+
+/* Only the financial voucher is printed; application navigation stays off paper. */
+@media print {
+  body:has(.accounting-voucher) * { visibility: hidden !important; }
+  body:has(.accounting-voucher) .accounting-voucher,
+  body:has(.accounting-voucher) .accounting-voucher * { visibility: visible !important; }
+  .accounting-voucher { position: absolute; inset: 0; width: 100%; border: 0; margin: 0; padding: 12mm; font-size: 11pt; }
+  .accounting-voucher tr { break-inside: avoid; }
+  .accounting-voucher thead { display: table-header-group; }
+  .accounting-voucher .overflow-x-auto { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
