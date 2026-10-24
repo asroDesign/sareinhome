@@ -63,7 +63,7 @@ export default async function TicketsAdminPage({ searchParams }: { searchParams:
                   {messages.map((m) => (
                     <div key={m.id} className={`flex ${m.sender === "user" ? "justify-start" : "justify-end"}`}>
                       <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-xs leading-6 ${m.sender === "user" ? "bg-slate-100 text-slate-800" : "bg-emerald-600 text-white"}`}>
-                        <div className="text-[9px] font-bold opacity-70">{m.sender === "user" ? current.userName : "مدیر پشتیبانی"}</div>
+                        <div className="text-[9px] font-bold opacity-70">{m.sender === "user" ? current.userName : m.sender === "agency" ? "مدیر آژانس" : "مدیر پشتیبانی"}</div>
                         <div className="mt-1">{m.body}</div>
                       </div>
                     </div>

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { discountCodes, orders, packages } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
+import { settleAgencySubscriptionOrder } from "@/lib/agency-subscription-payment";
 
 export const dynamic = "force-dynamic";
 
@@ -109,10 +110,20 @@ export async function GET(req: Request) {
   if (!isDemoMode()) return NextResponse.json({ ok: false, error: "تأیید آزمایشی پرداخت غیرفعال است" }, { status: 404 });
   const url = new URL(req.url);
   const orderId = url.searchParams.get("orderId");
+  const authority = url.searchParams.get("authority");
   if (!orderId) return NextResponse.json({ ok: false }, { status: 400 });
   const [order] = await db.select().from(orders).where(eq(orders.id, Number(orderId))).limit(1);
   if (!order) return NextResponse.json({ ok: false, error: "سفارش یافت نشد" }, { status: 404 });
-  if (order.status !== "paid") {
+  if (order.gateway === "cash") return NextResponse.json({ ok: false, error: "این صورتحساب نقدی است." }, { status: 409 });
+  if (!order.gatewayAuthority || !authority || authority !== order.gatewayAuthority) return NextResponse.json({ ok: false, error: "شناسهٔ پرداخت معتبر نیست." }, { status: 403 });
+  if (order.status !== "paid" && order.agencyId) {
+    try {
+      const settled = await settleAgencySubscriptionOrder(order.id, `DEMO-${Date.now()}`);
+      if (!settled.ok) return NextResponse.json({ ok: false, error: "پرداخت ثبت نشد." }, { status: 409 });
+    } catch {
+      return NextResponse.json({ ok: false, error: "فعال‌سازی اشتراک انجام نشد." }, { status: 500 });
+    }
+  } else if (order.status !== "paid") {
     await db
       .update(orders)
       .set({ status: "paid", gatewayRefId: `REF${Date.now()}` })

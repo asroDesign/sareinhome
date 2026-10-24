@@ -18,6 +18,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: "Heart" },
         { href: "/dashboard/inquiries", label: "استعلام‌های من", icon: "Sms" },
         { href: "/dashboard/chats", label: "چت‌های من", icon: "Messages2" },
+        { href: "/dashboard/tickets", label: "تیکت‌های من", icon: "Ticket" },
         { href: "/dashboard/bookings", label: "رزروهای من", icon: "Calendar1" },
         { href: "/dashboard/wallet", label: "کیف پول", icon: "Wallet2" },
         { href: "/dashboard/settings", label: "تنظیمات حساب", icon: "Setting2" },

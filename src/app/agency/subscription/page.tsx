@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { db } from "@/db";
-import { agencies } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { agencies, orders, packages } from "@/db/schema";
+import { desc, eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { formatJalali } from "@/lib/jalali";
+import { formatPrice, toFa } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,10 @@ export default async function AgencySubscriptionPage() {
 
   if (!agency) return null;
   const isActive = agency.subscriptionActive && (!agency.subscriptionExpiresAt || new Date(agency.subscriptionExpiresAt) > new Date());
+  const [currentPackage] = agency.subscriptionPackageId ? await db.select({ name: packages.name }).from(packages).where(eq(packages.id, agency.subscriptionPackageId)).limit(1) : [];
+  const invoices = await db.select({ order: orders, packageName: packages.name }).from(orders)
+    .leftJoin(packages, eq(orders.packageId, packages.id))
+    .where(eq(orders.agencyId, agency.id)).orderBy(desc(orders.createdAt)).limit(20);
 
   return (
     <div className="space-y-6">
@@ -31,6 +36,7 @@ export default async function AgencySubscriptionPage() {
         {agency.subscriptionExpiresAt ? (
           <div className="mt-2 text-sm opacity-90">اعتبار تا: <b className="font-num">{formatJalali(agency.subscriptionExpiresAt)}</b></div>
         ) : null}
+        {currentPackage ? <div className="mt-2 text-sm opacity-90">پکیج فعال: <b>{currentPackage.name}</b></div> : null}
         <div className="mt-6 flex gap-2">
           <Link href="/packages" className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-900">
             {isActive ? "تمدید / ارتقا" : "خرید اشتراک"}
@@ -38,6 +44,17 @@ export default async function AgencySubscriptionPage() {
           <Link href="/support" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white">پشتیبانی</Link>
         </div>
       </div>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="font-extrabold text-slate-900">صورتحساب‌های آژانس</h2>
+        <div className="mt-4 space-y-2">
+          {invoices.map(({ order, packageName }) => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3">
+            <div><div className="text-sm font-bold text-slate-800">#{toFa(order.id)} · {packageName ?? "پکیج"}</div><div className="mt-1 text-[10px] text-slate-500">{formatJalali(order.createdAt)} · {order.gateway === "cash" ? "نقدی" : "زرین‌پال"}</div></div>
+            <div className="flex items-center gap-3"><span className="font-num text-sm font-bold text-slate-800">{formatPrice(order.finalAmount)}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${order.status === "paid" ? "bg-emerald-50 text-emerald-700" : order.status === "pending" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}`}>{order.status === "paid" ? "تسویه شد" : order.status === "pending" ? "در انتظار پرداخت" : "ناموفق"}</span>{order.gateway === "cash" ? <a href={`/agency/invoices/${order.id}`} className="text-xs font-bold text-indigo-700 hover:underline">مشاهده</a> : null}</div>
+          </div>)}
+          {invoices.length === 0 ? <p className="text-sm text-slate-500">صورتحسابی ثبت نشده است.</p> : null}
+        </div>
+      </section>
     </div>
   );
 }

@@ -8,6 +8,8 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { ShareBar } from "@/components/PropertyExtras";
 import { toFa } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
+import { getSessionUser } from "@/lib/auth";
+import AgencyTicketButton from "./AgencyTicketButton";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const [a] = await db.select().from(agencies).where(eq(agencies.slug, slug)).limit(1);
   if (!a) notFound();
+  const viewer = await getSessionUser();
 
   const [reviewList, agencyProps] = await Promise.all([
     db.select().from(reviews).where(eq(reviews.agencyId, a.id)).orderBy(desc(reviews.createdAt)).limit(20),
@@ -133,9 +136,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
           <a href={`tel:${a.phone}`} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 md:flex-none md:px-6">
             📞 نمایش شماره
           </a>
-          <button className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 md:flex-none md:px-6">
-            💬 چت آنلاین
-          </button>
+          <AgencyTicketButton agencyId={a.id} agencySlug={a.slug} isVerified={Boolean(viewer?.isVerified)} isOwner={viewer?.id === a.ownerId} />
           {a.lat && a.lng ? (
             <a href={`https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lng}#map=17/${a.lat}/${a.lng}`} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 md:flex-none md:px-6">
               🗺️ مسیریابی

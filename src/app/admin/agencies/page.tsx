@@ -19,7 +19,7 @@ export default async function AgenciesAdminPage() {
       subscriptionExpiresAt: agencies.subscriptionExpiresAt,
       actualCount: sql<number>`(select count(*)::int from properties where agency_id = ${agencies.id})`,
     }).from(agencies).orderBy(desc(agencies.createdAt)),
-    db.select({ id: packages.id, name: packages.name, durationDays: packages.durationDays }).from(packages),
+    db.select({ id: packages.id, name: packages.name, durationDays: packages.durationDays, price: packages.price, taxPercent: packages.taxPercent, discountPercent: packages.discountPercent }).from(packages).where(eq(packages.isActive, true)),
   ]);
 
   void eq; void properties;

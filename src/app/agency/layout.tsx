@@ -37,6 +37,7 @@ export default async function AgencyLayout({ children }: { children: ReactNode }
         { href: "/agency/listings", label: "آگهی‌های آژانس", icon: "House2" },
         { href: "/agency/case-files", label: "فایل‌های مشتری", icon: "Folder2" },
         { href: "/agency/chats", label: "چت با مشتریان", icon: "Messages2" },
+        { href: "/agency/tickets", label: "تیکت‌های آژانس", icon: "Ticket" },
         { href: "/agency/profile", label: "پروفایل آژانس", icon: "Buildings2" },
         { href: "/agency/subscription", label: "اشتراک", icon: "Crown1" },
       ]}

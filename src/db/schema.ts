@@ -352,6 +352,7 @@ export const discountCodes = pgTable("discount_codes", {
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),
+  agencyId: integer("agency_id").references(() => agencies.id, { onDelete: "set null" }),
   packageId: integer("package_id").references(() => packages.id),
   propertyId: integer("property_id").references(() => properties.id),
   bookingId: integer("booking_id"),
@@ -559,6 +560,8 @@ export const inquiryResponses = pgTable("inquiry_responses", {
 // ─── Support Tickets ───────────────────────────────────────────────
 export const tickets = pgTable("tickets", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+  agencyId: integer("agency_id").references(() => agencies.id, { onDelete: "set null" }),
   userName: varchar("user_name", { length: 120 }).notNull(),
   userPhone: varchar("user_phone", { length: 32 }).notNull(),
   category: varchar("category", { length: 32 }).notNull(),
@@ -573,7 +576,7 @@ export const tickets = pgTable("tickets", {
 export const ticketMessages = pgTable("ticket_messages", {
   id: serial("id").primaryKey(),
   ticketId: integer("ticket_id").notNull().references(() => tickets.id),
-  sender: varchar("sender", { length: 16 }).notNull(), // user | admin
+  sender: varchar("sender", { length: 16 }).notNull(), // user | agency | admin
   body: text("body").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

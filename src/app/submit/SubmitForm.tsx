@@ -21,10 +21,11 @@ type PkgOpt = {
 type AgencyOpt = { id: number; name: string; slug: string; subscriptionActive: boolean; subscriptionExpiresAt: Date | null; ownerId?: number | null };
 type CurrentUser = { id: number; name: string; phone: string; role: string };
 type AdminOwner = { id: number; name: string; phone: string };
+type AdminPropertyStatus = "pending" | "published" | "draft" | "rejected" | "archived" | "expired";
 type DynamicFeature = { id: number; key: string; label: string; groupName: string; icon: string | null };
 
 export default function SubmitForm({
-  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [],
+  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [], editId, initialForm, initialListingBy, initialAgencyId, initialOwnerId, initialPackageId, initialStatus,
 }: {
   currentUser: CurrentUser;
   isAgencyOnly: boolean;
@@ -32,6 +33,13 @@ export default function SubmitForm({
   categories: Opt[]; cities: CityOpt[]; packages: PkgOpt[];
   adminMode?: boolean;
   adminOwners?: AdminOwner[];
+  editId?: number;
+  initialForm?: Partial<Record<string, string | number | boolean | string[]>>;
+  initialListingBy?: "personal" | "agency";
+  initialAgencyId?: number | null;
+  initialOwnerId?: number | null;
+  initialPackageId?: number;
+  initialStatus?: AdminPropertyStatus;
 }) {
   const router = useRouter();
   const initialAdminOwner = adminMode ? adminOwners[0] : undefined;
@@ -40,11 +48,11 @@ export default function SubmitForm({
   const [done, setDone] = useState<null | { id: number; slug: string; expiresAt?: string; suggestedPrice?: number | null }>(null);
 
   // Listing type: personal or agency (forced agency if agency-only user)
-  const [listingBy, setListingBy] = useState<"personal" | "agency">(isAgencyOnly ? "agency" : "personal");
-  const [agencyId, setAgencyId] = useState<number>(ownedAgencies[0]?.id ?? 0);
-  const [packageId, setPackageId] = useState<number>(packages[0]?.id ?? 0);
-  const [adminOwnerId, setAdminOwnerId] = useState<number>(initialAdminOwner?.id ?? currentUser.id);
-  const [adminStatus, setAdminStatus] = useState<"pending" | "published" | "draft">("pending");
+  const [listingBy, setListingBy] = useState<"personal" | "agency">(initialListingBy ?? (isAgencyOnly ? "agency" : "personal"));
+  const [agencyId, setAgencyId] = useState<number>(initialAgencyId ?? ownedAgencies[0]?.id ?? 0);
+  const [packageId, setPackageId] = useState<number>(initialPackageId ?? packages[0]?.id ?? 0);
+  const [adminOwnerId, setAdminOwnerId] = useState<number>(initialOwnerId ?? initialAdminOwner?.id ?? currentUser.id);
+  const [adminStatus, setAdminStatus] = useState<AdminPropertyStatus>(initialStatus ?? "pending");
 
   // Inline purchase modal state
   const [purchasePkg, setPurchasePkg] = useState<number | null>(null);
@@ -64,6 +72,7 @@ export default function SubmitForm({
     coverImage: "", images: [], videos: [],
     virtualTourUrl: "", floorPlanUrl: "", threeDModelUrl: "", brochureUrl: "",
     ownerName: initialAdminOwner?.name ?? currentUser.name, ownerPhone: initialAdminOwner?.phone ?? currentUser.phone,
+    ...initialForm,
   });
 
   const currentCategory = useMemo(
@@ -120,8 +129,8 @@ export default function SubmitForm({
         userId: adminMode ? adminOwnerId : currentUser.id,
         ...(adminMode ? { status: adminStatus } : {}),
       };
-      const res = await fetch(adminMode ? "/api/admin/properties" : "/api/properties", {
-        method: "POST",
+      const res = await fetch(adminMode ? (editId ? `/api/admin/properties/${editId}` : "/api/admin/properties") : "/api/properties", {
+        method: adminMode && editId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -482,6 +491,9 @@ export default function SubmitForm({
                   <option value="pending">در انتظار بررسی</option>
                   <option value="published">منتشر شود</option>
                   <option value="draft">پیش‌نویس</option>
+                  <option value="rejected">رد شده</option>
+                  <option value="archived">آرشیو</option>
+                  <option value="expired">منقضی</option>
                 </select>
               </Field>
             ) : null}
@@ -509,7 +521,7 @@ export default function SubmitForm({
             </button>
           ) : (
             <button type="button" disabled={submitting} onClick={submit} className="rounded-lg bg-gradient-to-l from-emerald-600 to-teal-600 px-8 py-2 text-sm font-bold text-white shadow-sm hover:shadow-md disabled:opacity-60">
-              {submitting ? "در حال ثبت..." : "✓ ثبت آگهی"}
+              {submitting ? (editId ? "در حال ذخیره..." : "در حال ثبت...") : (editId ? "ذخیره تغییرات آگهی" : "✓ ثبت آگهی")}
             </button>
           )}
         </div>

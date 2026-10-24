@@ -1,16 +1,18 @@
 import { db } from "@/db";
-import { discountCodes, orders, packages } from "@/db/schema";
+import { agencies, discountCodes, orders, packages } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import CashReceiptButton from "./CashReceiptButton";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersAdminPage() {
   const list = await db
-    .select({ o: orders, pkgName: packages.name, code: discountCodes.code })
+    .select({ o: orders, pkgName: packages.name, code: discountCodes.code, agencyName: agencies.name })
     .from(orders)
     .leftJoin(packages, eq(orders.packageId, packages.id))
+    .leftJoin(agencies, eq(orders.agencyId, agencies.id))
     .leftJoin(discountCodes, eq(orders.discountCodeId, discountCodes.id))
     .orderBy(desc(orders.createdAt))
     .limit(100);
@@ -24,7 +26,7 @@ export default async function OrdersAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="💳 سفارشات و پرداخت‌ها" subtitle="پرداخت‌های زرین‌پال" />
+      <PageHeader title="سفارشات و پرداخت‌ها" subtitle="پرداخت آنلاین، صورتحساب نقدی و تمدید پکیج آژانس‌ها" />
 
       <div className="grid gap-3 md:grid-cols-3">
         <Stat label="پرداخت شده" value={toFa(totals?.paid ?? 0)} color="from-emerald-500 to-teal-600" />
@@ -35,19 +37,22 @@ export default async function OrdersAdminPage() {
       {list.length === 0 ? <EmptyState title="هنوز سفارشی ثبت نشده" icon="💳" /> : (
         <Card>
           <Table
-            head={<tr><TH>#</TH><TH>پکیج</TH><TH>مبلغ اصلی</TH><TH>تخفیف</TH><TH>کد تخفیف</TH><TH>مالیات</TH><TH>پرداخت نهایی</TH><TH>کد پیگیری</TH><TH>وضعیت</TH></tr>}
+            head={<tr><TH>#</TH><TH>پکیج</TH><TH>آژانس</TH><TH>روش دریافت</TH><TH>مبلغ اصلی</TH><TH>تخفیف</TH><TH>کد تخفیف</TH><TH>مالیات</TH><TH>پرداخت نهایی</TH><TH>کد پیگیری / صورتحساب</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
           >
-            {list.map(({ o, pkgName, code }) => (
+            {list.map(({ o, pkgName, code, agencyName }) => (
               <tr key={o.id}>
                 <TD className="font-num text-slate-500">{toFa(o.id)}</TD>
                 <TD className="font-bold text-slate-800">{pkgName ?? "—"}</TD>
+                <TD className="text-slate-700">{agencyName ?? "—"}</TD>
+                <TD className="text-xs text-slate-600">{o.gateway === "cash" ? "نقدی" : o.gateway === "zarinpal" ? "زرین‌پال" : o.gateway}</TD>
                 <TD className="font-num text-slate-600">{formatPrice(o.amount)}</TD>
                 <TD className="font-num text-rose-600">- {formatPrice(o.discountAmount)}</TD>
                 <TD className="font-mono text-[11px] text-slate-500">{code ?? "—"}</TD>
                 <TD className="font-num text-slate-600">{formatPrice(o.tax)}</TD>
                 <TD className="font-bold text-emerald-700 font-num">{formatPrice(o.finalAmount)}</TD>
-                <TD className="font-mono text-[10px] text-slate-500">{o.gatewayRefId ?? o.gatewayAuthority?.slice(0, 20)}</TD>
+                <TD className="font-mono text-[10px] text-slate-500">{o.gatewayRefId ?? o.gatewayAuthority?.slice(0, 20) ?? "—"}</TD>
                 <TD>{o.status === "paid" ? <Badge color="green">پرداخت شده</Badge> : o.status === "pending" ? <Badge color="amber">در انتظار</Badge> : <Badge color="rose">ناموفق</Badge>}</TD>
+                <TD>{o.gateway === "cash" && o.status === "pending" && o.agencyId ? <CashReceiptButton id={o.id} /> : "—"}</TD>
               </tr>
             ))}
           </Table>

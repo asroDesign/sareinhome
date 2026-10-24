@@ -4,6 +4,7 @@ import { bookings, orders, packages, properties } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
 import { getSessionUser } from "@/lib/auth";
+import { SITE_URL } from "@/lib/constants";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const orderId = Number(sp.orderId ?? 0);
   const bookingId = Number(sp.bookingId ?? 0);
+  const authority = sp.authority ?? "";
 
   let order: typeof orders.$inferSelect | null = null;
   let pkg: typeof packages.$inferSelect | null = null;
@@ -20,7 +22,7 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
 
   if (orderId) {
     // Verify (mock zarinpal)
-    await fetch(`${process.env.APP_URL ?? "http://127.0.0.1:3000"}/api/payment/zarinpal?orderId=${orderId}`, { cache: "no-store" }).catch(() => {});
+    await fetch(`${process.env.APP_URL ?? SITE_URL}/api/payment/zarinpal?orderId=${orderId}&authority=${encodeURIComponent(authority)}`, { cache: "no-store" }).catch(() => {});
     const [o] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
     if (o) {
       order = o;
@@ -40,13 +42,14 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
       propertyTitle = p?.title ?? null;
     }
   }
+  const paymentFailed = Boolean((booking && booking.paymentStatus !== "paid") || (order && order.status !== "paid") || sp.status === "failed");
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16">
-      <div className={`rounded-3xl border p-10 text-center ${booking && booking.paymentStatus !== "paid" ? "border-rose-200 bg-rose-50" : "border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50"}`}>
-        <div className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-4xl text-white shadow-lg ${booking && booking.paymentStatus !== "paid" ? "bg-rose-500" : "bg-emerald-500"}`}>{booking && booking.paymentStatus !== "paid" ? "×" : "✓"}</div>
-        <h1 className={`mt-6 text-2xl font-extrabold ${booking && booking.paymentStatus !== "paid" ? "text-rose-800" : "text-emerald-800"}`}>{booking && booking.paymentStatus !== "paid" ? "پرداخت تکمیل نشد" : "پرداخت موفق!"}</h1>
-        <p className="mt-2 text-sm text-slate-700">{booking ? (booking.paymentStatus !== "paid" ? "مبلغی ثبت نشده است. می‌توانید دوباره برای پرداخت اقدام کنید." : "رزرو شما قطعی شد.") : "پکیج شما با موفقیت فعال شد."}</p>
+      <div className={`rounded-3xl border p-10 text-center ${paymentFailed ? "border-rose-200 bg-rose-50" : "border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50"}`}>
+        <div className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-4xl text-white shadow-lg ${paymentFailed ? "bg-rose-500" : "bg-emerald-500"}`}>{paymentFailed ? "×" : "✓"}</div>
+        <h1 className={`mt-6 text-2xl font-extrabold ${paymentFailed ? "text-rose-800" : "text-emerald-800"}`}>{paymentFailed ? "پرداخت تکمیل نشد" : "پرداخت موفق!"}</h1>
+        <p className="mt-2 text-sm text-slate-700">{booking ? (paymentFailed ? "مبلغی ثبت نشده است. می‌توانید دوباره برای پرداخت اقدام کنید." : "رزرو شما قطعی شد.") : paymentFailed ? "مبلغی ثبت نشده و اشتراک آژانس فعال نشد." : order?.agencyId ? "پکیج آژانس شما با موفقیت فعال شد." : "پکیج شما با موفقیت فعال شد."}</p>
 
         {booking ? (
           <div className="mt-6 space-y-2 rounded-2xl bg-white p-5 text-right text-sm text-slate-700">
@@ -71,8 +74,8 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
         ) : null}
 
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/dashboard" className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700">
-            پنل کاربری
+          <Link href={order?.agencyId ? "/agency/subscription" : "/dashboard"} className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700">
+            {order?.agencyId ? "مشاهده اشتراک آژانس" : "پنل کاربری"}
           </Link>
           <Link href="/" className="rounded-xl border border-emerald-300 px-6 py-3 text-sm font-bold text-emerald-700 hover:bg-emerald-100">
             صفحه اصلی

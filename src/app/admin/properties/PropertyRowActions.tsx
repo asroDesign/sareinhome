@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 
 export default function PropertyRowActions({
@@ -38,6 +39,7 @@ export default function PropertyRowActions({
 
   return (
     <div className="flex flex-wrap gap-1">
+      <Link href={`/admin/properties/${id}/edit`} className="rounded-md border border-indigo-200 px-2 py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50">ویرایش</Link>
       {status === "pending" ? (
         <button onClick={() => act({ status: "published" })} disabled={busy} className="rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 disabled:opacity-40">تایید</button>
       ) : null}

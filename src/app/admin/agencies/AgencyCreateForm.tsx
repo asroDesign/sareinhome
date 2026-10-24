@@ -6,17 +6,18 @@ import { slugify } from "@/lib/format";
 
 type CityOption = { id: number; name: string; provinceName: string };
 type OwnerOption = { id: number; name: string; phone: string };
+type AgencyFormValue = { id: number; name: string; slug: string; cityId: number; phone: string | null; address: string | null; about: string | null; ownerId: number | null };
 
-export default function AgencyCreateForm({ cities, owners }: { cities: CityOption[]; owners: OwnerOption[] }) {
+export default function AgencyCreateForm({ cities, owners, initialAgency }: { cities: CityOption[]; owners: OwnerOption[]; initialAgency?: AgencyFormValue }) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [slugEdited, setSlugEdited] = useState(false);
-  const [cityId, setCityId] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [about, setAbout] = useState("");
-  const [ownerId, setOwnerId] = useState("");
+  const [name, setName] = useState(initialAgency?.name ?? "");
+  const [slug, setSlug] = useState(initialAgency?.slug ?? "");
+  const [slugEdited, setSlugEdited] = useState(Boolean(initialAgency));
+  const [cityId, setCityId] = useState(initialAgency?.cityId ? String(initialAgency.cityId) : "");
+  const [phone, setPhone] = useState(initialAgency?.phone ?? "");
+  const [address, setAddress] = useState(initialAgency?.address ?? "");
+  const [about, setAbout] = useState(initialAgency?.about ?? "");
+  const [ownerId, setOwnerId] = useState(initialAgency?.ownerId ? String(initialAgency.ownerId) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,8 +27,8 @@ export default function AgencyCreateForm({ cities, owners }: { cities: CityOptio
     setError("");
     const city = cities.find((item) => item.id === Number(cityId));
     try {
-      const response = await fetch("/api/admin/agencies", {
-        method: "POST",
+      const response = await fetch(initialAgency ? `/api/admin/agencies/${initialAgency.id}` : "/api/admin/agencies", {
+        method: initialAgency ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
@@ -102,7 +103,7 @@ export default function AgencyCreateForm({ cities, owners }: { cities: CityOptio
 
       {error && <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
       <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-        <button type="submit" disabled={busy || cities.length === 0} className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">{busy ? "در حال ثبت…" : "ثبت آژانس"}</button>
+        <button type="submit" disabled={busy || cities.length === 0} className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">{busy ? (initialAgency ? "در حال ذخیره…" : "در حال ثبت…") : (initialAgency ? "ذخیره تغییرات" : "ثبت آژانس")}</button>
         <button type="button" onClick={() => router.back()} className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600">انصراف</button>
       </div>
     </form>
