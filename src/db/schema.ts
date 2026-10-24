@@ -103,6 +103,7 @@ export const categories = pgTable(
     name: varchar("name", { length: 120 }).notNull(),
     dealType: varchar("deal_type", { length: 24 }).notNull(), // sale | rent | mortgage | daily | preSale
     icon: varchar("icon", { length: 12 }),
+    coverImage: text("cover_image"),
     description: text("description"),
     // Monetization
     isPaid: boolean("is_paid").notNull().default(false), // if true, personal users must pay/pick a package
@@ -290,6 +291,17 @@ export const settings = pgTable("settings", {
   key: varchar("key", { length: 80 }).primaryKey(),
   value: jsonb("value"),
 });
+
+// User uploads are kept in the database so uploaded URLs survive app releases and server restarts.
+export const mediaAssets = pgTable("media_assets", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  mimeType: varchar("mime_type", { length: 80 }).notNull(),
+  originalName: varchar("original_name", { length: 240 }).notNull(),
+  dataBase64: text("data_base64").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  uploaderId: integer("uploader_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("media_assets_uploader_idx").on(t.uploaderId), index("media_assets_created_idx").on(t.createdAt)]);
 
 // ─── Chat ─────────────────────────────────────────────────────────
 export const chatConversations = pgTable(
@@ -656,6 +668,7 @@ export const blogCategories = pgTable("blog_categories", {
   slug: varchar("slug", { length: 100 }).notNull().unique(),
   name: varchar("name", { length: 120 }).notNull(),
   description: text("description"),
+  coverImage: text("cover_image"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

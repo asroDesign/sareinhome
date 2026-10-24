@@ -5,6 +5,7 @@ import { toFa } from "@/lib/format";
 import { Card, PageHeader, TD, TH, Table } from "../_ui";
 import CategoryForm from "./CategoryForm";
 import CategoryActions from "./CategoryActions";
+import { OptimizedImage } from "@/components/OptimizedImage";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function CategoriesAdminPage() {
       name: categories.name,
       dealType: categories.dealType,
       icon: categories.icon,
+      coverImage: categories.coverImage,
       count: sql<number>`(select count(*)::int from properties where category_id = ${categories.id})`,
     })
     .from(categories)
@@ -41,6 +43,7 @@ export default async function CategoriesAdminPage() {
             <TH>عنوان</TH>
             <TH>Slug</TH>
             <TH>نوع معامله</TH>
+            <TH>تصویر</TH>
             <TH>تعداد آگهی</TH>
             <TH>عملیات</TH>
           </tr>
@@ -53,8 +56,9 @@ export default async function CategoriesAdminPage() {
             <TD className="font-bold text-slate-800">{c.name}</TD>
             <TD className="font-mono text-[11px] text-slate-500">{c.slug}</TD>
             <TD>{dealBadge(c.dealType)}</TD>
+            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-lg object-cover" /> : <span className="text-xs text-slate-400">—</span>}</TD>
             <TD className="font-num text-slate-600">{toFa(c.count)}</TD>
-            <TD><CategoryActions id={c.id} initial={{ name: c.name, slug: c.slug, dealType: c.dealType, icon: c.icon ?? "" }} /></TD>
+            <TD><CategoryActions id={c.id} initial={{ name: c.name, slug: c.slug, dealType: c.dealType, icon: c.icon ?? "", coverImage: c.coverImage ?? "" }} /></TD>
           </tr>
         ))}
       </Table>

@@ -67,7 +67,7 @@ export default async function HomePage() {
   const latestItems = latest.items.filter((property) => !featuredIds.has(property.id)).slice(0, 8);
   const categoryImage = (name: string, index: number) => {
     const property = [...featured.items, ...latest.items].find((item) => item.categoryName === name && item.coverImage);
-    return property?.coverImage || stockPhoto(categoryPhotos[index % categoryPhotos.length], 720);
+    return cats.find((category) => category.name === name)?.coverImage || property?.coverImage || stockPhoto(categoryPhotos[index % categoryPhotos.length], 720);
   };
   const structuredData = [
     {

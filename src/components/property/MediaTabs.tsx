@@ -3,6 +3,7 @@ import { toFa } from "@/lib/format";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { OptimizedImage } from "@/components/OptimizedImage";
+import { aparatEmbedUrl } from "@/lib/rich-content";
 export function MediaTabs({
   images, videos, virtualTourUrl, floorPlanUrl, threeDModelUrl, brochureUrl,
 }: {
@@ -51,7 +52,7 @@ export function MediaTabs({
         {tab === "videos" && (
           <div className="space-y-3">
             {videos.map((v, i) => (
-              <video key={i} src={v} controls playsInline className="w-full rounded-lg bg-black" />
+              aparatEmbedUrl(v) ? <div key={i} className="aspect-video overflow-hidden rounded-lg bg-black"><iframe src={aparatEmbedUrl(v)!} title={`ویدیوی آگهی ${i + 1}`} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen className="h-full w-full border-0" /></div> : <video key={i} src={v} controls playsInline preload="metadata" className="w-full rounded-lg bg-black" />
             ))}
           </div>
         )}

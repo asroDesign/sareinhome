@@ -21,6 +21,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { bookings, priceHistory } from "@/db/schema";
 import { and, asc, inArray, lte } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { renderRichContent } from "@/lib/rich-content";
 
 export const dynamic = "force-dynamic";
 
@@ -225,7 +226,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               </section>
               <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
                 <h2 className="text-lg font-extrabold text-slate-900">درباره اقامتگاه</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-8 text-slate-600">{p.description}</p>
+                <div className="prose-content mt-3" dangerouslySetInnerHTML={{ __html: renderRichContent(p.description) }} />
               </section>
               <MediaTabs images={images} videos={p.videos ?? []} virtualTourUrl={p.virtualTourUrl} floorPlanUrl={p.floorPlanUrl} threeDModelUrl={p.threeDModelUrl} brochureUrl={p.brochureUrl} />
               {featureRows.length > 0 && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><h2 className="text-lg font-extrabold text-slate-900">امکانات اقامتگاه</h2><div className="mt-4 space-y-4">{Object.entries(featureGroups).map(([group, items]) => <div key={group}><div className="mb-2 text-xs font-bold text-slate-500">{group}</div><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{items.map((f) => <div key={f.key} className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-700"><span className="ml-2 text-emerald-700">✓</span>{f.label}</div>)}</div></div>)}</div></section>}
@@ -309,7 +310,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
           {/* Description */}
           <div className="rounded-[1.75rem] border border-slate-200/80 bg-white p-6 sm:p-7">
             <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Icon name="DocumentText" size={20} /></span><h2 className="text-lg font-extrabold text-slate-900">درباره این ملک</h2></div>
-            <p className="mt-5 whitespace-pre-line text-sm leading-8 text-slate-600">{p.description}</p>
+            <div className="prose-content mt-5" dangerouslySetInnerHTML={{ __html: renderRichContent(p.description) }} />
           </div>
 
           {/* Media (Photos, Videos, Tour, Floor plan, 3D, Brochure) */}

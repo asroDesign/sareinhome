@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
 import { slugify, toFa } from "@/lib/format";
+import { MediaUploadField } from "@/components/MediaUploadField";
+import { RichTextEditor } from "@/components/RichTextEditor";
 
 type Post = {
   id?: number;
@@ -101,16 +103,7 @@ export default function BlogEditor({
             <textarea value={form.excerpt} onChange={(e) => upd("excerpt", e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="خلاصه کوتاه مقاله — این متن در کارت مقاله و متا نمایش داده می‌شود" />
           </label>
           <label className="mt-3 block">
-            <span className="mb-1 block text-xs font-bold text-slate-700">
-              متن کامل مقاله (پشتیبانی از H2/H3 با ## و ###)
-            </span>
-            <textarea
-              value={form.body}
-              onChange={(e) => upd("body", e.target.value)}
-              rows={16}
-              placeholder={"## عنوان بخش\n\nمتن پاراگراف اول...\n\n### زیربخش\n\nمتن دیگر..."}
-              className="w-full rounded-lg border border-slate-200 px-3 py-3 text-sm leading-8"
-            />
+            <RichTextEditor value={form.body} onChange={(body) => upd("body", body)} purpose="blog" label="متن کامل مقاله" />
             <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
               <span>{toFa(wordCount)} کلمه • تخمین مطالعه: {toFa(estimatedReading)} دقیقه</span>
             </div>
@@ -191,19 +184,9 @@ export default function BlogEditor({
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-3 text-sm font-bold text-slate-900">تصاویر</div>
-          <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-slate-500">لینک تصویر کاور</span>
-            <input value={form.coverImage} onChange={(e) => upd("coverImage", e.target.value)} placeholder="https://..." className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs" />
-            {form.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={form.coverImage} alt="" className="mt-2 aspect-video w-full rounded-lg object-cover" />
-            ) : null}
-          </label>
+          <MediaUploadField label="تصویر کاور مقاله" purpose="blog" value={form.coverImage} onChange={(v) => upd("coverImage", typeof v === "string" ? v : "")} hint="JPEG، PNG، WebP، AVIF یا GIF تا ۱۲ مگابایت" />
           <label className="mt-3 block text-xs">متن جایگزین تصویر کاور<input value={form.coverAlt} onChange={e => upd("coverAlt", e.target.value)} maxLength={240} className="mt-2 w-full rounded-lg border border-slate-200 p-2" /></label>
-          <label className="mt-3 block">
-            <span className="mb-1 block text-[10px] font-bold text-slate-500">تصویر Open Graph (اختیاری)</span>
-            <input value={form.ogImage} onChange={(e) => upd("ogImage", e.target.value)} placeholder="https://... (1200×630)" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs" />
-          </label>
+          <div className="mt-3"><MediaUploadField label="تصویر شبکه‌های اجتماعی (Open Graph)" purpose="blog" value={form.ogImage} onChange={(v) => upd("ogImage", typeof v === "string" ? v : "")} hint="اختیاری؛ نسبت تصویر پیشنهادی ۱۲۰۰×۶۳۰" /></div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -225,7 +208,7 @@ export default function BlogEditor({
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-3 text-sm font-bold text-slate-900">نویسنده</div>
           <input value={form.authorName} onChange={(e) => upd("authorName", e.target.value)} placeholder="نام نویسنده" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs" />
-          <input value={form.authorAvatar} onChange={(e) => upd("authorAvatar", e.target.value)} placeholder="لینک آواتار" className="mt-2 w-full rounded-lg border border-slate-200 px-2 py-2 text-xs" />
+          <div className="mt-3"><MediaUploadField label="تصویر نویسنده" purpose="blog" value={form.authorAvatar} onChange={(v) => upd("authorAvatar", typeof v === "string" ? v : "")} /></div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">

@@ -6,6 +6,7 @@ import { toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import BlogCategoryForm from "./BlogCategoryForm";
 import BlogRowActions from "./BlogRowActions";
+import { OptimizedImage } from "@/components/OptimizedImage";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,8 @@ export default async function BlogAdminPage() {
         <BlogCategoryForm />
         <div className="mt-4 flex flex-wrap gap-2">
           {cats.map((c) => (
-            <span key={c.id} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-              {c.name}
+            <span key={c.id} className="inline-flex items-center gap-2 rounded-full bg-emerald-50 py-1 pl-3 pr-1 text-xs font-bold text-emerald-700">
+              {c.coverImage ? <OptimizedImage src={c.coverImage} alt="" width={28} height={28} sizes="28px" className="h-7 w-7 rounded-full object-cover" /> : null}{c.name}
             </span>
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { after } from "next/server";
 import { OptimizedImage } from "@/components/OptimizedImage";
+import { renderRichContent } from "@/lib/rich-content";
 import { getSiteSettings } from "@/lib/settings";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -114,7 +115,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   };
 
   // Simple markdown-like rendering: convert ##/### headings + paragraphs
-  const renderedBody = renderBody(p.body);
+  const renderedBody = renderRichContent(p.body);
 
   return (
     <>
@@ -192,17 +193,4 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </div>
     </>
   );
-}
-
-function renderBody(body: string): string {
-  const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-  return body
-    .split(/\n\n+/)
-    .map((block) => {
-      const t = block.trim();
-      if (t.startsWith("### ")) return `<h3 class="mt-8 text-lg font-extrabold text-slate-900">${escape(t.slice(4))}</h3>`;
-      if (t.startsWith("## ")) return `<h2 class="mt-10 text-xl font-extrabold text-slate-900">${escape(t.slice(3))}</h2>`;
-      return `<p class="mt-4 text-sm leading-9 text-slate-700">${escape(t).replace(/\n/g, "<br>")}</p>`;
-    })
-    .join("\n");
 }

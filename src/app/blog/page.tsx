@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { blogCategories, blogPosts } from "@/db/schema";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { toFa } from "@/lib/format";
+import { OptimizedImage } from "@/components/OptimizedImage";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
   const [featured, all, cats] = await Promise.all([
     db.select().from(blogPosts).where(and(eq(blogPosts.isPublished, true), eq(blogPosts.isFeatured, true))).orderBy(desc(blogPosts.publishedAt)).limit(2),
     db.select().from(blogPosts).where(and(...wheres)).orderBy(desc(blogPosts.publishedAt)).limit(perPage).offset((page - 1) * perPage),
-    db.select({ id: blogCategories.id, name: blogCategories.name, slug: blogCategories.slug, count: sql<number>`(select count(*)::int from blog_posts where category_id = ${blogCategories.id} and is_published = true)` }).from(blogCategories),
+    db.select({ id: blogCategories.id, name: blogCategories.name, slug: blogCategories.slug, coverImage: blogCategories.coverImage, count: sql<number>`(select count(*)::int from blog_posts where category_id = ${blogCategories.id} and is_published = true)` }).from(blogCategories),
   ]);
 
   const [totalRow] = await db.execute<{ c: number }>(sql`select count(*)::int as c from blog_posts where is_published = true ${categoryFilterId ? sql`and category_id = ${categoryFilterId}` : sql``}`).then((r) => r.rows);
@@ -85,7 +86,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
           </Link>
           {cats.map((c) => (
             <Link key={c.id} href={`/blog?cat=${c.slug}`} className={`rounded-full px-4 py-2 text-xs font-bold transition ${sp.cat === c.slug ? "bg-emerald-600 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
-              {c.name} ({toFa(c.count)})
+              {c.coverImage ? <OptimizedImage src={c.coverImage} alt="" width={24} height={24} sizes="24px" className="ml-1 inline-block h-6 w-6 rounded-full object-cover align-middle" /> : null}{c.name} ({toFa(c.count)})
             </Link>
           ))}
         </div>

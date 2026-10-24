@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { formatPrice, toFa } from "@/lib/format";
 import { PurchaseModal } from "@/app/packages/PurchaseButton";
+import { MediaUploadField } from "@/components/MediaUploadField";
+import { RichTextEditor } from "@/components/RichTextEditor";
+import { aparatEmbedUrl } from "@/lib/rich-content";
 
 type Opt = {
   id: number; name: string; slug: string; dealType: string;
@@ -37,6 +40,8 @@ export default function SubmitForm({
 
   // Inline purchase modal state
   const [purchasePkg, setPurchasePkg] = useState<number | null>(null);
+  const [aparatUrl, setAparatUrl] = useState("");
+  const [mediaError, setMediaError] = useState("");
 
   const [form, setForm] = useState<Record<string, string | number | boolean | string[]>>({
     categoryId: categories[0]?.id ?? 1,
@@ -85,6 +90,12 @@ export default function SubmitForm({
   const removeUrl = (field: "images" | "videos", idx: number) => {
     const list = (form[field] as string[]) ?? [];
     update(field, list.filter((_, i) => i !== idx));
+  };
+  const addAparatVideo = () => {
+    if (!aparatEmbedUrl(aparatUrl)) { setMediaError("پیوند معتبر آپارات با شناسهٔ ویدیو وارد کنید."); return; }
+    setMediaError("");
+    addUrl("videos", aparatUrl.trim());
+    setAparatUrl("");
   };
 
   // ─── Category-level pricing status ───────────────────────────────
@@ -235,7 +246,7 @@ export default function SubmitForm({
               <input value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
             </Field>
             <Field label="توضیحات کامل" full>
-              <textarea value={form.description as string} onChange={(e) => update("description", e.target.value)} rows={4} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="امکانات، دسترسی‌ها، ویژگی‌ها و ..." />
+              <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات ویدیویی و قالب‌بندی‌شدهٔ ملک" />
             </Field>
           </div>
         )}
@@ -340,13 +351,16 @@ export default function SubmitForm({
         {step === 4 && (
           <div className="space-y-5">
             <div className="rounded-xl bg-emerald-50/50 p-3 text-xs text-emerald-800">
-              🎬 تصاویر، ویدیوها، تور مجازی، نقشه ساختمان، فایل ۳ بعدی و بروشور را از طریق لینک اضافه کنید.
+              تصویر شاخص، گالری عکس، پلان دوبعدی و ویدیوی معرفی را بارگذاری کنید؛ برای ویدیو امکان افزودن پیوند آپارات هم هست.
               <br />
               <span className="text-[10px] opacity-80">محدودیت‌ها طبق پکیج انتخابی اعمال می‌شود.</span>
             </div>
-            <UrlListField label="تصویر کاور آگهی" value={(form.coverImage as string) || ""} onChange={(v) => update("coverImage", v)} />
-            <UrlListField label={`تصاویر (${toFa((form.images as string[])?.length ?? 0)}/${toFa(currentPackage?.maxImages ?? 5)})`} multi values={(form.images as string[]) ?? []} onAdd={(u) => addUrl("images", u)} onRemove={(i) => removeUrl("images", i)} disabled={((form.images as string[]) ?? []).length >= (currentPackage?.maxImages ?? 5)} />
-            <UrlListField label={`ویدیوها (${toFa((form.videos as string[])?.length ?? 0)}/${toFa(currentPackage?.maxVideos ?? 0)})`} multi values={(form.videos as string[]) ?? []} onAdd={(u) => addUrl("videos", u)} onRemove={(i) => removeUrl("videos", i)} disabled={((form.videos as string[]) ?? []).length >= (currentPackage?.maxVideos ?? 0)} disabledHint="پکیج شما اجازه آپلود ویدیو نمی‌دهد. پکیج طلایی یا بالاتر انتخاب کنید." />
+            <MediaUploadField label="تصویر اصلی آگهی" purpose="property" value={form.coverImage as string} onChange={(v) => update("coverImage", typeof v === "string" ? v : "")} hint="تصویر اصلی در کارت‌ها و صفحهٔ ملک نمایش داده می‌شود." />
+            <MediaUploadField label="گالری تصاویر" purpose="property" value={(form.images as string[]) ?? []} onChange={(v) => update("images", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxImages ?? 5} hint="تصاویر تا سقف مجاز پکیج انتخاب می‌شوند." />
+            <div className="space-y-3"><MediaUploadField label={`ویدیوی ملک (${toFa((form.videos as string[])?.length ?? 0)}/${toFa(currentPackage?.maxVideos ?? 0)})`} purpose="property-video" value={(form.videos as string[]) ?? []} onChange={(v) => update("videos", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxVideos ?? 0} packageId={packageId} hint="فایل MP4 یا WebM تا ۲۵ مگابایت؛ سقف تعداد تابع پکیج است." />
+              <div className="flex flex-wrap gap-2"><input value={aparatUrl} onChange={(e) => setAparatUrl(e.target.value)} placeholder="پیوند ویدیوی آپارات" dir="ltr" className="min-w-52 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-left text-xs" /><button type="button" disabled={!aparatUrl.trim() || (form.videos as string[]).length >= (currentPackage?.maxVideos ?? 0)} onClick={addAparatVideo} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-40">افزودن آپارات</button></div>
+              {mediaError && <p role="alert" className="text-xs text-rose-700">{mediaError}</p>}
+              {(form.videos as string[]).length > 0 && <div className="flex flex-wrap gap-2">{(form.videos as string[]).map((url, index) => <div key={`${url}-${index}`} className="flex max-w-full items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"><span className="max-w-64 truncate" dir="ltr">{url}</span><button type="button" onClick={() => removeUrl("videos", index)} className="text-rose-600">حذف</button></div>)}</div>}</div>
             {currentPackage?.allowVirtualTour ? (
               <UrlListField label="🌐 لینک تور مجازی ۳۶۰°" value={(form.virtualTourUrl as string) || ""} onChange={(v) => update("virtualTourUrl", v)} placeholder="https://kuula.co/... یا https://theasys.io/..." />
             ) : (
@@ -354,7 +368,7 @@ export default function SubmitForm({
                 🔒 برای افزودن تور مجازی، پکیج آژانس (Enterprise) را انتخاب کنید.
               </div>
             )}
-            <UrlListField label="📐 نقشه ساختمان (تصویر)" value={(form.floorPlanUrl as string) || ""} onChange={(v) => update("floorPlanUrl", v)} />
+            <MediaUploadField label="پلان دوبعدی ساختمان" purpose="property" value={form.floorPlanUrl as string} onChange={(v) => update("floorPlanUrl", typeof v === "string" ? v : "")} hint="تصویر باکیفیت JPG، PNG یا WebP بارگذاری کنید." />
             <UrlListField label="🧊 فایل سه‌بعدی (لینک Sketchfab یا GLB)" value={(form.threeDModelUrl as string) || ""} onChange={(v) => update("threeDModelUrl", v)} />
             <UrlListField label="📄 بروشور PDF" value={(form.brochureUrl as string) || ""} onChange={(v) => update("brochureUrl", v)} />
           </div>

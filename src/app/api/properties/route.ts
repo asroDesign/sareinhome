@@ -6,6 +6,7 @@ import { slugify } from "@/lib/format";
 import { filterText, getBannedWords } from "@/lib/extraSeed";
 import { getSessionUser } from "@/lib/auth";
 import { hostCanOperate } from "@/lib/host-access";
+import { aparatEmbedUrl } from "@/lib/rich-content";
 
 export const dynamic = "force-dynamic";
 
@@ -112,6 +113,16 @@ export async function POST(req: Request) {
       allowVirtualTour = pkg.allowVirtualTour;
     }
   }
+
+  const validMediaUrl = (value: unknown) => {
+    if (typeof value !== "string" || value.length > 2000 || value.startsWith("//")) return false;
+    if (/^\/api\/media\/[0-9a-f-]{36}$/i.test(value)) return true;
+    try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; } catch { return false; }
+  };
+  if (raw.coverImage && !validMediaUrl(raw.coverImage)) return NextResponse.json({ ok: false, error: "تصویر اصلی آگهی معتبر نیست." }, { status: 400 });
+  if (raw.floorPlanUrl && !validMediaUrl(raw.floorPlanUrl)) return NextResponse.json({ ok: false, error: "تصویر پلان معتبر نیست." }, { status: 400 });
+  if (raw.images !== undefined && (!Array.isArray(raw.images) || raw.images.length > maxImages || raw.images.some((url) => !validMediaUrl(url)))) return NextResponse.json({ ok: false, error: "گالری تصاویر از نظر تعداد یا نشانی فایل معتبر نیست." }, { status: 400 });
+  if (raw.videos !== undefined && (!Array.isArray(raw.videos) || raw.videos.length > maxVideos || raw.videos.some((url) => !validMediaUrl(url) || (url.includes("aparat.com") && !aparatEmbedUrl(url))))) return NextResponse.json({ ok: false, error: "ویدیوها از نظر تعداد یا پیوند معتبر نیستند." }, { status: 400 });
 
   // Compute suggested price from similar listings (same category + city ± 20% area)
   let suggestedPrice: number | null = null;
