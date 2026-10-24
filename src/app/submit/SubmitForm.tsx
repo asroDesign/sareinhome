@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { formatPrice, toFa } from "@/lib/format";
 import { PurchaseModal } from "@/app/packages/PurchaseButton";
 import { MediaUploadField } from "@/components/MediaUploadField";
@@ -17,18 +18,23 @@ type PkgOpt = {
   id: number; name: string; price: number; durationDays: number;
   maxImages: number; maxVideos: number; allowVirtualTour: boolean; allowFeatured: boolean;
 };
-type AgencyOpt = { id: number; name: string; slug: string; subscriptionActive: boolean; subscriptionExpiresAt: Date | null };
+type AgencyOpt = { id: number; name: string; slug: string; subscriptionActive: boolean; subscriptionExpiresAt: Date | null; ownerId?: number | null };
 type CurrentUser = { id: number; name: string; phone: string; role: string };
+type AdminOwner = { id: number; name: string; phone: string };
 type DynamicFeature = { id: number; key: string; label: string; groupName: string; icon: string | null };
 
 export default function SubmitForm({
-  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages,
+  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [],
 }: {
   currentUser: CurrentUser;
   isAgencyOnly: boolean;
   ownedAgencies: AgencyOpt[];
   categories: Opt[]; cities: CityOpt[]; packages: PkgOpt[];
+  adminMode?: boolean;
+  adminOwners?: AdminOwner[];
 }) {
+  const router = useRouter();
+  const initialAdminOwner = adminMode ? adminOwners[0] : undefined;
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<null | { id: number; slug: string; expiresAt?: string; suggestedPrice?: number | null }>(null);
@@ -37,6 +43,8 @@ export default function SubmitForm({
   const [listingBy, setListingBy] = useState<"personal" | "agency">(isAgencyOnly ? "agency" : "personal");
   const [agencyId, setAgencyId] = useState<number>(ownedAgencies[0]?.id ?? 0);
   const [packageId, setPackageId] = useState<number>(packages[0]?.id ?? 0);
+  const [adminOwnerId, setAdminOwnerId] = useState<number>(initialAdminOwner?.id ?? currentUser.id);
+  const [adminStatus, setAdminStatus] = useState<"pending" | "published" | "draft">("pending");
 
   // Inline purchase modal state
   const [purchasePkg, setPurchasePkg] = useState<number | null>(null);
@@ -55,7 +63,7 @@ export default function SubmitForm({
     features: [],
     coverImage: "", images: [], videos: [],
     virtualTourUrl: "", floorPlanUrl: "", threeDModelUrl: "", brochureUrl: "",
-    ownerName: currentUser.name, ownerPhone: currentUser.phone,
+    ownerName: initialAdminOwner?.name ?? currentUser.name, ownerPhone: initialAdminOwner?.phone ?? currentUser.phone,
   });
 
   const currentCategory = useMemo(
@@ -107,18 +115,24 @@ export default function SubmitForm({
     try {
       const payload = {
         ...form,
-        packageId: requiresPayment || listingBy === "agency" ? packageId : null,
+        packageId: adminMode ? packageId || null : requiresPayment || listingBy === "agency" ? packageId : null,
         agencyId: listingBy === "agency" ? agencyId : null,
-        userId: currentUser.id,
+        userId: adminMode ? adminOwnerId : currentUser.id,
+        ...(adminMode ? { status: adminStatus } : {}),
       };
-      const res = await fetch("/api/properties", {
+      const res = await fetch(adminMode ? "/api/admin/properties" : "/api/properties", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (data.ok) setDone({ id: data.id, slug: data.slug, expiresAt: data.expiresAt, suggestedPrice: data.suggestedPrice });
+      if (data.ok && adminMode) {
+        router.push("/admin/properties");
+        router.refresh();
+      } else if (data.ok) setDone({ id: data.id, slug: data.slug, expiresAt: data.expiresAt, suggestedPrice: data.suggestedPrice });
       else alert(data.error ?? "خطا در ثبت آگهی");
+    } catch {
+      alert("ارتباط با سرور برقرار نشد. دوباره تلاش کنید.");
     } finally { setSubmitting(false); }
   };
 
@@ -153,7 +167,15 @@ export default function SubmitForm({
           <button
             type="button"
             disabled={ownedAgencies.length === 0}
-            onClick={() => setListingBy("agency")}
+            onClick={() => {
+              setListingBy("agency");
+              const agencyOwner = ownedAgencies.find((agency) => agency.id === agencyId)?.ownerId;
+              if (adminMode && agencyOwner) {
+                setAdminOwnerId(agencyOwner);
+                const owner = adminOwners.find((item) => item.id === agencyOwner);
+                if (owner) setForm((current) => ({ ...current, ownerName: owner.name, ownerPhone: owner.phone }));
+              }
+            }}
             className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "agency" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}
           >
             🏢 آژانس {ownedAgencies.length === 0 ? "(بدون آژانس ثبت شده)" : ""}
@@ -161,7 +183,16 @@ export default function SubmitForm({
         </div>
         {listingBy === "agency" && ownedAgencies.length > 0 ? (
           <div className="mt-3">
-            <select value={agencyId} onChange={(e) => setAgencyId(Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            <select value={agencyId} onChange={(e) => {
+              const id = Number(e.target.value);
+              setAgencyId(id);
+              const agencyOwner = ownedAgencies.find((agency) => agency.id === id)?.ownerId;
+              if (adminMode && agencyOwner) {
+                setAdminOwnerId(agencyOwner);
+                const owner = adminOwners.find((item) => item.id === agencyOwner);
+                if (owner) setForm((current) => ({ ...current, ownerName: owner.name, ownerPhone: owner.phone }));
+              }
+            }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
               {ownedAgencies.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name} {a.subscriptionActive ? "• اشتراک فعال" : "• بدون اشتراک"}
@@ -169,14 +200,33 @@ export default function SubmitForm({
               ))}
             </select>
             <div className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-500">
-              🔒 شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید.
+              {adminMode ? "مالک آگهی از حساب متصل به آژانس تعیین می‌شود." : "🔒 شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید."}
             </div>
+          </div>
+        ) : null}
+        {adminMode ? (
+          <div className="mt-3">
+            <label className="block text-xs font-bold text-slate-700" htmlFor="admin-property-owner">حساب مالک آگهی</label>
+            <select
+              id="admin-property-owner"
+              value={adminOwnerId}
+              disabled={Boolean(listingBy === "agency" && ownedAgencies.find((agency) => agency.id === agencyId)?.ownerId)}
+              onChange={(event) => {
+                const id = Number(event.target.value);
+                setAdminOwnerId(id);
+                const owner = adminOwners.find((item) => item.id === id);
+                if (owner) setForm((current) => ({ ...current, ownerName: owner.name, ownerPhone: owner.phone }));
+              }}
+              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm disabled:bg-slate-50"
+            >
+              {adminOwners.map((owner) => <option key={owner.id} value={owner.id}>{owner.name} — {owner.phone}</option>)}
+            </select>
           </div>
         ) : null}
       </div>
 
       {/* Category paid warning */}
-      {currentCategory && requiresPayment && listingBy === "personal" ? (
+      {!adminMode && currentCategory && requiresPayment && listingBy === "personal" ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-orange-50 p-4 text-xs text-amber-900">
           <div className="flex-1">
             {currentCategory.requiresPackage
@@ -194,7 +244,7 @@ export default function SubmitForm({
       ) : null}
 
       {/* Purchase modal (inline) */}
-      {purchasePkg ? (
+      {!adminMode && purchasePkg ? (
         <PurchaseModal
           packageId={purchasePkg}
           onClose={() => setPurchasePkg(null)}
@@ -355,6 +405,11 @@ export default function SubmitForm({
               <br />
               <span className="text-[10px] opacity-80">محدودیت‌ها طبق پکیج انتخابی اعمال می‌شود.</span>
             </div>
+            {adminMode ? <Field label="پکیج تعیین‌کننده سقف بارگذاری">
+              <select value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                {packages.map((pkg) => <option key={pkg.id} value={pkg.id}>{pkg.name} · {toFa(pkg.maxImages)} تصویر · {toFa(pkg.maxVideos)} ویدیو</option>)}
+              </select>
+            </Field> : null}
             <MediaUploadField label="تصویر اصلی آگهی" purpose="property" value={form.coverImage as string} onChange={(v) => update("coverImage", typeof v === "string" ? v : "")} hint="تصویر اصلی در کارت‌ها و صفحهٔ ملک نمایش داده می‌شود." />
             <MediaUploadField label="گالری تصاویر" purpose="property" value={(form.images as string[]) ?? []} onChange={(v) => update("images", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxImages ?? 5} hint="تصاویر تا سقف مجاز پکیج انتخاب می‌شوند." />
             <div className="space-y-3"><MediaUploadField label={`ویدیوی ملک (${toFa((form.videos as string[])?.length ?? 0)}/${toFa(currentPackage?.maxVideos ?? 0)})`} purpose="property-video" value={(form.videos as string[]) ?? []} onChange={(v) => update("videos", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxVideos ?? 0} packageId={packageId} hint="فایل MP4 یا WebM تا ۲۵ مگابایت؛ سقف تعداد تابع پکیج است." />
@@ -375,17 +430,17 @@ export default function SubmitForm({
         )}
         {step === 5 && (
           <div className="space-y-6">
-            {(requiresPayment || listingBy === "agency") ? (
+            {(adminMode || requiresPayment || listingBy === "agency") ? (
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">🎁 انتخاب پکیج انتشار</span>
-                  <button
+                  <span className="text-xs font-bold text-slate-700">{adminMode ? "ظرفیت رسانه و مدت اعتبار آگهی" : "🎁 انتخاب پکیج انتشار"}</span>
+                  {!adminMode ? <button
                     type="button"
                     onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
                     className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
                   >
                     🎫 خرید پکیج
-                  </button>
+                  </button> : null}
                 </div>
                 <div className="grid gap-3 md:grid-cols-3">
                   {packages.map((p) => (
@@ -395,16 +450,14 @@ export default function SubmitForm({
                       className={`cursor-pointer rounded-xl border-2 p-4 text-right transition ${packageId === p.id ? "border-emerald-500 bg-emerald-50" : "border-slate-200 hover:bg-slate-50"}`}
                     >
                       <div className="text-sm font-bold text-slate-900">{p.name}</div>
-                      <div className="mt-1 text-lg font-extrabold text-emerald-700 font-num">
-                        {p.price === 0 ? "رایگان" : formatPrice(p.price)}
-                      </div>
+                      {!adminMode ? <div className="mt-1 text-lg font-extrabold text-emerald-700 font-num">{p.price === 0 ? "رایگان" : formatPrice(p.price)}</div> : null}
                       <div className="mt-2 space-y-1 text-[10px] text-slate-500">
                         <div>🕒 {toFa(p.durationDays)} روز اعتبار</div>
                         <div>📷 {toFa(p.maxImages)} تصویر • 🎥 {toFa(p.maxVideos)} ویدیو</div>
                         {p.allowVirtualTour ? <div>✓ تور مجازی ۳۶۰°</div> : null}
                         {p.allowFeatured ? <div>⭐ نمایش ویژه</div> : null}
                       </div>
-                      {p.price > 0 ? (
+                      {!adminMode && p.price > 0 ? (
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setPurchasePkg(p.id); }}
@@ -416,12 +469,22 @@ export default function SubmitForm({
                     </div>
                   ))}
                 </div>
+                {adminMode ? <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">این انتخاب فقط ظرفیت رسانه و مدت اعتبار آگهی را مشخص می‌کند؛ ثبت مدیریتی بدون پرداخت انجام می‌شود.</p> : null}
               </div>
             ) : (
               <div className="rounded-xl bg-emerald-50 p-4 text-center text-sm text-emerald-800">
                 🎁 ثبت آگهی در این دسته کاملاً <b>رایگان</b> است.
               </div>
             )}
+            {adminMode ? (
+              <Field label="وضعیت انتشار آگهی">
+                <select value={adminStatus} onChange={(event) => setAdminStatus(event.target.value as typeof adminStatus)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                  <option value="pending">در انتظار بررسی</option>
+                  <option value="published">منتشر شود</option>
+                  <option value="draft">پیش‌نویس</option>
+                </select>
+              </Field>
+            ) : null}
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="نام و نام خانوادگی">
                 <input value={form.ownerName as string} onChange={(e) => update("ownerName", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" />
@@ -431,7 +494,7 @@ export default function SubmitForm({
               </Field>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 text-[11px] leading-6 text-slate-600">
-              پس از ثبت آگهی، مدت اعتبار شما {toFa(currentPackage?.durationDays ?? 30)} روز خواهد بود. در پایان این مدت، آگهی به‌طور خودکار به آرشیو منتقل می‌شود.
+              {adminMode ? "مدت اعتبار آگهی از پکیج انتخاب‌شده محاسبه می‌شود. پیش‌نویس‌ها تا زمان انتشار منقضی نمی‌شوند." : `پس از ثبت آگهی، مدت اعتبار شما ${toFa(currentPackage?.durationDays ?? 30)} روز خواهد بود. در پایان این مدت، آگهی به‌طور خودکار به آرشیو منتقل می‌شود.`}
             </div>
           </div>
         )}

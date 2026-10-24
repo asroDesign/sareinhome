@@ -1,30 +1,73 @@
 import { asc, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { agencies, categories, cities, provinces, users } from "@/db/schema";
+import { agencies, packages, users } from "@/db/schema";
+import { getSessionUser } from "@/lib/auth";
+import { listCategories, listCities } from "@/lib/queries";
 import { PageHeader } from "../../_ui";
-import PropertyCreateForm from "./PropertyCreateForm";
+import SubmitForm from "@/app/submit/SubmitForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewPropertyAdminPage() {
-  const [categoryRows, cityRows, agencyRows, ownerRows] = await Promise.all([
-    db.select({ id: categories.id, name: categories.name, dealType: categories.dealType }).from(categories).orderBy(asc(categories.name)),
-    db.select({ id: cities.id, name: cities.name, provinceName: provinces.name })
-      .from(cities).leftJoin(provinces, eq(cities.provinceId, provinces.id)).orderBy(asc(cities.name)),
-    db.select({ id: agencies.id, name: agencies.name, ownerId: agencies.ownerId }).from(agencies).orderBy(asc(agencies.name)),
+  const admin = await getSessionUser();
+  if (!admin || admin.role !== "admin") redirect("/login?next=/admin/properties/new");
+
+  const [categoryRows, cityRows, agencyRows, ownerRows, packageRows] = await Promise.all([
+    listCategories(),
+    listCities(),
+    db.select({
+      id: agencies.id,
+      name: agencies.name,
+      slug: agencies.slug,
+      ownerId: agencies.ownerId,
+      subscriptionActive: agencies.subscriptionActive,
+      subscriptionExpiresAt: agencies.subscriptionExpiresAt,
+    }).from(agencies).orderBy(asc(agencies.name)),
     db.select({ id: users.id, name: users.name, phone: users.phone }).from(users).orderBy(asc(users.name)),
+    db.select().from(packages).where(eq(packages.isActive, true)).orderBy(asc(packages.price)),
   ]);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="افزودن آگهی جدید" subtitle="اطلاعات ملک را ثبت و وضعیت انتشار را مشخص کنید." />
-      <PropertyCreateForm
-        categories={categoryRows}
-        cities={cityRows.map((city) => ({ ...city, provinceName: city.provinceName ?? "" }))}
-        agencies={agencyRows}
-        owners={ownerRows}
+      <PageHeader title="افزودن آگهی جدید" subtitle="همان فرم چندمرحله‌ای ثبت آگهی در سایت، با انتخاب مالک و وضعیت انتشار مدیریتی." />
+      {!categoryRows.length || !cityRows.length ? (
+        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          برای ثبت آگهی، ابتدا دسته‌بندی و شهر را در پنل مدیریت تعریف کنید.
+        </div>
+      ) : null}
+      <SubmitForm
+        currentUser={{ id: admin.id, name: admin.name, phone: admin.phone, role: admin.role }}
+        isAgencyOnly={false}
+        adminMode
+        adminOwners={ownerRows}
+        ownedAgencies={agencyRows}
+        categories={categoryRows.map((category) => ({
+          id: category.id,
+          name: category.name,
+          slug: category.slug,
+          dealType: category.dealType,
+          isPaid: category.isPaid,
+          requiresPackage: category.requiresPackage,
+          freeListingPrice: category.freeListingPrice,
+        }))}
+        cities={cityRows.map((city) => ({
+          id: city.id,
+          name: city.name,
+          slug: city.slug,
+          provinceName: city.provinceName ?? "",
+        }))}
+        packages={packageRows.map((pkg) => ({
+          id: pkg.id,
+          name: pkg.name,
+          price: pkg.price,
+          durationDays: pkg.durationDays,
+          maxImages: pkg.maxImages,
+          maxVideos: pkg.maxVideos,
+          allowVirtualTour: pkg.allowVirtualTour,
+          allowFeatured: pkg.allowFeatured,
+        }))}
       />
     </div>
   );
 }
-
