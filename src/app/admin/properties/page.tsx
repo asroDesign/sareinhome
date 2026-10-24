@@ -61,8 +61,9 @@ export default async function PropertiesAdminPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="🏠 مدیریت آگهی‌ها"
+        title="مدیریت آگهی‌ها"
         subtitle={`${toFa(total)} آگهی در سیستم`}
+        action={{ href: "/admin/properties/new", label: "افزودن آگهی" }}
       />
 
       {/* Filters */}

@@ -26,7 +26,7 @@ export default async function AgenciesAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🏢 مدیریت آژانس‌های املاک" subtitle={`${toFa(list.length)} آژانس فعال`} />
+      <PageHeader title="مدیریت آژانس‌های املاک" subtitle={`${toFa(list.length)} آژانس فعال`} action={{ href: "/admin/agencies/new", label: "افزودن آژانس" }} />
       <Card>
         <Table
           head={<tr><TH>#</TH><TH>آژانس</TH><TH>شهر</TH><TH>تلفن</TH><TH>آگهی‌ها</TH><TH>اشتراک</TH><TH>عملیات</TH></tr>}
