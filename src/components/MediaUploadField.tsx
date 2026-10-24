@@ -17,7 +17,7 @@ export async function uploadMediaFile(file: File, purpose: string, packageId?: n
 
 type Props = {
   label: string;
-  purpose: "property" | "property-video" | "blog" | "category" | "blog-category";
+  purpose: "property" | "property-video" | "property-pdf" | "blog" | "category" | "blog-category";
   value: string | string[];
   onChange: (value: string | string[]) => void;
   multiple?: boolean;
@@ -32,6 +32,7 @@ export function MediaUploadField({ label, purpose, value, onChange, multiple = f
   const [error, setError] = useState("");
   const values = multiple ? (Array.isArray(value) ? value : []) : (typeof value === "string" && value ? [value] : []);
   const video = purpose === "property-video";
+  const document = purpose === "property-pdf";
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -62,8 +63,8 @@ export function MediaUploadField({ label, purpose, value, onChange, multiple = f
 
   return <div className="space-y-2">
     <div className="flex flex-wrap items-end justify-between gap-2"><div><div className="text-xs font-bold text-slate-700">{label}{multiple ? ` (${values.length}/${maxFiles})` : ""}</div>{hint && <p className="mt-1 text-[10px] leading-5 text-slate-500">{hint}</p>}</div><button type="button" disabled={busy || values.length >= maxFiles} onClick={() => input.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50"><Icon name={video ? "Play" : "AddSquare"} size={15} />{busy ? "در حال بارگذاری…" : video ? "بارگذاری ویدیو" : "انتخاب فایل"}</button></div>
-    <input ref={input} type="file" accept={video ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/avif,image/gif"} multiple={multiple} hidden onChange={(e) => void upload(e.target.files)} />
+    <input ref={input} type="file" accept={document ? "application/pdf,.pdf" : video ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/avif,image/gif"} multiple={multiple} hidden onChange={(e) => void upload(e.target.files)} />
     {error && <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</div>}
-    {values.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{values.map((url, index) => <div key={`${url}-${index}`} className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">{video ? <video src={url} controls preload="metadata" className="aspect-video w-full object-cover" /> : <OptimizedImage src={url} alt={`${label} ${index + 1}`} width={640} height={360} sizes="(max-width: 640px) 50vw, 33vw" className="aspect-video w-full object-cover" />}<button type="button" onClick={() => remove(index)} className="absolute left-2 top-2 rounded-lg bg-slate-950/75 px-2 py-1 text-[10px] font-bold text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">حذف</button></div>)}</div>}
+    {values.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{values.map((url, index) => <div key={`${url}-${index}`} className={`group relative overflow-hidden rounded-xl border border-slate-200 ${document ? "bg-white" : "bg-slate-50"}`}>{document ? <div className="flex min-h-32 flex-col items-center justify-center gap-2 p-4 text-center"><Icon name="DocumentText" size={30} color="#dc2626" /><span className="text-xs font-bold text-slate-700">فایل PDF بروشور</span><a href={url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-emerald-700 underline">مشاهده فایل</a></div> : video ? <video src={url} controls preload="metadata" className="aspect-video w-full object-cover" /> : <OptimizedImage src={url} alt={`${label} ${index + 1}`} width={640} height={360} sizes="(max-width: 640px) 50vw, 33vw" className="aspect-video w-full object-cover" />}<button type="button" onClick={() => remove(index)} className="absolute left-2 top-2 rounded-lg bg-slate-950/75 px-2 py-1 text-[10px] font-bold text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">حذف</button></div>)}</div>}
   </div>;
 }

@@ -434,7 +434,7 @@ export default function SubmitForm({
             )}
             <MediaUploadField label="پلان دوبعدی ساختمان" purpose="property" value={form.floorPlanUrl as string} onChange={(v) => update("floorPlanUrl", typeof v === "string" ? v : "")} hint="تصویر باکیفیت JPG، PNG یا WebP بارگذاری کنید." />
             <UrlListField label="🧊 فایل سه‌بعدی (لینک Sketchfab یا GLB)" value={(form.threeDModelUrl as string) || ""} onChange={(v) => update("threeDModelUrl", v)} />
-            <UrlListField label="📄 بروشور PDF" value={(form.brochureUrl as string) || ""} onChange={(v) => update("brochureUrl", v)} />
+            <MediaUploadField label="بروشور PDF" purpose="property-pdf" value={(form.brochureUrl as string) || ""} onChange={(v) => update("brochureUrl", typeof v === "string" ? v : "")} hint="فایل PDF تا ۲۰ مگابایت بارگذاری کنید؛ پس از بارگذاری می‌توانید فایل را مشاهده یا حذف کنید." />
           </div>
         )}
         {step === 5 && (

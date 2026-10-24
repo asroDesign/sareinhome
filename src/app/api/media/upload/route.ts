@@ -8,9 +8,10 @@ import { eq } from "drizzle-orm";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const purposes = new Set(["property", "property-video", "blog", "category", "blog-category"]);
+const purposes = new Set(["property", "property-video", "property-pdf", "blog", "category", "blog-category"]);
 const IMAGE_LIMIT = 12 * 1024 * 1024;
 const VIDEO_LIMIT = 25 * 1024 * 1024;
+const PDF_LIMIT = 20 * 1024 * 1024;
 
 function matchesSignature(bytes: Uint8Array, mime: string) {
   const starts = (...signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
@@ -21,6 +22,7 @@ function matchesSignature(bytes: Uint8Array, mime: string) {
   if (mime === "image/avif") return String.fromCharCode(...bytes.slice(4, 12)).includes("ftypavif");
   if (mime === "video/mp4") return String.fromCharCode(...bytes.slice(4, 8)) === "ftyp";
   if (mime === "video/webm") return starts(0x1a, 0x45, 0xdf, 0xa3);
+  if (mime === "application/pdf") return String.fromCharCode(...bytes.slice(0, 5)) === "%PDF-";
   return false;
 }
 
@@ -40,10 +42,12 @@ export async function POST(req: Request) {
   }
 
   const isVideo = purpose === "property-video";
-  const allowed = isVideo ? ["video/mp4", "video/webm"] : ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
-  const limit = isVideo ? VIDEO_LIMIT : IMAGE_LIMIT;
+  const isPdf = purpose === "property-pdf";
+  const allowed = isPdf ? ["application/pdf"] : isVideo ? ["video/mp4", "video/webm"] : ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
+  const limit = isPdf ? PDF_LIMIT : isVideo ? VIDEO_LIMIT : IMAGE_LIMIT;
   if (!allowed.includes(file.type) || file.size < 1 || file.size > limit) {
-    return NextResponse.json({ ok: false, error: isVideo ? "ویدیو باید MP4 یا WebM و حداکثر ۲۵ مگابایت باشد." : "تصویر باید JPEG، PNG، WebP، AVIF یا GIF و حداکثر ۱۲ مگابایت باشد." }, { status: 400 });
+    const error = isPdf ? "بروشور باید PDF و حداکثر ۲۰ مگابایت باشد." : isVideo ? "ویدیو باید MP4 یا WebM و حداکثر ۲۵ مگابایت باشد." : "تصویر باید JPEG، PNG، WebP، AVIF یا GIF و حداکثر ۱۲ مگابایت باشد.";
+    return NextResponse.json({ ok: false, error }, { status: 400 });
   }
   if (isVideo) {
     const packageId = Number(form.get("packageId"));
