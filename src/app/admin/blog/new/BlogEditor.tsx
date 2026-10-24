@@ -41,7 +41,7 @@ export default function BlogEditor({
 
   const upd = <K extends keyof Post>(k: K, v: Post[K]) => setForm((f) => ({ ...f, [k]: v }));
 
-  const wordCount = useMemo(() => form.body.trim().split(/\s+/).filter(Boolean).length, [form.body]);
+  const wordCount = useMemo(() => form.body.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length, [form.body]);
   const estimatedReading = Math.max(1, Math.round(wordCount / 220));
 
   const setTitleAndSlug = (title: string) => {

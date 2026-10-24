@@ -14,7 +14,8 @@ function safeHttpUrl(raw: string) {
 
 export function aparatEmbedUrl(raw: string) {
   try {
-    const url = new URL(raw.trim());
+    const input = raw.trim();
+    const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
     if (!/(^|\.)aparat\.com$/i.test(url.hostname) || (url.protocol !== "https:" && url.protocol !== "http:")) return null;
     const match = url.pathname.match(/\/v\/([\w-]+)/i) || url.pathname.match(/\/videohash\/([\w-]+)/i);
     if (!match) return null;
@@ -27,7 +28,7 @@ function inlineMarkdown(source: string) {
   let text = source.replace(/\{\{aparat:([^}\s]+)\}\}/g, (_token, raw: string) => {
     const src = aparatEmbedUrl(raw);
     if (!src) return "";
-    const index = embeds.push(`<div class="my-6 aspect-video overflow-hidden rounded-2xl bg-slate-950"><iframe src="${escapeHtml(src)}" title="ویدیوی آپارات" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen class="h-full w-full border-0"></iframe></div>`) - 1;
+    const index = embeds.push(`<div class="aparat-embed" data-aparat-src="${escapeHtml(src)}"><iframe src="${escapeHtml(src)}" title="ویدیوی آپارات" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`) - 1;
     return `\u0000${index}\u0000`;
   });
   text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_token, alt: string, raw: string) => {

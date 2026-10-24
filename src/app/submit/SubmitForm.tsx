@@ -246,7 +246,7 @@ export default function SubmitForm({
               <input value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
             </Field>
             <Field label="توضیحات کامل" full>
-              <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات ویدیویی و قالب‌بندی‌شدهٔ ملک" />
+              <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />
             </Field>
           </div>
         )}

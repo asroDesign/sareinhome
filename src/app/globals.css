@@ -19,6 +19,54 @@ body {
   font-feature-settings: "ss01", "ss02";
 }
 
+.rich-editor-content .tiptap {
+  min-height: 16rem;
+  outline: none;
+}
+.rich-editor-content.is-preview .tiptap {
+  min-height: 0;
+}
+.rich-editor-content .tiptap p,
+.prose-content p { margin: 0.75rem 0; line-height: 2; color: #334155; }
+.rich-editor-content .tiptap h1,
+.prose-content h1 { margin: 1.75rem 0 0.75rem; font-size: 1.65rem; font-weight: 800; line-height: 1.7; color: #0f172a; }
+.rich-editor-content .tiptap h2,
+.prose-content h2 { margin: 1.5rem 0 0.65rem; font-size: 1.35rem; font-weight: 800; line-height: 1.7; color: #0f172a; }
+.rich-editor-content .tiptap h3,
+.prose-content h3 { margin: 1.25rem 0 0.5rem; font-size: 1.15rem; font-weight: 800; line-height: 1.7; color: #0f172a; }
+.rich-editor-content .tiptap h4,
+.rich-editor-content .tiptap h5,
+.rich-editor-content .tiptap h6,
+.prose-content h4,
+.prose-content h5,
+.prose-content h6 { margin: 1rem 0 0.5rem; font-weight: 800; color: #1e293b; }
+.rich-editor-content .tiptap ul,
+.rich-editor-content .tiptap ol,
+.prose-content ul,
+.prose-content ol { margin: 1rem 0; padding-right: 1.5rem; line-height: 2; color: #334155; }
+.rich-editor-content .tiptap ul,
+.prose-content ul { list-style: disc; }
+.rich-editor-content .tiptap ol,
+.prose-content ol { list-style: decimal; }
+.rich-editor-content .tiptap blockquote,
+.prose-content blockquote { margin: 1.25rem 0; border-right: 3px solid #059669; padding-right: 1rem; color: #475569; }
+.rich-editor-content .tiptap table,
+.prose-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.rich-editor-content .tiptap th,
+.rich-editor-content .tiptap td,
+.prose-content th,
+.prose-content td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: right; }
+.rich-editor-content .tiptap th,
+.prose-content th { background: #f1f5f9; font-weight: 700; }
+.rich-editor-content .tiptap img,
+.prose-content img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; border-radius: 1rem; }
+.rich-editor-content .tiptap a,
+.prose-content a { color: #047857; text-decoration: underline; text-underline-offset: 3px; }
+.rich-editor-content .tiptap pre,
+.prose-content pre { overflow-x: auto; border-radius: 0.75rem; background: #f1f5f9; padding: 1rem; }
+.aparat-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; margin: 1.5rem 0; border-radius: 1rem; background: #020617; }
+.aparat-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
 /* Persian numeric feel */
 .font-num {
   font-variant-numeric: tabular-nums;

@@ -1,62 +1,156 @@
 "use client";
 
+import { Node } from "@tiptap/core";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import TextAlign from "@tiptap/extension-text-align";
+import { TableKit } from "@tiptap/extension-table";
 import { useRef, useState } from "react";
-import { Icon } from "@/components/Icon";
 import { uploadMediaFile } from "@/components/MediaUploadField";
 import { aparatEmbedUrl, renderRichContent } from "@/lib/rich-content";
 
 type Props = { value: string; onChange: (value: string) => void; purpose: "property" | "blog"; label?: string; packageId?: number };
 
+const AparatVideo = Node.create({
+  name: "aparatVideo",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes() { return { src: { default: null } }; },
+  parseHTML() {
+    const readSrc = (element: HTMLElement) => aparatEmbedUrl(element.getAttribute("data-aparat-src") || element.getAttribute("src") || "");
+    return [
+      { tag: "div[data-aparat-src]", getAttrs: (element) => ({ src: readSrc(element as HTMLElement) }) },
+      { tag: "iframe[src]", getAttrs: (element) => ({ src: readSrc(element as HTMLElement) }) },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    const src = aparatEmbedUrl(String(HTMLAttributes.src ?? ""));
+    if (!src) return ["div", { class: "aparat-embed-invalid" }];
+    return ["div", { class: "aparat-embed", "data-aparat-src": src }, ["iframe", {
+      src,
+      title: "ویدیوی آپارات",
+      loading: "lazy",
+      allow: "fullscreen; picture-in-picture",
+      allowfullscreen: "",
+      referrerpolicy: "strict-origin-when-cross-origin",
+    }]];
+  },
+});
+
+const extensions = [
+  StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
+  Image.configure({
+    allowBase64: false,
+    resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 120, minHeight: 80 },
+    HTMLAttributes: { class: "rich-content-image" },
+  }),
+  TextAlign.configure({ types: ["heading", "paragraph"] }),
+  TableKit.configure({ table: { resizable: true, renderWrapper: true } }),
+  AparatVideo,
+];
+
+function asEditorHtml(value: string) {
+  if (!value.trim()) return "<p></p>";
+  if (/<\/?[a-z][^>]*>/i.test(value)) return value;
+  return renderRichContent(value);
+}
+
+function toolbarButton(active = false) {
+  return `inline-flex min-h-9 items-center justify-center rounded-lg px-2.5 text-xs font-bold transition ${active ? "bg-emerald-100 text-emerald-800" : "text-slate-600 hover:bg-white hover:text-slate-950"}`;
+}
+
 export function RichTextEditor({ value, onChange, purpose, label = "توضیحات", packageId }: Props) {
-  const area = useRef<HTMLTextAreaElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const insert = (before: string, after = "", line = false, fallback = "متن") => {
-    const el = area.current;
-    if (!el) return;
-    const start = el.selectionStart, end = el.selectionEnd;
-    const selected = value.slice(start, end);
-    const lineStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-    const next = line ? `${before}${value.slice(lineStart, start)}${selected}${after}${value.slice(end)}` : `${value.slice(0, start)}${before}${selected || fallback}${after}${value.slice(end)}`;
-    onChange(next);
-    requestAnimationFrame(() => { el.focus(); const cursor = line ? start + before.length + (start - lineStart) + selected.length + after.length : start + before.length + (selected || fallback).length + after.length; el.setSelectionRange(cursor, cursor); });
-  };
+  const editor = useEditor({
+    extensions,
+    content: asEditorHtml(value),
+    immediatelyRender: false,
+    onUpdate: ({ editor: currentEditor }) => onChange(currentEditor.getHTML()),
+  });
 
+  const toolbarState = useEditorState({
+    editor,
+    selector: ({ editor: currentEditor }) => ({
+      bold: currentEditor?.isActive("bold") ?? false,
+      italic: currentEditor?.isActive("italic") ?? false,
+      underline: currentEditor?.isActive("underline") ?? false,
+      heading2: currentEditor?.isActive("heading", { level: 2 }) ?? false,
+    }),
+  });
+
+  const run = (action: (current: NonNullable<typeof editor>) => void) => {
+    if (!editor || busy || preview) return;
+    action(editor);
+  };
+  const addLink = () => {
+    if (!editor || busy || preview) return;
+    const value = window.prompt("پیوند کامل را وارد کنید:");
+    if (!value?.trim()) return;
+    try {
+      const url = new URL(value.trim());
+      if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+      editor.chain().focus().extendMarkRange("link").setLink({ href: url.href, target: "_blank", rel: "noopener noreferrer nofollow" }).run();
+    } catch { setError("پیوند باید با http یا https شروع شود."); }
+  };
   const addAparat = () => {
-    const url = window.prompt("پیوند ویدیوی آپارات را وارد کنید (برای نمونه aparat.com/v/شناسه):");
-    if (!url) return;
-    if (!aparatEmbedUrl(url)) { setError("پیوند معتبر آپارات با شناسهٔ ویدیو وارد کنید."); return; }
-    setError(""); insert(`\n\n{{aparat:${url.trim()}}}\n\n`, "", false, "");
+    if (!editor || busy || preview) return;
+    const value = window.prompt("پیوند ویدیوی آپارات را وارد کنید (برای نمونه aparat.com/v/شناسه):");
+    if (!value) return;
+    const src = aparatEmbedUrl(value);
+    if (!src) { setError("پیوند معتبر آپارات با شناسهٔ ویدیو وارد کنید."); return; }
+    setError("");
+    editor.chain().focus().insertContent({ type: "aparatVideo", attrs: { src } }).run();
   };
-
   const uploadInlineImage = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || !editor) return;
     setBusy(true); setError("");
     try {
       const media = await uploadMediaFile(file, purpose, packageId);
-      const alt = file.name.replace(/\.[^.]+$/, "").replace(/[\]\\\r\n]/g, " ");
-      insert(`![${alt}](${media.url})\n\n`, "", false, "");
+      editor.chain().focus().setImage({ src: media.url, alt: file.name.replace(/\.[^.]+$/, "").replace(/[\]\\\r\n]/g, " ") }).run();
     } catch (e) { setError(e instanceof Error ? e.message : "بارگذاری تصویر ناموفق بود."); }
     finally { setBusy(false); if (imageInput.current) imageInput.current.value = ""; }
   };
-  const openImagePicker = () => imageInput.current?.click();
 
-  const heading2 = () => insert("## ", "", true);
-  const heading3 = () => insert("### ", "", true);
-  const bold = () => insert("**", "**");
-  const italic = () => insert("*", "*");
-  const list = () => insert("- ", "", true);
-  const quote = () => insert("> ", "", true);
+  const button = (label: string, action: () => void, active = false, title = label) => <button type="button" key={label} title={title} aria-label={title} aria-pressed={active} disabled={!editor || busy || preview} onMouseDown={(event) => event.preventDefault()} onClick={action} className={`${toolbarButton(active)} disabled:cursor-not-allowed disabled:opacity-40`}>{label}</button>;
 
-  return <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-3"><div className="text-sm font-bold text-slate-800">{label}</div><div className="flex rounded-xl bg-slate-100 p-1"><button type="button" onClick={() => setPreview(false)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${!preview ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>ویرایش</button><button type="button" onClick={() => setPreview(true)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${preview ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>پیش‌نمایش</button></div></div>
-    <div className="flex flex-wrap items-center gap-1 border-b border-slate-100 bg-slate-50/80 p-2"><button type="button" disabled={busy} onClick={heading2} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white">تیتر ۲</button><button type="button" disabled={busy} onClick={heading3} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white">تیتر ۳</button><button type="button" disabled={busy} onClick={bold} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white">پررنگ</button><button type="button" disabled={busy} onClick={italic} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white">کج</button><button type="button" disabled={busy} onClick={list} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white">فهرست</button><button type="button" disabled={busy} onClick={quote} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white">نقل‌قول</button><span className="mx-1 h-6 border-r border-slate-200" /><button type="button" onClick={openImagePicker} disabled={busy} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white hover:text-emerald-800 disabled:opacity-50"><Icon name="AddSquare" size={15} /> تصویر</button><button type="button" onClick={addAparat} disabled={busy} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white hover:text-emerald-800 disabled:opacity-50"><Icon name="Play" size={15} /> ویدیو آپارات</button><button type="button" disabled={busy} onClick={() => { const url = window.prompt("پیوند کامل:"); if (url) insert("[", `](${url})`); }} className="rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-600 hover:bg-white hover:text-emerald-800 disabled:opacity-50">پیوند</button><input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden onChange={(e) => void uploadInlineImage(e.target.files?.[0])} /></div>
+  return <div dir="rtl" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-3">
+      <div><div className="text-sm font-bold text-slate-800">{label}</div><p className="mt-1 text-[10px] text-slate-500">ویرایشگر پیشرفتهٔ TipTap</p></div>
+      <div className="flex rounded-xl bg-slate-100 p-1"><button type="button" onClick={() => { setPreview(false); editor?.setEditable(true); }} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${!preview ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>ویرایش</button><button type="button" onClick={() => { setPreview(true); editor?.setEditable(false); }} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${preview ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>پیش‌نمایش</button></div>
+    </div>
+    <div className="flex flex-wrap items-center gap-1 border-b border-slate-100 bg-slate-50/80 p-2">
+      {button("H2", () => run((current) => current.chain().focus().toggleHeading({ level: 2 }).run()), toolbarState?.heading2, "تیتر ۲")}
+      {button("H3", () => run((current) => current.chain().focus().toggleHeading({ level: 3 }).run()), false, "تیتر ۳")}
+      {button("B", () => run((current) => current.chain().focus().toggleBold().run()), toolbarState?.bold, "پررنگ")}
+      {button("I", () => run((current) => current.chain().focus().toggleItalic().run()), toolbarState?.italic, "کج")}
+      {button("U", () => run((current) => current.chain().focus().toggleUnderline().run()), toolbarState?.underline, "زیرخط")}
+      {button("S", () => run((current) => current.chain().focus().toggleStrike().run()), false, "خط‌خورده")}
+      <span className="mx-1 h-6 border-r border-slate-200" />
+      {button("راست‌چین", () => run((current) => current.chain().focus().setTextAlign("right").run()))}
+      {button("وسط‌چین", () => run((current) => current.chain().focus().setTextAlign("center").run()))}
+      {button("چپ‌چین", () => run((current) => current.chain().focus().setTextAlign("left").run()))}
+      {button("فهرست", () => run((current) => current.chain().focus().toggleBulletList().run()))}
+      {button("شماره‌دار", () => run((current) => current.chain().focus().toggleOrderedList().run()))}
+      {button("نقل‌قول", () => run((current) => current.chain().focus().toggleBlockquote().run()))}
+      {button("جدول", () => run((current) => current.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()))}
+      <span className="mx-1 h-6 border-r border-slate-200" />
+      {button("پیوند", addLink)}
+      {button("تصویر", () => imageInput.current?.click())}
+      {button("ویدیو آپارات", addAparat)}
+      {button("خط جداکننده", () => run((current) => current.chain().focus().setHorizontalRule().run()))}
+      <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden onChange={(event) => void uploadInlineImage(event.target.files?.[0])} />
+    </div>
     {error && <div role="alert" className="mx-4 mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</div>}
     {busy && <div className="mx-4 mt-3 text-xs text-slate-500">تصویر در حال بارگذاری است…</div>}
-    {preview ? <div className="prose-content min-h-64 p-5" dangerouslySetInnerHTML={{ __html: renderRichContent(value) }} /> : <textarea ref={area} disabled={busy} dir="auto" value={value} onChange={(e) => onChange(e.target.value)} rows={purpose === "blog" ? 20 : 9} placeholder="متن را بنویسید. از نوار ابزار برای تیتر، فهرست، تصویر و ویدیو استفاده کنید…" className="w-full resize-y px-4 py-4 text-sm leading-8 text-slate-800 outline-none placeholder:text-slate-400 disabled:bg-slate-50" />}
-    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 bg-slate-50 px-4 py-3 text-[10px] leading-5 text-slate-500"><span>میان‌برها: **پررنگ**، ## تیتر، - فهرست</span><span>تصاویر و ویدیو در متن به‌صورت واکنش‌گرا نمایش داده می‌شوند.</span></div>
+    <div className={`rich-editor-content ${preview ? "is-preview" : ""}`}>
+      {editor ? <EditorContent editor={editor} className="min-h-64 px-5 py-4 text-sm leading-8 text-slate-800" /> : <div className="min-h-64 p-5 text-sm text-slate-400">ویرایشگر در حال آماده‌سازی است…</div>}
+    </div>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 bg-slate-50 px-4 py-3 text-[10px] leading-5 text-slate-500"><span>قالب‌بندی، جدول، بارگذاری تصویر و جاسازی آپارات</span><span>{purpose === "blog" ? "متن مقاله" : "توضیحات آگهی"} در پیش‌نمایش با همین قالب نمایش داده می‌شود.</span></div>
   </div>;
 }

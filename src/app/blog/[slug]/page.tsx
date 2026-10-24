@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { after } from "next/server";
 import { OptimizedImage } from "@/components/OptimizedImage";
-import { renderRichContent } from "@/lib/rich-content";
+import { renderStoredRichContent, richTextToPlainText } from "@/lib/rich-html";
 import { getSiteSettings } from "@/lib/settings";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -87,7 +87,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     "@type": "BlogPosting",
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     headline: p.title,
-    description: p.metaDescription ?? p.excerpt,
+    description: p.metaDescription?.trim() || p.excerpt?.trim() || richTextToPlainText(p.body).slice(0, 160),
     image: [p.coverImage].filter(Boolean),
     author: { "@type": "Person", name: p.authorName },
     publisher: {
@@ -99,7 +99,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     dateModified: p.updatedAt,
     keywords: p.tags?.join(", "),
     articleSection: category?.name,
-    wordCount: p.body.split(/\s+/).length,
+    wordCount: richTextToPlainText(p.body).split(/\s+/).filter(Boolean).length,
     inLanguage: "fa-IR",
   };
 
@@ -115,7 +115,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   };
 
   // Simple markdown-like rendering: convert ##/### headings + paragraphs
-  const renderedBody = renderRichContent(p.body);
+  const renderedBody = renderStoredRichContent(p.body);
 
   return (
     <>

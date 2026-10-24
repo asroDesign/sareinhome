@@ -1,3 +1,5 @@
+import { sanitizeRichHtml } from "@/lib/rich-html";
+
 export function blogInput(value: unknown, partial = false) {
  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("اطلاعات مقاله نامعتبر است");
  const data = value as Record<string, unknown>;
@@ -6,8 +8,9 @@ export function blogInput(value: unknown, partial = false) {
  for (const [key,max] of Object.entries(lengths)) {
    if (!(key in data)) continue;
    if (data[key] !== null && typeof data[key] !== "string") throw new Error("مقدار متنی نامعتبر است");
-   const text = String(data[key] ?? "").trim();
+   let text = String(data[key] ?? "").trim();
    if (text.length > max) throw new Error(`طول ${key} بیش از حد مجاز است`);
+   if (key === "body") text = sanitizeRichHtml(text);
    if (["coverImage","ogImage","authorAvatar","canonical"].includes(key) && text) {
      const url = new URL(text, "https://local.invalid");
      if (!["https:","http:"].includes(url.protocol) || text.startsWith("//") || (key === "canonical" && !/^https?:\/\//.test(text))) throw new Error("آدرس تصویر یا canonical معتبر نیست");

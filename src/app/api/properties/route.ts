@@ -7,6 +7,7 @@ import { filterText, getBannedWords } from "@/lib/extraSeed";
 import { getSessionUser } from "@/lib/auth";
 import { hostCanOperate } from "@/lib/host-access";
 import { aparatEmbedUrl } from "@/lib/rich-content";
+import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
 
 export const dynamic = "force-dynamic";
 
@@ -57,14 +58,14 @@ export async function POST(req: Request) {
   if (!raw) return NextResponse.json({ ok: false, error: "درخواست نامعتبر" }, { status: 400 });
 
   const title = (raw.title ?? "").trim();
-  const description = (raw.description ?? "").trim();
+  const description = sanitizeRichHtml((raw.description ?? "").trim());
   if (title.length < 6) return NextResponse.json({ ok: false, error: "عنوان بسیار کوتاه است." }, { status: 400 });
-  if (description.length < 20) return NextResponse.json({ ok: false, error: "توضیحات باید حداقل ۲۰ کاراکتر باشد." }, { status: 400 });
+  if (richTextToPlainText(description).length < 20) return NextResponse.json({ ok: false, error: "توضیحات باید حداقل ۲۰ کاراکتر باشد." }, { status: 400 });
 
   // Dynamic banned-words filter (loaded from banned_words table)
   const banned = await getBannedWords("listing");
   const { hits: titleHits } = filterText(title, banned);
-  const { hits: bodyHits } = filterText(description, banned);
+  const { hits: bodyHits } = filterText(richTextToPlainText(description), banned);
   if (titleHits.length > 0 || bodyHits.length > 0) {
     return NextResponse.json(
       { ok: false, error: `متن شامل کلمات ممنوعه است: ${[...titleHits, ...bodyHits].join("، ")}` },
@@ -200,7 +201,7 @@ export async function POST(req: Request) {
       suggestedPricePerMeter,
       manualPriceOverride: false,
       metaTitle: `${title} | املاک‌یاب`,
-      metaDescription: description.slice(0, 155),
+      metaDescription: richTextToPlainText(description).slice(0, 155),
       metaKeywords: `${cat.name},${city.name},${raw.area ? raw.area + " متر" : ""}`,
     })
     .returning({ id: properties.id, slug: properties.slug });
