@@ -7,6 +7,7 @@ import { Spinner } from "@/components/Loading";
 import { slugify, toFa } from "@/lib/format";
 import { MediaUploadField } from "@/components/MediaUploadField";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { OfflineTinyMCEEditor } from "@/components/OfflineTinyMCEEditor";
 
 type Post = {
   id?: number;
@@ -26,11 +27,12 @@ const DEFAULT: Post = {
 };
 
 export default function BlogEditor({
-  mode, initial, categories,
+  mode, initial, categories, editorMode = "tiptap",
 }: {
   mode: "create" | "edit";
   initial?: Partial<Post>;
   categories: { id: number; name: string }[];
+  editorMode?: "tiptap" | "offline";
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Post>({ ...DEFAULT, ...initial });
@@ -103,7 +105,9 @@ export default function BlogEditor({
             <textarea value={form.excerpt} onChange={(e) => upd("excerpt", e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="خلاصه کوتاه مقاله — این متن در کارت مقاله و متا نمایش داده می‌شود" />
           </label>
           <label className="mt-3 block">
-            <RichTextEditor value={form.body} onChange={(body) => upd("body", body)} purpose="blog" label="متن کامل مقاله" />
+            {editorMode === "offline"
+              ? <OfflineTinyMCEEditor value={form.body} onChange={(body) => upd("body", body)} purpose="blog" label="متن کامل مقاله" />
+              : <RichTextEditor value={form.body} onChange={(body) => upd("body", body)} purpose="blog" label="متن کامل مقاله" />}
             <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
               <span>{toFa(wordCount)} کلمه • تخمین مطالعه: {toFa(estimatedReading)} دقیقه</span>
             </div>

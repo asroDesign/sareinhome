@@ -40,6 +40,7 @@ export default async function NewPropertyAdminPage() {
         currentUser={{ id: admin.id, name: admin.name, phone: admin.phone, role: admin.role }}
         isAgencyOnly={false}
         adminMode
+        editorMode="offline"
         adminOwners={ownerRows}
         ownedAgencies={agencyRows}
         categories={categoryRows.map((category) => ({

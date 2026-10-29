@@ -19,7 +19,7 @@ export default async function NewBlogPostPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-500">افزودن مقاله به بلاگ با تنظیمات کامل SEO</p>
       </div>
-      <BlogEditor mode="create" categories={cats.map((c) => ({ id: c.id, name: c.name }))} />
+      <BlogEditor mode="create" editorMode="offline" categories={cats.map((c) => ({ id: c.id, name: c.name }))} />
     </div>
   );
 }

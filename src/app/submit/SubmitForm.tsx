@@ -7,6 +7,7 @@ import { formatPrice, toFa } from "@/lib/format";
 import { PurchaseModal } from "@/app/packages/PurchaseButton";
 import { MediaUploadField } from "@/components/MediaUploadField";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { OfflineTinyMCEEditor } from "@/components/OfflineTinyMCEEditor";
 import { aparatEmbedUrl } from "@/lib/rich-content";
 
 type Opt = {
@@ -25,7 +26,7 @@ type AdminPropertyStatus = "pending" | "published" | "draft" | "rejected" | "arc
 type DynamicFeature = { id: number; key: string; label: string; groupName: string; icon: string | null };
 
 export default function SubmitForm({
-  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [], editId, initialForm, initialListingBy, initialAgencyId, initialOwnerId, initialPackageId, initialStatus,
+  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [], editId, initialForm, initialListingBy, initialAgencyId, initialOwnerId, initialPackageId, initialStatus, editorMode = "tiptap",
 }: {
   currentUser: CurrentUser;
   isAgencyOnly: boolean;
@@ -40,6 +41,7 @@ export default function SubmitForm({
   initialOwnerId?: number | null;
   initialPackageId?: number;
   initialStatus?: AdminPropertyStatus;
+  editorMode?: "tiptap" | "offline";
 }) {
   const router = useRouter();
   const initialAdminOwner = adminMode ? adminOwners[0] : undefined;
@@ -305,7 +307,9 @@ export default function SubmitForm({
               <input value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
             </Field>
             <Field label="توضیحات کامل" full>
-              <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />
+              {editorMode === "offline"
+                ? <OfflineTinyMCEEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />
+                : <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />}
             </Field>
           </div>
         )}

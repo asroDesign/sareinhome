@@ -57,3 +57,10 @@
 - فیلد بروشور در فرم ثبت و ویرایش آگهی از ورودی پیوند به بارگذاری فایل PDF تغییر کرد؛ فایل انتخاب‌شده قابل مشاهده و حذف است.
 - API بارگذاری، نوع MIME و امضای `%PDF-` را بررسی می‌کند و حجم فایل را به ۲۰ مگابایت محدود می‌کند.
 - فایل‌های اصلی: `src/components/MediaUploadField.tsx`، `src/app/api/media/upload/route.ts` و `src/app/submit/SubmitForm.tsx`.
+
+## ۱۴۰۵/۰۸/۰۷ — افزودن TinyMCE آفلاین به فرم‌های ثبت مدیریتی
+
+- TinyMCE 5.0.9 محلی از پروژهٔ `panel_script` به `public/vendor/tinymce` منتقل شد و فایل مجوز LGPL همراه آن نگه‌داری شد؛ برای بارگذاری و اجرا به CDN یا کلید لایسنس نیاز ندارد.
+- ادیتور در `/admin/blog/new` و توضیحات فرم `/admin/properties/new` فعال شد. ابزارهای قالب‌بندی، جدول، فهرست، بارگذاری تصویر از API داخلی و جاسازی ویدیوی آپارات دارد.
+- مسیرهای ثبت و ویرایش دیگر همچنان از TipTap استفاده می‌کنند. جزئیات در `docs/offline-rich-editor.md` ثبت شده است.
+- فایل‌های اصلی: `src/components/OfflineTinyMCEEditor.tsx`، `src/app/admin/blog/new/BlogEditor.tsx` و `src/app/submit/SubmitForm.tsx`.
