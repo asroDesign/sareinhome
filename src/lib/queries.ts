@@ -127,7 +127,13 @@ export async function listProperties(filters: PropertyFilters = {}) {
   return { items: rows, total: countRes[0]?.c ?? 0 };
 }
 
-export const getPropertyBySlug = cache(async (slug: string) => {
+export const getPropertyBySlug = cache(async (slug: string, viewerUserId: number | null = null, viewerIsAdmin = false) => {
+  const publicVisibility = sql`${properties.status} = 'published' and (${properties.expiresAt} is null or ${properties.expiresAt} > now())`;
+  const visibility = viewerIsAdmin
+    ? sql`true`
+    : viewerUserId
+      ? or(publicVisibility, eq(properties.userId, viewerUserId))!
+      : publicVisibility;
   const rows = await db
     .select({
       property: properties,
@@ -143,9 +149,12 @@ export const getPropertyBySlug = cache(async (slug: string) => {
     .leftJoin(provinces, eq(properties.provinceId, provinces.id))
     .leftJoin(neighborhoods, eq(properties.neighborhoodId, neighborhoods.id))
     .leftJoin(agencies, eq(properties.agencyId, agencies.id))
-    .where(and(eq(properties.slug, slug), sql`${properties.status} = 'published' and (${properties.expiresAt} is null or ${properties.expiresAt} > now())`))
+    .where(and(eq(properties.slug, slug), visibility))
     .limit(1);
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  const isPublic = row.property.status === "published" && (!row.property.expiresAt || row.property.expiresAt > new Date());
+  return { ...row, isPreview: !isPublic };
 });
 
 export async function getRelatedProperties(propertyId: number, categoryId: number, cityId: number | null, limit = 6) {

@@ -28,7 +28,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const SITE_URL = await getSiteUrl();
   const { slug } = await params;
-  const row = await getPropertyBySlug(slug);
+  const viewer = await getSessionUser();
+  const row = await getPropertyBySlug(slug, viewer?.id ?? null, viewer?.role === "admin");
   if (!row) notFound();
   const p = row.property;
   return {
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: p.metaDescription?.trim() || richTextToPlainText(p.description).slice(0, 155),
     keywords: p.metaKeywords ?? undefined,
     alternates: { canonical: `${SITE_URL}/properties/${p.slug}` },
+    ...(row.isPreview ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title: p.title,
       description: p.metaDescription?.trim() || richTextToPlainText(p.description).slice(0, 155),
@@ -50,17 +52,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PropertyPage({ params }: { params: Promise<{ slug: string }> }) {
   const SITE_URL = await getSiteUrl();
   const { slug } = await params;
-  const row = await getPropertyBySlug(slug);
+  const currentUser = await getSessionUser();
+  const row = await getPropertyBySlug(slug, currentUser?.id ?? null, currentUser?.role === "admin");
   if (!row) notFound();
 
   const p = row.property;
   const cat = row.category;
+  const isPreview = row.isPreview;
 
   // Increment view count (fire-and-forget)
-  after(async () => { await db.update(properties).set({ views: sql`${properties.views} + 1` }).where(eq(properties.id, p.id)); });
+  if (!isPreview) {
+    after(async () => { await db.update(properties).set({ views: sql`${properties.views} + 1` }).where(eq(properties.id, p.id)); });
+  }
 
   const relatedPromise = getRelatedProperties(p.id, cat.id, p.cityId, 4);
-  const userPromise = getSessionUser();
   const chartPromise = p.neighborhoodId
     ? db
         .select()
@@ -75,9 +80,9 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
         .from(featureDefinitions)
         .where(inArray(featureDefinitions.key, featureKeys))
     : Promise.resolve([]);
-  const [related, currentUser, chart, featureRows] = await Promise.all([relatedPromise, userPromise, chartPromise, featureRowsPromise]);
+  const [related, chart, featureRows] = await Promise.all([relatedPromise, chartPromise, featureRowsPromise]);
   let canReview = false;
-  if (currentUser && cat.dealType === "daily") {
+  if (!isPreview && currentUser && cat.dealType === "daily") {
     const past = await db
       .select({ id: bookings.id })
       .from(bookings)
@@ -199,20 +204,21 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
   if (cat.dealType === "daily") {
     return (
       <div className="min-h-screen bg-[#f8f7f3] pb-16">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }} />
+        {!isPreview ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }} /> : null}
         <div className="mx-auto max-w-7xl px-4 pt-5">
           <nav className="flex items-center gap-2 overflow-hidden text-xs text-slate-500">
             <Link href="/" className="hover:text-emerald-700">خانه</Link><span>/</span>
             <Link href="/daily" className="hover:text-emerald-700">اقامتگاه‌های روزانه</Link><span>/</span>
             <span className="truncate font-semibold text-slate-800">{p.title}</span>
           </nav>
+          {isPreview ? <PreviewNotice status={p.status} expired={Boolean(p.expiresAt && p.expiresAt <= new Date())} /> : null}
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="flex flex-wrap gap-2"><span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">اقامتگاه روزانه</span>{p.isVerified && <Badge icon="BadgeCheck" label="میزبان تأییدشده" className="border-sky-200 bg-sky-50 text-sky-700" />}</div>
               <h1 className="mt-3 text-2xl font-black leading-relaxed text-slate-950 sm:text-3xl">{p.title}</h1>
               <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500"><Icon name="MapPin" size={16} className="text-emerald-700" />{row.neighborhood?.name ? `${row.neighborhood.name}، ` : ""}{row.city?.name}، {row.province?.name}</p>
             </div>
-            <div className="flex items-center gap-2"><FavoriteToggle propertyId={p.id} /><PrintButton /></div>
+            {!isPreview ? <div className="flex items-center gap-2"><FavoriteToggle propertyId={p.id} /><PrintButton /></div> : null}
           </div>
           <div className="mt-5"><PropertyGallery images={images} alt={p.title} /></div>
 
@@ -231,13 +237,13 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               <MediaTabs images={images} videos={p.videos ?? []} virtualTourUrl={p.virtualTourUrl} floorPlanUrl={p.floorPlanUrl} threeDModelUrl={p.threeDModelUrl} brochureUrl={p.brochureUrl} />
               {featureRows.length > 0 && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><h2 className="text-lg font-extrabold text-slate-900">امکانات اقامتگاه</h2><div className="mt-4 space-y-4">{Object.entries(featureGroups).map(([group, items]) => <div key={group}><div className="mb-2 text-xs font-bold text-slate-500">{group}</div><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{items.map((f) => <div key={f.key} className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-700"><span className="ml-2 text-emerald-700">✓</span>{f.label}</div>)}</div></div>)}</div></section>}
               {p.lat && p.lng && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><h2 className="font-extrabold text-slate-900">موقعیت اقامتگاه</h2><p className="mt-1 text-sm text-slate-500">{p.address ?? `${row.city?.name}، ${row.province?.name}`}</p><div className="mt-4 aspect-[16/8] overflow-hidden rounded-2xl"><iframe title="موقعیت اقامتگاه روی نقشه" className="h-full w-full" loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - 0.01},${p.lat - 0.01},${p.lng + 0.01},${p.lat + 0.01}&layer=mapnik&marker=${p.lat},${p.lng}`} /></div></section>}
-              <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} />
+              {!isPreview ? <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} /> : null}
               {related.length > 0 && <section><h2 className="mb-4 text-lg font-extrabold text-slate-900">اقامتگاه‌های مشابه</h2><div className="grid gap-4 sm:grid-cols-2">{related.map((rp) => <PropertyCard key={rp.id} p={rp} />)}</div></section>}
-              <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} />
+              {!isPreview ? <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} /> : null}
             </main>
             <aside className="space-y-4 lg:sticky lg:top-24">
-              <BookingWidget propertyId={p.id} pricePerNight={p.dailyPrice ?? 0} options={{ askGuestCount: p.askGuestCount ?? true, askCarCount: p.askCarCount ?? false, maxGuests: p.maxGuests, maxCars: p.maxCars }} />
-              <section className="rounded-3xl border border-slate-200 bg-white p-5"><h2 className="text-sm font-extrabold text-slate-900">درباره میزبان</h2><p className="mt-2 text-sm leading-7 text-slate-500">برای هماهنگی بیشتر، پیش از سفر با میزبان گفتگو کنید.</p><div className="mt-3"><ChatDrawer propertyId={p.id} propertyTitle={p.title} /></div><div className="mt-2"><ReportButton propertyId={p.id} /></div></section>
+              {isPreview ? <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm font-semibold leading-7 text-amber-900">رزرو این اقامتگاه پس از انتشار آگهی فعال می‌شود.</div> : <BookingWidget propertyId={p.id} pricePerNight={p.dailyPrice ?? 0} options={{ askGuestCount: p.askGuestCount ?? true, askCarCount: p.askCarCount ?? false, maxGuests: p.maxGuests, maxCars: p.maxCars }} />}
+              {!isPreview ? <section className="rounded-3xl border border-slate-200 bg-white p-5"><h2 className="text-sm font-extrabold text-slate-900">درباره میزبان</h2><p className="mt-2 text-sm leading-7 text-slate-500">برای هماهنگی بیشتر، پیش از سفر با میزبان گفتگو کنید.</p><div className="mt-3"><ChatDrawer propertyId={p.id} propertyTitle={p.title} /></div><div className="mt-2"><ReportButton propertyId={p.id} /></div></section> : null}
             </aside>
           </div>
         </div>
@@ -247,7 +253,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }} />
+      {!isPreview ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([productJsonLd, placeJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }} /> : null}
 
       <div className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 py-4">
@@ -265,6 +271,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
 
       <div className="min-h-screen bg-[#f8f7f3] pb-16">
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-10">
+          {isPreview ? <PreviewNotice status={p.status} expired={Boolean(p.expiresAt && p.expiresAt <= new Date())} /> : null}
           <section>
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm">{dealLabel}</span>
@@ -386,9 +393,11 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               {p.pricePerMeter && cat.dealType === "sale" ? <div className="mt-1 text-[11px] text-emerald-100">هر متر {formatPrice(p.pricePerMeter)}</div> : null}
             </div>
             <div className="space-y-2 p-4">
-              <a href={`tel:${row.agency?.phone ?? "02100000000"}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173d35] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"><Icon name="Call" size={18} color="white" variant="Bold" /> تماس با ثبت‌کننده</a>
-              <ChatDrawer propertyId={p.id} propertyTitle={p.title} />
-              <div className="grid grid-cols-2 gap-2 pt-1"><FavoriteToggle propertyId={p.id} /><PrintButton /></div>
+              {isPreview ? <p className="text-sm leading-7 text-amber-800">راه‌های تماس و ثبت علاقه‌مندی پس از انتشار آگهی فعال می‌شود.</p> : <>
+                <a href={`tel:${row.agency?.phone ?? "02100000000"}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173d35] py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"><Icon name="Call" size={18} color="white" variant="Bold" /> تماس با ثبت‌کننده</a>
+                <ChatDrawer propertyId={p.id} propertyTitle={p.title} />
+                <div className="grid grid-cols-2 gap-2 pt-1"><FavoriteToggle propertyId={p.id} /><PrintButton /></div>
+              </>}
             </div>
           </div>
           {row.agency ? (
@@ -411,8 +420,8 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
             </div>
           ) : null}
 
-          {cat.dealType === "daily" && p.dailyPrice ? (
-            <BookingWidget
+          {!isPreview && cat.dealType === "daily" && p.dailyPrice ? (
+              <BookingWidget
               propertyId={p.id}
               pricePerNight={p.dailyPrice}
               options={{
@@ -421,18 +430,16 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
                 maxGuests: p.maxGuests,
                 maxCars: p.maxCars,
               }}
-            />
+              />
           ) : null}
 
-          <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} />
+          {!isPreview ? <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} /> : null}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4"><AddToCaseFileButton propertyId={p.id} /><div className="mt-2"><ReportButton propertyId={p.id} /></div></div>
+          {!isPreview ? <div className="rounded-2xl border border-slate-200 bg-white p-4"><AddToCaseFileButton propertyId={p.id} /><div className="mt-2"><ReportButton propertyId={p.id} /></div></div> : null}
         </aside>
         <section className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
           {/* Reviews (only for daily rentals) */}
-          {cat.dealType === "daily" ? (
-            <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} />
-          ) : null}
+          {!isPreview && cat.dealType === "daily" ? <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} /> : null}
 
           {/* Related */}
           {related.length > 0 ? (
@@ -455,6 +462,22 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
 
 function StayFact({ label, value }: { label: string; value: string }) {
   return <div className="rounded-xl border border-[#e8e6df] bg-[#faf9f6] px-3 py-4 text-center"><div className="text-[11px] font-medium text-slate-500">{label}</div><div className="mt-1 text-sm font-extrabold text-slate-900">{value}</div></div>;
+}
+
+function PreviewNotice({ status, expired }: { status: string; expired: boolean }) {
+  const labels: Record<string, string> = {
+    draft: "پیش‌نویس",
+    pending: "در انتظار تأیید",
+    rejected: "رد شده",
+    archived: "آرشیو شده",
+    expired: "منقضی شده",
+  };
+  const statusLabel = expired ? "اعتبار آگهی پایان یافته" : labels[status] ?? status;
+  return (
+    <div role="status" className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-7 text-amber-950">
+      این پیش‌نمایش فقط برای مالک آگهی و مدیر قابل مشاهده است. وضعیت آگهی: <strong>{statusLabel}</strong>. تا زمان انتشار، رزرو و ارتباط عمومی غیرفعال است.
+    </div>
+  );
 }
 
 function Badge({ icon, label, className }: { icon: IconName; label: string; className: string }) {
