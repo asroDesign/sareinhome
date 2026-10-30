@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
 import { formatPrice, toFa } from "@/lib/format";
+import { propertyHref } from "@/lib/property-url";
 
 type Item = {
   id: number;
@@ -109,7 +110,7 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <Link href={`/properties/${item.slug}`} target="_blank" className="line-clamp-1 font-bold text-slate-800 hover:text-emerald-700">{item.title}</Link>
+          <Link href={propertyHref(item.slug)} target="_blank" className="line-clamp-1 font-bold text-slate-800 hover:text-emerald-700">{item.title}</Link>
           <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-slate-500">
             {item.cityName ? <span>📍 {item.cityName}</span> : null}
             {item.area ? <span className="font-num">📐 {toFa(item.area)} متر</span> : null}

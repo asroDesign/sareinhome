@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { agencies, blogPosts, blogCategories, categories, properties } from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { getSiteUrl } from "@/lib/site-url";
+import { propertyHref } from "@/lib/property-url";
 
 // Property and blog URLs come from PostgreSQL, which may not be available
 // during a production build. Generate the sitemap when it is requested instead.
@@ -42,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     ...propRows.map((p) => ({
-      url: `${SITE_URL}/properties/${p.slug}`,
+      url: `${SITE_URL}${propertyHref(p.slug)}`,
       lastModified: p.updated ?? undefined,
       changeFrequency: "weekly" as const,
       priority: 0.7,

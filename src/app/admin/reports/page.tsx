@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import { toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import ReportActions from "./ReportActions";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export default async function ReportsAdminPage() {
                 <TD className="font-num text-slate-500">{toFa(r.id)}</TD>
                 <TD>
                   {propSlug ? (
-                    <Link href={`/properties/${propSlug}`} className="line-clamp-1 max-w-[240px] font-bold text-slate-800 hover:text-emerald-700">{propTitle}</Link>
+                    <Link href={propertyHref(propSlug)} className="line-clamp-1 max-w-[240px] font-bold text-slate-800 hover:text-emerald-700">{propTitle}</Link>
                   ) : "—"}
                 </TD>
                 <TD className="font-bold text-rose-700">{r.reason}</TD>

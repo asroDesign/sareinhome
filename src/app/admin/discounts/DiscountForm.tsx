@@ -1,5 +1,6 @@
 "use client";
 import { JalaliDatePicker } from "@/components/JalaliDatePicker";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -42,10 +43,12 @@ export default function DiscountForm({ packages }: { packages: { id: number; nam
         <option value="percent">درصدی</option>
         <option value="fixed">مبلغ ثابت</option>
       </select>
-      <input type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} placeholder="مقدار" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+      {kind === "fixed"
+        ? <CurrencyInput value={amount} onValueChange={setAmount} placeholder="مبلغ تخفیف (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+        : <input type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} placeholder="درصد تخفیف" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />}
       <input type="number" value={usageLimit || ""} onChange={(e) => setUsageLimit(Number(e.target.value) || 0)} placeholder="محدودیت استفاده" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-      <input type="number" value={minPurchase || ""} onChange={(e) => setMinPurchase(Number(e.target.value) || 0)} placeholder="حداقل خرید (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-      <input type="number" value={maxDiscount || ""} onChange={(e) => setMaxDiscount(Number(e.target.value) || 0)} placeholder="سقف تخفیف (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+      <CurrencyInput value={minPurchase} onValueChange={setMinPurchase} placeholder="حداقل خرید (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+      <CurrencyInput value={maxDiscount} onValueChange={setMaxDiscount} placeholder="سقف تخفیف (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
       <select value={packageId} onChange={(e) => setPackageId(Number(e.target.value))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
         <option value={0}>همه پکیج‌ها</option>
         {packages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
 import { sendTemplateSms } from "@/lib/sms";
 import { hostCanOperate } from "@/lib/host-access";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       kind: approved ? "booking_new" : "booking_cancelled",
       title: approved ? "درخواست رزرو شما تأیید شد" : "درخواست رزرو پذیرفته نشد",
       body: approved ? `درخواست ${row.title} تأیید شد؛ اکنون می‌توانید پرداخت را انجام دهید.` : `میزبان درخواست رزرو ${row.title} را نپذیرفت.`,
-      url: `/properties/${row.slug}`,
+      url: propertyHref(row.slug),
       icon: approved ? "✓" : "×",
     });
   }

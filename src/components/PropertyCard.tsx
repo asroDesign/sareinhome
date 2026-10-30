@@ -2,6 +2,7 @@ import { OptimizedImage } from "@/components/OptimizedImage";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { formatArea, formatPrice, timeAgo, toFa } from "@/lib/format";
+import { propertyHref } from "@/lib/property-url";
 
 export type PropertyCardData = {
   slug: string;
@@ -39,7 +40,7 @@ function priceOf(p: PropertyCardData): string {
 export function PropertyCard({ p }: { p: PropertyCardData }) {
   return (
     <Link
-      href={`/properties/${p.slug}`}
+      href={propertyHref(p.slug)}
       className="group block overflow-hidden rounded-2xl border border-[#e4e5df] bg-white transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-900/5"
     >
       <div className="relative aspect-[3/2] overflow-hidden bg-slate-100">

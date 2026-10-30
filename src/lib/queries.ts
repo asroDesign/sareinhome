@@ -9,6 +9,7 @@ import {
   provinces,
 } from "@/db/schema";
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { normalizePropertySlug } from "@/lib/property-url";
 
 export type PropertyListItem = Awaited<ReturnType<typeof listProperties>>["items"][number];
 
@@ -128,6 +129,11 @@ export async function listProperties(filters: PropertyFilters = {}) {
 }
 
 export const getPropertyBySlug = cache(async (slug: string, viewerUserId: number | null = null, viewerIsAdmin = false) => {
+  const normalizedSlug = normalizePropertySlug(slug);
+  const encodedSlug = encodeURIComponent(normalizedSlug);
+  const rawSlug = slug.trim().normalize("NFC");
+  const rawEncodedSlug = encodeURIComponent(rawSlug);
+  const slugCandidates = [...new Set([normalizedSlug, encodedSlug, encodedSlug.toLowerCase(), rawSlug, rawEncodedSlug])];
   const publicVisibility = sql`${properties.status} = 'published' and (${properties.expiresAt} is null or ${properties.expiresAt} > now())`;
   const visibility = viewerIsAdmin
     ? sql`true`
@@ -149,7 +155,8 @@ export const getPropertyBySlug = cache(async (slug: string, viewerUserId: number
     .leftJoin(provinces, eq(properties.provinceId, provinces.id))
     .leftJoin(neighborhoods, eq(properties.neighborhoodId, neighborhoods.id))
     .leftJoin(agencies, eq(properties.agencyId, agencies.id))
-    .where(and(eq(properties.slug, slug), visibility))
+    .where(and(inArray(properties.slug, slugCandidates), visibility))
+    .orderBy(sql`case ${properties.slug} when ${normalizedSlug} then 0 when ${encodedSlug} then 1 else 2 end`)
     .limit(1);
   const row = rows[0];
   if (!row) return null;

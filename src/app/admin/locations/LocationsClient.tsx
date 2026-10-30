@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 type Prov = { id: number; name: string; slug: string };
 type City = { id: number; name: string; slug: string; provinceId: number; provinceName: string };
@@ -65,7 +66,7 @@ export default function LocationsClient({ provinces, cities }: { provinces: Prov
           <select value={nCity} onChange={(e) => setNCity(Number(e.target.value))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
             {cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.provinceName})</option>)}
           </select>
-          <input type="number" value={nAvg || ""} onChange={(e) => setNAvg(Number(e.target.value))} placeholder="میانگین قیمت هر متر (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+          <CurrencyInput value={nAvg} onValueChange={setNAvg} placeholder="میانگین قیمت هر متر (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
           <button onClick={async () => { if (await post("/api/admin/locations/neighborhoods", { name: nName, slug: nSlug, cityId: nCity, avgPrice: nAvg })) { setNName(""); setNSlug(""); setNAvg(0); } }} disabled={busy || !nName || !nSlug} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">افزودن</button>
         </div>
       )}

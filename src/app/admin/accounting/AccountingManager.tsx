@@ -5,6 +5,7 @@ import { JalaliDatePicker } from "@/components/JalaliDatePicker";
 import { PROTECTED_ACCOUNTS } from "@/lib/finance-validation";
 import { toFa } from "@/lib/format";
 import Link from "next/link";
+import { CurrencyInput } from "@/components/CurrencyInput";
 export type Account = { id:number; code:string; name:string; type:string; level:string; parentCode:string|null; isActive:boolean; isSystem:boolean };
 const types: Record<string,string> = { asset:"دارایی",liability:"بدهی",equity:"سرمایه",revenue:"درآمد",expense:"هزینه" };
 const levels: Record<string,string> = { general:"کل",subsidiary:"معین",detail:"تفصیلی" };
@@ -36,7 +37,7 @@ export default function AccountingManager({ accounts, mode, closedThrough = "" }
    <label className="block text-sm">شرح سند<textarea className={`${input} mt-2`} value={description} maxLength={2000} onChange={e=>setDescription(e.target.value)} /></label>
    <div className="space-y-3">{lines.map((line,i)=><div key={i} className="grid items-end gap-3 rounded-xl bg-slate-50 p-4 md:grid-cols-[2fr_1fr_1fr_2fr_auto]">
     <label className="text-xs">حساب<select aria-label={`حساب ردیف ${i+1}`} className={`${input} mt-2`} value={line.code} onChange={e=>setLines(rows=>rows.map((r,j)=>j===i?{...r,code:e.target.value}:r))}><option value="">انتخاب حساب</option>{available.map(a=><option key={a.id} value={a.code}>{a.code} · {a.name}</option>)}</select></label>
-    {(["debit","credit"] as const).map(key=><label key={key} className="text-xs">{key==="debit"?"بدهکار":"بستانکار"}<input type="number" min={0} step={1} className={`${input} mt-2`} value={line[key]||""} onChange={e=>setLines(rows=>rows.map((r,j)=>j===i?{...r,[key]:Number(e.target.value)}:r))} /></label>)}
+    {(["debit","credit"] as const).map(key=><label key={key} className="text-xs">{key==="debit"?"بدهکار":"بستانکار"}<CurrencyInput value={line[key]} onValueChange={value=>setLines(rows=>rows.map((r,j)=>j===i?{...r,[key]:value}:r))} className={`${input} mt-2`} /></label>)}
     <label className="text-xs">شرح ردیف<input className={`${input} mt-2`} maxLength={500} value={line.description} onChange={e=>setLines(rows=>rows.map((r,j)=>j===i?{...r,description:e.target.value}:r))} /></label><button type="button" disabled={lines.length<=2} onClick={()=>setLines(rows=>rows.filter((_,j)=>j!==i))} className="p-3 text-sm text-rose-700 disabled:opacity-30">حذف</button>
    </div>)}</div>
    <button type="button" disabled={lines.length>=100} onClick={()=>setLines([...lines,{code:"",debit:0,credit:0,description:""}])} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">افزودن ردیف</button>

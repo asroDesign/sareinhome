@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PropertyCard } from "@/components/PropertyCard";
 import { listCategories, listCities, listProperties } from "@/lib/queries";
 import { DEAL_LABELS, SORT_OPTIONS, SITE_URL } from "@/lib/constants";
-import { toFa, formatNumber } from "@/lib/format";
+import { toFa, formatNumber, parseAmount } from "@/lib/format";
 import FilterPanel from "./FilterPanel";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +55,8 @@ export default async function PropertiesPage({
     categorySlug: sp.categorySlug,
     citySlug: sp.citySlug,
     deal: sp.deal,
-    minPrice: sp.minPrice ? Number(sp.minPrice) : undefined,
-    maxPrice: sp.maxPrice ? Number(sp.maxPrice) : undefined,
+    minPrice: sp.minPrice ? parseAmount(sp.minPrice) : undefined,
+    maxPrice: sp.maxPrice ? parseAmount(sp.maxPrice) : undefined,
     minArea: sp.minArea ? Number(sp.minArea) : undefined,
     maxArea: sp.maxArea ? Number(sp.maxArea) : undefined,
     rooms: sp.rooms ? Number(sp.rooms) : undefined,

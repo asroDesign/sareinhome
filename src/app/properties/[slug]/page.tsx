@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { properties } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { getPropertyBySlug, getRelatedProperties } from "@/lib/queries";
+import { propertyHref } from "@/lib/property-url";
 import { PropertyCard } from "@/components/PropertyCard";
 import { DEAL_LABELS } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/site-url";
@@ -36,14 +37,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: p.metaTitle ?? p.title,
     description: p.metaDescription?.trim() || richTextToPlainText(p.description).slice(0, 155),
     keywords: p.metaKeywords ?? undefined,
-    alternates: { canonical: `${SITE_URL}/properties/${p.slug}` },
+    alternates: { canonical: `${SITE_URL}${propertyHref(p.slug)}` },
     ...(row.isPreview ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title: p.title,
       description: p.metaDescription?.trim() || richTextToPlainText(p.description).slice(0, 155),
       images: p.coverImage ? [p.coverImage] : [],
       type: "website",
-      url: `${SITE_URL}/properties/${encodeURIComponent(p.slug)}`,
+      url: `${SITE_URL}${propertyHref(p.slug)}`,
       locale: "fa_IR",
     },
   };
@@ -157,7 +158,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
           priceCurrency: "IRR",
           price: p.price * 10,
           availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/properties/${p.slug}`,
+          url: `${SITE_URL}${propertyHref(p.slug)}`,
         }
       : undefined,
   };
@@ -187,7 +188,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
       { "@type": "ListItem", position: 1, name: "خانه", item: SITE_URL },
       { "@type": "ListItem", position: 2, name: "آگهی‌ها", item: `${SITE_URL}/properties` },
       { "@type": "ListItem", position: 3, name: cat.name, item: `${SITE_URL}/properties?categorySlug=${cat.slug}` },
-      { "@type": "ListItem", position: 4, name: p.title, item: `${SITE_URL}/properties/${p.slug}` },
+      { "@type": "ListItem", position: 4, name: p.title, item: `${SITE_URL}${propertyHref(p.slug)}` },
     ],
   };
 
@@ -239,7 +240,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               {p.lat && p.lng && <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><h2 className="font-extrabold text-slate-900">موقعیت اقامتگاه</h2><p className="mt-1 text-sm text-slate-500">{p.address ?? `${row.city?.name}، ${row.province?.name}`}</p><div className="mt-4 aspect-[16/8] overflow-hidden rounded-2xl"><iframe title="موقعیت اقامتگاه روی نقشه" className="h-full w-full" loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - 0.01},${p.lat - 0.01},${p.lng + 0.01},${p.lat + 0.01}&layer=mapnik&marker=${p.lat},${p.lng}`} /></div></section>}
               {!isPreview ? <PropertyReviews propertyId={p.id} canReview={canReview} currentUserName={currentUser?.name} /> : null}
               {related.length > 0 && <section><h2 className="mb-4 text-lg font-extrabold text-slate-900">اقامتگاه‌های مشابه</h2><div className="grid gap-4 sm:grid-cols-2">{related.map((rp) => <PropertyCard key={rp.id} p={rp} />)}</div></section>}
-              {!isPreview ? <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} /> : null}
+              {!isPreview ? <ShareBar url={`${SITE_URL}${propertyHref(p.slug)}`} title={p.title} /> : null}
             </main>
             <aside className="space-y-4 lg:sticky lg:top-24">
               {isPreview ? <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm font-semibold leading-7 text-amber-900">رزرو این اقامتگاه پس از انتشار آگهی فعال می‌شود.</div> : <BookingWidget propertyId={p.id} pricePerNight={p.dailyPrice ?? 0} options={{ askGuestCount: p.askGuestCount ?? true, askCarCount: p.askCarCount ?? false, maxGuests: p.maxGuests, maxCars: p.maxCars }} />}
@@ -433,7 +434,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               />
           ) : null}
 
-          {!isPreview ? <ShareBar url={`${SITE_URL}/properties/${p.slug}`} title={p.title} /> : null}
+          {!isPreview ? <ShareBar url={`${SITE_URL}${propertyHref(p.slug)}`} title={p.title} /> : null}
 
           {!isPreview ? <div className="rounded-2xl border border-slate-200 bg-white p-4"><AddToCaseFileButton propertyId={p.id} /><div className="mt-2"><ReportButton propertyId={p.id} /></div></div> : null}
         </aside>

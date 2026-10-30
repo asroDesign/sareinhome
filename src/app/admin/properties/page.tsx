@@ -4,6 +4,7 @@ import { agencies, categories, cities, properties } from "@/db/schema";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import { propertyHref } from "@/lib/property-url";
 import PropertyRowActions from "./PropertyRowActions";
 
 export const dynamic = "force-dynamic";
@@ -112,7 +113,7 @@ export default async function PropertiesAdminPage({
             <tr key={p.id} className="hover:bg-slate-50">
               <TD className="font-num text-slate-500">{toFa(p.id)}</TD>
               <TD>
-                <Link href={`/properties/${p.slug}`} className="line-clamp-1 max-w-[240px] font-bold text-slate-800 hover:text-emerald-700">
+                <Link href={propertyHref(p.slug)} className="line-clamp-1 max-w-[240px] font-bold text-slate-800 hover:text-emerald-700">
                   {p.title}
                 </Link>
                 <div className="mt-1 flex gap-1">

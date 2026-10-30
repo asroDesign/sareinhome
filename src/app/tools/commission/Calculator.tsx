@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 type Mode = "sale" | "rent" | "mortgage" | "daily" | "preSale";
 
@@ -53,15 +54,15 @@ export default function Calculator() {
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {(mode === "sale" || mode === "preSale") && (
-          <NumberField label="قیمت کل معامله (تومان)" value={price} onChange={setPrice} />
+          <NumberField label="قیمت کل معامله (تومان)" value={price} onChange={setPrice} currency />
         )}
         {(mode === "rent" || mode === "mortgage") && (
-          <NumberField label="مبلغ ودیعه / رهن (تومان)" value={mortgage} onChange={setMortgage} />
+          <NumberField label="مبلغ ودیعه / رهن (تومان)" value={mortgage} onChange={setMortgage} currency />
         )}
-        {mode === "rent" && <NumberField label="اجاره ماهانه (تومان)" value={rent} onChange={setRent} />}
+        {mode === "rent" && <NumberField label="اجاره ماهانه (تومان)" value={rent} onChange={setRent} currency />}
         {mode === "daily" && (
           <>
-            <NumberField label="اجاره هر شب (تومان)" value={price} onChange={setPrice} />
+            <NumberField label="اجاره هر شب (تومان)" value={price} onChange={setPrice} currency />
             <NumberField label="تعداد شب" value={nights} onChange={setNights} />
           </>
         )}
@@ -86,16 +87,13 @@ export default function Calculator() {
   );
 }
 
-function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+function NumberField({ label, value, onChange, currency = false }: { label: string; value: number; onChange: (n: number) => void; currency?: boolean }) {
   return (
     <label className="block">
       <span className="mb-2 block text-xs font-bold text-slate-700">{label}</span>
-      <input
-        type="number"
-        value={value || ""}
-        onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
-      />
+      {currency
+        ? <CurrencyInput value={value} onValueChange={onChange} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+        : <input type="number" value={value || ""} onChange={(e) => onChange(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />}
     </label>
   );
 }

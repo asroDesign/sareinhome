@@ -7,6 +7,7 @@ import {
 } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { formatNumber, formatPrice, toFa } from "@/lib/format";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +99,7 @@ export default async function AdminDashboardPage() {
         <Panel title="آخرین آگهی‌ها" link={{ href: "/admin/properties", label: "مدیریت آگهی‌ها" }}>
           <div className="divide-y divide-slate-100">
             {recentProps.map((p) => (
-              <Link key={p.id} href={`/properties/${p.slug}`} className="flex items-center justify-between gap-3 py-3 text-xs hover:bg-slate-50">
+              <Link key={p.id} href={propertyHref(p.slug)} className="flex items-center justify-between gap-3 py-3 text-xs hover:bg-slate-50">
                 <div className="min-w-0 flex-1">
                   <div className="line-clamp-1 font-bold text-slate-800">{p.title}</div>
                   <div className="mt-0.5 text-[10px] text-slate-500">

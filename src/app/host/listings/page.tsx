@@ -6,6 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "اقامتگاه‌های من", robots: { index: false } };
@@ -65,7 +66,7 @@ export default async function HostListingsPage() {
                 </div>
                 <div className="mt-3 flex gap-2">
                   <Link href={`/host/calendar?propertyId=${p.id}`} className="flex-1 rounded-lg bg-emerald-50 py-1.5 text-center text-[11px] font-bold text-emerald-700">📆 تقویم</Link>
-                  <Link href={`/properties/${p.slug}`} className="flex-1 rounded-lg bg-slate-100 py-1.5 text-center text-[11px] font-bold text-slate-700">مشاهده</Link>
+                  <Link href={propertyHref(p.slug)} className="flex-1 rounded-lg bg-slate-100 py-1.5 text-center text-[11px] font-bold text-slate-700">مشاهده</Link>
                 </div>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CurrencyInput } from "@/components/CurrencyInput";
 import { formatPrice } from "@/lib/format";
 
 export default function HostPayoutRequestForm({ available, iban, accountHolder, payoutLimit }: { available: number; iban: string | null; accountHolder: string | null; payoutLimit: number | null }) {
@@ -35,7 +36,7 @@ export default function HostPayoutRequestForm({ available, iban, accountHolder, 
       <p className="mt-1 text-xs text-emerald-800">موجودی قابل تسویه: <b>{formatPrice(available)}</b></p>
       {iban ? <div className="mt-3 rounded-xl border border-emerald-200 bg-white p-3 text-xs"><div className="text-slate-500">حساب مقصد تأییدشده</div><b className="mt-1 block">{accountHolder}</b><span dir="ltr" className="mt-1 block font-mono">{iban.slice(0, 4)}••••••••••••••••{iban.slice(-4)}</span></div> : <p className="mt-3 rounded-lg bg-amber-100 p-3 text-xs text-amber-900">ابتدا حساب بانکی را در پرونده احراز هویت ثبت و تأیید کنید.</p>}
       <label className="mt-4 block text-xs font-bold text-slate-700">مبلغ (تومان)
-        <input type="number" min="1" max={Math.min(available, payoutLimit ?? available)} value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} required className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-num" />
+        <CurrencyInput value={amount} onValueChange={setAmount} required className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-num" />
       </label>
       {payoutLimit != null ? <p className="mt-1 text-[11px] text-slate-500">سقف هر درخواست: {formatPrice(payoutLimit)}</p> : null}
       <label className="mt-3 block text-xs font-bold text-slate-700">توضیح (اختیاری)

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 type Pkg = {
   id?: number;
@@ -98,7 +99,7 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
       </div>
       <Field label="توضیحات" v={form.description ?? ""} on={(v) => upd("description", v)} textarea />
       <div className="grid gap-2 md:grid-cols-4">
-        <NumField label="قیمت (تومان)" v={form.price} on={(v) => upd("price", v)} />
+        <NumField label="قیمت (تومان)" v={form.price} on={(v) => upd("price", v)} currency />
         <NumField label="مالیات ٪" v={form.taxPercent} on={(v) => upd("taxPercent", v)} />
         <NumField label="تخفیف ٪" v={form.discountPercent} on={(v) => upd("discountPercent", v)} />
         <NumField label="روز اعتبار" v={form.durationDays} on={(v) => upd("durationDays", v)} />
@@ -161,11 +162,13 @@ function Field({ label, v, on, mono, textarea }: { label: string; v: string; on:
     </label>
   );
 }
-function NumField({ label, v, on }: { label: string; v: number; on: (n: number) => void }) {
+function NumField({ label, v, on, currency = false }: { label: string; v: number; on: (n: number) => void; currency?: boolean }) {
   return (
     <label className="block">
       <span className="mb-1 block text-[10px] font-bold text-slate-500">{label}</span>
-      <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-num" />
+      {currency
+        ? <CurrencyInput value={v} onValueChange={on} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-num" />
+        : <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-num" />}
     </label>
   );
 }

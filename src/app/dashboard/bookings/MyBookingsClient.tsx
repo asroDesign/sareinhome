@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
+import { propertyHref } from "@/lib/property-url";
 
 export type MyBooking = {
   id: number; guestName: string; checkIn: string; checkOut: string; nights: number; guestCount: number; carCount: number;
@@ -58,7 +59,7 @@ function BookingCard({ row: b }: { row: MyBooking }) {
         <div className="absolute right-3 top-3"><Status status={b.status} /></div>
       </div>
       <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[11px] text-slate-500">رزرو شماره {toFa(b.id)}</div>{b.propSlug ? <Link href={`/properties/${b.propSlug}`} className="mt-1 block text-lg font-black text-slate-900 hover:text-emerald-700">{b.propTitle}</Link> : <h2 className="mt-1 text-lg font-black">اقامتگاه</h2>}</div><div className="text-left"><div className="text-lg font-black text-slate-900 font-num">{formatPrice(b.total)}</div><div className={`mt-1 text-[11px] font-bold ${paid ? "text-emerald-700" : b.paymentStatus === "refunded" ? "text-indigo-700" : "text-amber-700"}`}>{paid ? "پرداخت آنلاین انجام شده" : b.paymentStatus === "refunded" ? "مبلغ پرداختی برگشت داده شد" : "پرداخت تکمیل نشده"}</div></div></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[11px] text-slate-500">رزرو شماره {toFa(b.id)}</div>{b.propSlug ? <Link href={propertyHref(b.propSlug)} className="mt-1 block text-lg font-black text-slate-900 hover:text-emerald-700">{b.propTitle}</Link> : <h2 className="mt-1 text-lg font-black">اقامتگاه</h2>}</div><div className="text-left"><div className="text-lg font-black text-slate-900 font-num">{formatPrice(b.total)}</div><div className={`mt-1 text-[11px] font-bold ${paid ? "text-emerald-700" : b.paymentStatus === "refunded" ? "text-indigo-700" : "text-amber-700"}`}>{paid ? "پرداخت آنلاین انجام شده" : b.paymentStatus === "refunded" ? "مبلغ پرداختی برگشت داده شد" : "پرداخت تکمیل نشده"}</div></div></div>
         <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-xs sm:grid-cols-4"><Fact label="ورود" value={b.checkIn} /><Fact label="خروج" value={b.checkOut} /><Fact label="مدت اقامت" value={`${toFa(b.nights)} شب`} /><Fact label="مهمان‌ها" value={`${toFa(b.guestCount)} نفر`} /></div>
         {b.status === "cancelled" && b.refundAmount > 0 ? <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">مبلغ {formatPrice(b.refundAmount)} به کیف پول برگشت داده شد. <Link className="font-bold underline" href="/dashboard/wallet">مشاهده کیف پول</Link></div> : null}
         {b.cancellationReason && b.status === "cancelled" ? <div className="mt-2 text-[11px] text-slate-500">علت لغو: {b.cancellationReason}</div> : null}

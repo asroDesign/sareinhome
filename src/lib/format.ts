@@ -12,6 +12,16 @@ export function formatNumber(n: number | null | undefined): string {
   return toFa(new Intl.NumberFormat("en-US").format(n));
 }
 
+export function parseAmount(input: string | null | undefined): number {
+  if (!input) return 0;
+  const digits = input
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[,_،٬\s]/g, "");
+  const amount = Number(digits);
+  return Number.isFinite(amount) ? amount : 0;
+}
+
 /**
  * Format an amount in tomans as a short human readable value.
  *  1,200,000,000 => ۱٫۲ میلیارد

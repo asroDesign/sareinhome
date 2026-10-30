@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/Loading";
 import { formatPrice } from "@/lib/format";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 export default function InquiryResponseForm({
   inquiryId, propertyId, defaultPrice, hostName, hostPhone,
@@ -33,7 +34,7 @@ export default function InquiryResponseForm({
     <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
       <label className="block">
         <span className="mb-1 block text-[11px] font-bold text-slate-700">پیشنهاد قیمت هر شب (تومان)</span>
-        <input type="number" value={offerPrice || ""} onChange={(e) => setOfferPrice(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+        <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
         <div className="mt-1 text-[10px] text-slate-400">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
       </label>
       <label className="block">

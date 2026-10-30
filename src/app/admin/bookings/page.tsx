@@ -9,6 +9,7 @@ import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import BookingActions from "./BookingActions";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "مدیریت رزروها", robots: { index: false } };
@@ -124,7 +125,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
                         ) : null}
                       </div>
                       {propSlug ? (
-                        <Link href={`/properties/${propSlug}`} target="_blank" className="line-clamp-1 max-w-[160px] text-xs font-bold text-slate-800 hover:text-emerald-700">{propTitle}</Link>
+                        <Link href={propertyHref(propSlug)} target="_blank" className="line-clamp-1 max-w-[160px] text-xs font-bold text-slate-800 hover:text-emerald-700">{propTitle}</Link>
                       ) : <span className="text-slate-500">—</span>}
                     </div>
                   </TD>

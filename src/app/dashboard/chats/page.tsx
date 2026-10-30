@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "چت‌های من", robots: { index: false } };
@@ -45,7 +46,7 @@ export default async function ChatsPage() {
       ) : (
         <div className="space-y-3">
           {rows.map(({ c, propTitle, propSlug, propCover, msgCount }) => (
-            <Link key={c.id} href={propSlug ? `/properties/${propSlug}` : "#"} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-emerald-300 hover:shadow-sm">
+            <Link key={c.id} href={propSlug ? propertyHref(propSlug) : "#"} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-emerald-300 hover:shadow-sm">
               <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                 {propCover ? (
                   // eslint-disable-next-line @next/next/no-img-element

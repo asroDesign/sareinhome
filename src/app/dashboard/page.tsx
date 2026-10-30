@@ -6,6 +6,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
 import { getSessionUser } from "@/lib/auth";
 import { formatJalali } from "@/lib/jalali";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "پنل کاربری", robots: { index: false } };
@@ -60,7 +61,7 @@ export default async function DashboardHome() {
                 <tbody className="divide-y divide-slate-100">
                   {myProps.map((p) => (
                     <tr key={p.id} className="transition hover:bg-emerald-50/30">
-                      <td className="max-w-64 px-5 py-4"><Link href={`/properties/${p.slug}`} className="line-clamp-1 font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link></td>
+                      <td className="max-w-64 px-5 py-4"><Link href={propertyHref(p.slug)} className="line-clamp-1 font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link></td>
                       <td className="whitespace-nowrap px-5 py-4 font-bold text-emerald-800 font-num">{formatPrice(p.price)}</td>
                       <td className="px-5 py-4"><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold ${p.status === "published" ? "bg-emerald-50 text-emerald-700" : p.status === "archived" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"}`}>{p.status === "published" ? "منتشر شده" : p.status === "archived" ? "آرشیو" : "در انتظار"}</span></td>
                       <td className="whitespace-nowrap px-5 py-4 text-slate-500">{p.expiresAt ? formatJalali(p.expiresAt) : "—"}</td>

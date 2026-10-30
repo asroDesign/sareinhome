@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import PropertyRowActions from "../properties/PropertyRowActions";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "اقامتگاه‌های اجاره روزانه", robots: { index: false } };
@@ -97,7 +98,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                       ) : null}
                     </div>
                     <div>
-                      <Link href={`/properties/${p.slug}`} target="_blank" className="line-clamp-1 max-w-[200px] font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link>
+                      <Link href={propertyHref(p.slug)} target="_blank" className="line-clamp-1 max-w-[200px] font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link>
                       <div className="text-[10px] text-slate-500">{catName}</div>
                     </div>
                   </div>

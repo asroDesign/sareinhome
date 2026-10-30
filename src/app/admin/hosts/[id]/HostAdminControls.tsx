@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 export default function HostAdminControls({ hostId, identityStatus, commissionRate, payoutLimit, blocked, reason, adminNote }: { hostId: number; identityStatus: string; commissionRate: number | null; payoutLimit: number | null; blocked: boolean; reason: string; adminNote: string }) {
   const router = useRouter(); const [rate, setRate] = useState(commissionRate == null ? "" : String(commissionRate)); const [limit, setLimit] = useState(payoutLimit == null ? "" : String(payoutLimit));
@@ -26,7 +27,7 @@ export default function HostAdminControls({ hostId, identityStatus, commissionRa
   };
   return <div className="space-y-3 text-sm">
     <label className="block"><span className="mb-1 block text-xs text-slate-600">کمیسیون این میزبان (درصد) · خالی = نرخ ملک</span><input type="number" min="0" max="50" step="1" value={rate} onChange={(e) => setRate(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2" /></label>
-    <label className="block"><span className="mb-1 block text-xs text-slate-600">حداکثر مبلغ هر درخواست تسویه (تومان) · خالی = بدون سقف</span><input type="number" min="0" value={limit} onChange={(e) => setLimit(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2" /></label>
+    <label className="block"><span className="mb-1 block text-xs text-slate-600">حداکثر مبلغ هر درخواست تسویه (تومان) · خالی = بدون سقف</span><CurrencyInput value={limit ? Number(limit) : 0} onValueChange={(value) => setLimit(value ? String(value) : "")} className="w-full rounded-lg border border-slate-200 px-3 py-2" /></label>
     <label className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-xs font-bold"><input type="checkbox" checked={isBlocked} onChange={(e) => setBlocked(e.target.checked)} />توقف فعالیت پنل میزبان</label>
     {isBlocked && <label className="block"><span className="mb-1 block text-xs text-slate-600">دلیل توقف</span><textarea rows={2} value={blockReason} onChange={(e) => setReason(e.target.value)} className="w-full rounded-lg border border-slate-200 p-2" /></label>}
     <label className="block"><span className="mb-1 block text-xs text-slate-600">یادداشت مدیر (نمایش برای میزبان)</span><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-slate-200 p-2" /></label>

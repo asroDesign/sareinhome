@@ -9,6 +9,8 @@ import { MediaUploadField } from "@/components/MediaUploadField";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { OfflineTinyMCEEditor } from "@/components/OfflineTinyMCEEditor";
 import { aparatEmbedUrl } from "@/lib/rich-content";
+import { propertyHref } from "@/lib/property-url";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 type Opt = {
   id: number; name: string; slug: string; dealType: string;
@@ -154,7 +156,7 @@ export default function SubmitForm({
         <h2 className="mt-4 text-xl font-extrabold text-emerald-800">آگهی شما با موفقیت ثبت شد!</h2>
         <p className="mt-2 text-sm text-emerald-700">آگهی پس از بررسی توسط کارشناسان منتشر می‌شود.</p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href={`/properties/${done.slug}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">مشاهده آگهی</Link>
+          <Link href={propertyHref(done.slug)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">مشاهده آگهی</Link>
           <Link href="/dashboard" className="rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-emerald-700">پنل کاربری</Link>
         </div>
       </div>
@@ -338,20 +340,20 @@ export default function SubmitForm({
           <div className="space-y-6">
             <div className="grid gap-4 md:grid-cols-3">
               {(currentCategory?.dealType === "sale" || currentCategory?.dealType === "preSale") && (
-                <NumField label="قیمت فروش (تومان)" v={form.price as number} on={(v) => update("price", v)} />
+                <NumField label="قیمت فروش (تومان)" v={form.price as number} on={(v) => update("price", v)} currency />
               )}
               {currentCategory?.dealType === "rent" && (
                 <>
-                  <NumField label="اجاره ماهانه (تومان)" v={form.rentPrice as number} on={(v) => update("rentPrice", v)} />
-                  <NumField label="ودیعه / رهن (تومان)" v={form.mortgagePrice as number} on={(v) => update("mortgagePrice", v)} />
+                  <NumField label="اجاره ماهانه (تومان)" v={form.rentPrice as number} on={(v) => update("rentPrice", v)} currency />
+                  <NumField label="ودیعه / رهن (تومان)" v={form.mortgagePrice as number} on={(v) => update("mortgagePrice", v)} currency />
                 </>
               )}
               {currentCategory?.dealType === "mortgage" && (
-                <NumField label="مبلغ رهن کامل (تومان)" v={form.mortgagePrice as number} on={(v) => update("mortgagePrice", v)} />
+                <NumField label="مبلغ رهن کامل (تومان)" v={form.mortgagePrice as number} on={(v) => update("mortgagePrice", v)} currency />
               )}
               {currentCategory?.dealType === "daily" && (
                 <>
-                  <NumField label="اجاره هر شب (تومان) — پیش‌فرض" v={form.dailyPrice as number} on={(v) => update("dailyPrice", v)} />
+                  <NumField label="اجاره هر شب (تومان) — پیش‌فرض" v={form.dailyPrice as number} on={(v) => update("dailyPrice", v)} currency />
                   <NumField label="کمیسیون رزرو (٪)" v={form.bookingCommissionRate as number} on={(v) => update("bookingCommissionRate", v)} />
                   <div className="col-span-full rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
                     <div className="mb-3 text-xs font-bold text-emerald-900">🏖️ گزینه‌های اقامتگاه</div>
@@ -543,10 +545,12 @@ function Field({ label, children, full }: { label: string; children: React.React
   );
 }
 
-function NumField({ label, v, on }: { label: string; v: number; on: (n: number) => void }) {
+function NumField({ label, v, on, currency = false }: { label: string; v: number; on: (n: number) => void; currency?: boolean }) {
   return (
     <Field label={label}>
-      <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" />
+      {currency
+        ? <CurrencyInput value={v} onValueChange={on} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" />
+        : <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" />}
     </Field>
   );
 }

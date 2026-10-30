@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function AgencyListingsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {rows.map(({ p, catName, cityName }) => (
-            <Link key={p.id} href={`/properties/${p.slug}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:shadow-md">
+            <Link key={p.id} href={propertyHref(p.slug)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:shadow-md">
               <div className="relative aspect-video bg-slate-100">
                 {p.coverImage ? (
                   // eslint-disable-next-line @next/next/no-img-element

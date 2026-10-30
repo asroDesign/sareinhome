@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatArea, formatPrice, toFa } from "@/lib/format";
 import { DEAL_LABELS } from "@/lib/constants";
+import { propertyHref } from "@/lib/property-url";
 
 type Point = {
   id: number;
@@ -262,7 +263,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
                   <div className="mt-4 text-lg font-extrabold text-emerald-700 font-num">{priceOf(selected)}</div>
                   <div className="mt-4 flex gap-2">
                     <Link
-                      href={`/properties/${selected.slug}`}
+                      href={propertyHref(selected.slug)}
                       className="flex-1 rounded-lg bg-emerald-600 py-2.5 text-center text-sm font-bold text-white hover:bg-emerald-700"
                     >
                       مشاهده آگهی کامل

@@ -10,6 +10,7 @@ import { formatNumber } from "@/lib/format";
 import { getSiteSettings } from "@/lib/settings";
 import { getSiteUrl } from "@/lib/site-url";
 import { getStats, listCategories, listProperties } from "@/lib/queries";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +112,7 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#152c25]/65 via-transparent to-black/5" />
               <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white sm:inset-x-7 sm:bottom-7"><div className="min-w-0"><p className="text-xs font-medium text-white/80">برای شروع یک انتخاب خوب</p><p className="mt-1 truncate text-lg font-black sm:text-2xl">{heroProperty?.title || "خانه‌ای که به شما نزدیک است"}</p></div><span className="shrink-0 rounded-full border border-white/30 bg-white/15 px-3 py-2 text-xs font-bold backdrop-blur-md">{heroProperty?.cityName || "سراسر ایران"}</span></div>
             </div>
-            {detailProperty?.coverImage && <Link href={`/properties/${detailProperty.slug}`} className="absolute -bottom-5 left-4 hidden w-52 items-center gap-3 rounded-2xl border border-white bg-white p-2.5 shadow-xl transition hover:-translate-y-1 sm:flex lg:-left-7 lg:w-60"><div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100"><OptimizedImage src={detailProperty.coverImage} alt={detailProperty.title} fill sizes="80px" className="object-cover" /></div><div className="min-w-0"><p className="text-[10px] font-semibold text-slate-500">یک پیشنهاد دیگر</p><p className="mt-1 line-clamp-2 text-xs font-bold leading-5 text-slate-900">{detailProperty.title}</p></div></Link>}
+            {detailProperty?.coverImage && <Link href={propertyHref(detailProperty.slug)} className="absolute -bottom-5 left-4 hidden w-52 items-center gap-3 rounded-2xl border border-white bg-white p-2.5 shadow-xl transition hover:-translate-y-1 sm:flex lg:-left-7 lg:w-60"><div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100"><OptimizedImage src={detailProperty.coverImage} alt={detailProperty.title} fill sizes="80px" className="object-cover" /></div><div className="min-w-0"><p className="text-[10px] font-semibold text-slate-500">یک پیشنهاد دیگر</p><p className="mt-1 line-clamp-2 text-xs font-bold leading-5 text-slate-900">{detailProperty.title}</p></div></Link>}
             <div className="absolute -right-3 top-6 hidden rounded-full bg-white px-4 py-3 text-xs font-extrabold text-[#28563f] shadow-lg sm:block lg:-right-5 lg:top-10"><Icon name="BadgeCheck" size={16} className="ml-1 inline-block align-[-4px]" /> انتخاب مطمئن‌تر</div>
           </div>
 

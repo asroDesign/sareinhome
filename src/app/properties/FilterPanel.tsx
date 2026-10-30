@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DEAL_LABELS } from "@/lib/constants";
-import { toFa } from "@/lib/format";
+import { parseAmount, toFa } from "@/lib/format";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 type Opt = { id: number; name: string; slug: string };
 type CityOpt = Opt & { provinceName: string };
@@ -15,6 +16,8 @@ export default function FilterPanel({
   // Advanced filters expand if any of them have values.
   const hasAdvanced = !!(sp.minPrice || sp.maxPrice || sp.minArea || sp.maxArea || sp.rooms || sp.featuredOnly || sp.verifiedOnly);
   const [showAdvanced, setShowAdvanced] = useState(hasAdvanced);
+  const [minPrice, setMinPrice] = useState(() => parseAmount(sp.minPrice));
+  const [maxPrice, setMaxPrice] = useState(() => parseAmount(sp.maxPrice));
 
   return (
     <form className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
@@ -75,11 +78,11 @@ export default function FilterPanel({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداقل قیمت</label>
-                <input name="minPrice" defaultValue={sp.minPrice ?? ""} placeholder="تومان" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
+                <CurrencyInput name="minPrice" value={minPrice} onValueChange={setMinPrice} placeholder="تومان" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداکثر قیمت</label>
-                <input name="maxPrice" defaultValue={sp.maxPrice ?? ""} placeholder="تومان" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
+                <CurrencyInput name="maxPrice" value={maxPrice} onValueChange={setMaxPrice} placeholder="تومان" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداقل متراژ</label>

@@ -6,6 +6,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { Icon } from "@/components/Icon";
 import { toFa } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "سئو و آنالیز", robots: { index: false } };
@@ -103,7 +104,7 @@ export default async function SeoAdminPage() {
           </h2>
           <div className="space-y-1">
             {topViewed.map((p, idx) => (
-              <Link key={p.id} href={`/properties/${p.slug}`} target="_blank" className="flex items-center justify-between rounded-lg p-2 text-xs hover:bg-slate-50">
+              <Link key={p.id} href={propertyHref(p.slug)} target="_blank" className="flex items-center justify-between rounded-lg p-2 text-xs hover:bg-slate-50">
                 <div className="flex items-center gap-2">
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800 font-num">{toFa(idx + 1)}</span>
                   <span className="line-clamp-1 max-w-[240px] font-bold text-slate-800">{p.title}</span>

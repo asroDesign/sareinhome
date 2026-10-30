@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 const RATIO = 30_000 / 1_000_000; // 30k per million
 
@@ -22,7 +23,7 @@ export default function Converter() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">رهن (تومان)</span>
-            <input type="number" value={mortgage || ""} onChange={(e) => setMortgage(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={mortgage} onValueChange={setMortgage} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
           </label>
           <div className="grid place-items-center rounded-xl bg-emerald-50 p-4 text-center text-emerald-800">
             <div className="text-xs">اجاره ماهانه معادل</div>
@@ -37,7 +38,7 @@ export default function Converter() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">اجاره ماهانه (تومان)</span>
-            <input type="number" value={rent || ""} onChange={(e) => setRent(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={rent} onValueChange={setRent} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
           </label>
           <div className="grid place-items-center rounded-xl bg-emerald-50 p-4 text-center text-emerald-800">
             <div className="text-xs">رهن معادل</div>
@@ -53,15 +54,15 @@ export default function Converter() {
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">رهن فعلی</span>
-            <input type="number" value={transferMortgage || ""} onChange={(e) => setTransferMortgage(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={transferMortgage} onValueChange={setTransferMortgage} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
           </label>
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">اجاره فعلی</span>
-            <input type="number" value={transferRent || ""} onChange={(e) => setTransferRent(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={transferRent} onValueChange={setTransferRent} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
           </label>
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">مبلغ جابجایی از رهن</span>
-            <input type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={amount} onValueChange={setAmount} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
           </label>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">

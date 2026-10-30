@@ -8,6 +8,7 @@ import { formatArea, formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import { Icon } from "@/components/Icon";
 import ClientReaction from "./ClientReaction";
+import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
 
@@ -121,7 +122,7 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
                     </div>
 
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Link href={`/properties/${it.p.slug}`} target="_blank" className={`flex items-center gap-1 rounded-lg ${theme.button} px-4 py-2 text-xs font-bold text-white`}>
+                      <Link href={propertyHref(it.p.slug)} target="_blank" className={`flex items-center gap-1 rounded-lg ${theme.button} px-4 py-2 text-xs font-bold text-white`}>
                         <Icon name="Eye" size={14} color="white" />
                         مشاهده جزئیات
                       </Link>

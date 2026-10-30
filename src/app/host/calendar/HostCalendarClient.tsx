@@ -7,6 +7,7 @@ import {
 } from "@/lib/jalali";
 import { formatPrice, toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
+import { CurrencyInput } from "@/components/CurrencyInput";
 
 type Override = { id: number; date: string; price: number; isBlocked: boolean; requiresApproval: boolean; commissionOnly: boolean; note: string | null };
 
@@ -213,7 +214,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
 
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-700">قیمت هر شب (تومان)</span>
-            <input type="number" value={price || ""} onChange={(e) => setPrice(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+            <CurrencyInput value={price} onValueChange={setPrice} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
           </label>
 
           <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
