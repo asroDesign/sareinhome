@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
 
 type Word = { id: number; word: string; scope: string };
 
@@ -56,7 +57,7 @@ export default function BannedWordsManager({ initial }: { initial: Word[] }) {
           <span key={w.id} className="group flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-700">
             <span className="text-[9px] font-semibold text-rose-400">[{w.scope}]</span>
             {w.word}
-            <button onClick={() => remove(w.id)} className="text-rose-500 opacity-50 hover:opacity-100">✕</button>
+            <button onClick={() => remove(w.id)} aria-label="حذف واژه" className="btn btn-ghost btn-square btn-xs text-error"><Icon name="CloseSquare" size={14} /></button>
           </span>
         ))}
         {words.length === 0 ? <div className="text-xs text-slate-500">کلمه‌ای ثبت نشده.</div> : null}

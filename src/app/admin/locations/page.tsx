@@ -42,7 +42,7 @@ export default async function LocationsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🗺️ مدیریت شهرها و مناطق" subtitle={`${toFa(provs.length)} استان، ${toFa(cts.length)} شهر، ${toFa(neighs.length)} محله`} />
+      <PageHeader title="مدیریت شهرها و مناطق" icon="Map1" subtitle={`${toFa(provs.length)} استان، ${toFa(cts.length)} شهر، ${toFa(neighs.length)} محله`} />
 
       <LocationsClient provinces={provs.map((p) => ({ id: p.id, name: p.name, slug: p.slug }))} cities={cts.map((c) => ({ id: c.id, name: c.name, slug: c.slug, provinceId: c.provinceId, provinceName: c.provinceName }))} />
 

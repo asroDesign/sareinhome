@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/Loading";
 import { toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 
 type Step = "phone" | "otp";
 
@@ -110,8 +111,8 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
         <>
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">شماره موبایل</span>
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10">
-              <span className="text-sm text-slate-500">🇮🇷 +۹۸</span>
+            <div className="input input-bordered flex h-auto w-full items-center gap-2 bg-base-100 px-3 py-2 focus-within:outline-primary">
+              <span className="text-sm text-base-content/60">+۹۸</span>
               <input
                 inputMode="tel"
                 dir="ltr"
@@ -119,7 +120,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
                 onChange={(e) => setPhone(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && phone && requestOtp()}
                 placeholder="09xxxxxxxxx"
-                className="flex-1 border-0 bg-transparent text-lg font-num outline-none placeholder:text-slate-300"
+                className="w-full border-0 bg-transparent text-lg font-num outline-none placeholder:text-base-content/30"
               />
             </div>
             <p className="mt-2 text-[11px] text-slate-400">با ادامه، شرایط و قوانین را می‌پذیرم.</p>
@@ -128,7 +129,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
           <button
             onClick={() => requestOtp()}
             disabled={busy || phone.length < 10}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-sm transition hover:shadow-md disabled:opacity-40"
+            className="btn btn-primary w-full gap-2 text-sm"
           >
             {busy ? <Spinner size={18} /> : null}
             {busy ? "در حال ارسال..." : "ارسال کد تایید"}
@@ -136,13 +137,14 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
         </>
       ) : (
         <>
-          <div className="rounded-xl bg-emerald-50 p-3 text-center">
-            <div className="text-xs text-emerald-800">
+          <div className="alert alert-success flex-col gap-1 rounded-xl p-3 text-center">
+            <div className="text-xs">
               کد ۶ رقمی به شماره <span className="font-mono font-bold font-num">{phone}</span> ارسال شد
             </div>
             {devCode ? (
-              <div className="mt-2 rounded-lg bg-amber-100 p-2 text-[11px] text-amber-800">
-                🧪 کد آزمایشی (محیط توسعه): <span className="font-mono font-bold font-num">{devCode}</span>
+              <div className="mt-2 rounded-lg bg-warning/15 p-2 text-[11px] text-warning-content">
+                <Icon name="InfoCircle" size={14} className="ml-1 inline-block align-middle" />
+                کد آزمایشی (محیط توسعه): <span className="font-mono font-bold font-num">{devCode}</span>
               </div>
             ) : null}
           </div>
@@ -159,7 +161,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
                 const v = e.target.value.replace(/\D/g, "").slice(0, 6);
                 setCode(v);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] font-num outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+              className="input input-bordered h-auto w-full px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] font-num focus:outline-primary"
               placeholder="------"
             />
           </label>
@@ -170,15 +172,15 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
           <button
             onClick={verifyOtp}
             disabled={busy || code.length !== 6}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-40"
+            className="btn btn-primary w-full gap-2 text-sm"
           >
             {busy ? <Spinner size={18} /> : null}
-            {busy ? "در حال تایید..." : "✓ ورود به حساب"}
+            {busy ? "در حال تایید..." : <><Icon name="TickCircle" size={17} /> ورود به حساب</>}
           </button>
 
           <div className="flex items-center justify-between text-xs">
             <button onClick={() => { setStep("phone"); setCode(""); setError(null); setNotice(null); }} className="text-slate-500 hover:text-emerald-700">
-              ← تغییر شماره
+              <Icon name="ArrowLeft2" size={14} className="ml-1 inline-block align-middle" /> تغییر شماره
             </button>
             {countdown > 0 ? (
               <span className="text-slate-400 font-num">ارسال مجدد در {toFa(countdown)} ثانیه</span>
@@ -195,10 +197,9 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
 }
 
 function Alert({ kind, children }: { kind: "error" | "success"; children: React.ReactNode }) {
-  const cls = kind === "error"
-    ? "border-rose-200 bg-rose-50 text-rose-700"
-    : "border-emerald-200 bg-emerald-50 text-emerald-700";
-  return <div className={`rounded-lg border p-3 text-xs ${cls}`}>{children}</div>;
+  const cls = kind === "error" ? "alert-error" : "alert-success";
+  const icon = kind === "error" ? "Warning2" : "TickCircle";
+  return <div role={kind === "error" ? "alert" : "status"} className={`alert ${cls} rounded-lg p-3 text-xs`}><Icon name={icon} size={16} />{children}</div>;
 }
 
 function landingForRole(role: string): string {

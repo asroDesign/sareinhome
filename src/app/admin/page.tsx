@@ -7,6 +7,7 @@ import {
 } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { formatNumber, formatPrice, toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 import { propertyHref } from "@/lib/property-url";
 
 export const dynamic = "force-dynamic";
@@ -167,7 +168,7 @@ export default async function AdminDashboardPage() {
           {recentReports.map((r) => (
             <div key={r.id} className="border-b border-slate-100 py-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-800">🚩 {r.reason}</span>
+                <span className="flex items-center gap-1 font-bold text-slate-800"><Icon name="Flag" size={14} /> {r.reason}</span>
                 <span className={`rounded-md px-2 py-0.5 ${r.status === "open" ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>{r.status}</span>
               </div>
               {r.description ? <div className="mt-1 text-slate-500">{r.description}</div> : null}

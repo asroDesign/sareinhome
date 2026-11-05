@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatJalali } from "@/lib/jalali";
 import { toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
+import { Icon } from "@/components/Icon";
 
 type Review = {
   id: number; authorName: string; rating: number; comment: string;
@@ -65,12 +66,12 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
     <div className="rounded-2xl border border-slate-200 bg-white p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-amber-700">⭐</span>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-amber-700"><Icon name="Star1" size={16} /></span>
           نظرات مسافران ({toFa(list.length)})
         </h2>
         {list.length > 0 ? (
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-amber-500">{"★".repeat(Math.round(avgRating))}{"☆".repeat(5 - Math.round(avgRating))}</span>
+            <span aria-label={`میانگین امتیاز ${toFa(avgRating.toFixed(1))} از ۵`} className="flex text-amber-500">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={14} variant={i < Math.round(avgRating) ? "Bold" : "Linear"} />)}</span>
             <span className="font-num font-bold text-slate-800">{toFa(avgRating.toFixed(1))}</span>
             <span className="text-xs text-slate-500">از ۵</span>
           </div>
@@ -93,7 +94,7 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
           <div className="mb-4 rounded-2xl border border-emerald-300 bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <div className="text-sm font-bold text-slate-900">ثبت نظر جدید</div>
-              <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600">✕</button>
+              <button onClick={() => setShowForm(false)} aria-label="بستن فرم نظر" className="btn btn-ghost btn-square btn-xs text-slate-400 hover:text-slate-600"><Icon name="CloseSquare" size={15} /></button>
             </div>
             <div className="mb-3">
               <div className="mb-2 text-xs font-bold text-slate-700">امتیاز شما</div>
@@ -103,9 +104,10 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
                     key={n}
                     type="button"
                     onClick={() => setRating(n)}
-                    className={`text-3xl transition ${n <= rating ? "text-amber-500" : "text-slate-200"}`}
+                    aria-label={`${toFa(n)} از ۵`}
+                    className={`transition ${n <= rating ? "text-amber-500" : "text-slate-200"}`}
                   >
-                    ★
+                    <Icon name="Star1" size={27} variant={n <= rating ? "Bold" : "Linear"} />
                   </button>
                 ))}
                 <span className="mr-2 text-xs font-bold text-slate-500 font-num">{toFa(rating)}/۵</span>
@@ -158,13 +160,13 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
                     <div className="flex items-center gap-2 font-bold text-slate-900">
                       {r.authorName}
                       {r.isVerified ? (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700">✓ مسافر تایید شده</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700"><Icon name="TickCircle" size={11} /> مسافر تایید شده</span>
                       ) : null}
                     </div>
                     <div className="text-[10px] text-slate-400">{formatJalali(r.createdAt)}</div>
                   </div>
                 </div>
-                <div className="text-amber-500 text-sm">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
+                <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-amber-500">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={13} variant={i < r.rating ? "Bold" : "Linear"} />)}</div>
               </div>
               <p className="mt-3 text-sm leading-7 text-slate-700">{r.comment}</p>
             </div>

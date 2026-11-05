@@ -99,12 +99,12 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
                         {toFa(idx + 1)}
                       </div>
                       <div className="flex flex-wrap gap-1 text-[10px]">
-                        {it.p.isFeatured ? <span className="rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-700">⭐ ویژه</span> : null}
-                        {it.p.isVerified ? <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700">✓ تایید</span> : null}
+                        {it.p.isFeatured ? <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-700"><Icon name="Star1" size={12} /> ویژه</span> : null}
+                        {it.p.isVerified ? <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700"><Icon name="TickCircle" size={12} /> تایید</span> : null}
                       </div>
                     </div>
                     <h3 className="text-lg font-extrabold leading-relaxed text-slate-900">{it.p.title}</h3>
-                    {it.cityName ? <div className="mt-1 text-xs text-slate-500">📍 {it.cityName}</div> : null}
+                    {it.cityName ? <div className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Icon name="MapPin" size={13} /> {it.cityName}</div> : null}
 
                     <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
                       <MiniStat label="متراژ" value={formatArea(it.p.area)} />

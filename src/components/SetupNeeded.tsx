@@ -2,13 +2,14 @@
  * Rendered on any page that detects the DB schema hasn't been pushed yet.
  * Gives the developer a clear, step-by-step recovery path.
  */
+import { Icon } from "@/components/Icon";
 export function SetupNeeded({ error }: { error?: string }) {
   if (process.env.NODE_ENV === "production") return <section className="mx-auto max-w-xl px-5 py-24 text-center"><h1 className="text-2xl font-bold">سرویس موقتاً در دسترس نیست</h1><p className="mt-4 text-slate-600">لطفاً کمی بعد دوباره تلاش کنید.</p></section>;
   return (
     <div className="mx-auto grid min-h-[80vh] max-w-3xl place-items-center px-4 py-16">
       <div className="w-full rounded-3xl border border-amber-300 bg-white p-8 shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-3xl">🛠️</div>
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700"><Icon name="Setting2" size={25} /></div>
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">راه‌اندازی اولیه لازم است</h1>
             <p className="mt-1 text-sm text-slate-500">جداول دیتابیس هنوز ایجاد نشده‌اند.</p>
@@ -32,7 +33,7 @@ export function SetupNeeded({ error }: { error?: string }) {
           </div>
 
           <div className="rounded-xl bg-emerald-50 p-4 text-xs text-emerald-800">
-            💡 <b>نکته:</b> فایل <code className="rounded bg-white px-1 font-mono">.env</code> باید مقدار
+            <Icon name="InfoCircle" size={14} className="ml-1 inline-block align-middle" /> <b>نکته:</b> فایل <code className="rounded bg-white px-1 font-mono">.env</code> باید مقدار
             <code className="mx-1 rounded bg-white px-1 font-mono">DATABASE_URL</code>
             را داشته باشد — مثلاً:
             <div className="mt-2 rounded bg-white p-2 font-mono text-[11px] text-slate-700">

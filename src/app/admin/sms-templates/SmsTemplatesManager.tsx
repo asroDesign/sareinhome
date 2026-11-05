@@ -16,7 +16,7 @@ export default function SmsTemplatesManager({ initial }: { initial: Tpl[] }) {
   const [activeId, setActiveId] = useState<number>(initial[0]?.id ?? 0);
   const [testPhone, setTestPhone] = useState("");
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<{ text: string; tone: "success" | "error" } | null>(null);
 
   const active = rows.find((r) => r.id === activeId) ?? rows[0];
 
@@ -78,7 +78,7 @@ function TemplateEditor({
   onSaved: (t: Tpl) => void;
   testPhone: string; setTestPhone: (s: string) => void;
   testing: boolean; setTesting: (b: boolean) => void;
-  testResult: string | null; setTestResult: (s: string | null) => void;
+  testResult: { text: string; tone: "success" | "error" } | null; setTestResult: (s: { text: string; tone: "success" | "error" } | null) => void;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Tpl>(initial);
@@ -128,7 +128,7 @@ function TemplateEditor({
   };
 
   const runTest = async () => {
-    if (!testPhone.match(/^09\d{9}$/)) { setTestResult("❌ شماره موبایل معتبر وارد کنید"); return; }
+    if (!testPhone.match(/^09\d{9}$/)) { setTestResult({ text: "شماره موبایل معتبر وارد کنید", tone: "error" }); return; }
     setTesting(true); setTestResult(null);
     try {
       const r = await fetch("/api/admin/sms-templates/test", {
@@ -136,8 +136,8 @@ function TemplateEditor({
         body: JSON.stringify({ key: form.key, phone: testPhone, vars: previewVars }),
       });
       const d = await r.json();
-      if (d.ok) setTestResult(d.status === "sandbox" ? "✓ در حالت آزمایشی: در لاگ ثبت شد" : "✓ پیامک ارسال شد");
-      else setTestResult(`❌ ${d.error ?? "خطا"}`);
+      if (d.ok) setTestResult({ text: d.status === "sandbox" ? "در حالت آزمایشی: در لاگ ثبت شد" : "پیامک ارسال شد", tone: "success" });
+      else setTestResult({ text: d.error ?? "خطا", tone: "error" });
     } finally { setTesting(false); }
   };
 
@@ -168,7 +168,7 @@ function TemplateEditor({
           </button>
         </div>
         {form.description ? <p className="text-xs leading-6 text-slate-500">{form.description}</p> : null}
-        {saved ? <div className="mt-2 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700">✓ تغییرات ذخیره شد</div> : null}
+        {saved ? <div className="alert alert-success mt-2 py-2 text-xs"><Icon name="TickCircle" size={14} /> تغییرات ذخیره شد</div> : null}
       </div>
 
       {/* Provider & method */}
@@ -223,25 +223,15 @@ function TemplateEditor({
           </div>
           <div className="flex flex-wrap gap-1">
             {form.variables.map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => upd("body", `${form.body ?? ""}{{${v}}}`)}
-                className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-mono font-bold text-emerald-700 hover:bg-emerald-100"
-                title="کلیک کنید تا به متن اضافه شود"
-              >
-                {`{{${v}}}`}
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); upd("variables", form.variables.filter((x) => x !== v)); }}
-                  className="mr-1 text-emerald-500"
-                >×</button>
-              </button>
+              <span key={v} className="inline-flex items-center rounded-full bg-success/10 px-2 py-1 text-[10px] font-mono font-bold text-success">
+                <button type="button" onClick={() => upd("body", `${form.body ?? ""}{{${v}}}`)} title="افزودن متغیر به متن">{`{{${v}}}`}</button>
+                <button type="button" onClick={() => upd("variables", form.variables.filter((x) => x !== v))} className="btn btn-ghost btn-square btn-xs mr-1 h-4 w-4 min-h-0 p-0 text-error" aria-label={`حذف متغیر ${v}`}><Icon name="CloseSquare" size={11} /></button>
+              </span>
             ))}
           </div>
           {detectedVars.some((v) => !form.variables.includes(v)) ? (
-            <div className="mt-2 rounded-lg bg-amber-50 p-2 text-[10px] text-amber-800">
-              💡 در متن این متغیرها استفاده شده ولی در لیست بالا نیستند:{" "}
+            <div className="alert alert-warning mt-2 py-2 text-[10px]">
+              <Icon name="Lightbulb" size={14} /> در متن این متغیرها استفاده شده ولی در لیست بالا نیستند:{" "}
               {detectedVars.filter((v) => !form.variables.includes(v)).map((v) => (
                 <button key={v} onClick={() => upd("variables", [...form.variables, v])} className="mx-0.5 rounded bg-amber-200 px-1 font-mono text-amber-900">
                   {`{{${v}}}`}
@@ -276,7 +266,7 @@ function TemplateEditor({
             ارسال تست
           </button>
         </div>
-        {testResult ? <div className="mt-2 rounded-lg bg-slate-100 p-2 text-center text-xs">{testResult}</div> : null}
+        {testResult ? <div role="status" className={`alert mt-2 py-2 text-xs ${testResult.tone === "success" ? "alert-success" : "alert-error"}`}><Icon name={testResult.tone === "success" ? "TickCircle" : "CloseCircle"} size={14} /> {testResult.text}</div> : null}
       </div>
     </div>
   );

@@ -56,7 +56,7 @@ export default function ClientReaction({
         onClick={() => setShowNoteBox(!showNoteBox)}
         className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
       >
-        📝 یادداشت
+        <Icon name="DocumentText" size={14} /> یادداشت
       </button>
       {saved ? <span className="text-[11px] font-bold text-emerald-600">✓ ذخیره شد</span> : null}
       {showNoteBox ? (
@@ -71,7 +71,7 @@ export default function ClientReaction({
           />
         </div>
       ) : currentNote ? (
-        <div className="mt-2 w-full rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600">💬 {currentNote}</div>
+        <div className="mt-2 flex w-full items-start gap-1 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600"><Icon name="Messages2" size={13} className="mt-0.5 shrink-0" /> {currentNote}</div>
       ) : null}
     </div>
   );

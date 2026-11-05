@@ -31,9 +31,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     await sendTemplateSms("host_approved", row.phone, { hostName: row.fullName });
     await notify({
       userId: row.userId, kind: "booking_new",
-      title: "🎉 پنل میزبان فعال شد",
+      title: "پنل میزبان فعال شد",
       body: "درخواست شما تایید شد. اکنون می‌توانید اقامتگاه ثبت کنید.",
-      url: "/host", icon: "🎉",
+      url: "/host", icon: "/icon-192.png",
     });
   } else if (patch.status === "rejected") {
     await sendTemplateSms("host_rejected", row.phone, { hostName: row.fullName });

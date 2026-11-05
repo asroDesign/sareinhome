@@ -6,6 +6,7 @@ import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { toFa } from "@/lib/format";
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { getSiteUrl } from "@/lib/site-url";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
       <section className="border-b border-slate-200 bg-gradient-to-bl from-slate-900 via-slate-800 to-slate-900 py-14 text-white">
         <div className="mx-auto max-w-5xl px-4 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium backdrop-blur">
-            📝 بلاگ املاک‌یاب
+            <Icon name="DocumentText" size={14} /> بلاگ املاک‌یاب
           </div>
           <h1 className="mt-4 text-3xl font-extrabold md:text-5xl">راهنمای جامع بازار املاک</h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-8 text-white/75">
@@ -73,7 +74,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
           </p>
           <form action="/blog" method="get" className="mx-auto mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-2 shadow-lg">
             <input name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در مقالات..." className="flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-800 outline-none" />
-            <button className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white">🔍</button>
+            <button aria-label="جستجو" className="btn btn-primary btn-sm"><Icon name="SearchNormal1" size={17} /></button>
           </form>
         </div>
       </section>
@@ -102,15 +103,15 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                 ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
                 <div className="relative z-10 flex min-h-[280px] flex-col justify-end p-6">
-                  <div className="inline-block rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">⭐ برجسته</div>
+                  <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider"><Icon name="Star1" size={12} /> برجسته</div>
                   <h3 className="mt-3 text-xl font-extrabold leading-relaxed md:text-2xl">{p.title}</h3>
                   <p className="mt-2 line-clamp-2 text-xs text-white/85">{p.excerpt}</p>
                   <div className="mt-4 flex items-center gap-3 text-[11px] text-white/70">
-                    <span>👤 {p.authorName}</span>
+                    <span className="inline-flex items-center gap-1"><Icon name="User" size={13} /> {p.authorName}</span>
                     <span>•</span>
-                    <span>⏱ {toFa(p.readingMinutes)} دقیقه مطالعه</span>
+                    <span className="inline-flex items-center gap-1"><Icon name="Clock" size={13} /> {toFa(p.readingMinutes)} دقیقه مطالعه</span>
                     <span>•</span>
-                    <span>👁 {toFa(p.viewsCount)}</span>
+                    <span className="inline-flex items-center gap-1"><Icon name="Eye" size={13} /> {toFa(p.viewsCount)}</span>
                   </div>
                 </div>
               </Link>
@@ -121,7 +122,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
         {/* Posts grid */}
         {all.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <div className="text-5xl">📭</div>
+            <div className="text-base-content/35"><Icon name="Inbox" size={42} /></div>
             <div className="mt-3 font-bold text-slate-800">مقاله‌ای یافت نشد.</div>
           </div>
         ) : (
@@ -132,7 +133,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.coverImage} alt={p.title} className="aspect-video w-full object-cover transition group-hover:scale-105" />
                 ) : (
-                  <div className="grid aspect-video place-items-center bg-slate-100 text-4xl text-slate-300">📝</div>
+                  <div className="grid aspect-video place-items-center bg-slate-100 text-slate-300"><Icon name="DocumentText" size={38} /></div>
                 )}
                 <div className="p-5">
                   {p.tags && p.tags.length > 0 ? (
@@ -145,8 +146,8 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
                   <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-7 text-slate-900 group-hover:text-emerald-700">{p.title}</h3>
                   <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-500">{p.excerpt}</p>
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-                    <span>👤 {p.authorName}</span>
-                    <span>⏱ {toFa(p.readingMinutes)} دقیقه</span>
+                    <span className="inline-flex items-center gap-1"><Icon name="User" size={13} /> {p.authorName}</span>
+                    <span className="inline-flex items-center gap-1"><Icon name="Clock" size={13} /> {toFa(p.readingMinutes)} دقیقه</span>
                   </div>
                 </div>
               </Link>

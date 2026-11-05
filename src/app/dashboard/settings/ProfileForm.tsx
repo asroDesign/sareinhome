@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/Loading";
+import { Icon } from "@/components/Icon";
 
 export default function ProfileForm({ initial }: { initial: { name: string; email: string; bio: string; avatarUrl: string } }) {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function ProfileForm({ initial }: { initial: { name: string; emai
           {busy ? <Spinner size={14} /> : null}
           ذخیره تغییرات
         </button>
-        {saved ? <span className="text-xs font-bold text-emerald-600">✓ ذخیره شد</span> : null}
+        {saved ? <span className="inline-flex items-center gap-1 text-xs font-bold text-success"><Icon name="TickCircle" size={14} /> ذخیره شد</span> : null}
       </div>
     </div>
   );

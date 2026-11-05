@@ -11,6 +11,7 @@ import { OfflineTinyMCEEditor } from "@/components/OfflineTinyMCEEditor";
 import { aparatEmbedUrl } from "@/lib/rich-content";
 import { propertyHref } from "@/lib/property-url";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { Icon, resolveIconName } from "@/components/Icon";
 
 type Opt = {
   id: number; name: string; slug: string; dealType: string;
@@ -152,7 +153,7 @@ export default function SubmitForm({
   if (done) {
     return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
-        <div className="text-5xl">🎉</div>
+        <div className="text-success"><Icon name="TickCircle" size={42} /></div>
         <h2 className="mt-4 text-xl font-extrabold text-emerald-800">آگهی شما با موفقیت ثبت شد!</h2>
         <p className="mt-2 text-sm text-emerald-700">آگهی پس از بررسی توسط کارشناسان منتشر می‌شود.</p>
         <div className="mt-6 flex justify-center gap-3">
@@ -175,7 +176,7 @@ export default function SubmitForm({
             onClick={() => setListingBy("personal")}
             className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "personal" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}
           >
-            👤 مالک شخصی
+            <Icon name="User" size={15} /> مالک شخصی
           </button>
           <button
             type="button"
@@ -191,7 +192,7 @@ export default function SubmitForm({
             }}
             className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "agency" ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}
           >
-            🏢 آژانس {ownedAgencies.length === 0 ? "(بدون آژانس ثبت شده)" : ""}
+            <Icon name="Buildings2" size={15} /> آژانس {ownedAgencies.length === 0 ? "(بدون آژانس ثبت شده)" : ""}
           </button>
         </div>
         {listingBy === "agency" && ownedAgencies.length > 0 ? (
@@ -213,7 +214,7 @@ export default function SubmitForm({
               ))}
             </select>
             <div className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-500">
-              {adminMode ? "مالک آگهی از حساب متصل به آژانس تعیین می‌شود." : "🔒 شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید."}
+              {adminMode ? "مالک آگهی از حساب متصل به آژانس تعیین می‌شود." : <><Icon name="Lock1" size={13} className="ml-1 inline-block align-middle" /> شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید.</>}
             </div>
           </div>
         ) : null}
@@ -243,15 +244,15 @@ export default function SubmitForm({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-orange-50 p-4 text-xs text-amber-900">
           <div className="flex-1">
             {currentCategory.requiresPackage
-              ? <>🎫 برای ثبت آگهی در دسته «<b>{currentCategory.name}</b>» تهیه پکیج الزامی است.</>
-              : <>💰 ثبت آگهی در دسته «<b>{currentCategory.name}</b>» به‌ازای هر آگهی <b className="font-num">{formatPrice(perPostFee)}</b> هزینه دارد.</>}
+              ? <><Icon name="Ticket" size={14} className="ml-1 inline-block align-middle" /> برای ثبت آگهی در دسته «<b>{currentCategory.name}</b>» تهیه پکیج الزامی است.</>
+              : <><Icon name="Wallet2" size={14} className="ml-1 inline-block align-middle" /> ثبت آگهی در دسته «<b>{currentCategory.name}</b>» به‌ازای هر آگهی <b className="font-num">{formatPrice(perPostFee)}</b> هزینه دارد.</>}
           </div>
           <button
             type="button"
             onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
             className="rounded-lg bg-amber-600 px-3 py-2 text-[11px] font-bold text-white hover:bg-amber-700"
           >
-            🎁 خرید پکیج
+            <Icon name="Gift" size={14} /> خرید پکیج
           </button>
         </div>
       ) : null}
@@ -291,11 +292,11 @@ export default function SubmitForm({
               <select value={form.categoryId as number} onChange={(e) => update("categoryId", Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} {c.requiresPackage ? "🎫" : c.isPaid ? "💰" : "🎁"}
+                    {c.name}
                   </option>
                 ))}
               </select>
-              <div className="mt-1 text-[10px] text-slate-400">🎁 رایگان • 💰 پرداختی • 🎫 نیازمند پکیج</div>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-slate-400"><span><Icon name="Gift" size={11} className="ml-1 inline-block align-middle" /> رایگان</span><span><Icon name="Wallet2" size={11} className="ml-1 inline-block align-middle" /> پرداختی</span><span><Icon name="Ticket" size={11} className="ml-1 inline-block align-middle" /> نیازمند پکیج</span></div>
             </Field>
             <Field label="شهر">
               <select value={form.cityId as number} onChange={(e) => update("cityId", Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
@@ -356,15 +357,15 @@ export default function SubmitForm({
                   <NumField label="اجاره هر شب (تومان) — پیش‌فرض" v={form.dailyPrice as number} on={(v) => update("dailyPrice", v)} currency />
                   <NumField label="کمیسیون رزرو (٪)" v={form.bookingCommissionRate as number} on={(v) => update("bookingCommissionRate", v)} />
                   <div className="col-span-full rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
-                    <div className="mb-3 text-xs font-bold text-emerald-900">🏖️ گزینه‌های اقامتگاه</div>
+                    <div className="mb-3 flex items-center gap-1 text-xs font-bold text-emerald-900"><Icon name="House2" size={14} /> گزینه‌های اقامتگاه</div>
                     <div className="grid gap-3 md:grid-cols-2">
                       <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-white p-3 text-xs">
                         <input type="checkbox" checked={!!form.askGuestCount} onChange={(e) => update("askGuestCount", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
-                        <span>👥 پرسیدن تعداد نفرات در فرم رزرو</span>
+                        <span className="inline-flex items-center gap-1"><Icon name="People" size={14} /> پرسیدن تعداد نفرات در فرم رزرو</span>
                       </label>
                       <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-white p-3 text-xs">
                         <input type="checkbox" checked={!!form.askCarCount} onChange={(e) => update("askCarCount", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
-                        <span>🚗 پرسیدن تعداد ماشین در فرم رزرو</span>
+                        <span className="inline-flex items-center gap-1"><Icon name="Car" size={14} /> پرسیدن تعداد ماشین در فرم رزرو</span>
                       </label>
                       {form.askGuestCount ? (
                         <NumField label="حداکثر ظرفیت نفرات" v={form.maxGuests as number} on={(v) => update("maxGuests", v)} />
@@ -375,7 +376,7 @@ export default function SubmitForm({
                     </div>
                   </div>
                   <div className="col-span-full rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">
-                    💡 پس از ثبت، می‌توانید از پنل میزبان قیمت‌های متفاوت برای تاریخ‌های خاص (نوروز، تعطیلات) تعریف کنید.
+                    <Icon name="Lightbulb" size={13} className="ml-1 inline-block align-middle" /> پس از ثبت، می‌توانید از پنل میزبان قیمت‌های متفاوت برای تاریخ‌های خاص (نوروز، تعطیلات) تعریف کنید.
                   </div>
                 </>
               )}
@@ -401,7 +402,7 @@ export default function SubmitForm({
                               onClick={() => toggleFeature(f.key)}
                               className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${active ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}
                             >
-                              {active ? "✓ " : ""}{f.icon ?? ""}{" "}{f.label}
+                              {active ? <Icon name="TickCircle" size={14} /> : null}{f.icon ? <Icon name={resolveIconName(f.icon)} size={14} /> : null}{f.label}
                             </button>
                           );
                         })}
@@ -432,14 +433,14 @@ export default function SubmitForm({
               {mediaError && <p role="alert" className="text-xs text-rose-700">{mediaError}</p>}
               {(form.videos as string[]).length > 0 && <div className="flex flex-wrap gap-2">{(form.videos as string[]).map((url, index) => <div key={`${url}-${index}`} className="flex max-w-full items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"><span className="max-w-64 truncate" dir="ltr">{url}</span><button type="button" onClick={() => removeUrl("videos", index)} className="text-rose-600">حذف</button></div>)}</div>}</div>
             {currentPackage?.allowVirtualTour ? (
-              <UrlListField label="🌐 لینک تور مجازی ۳۶۰°" value={(form.virtualTourUrl as string) || ""} onChange={(v) => update("virtualTourUrl", v)} placeholder="https://kuula.co/... یا https://theasys.io/..." />
+              <UrlListField label="لینک تور مجازی ۳۶۰°" value={(form.virtualTourUrl as string) || ""} onChange={(v) => update("virtualTourUrl", v)} placeholder="https://kuula.co/... یا https://theasys.io/..." />
             ) : (
               <div className="rounded-lg border border-dashed border-slate-300 p-3 text-[11px] text-slate-500">
-                🔒 برای افزودن تور مجازی، پکیج آژانس (Enterprise) را انتخاب کنید.
+                <Icon name="Lock1" size={13} className="ml-1 inline-block align-middle" /> برای افزودن تور مجازی، پکیج آژانس (Enterprise) را انتخاب کنید.
               </div>
             )}
             <MediaUploadField label="پلان دوبعدی ساختمان" purpose="property" value={form.floorPlanUrl as string} onChange={(v) => update("floorPlanUrl", typeof v === "string" ? v : "")} hint="تصویر باکیفیت JPG، PNG یا WebP بارگذاری کنید." />
-            <UrlListField label="🧊 فایل سه‌بعدی (لینک Sketchfab یا GLB)" value={(form.threeDModelUrl as string) || ""} onChange={(v) => update("threeDModelUrl", v)} />
+            <UrlListField label="فایل سه‌بعدی (لینک Sketchfab یا GLB)" value={(form.threeDModelUrl as string) || ""} onChange={(v) => update("threeDModelUrl", v)} />
             <MediaUploadField label="بروشور PDF" purpose="property-pdf" value={(form.brochureUrl as string) || ""} onChange={(v) => update("brochureUrl", typeof v === "string" ? v : "")} hint="فایل PDF تا ۲۰ مگابایت بارگذاری کنید؛ پس از بارگذاری می‌توانید فایل را مشاهده یا حذف کنید." />
           </div>
         )}
@@ -448,13 +449,13 @@ export default function SubmitForm({
             {(adminMode || requiresPayment || listingBy === "agency") ? (
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">{adminMode ? "ظرفیت رسانه و مدت اعتبار آگهی" : "🎁 انتخاب پکیج انتشار"}</span>
+                  <span className="flex items-center gap-1 text-xs font-bold text-slate-700">{!adminMode ? <Icon name="Gift" size={14} /> : null}{adminMode ? "ظرفیت رسانه و مدت اعتبار آگهی" : "انتخاب پکیج انتشار"}</span>
                   {!adminMode ? <button
                     type="button"
                     onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
                     className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
                   >
-                    🎫 خرید پکیج
+                    <Icon name="Ticket" size={14} /> خرید پکیج
                   </button> : null}
                 </div>
                 <div className="grid gap-3 md:grid-cols-3">
@@ -467,10 +468,10 @@ export default function SubmitForm({
                       <div className="text-sm font-bold text-slate-900">{p.name}</div>
                       {!adminMode ? <div className="mt-1 text-lg font-extrabold text-emerald-700 font-num">{p.price === 0 ? "رایگان" : formatPrice(p.price)}</div> : null}
                       <div className="mt-2 space-y-1 text-[10px] text-slate-500">
-                        <div>🕒 {toFa(p.durationDays)} روز اعتبار</div>
-                        <div>📷 {toFa(p.maxImages)} تصویر • 🎥 {toFa(p.maxVideos)} ویدیو</div>
+                        <div className="flex items-center gap-1"><Icon name="Clock" size={12} /> {toFa(p.durationDays)} روز اعتبار</div>
+                        <div className="flex items-center gap-1"><Icon name="Image" size={12} /> {toFa(p.maxImages)} تصویر • <Icon name="Play" size={12} /> {toFa(p.maxVideos)} ویدیو</div>
                         {p.allowVirtualTour ? <div>✓ تور مجازی ۳۶۰°</div> : null}
-                        {p.allowFeatured ? <div>⭐ نمایش ویژه</div> : null}
+                        {p.allowFeatured ? <div className="flex items-center gap-1"><Icon name="Star1" size={12} /> نمایش ویژه</div> : null}
                       </div>
                       {!adminMode && p.price > 0 ? (
                         <button
@@ -488,7 +489,7 @@ export default function SubmitForm({
               </div>
             ) : (
               <div className="rounded-xl bg-emerald-50 p-4 text-center text-sm text-emerald-800">
-                🎁 ثبت آگهی در این دسته کاملاً <b>رایگان</b> است.
+                <Icon name="Gift" size={16} className="ml-1 inline-block align-middle" /> ثبت آگهی در این دسته کاملاً <b>رایگان</b> است.
               </div>
             )}
             {adminMode ? (

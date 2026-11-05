@@ -18,8 +18,8 @@ export default async function ReportsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🚩 گزارش‌های تخلف" subtitle={`${toFa(list.length)} گزارش`} />
-      {list.length === 0 ? <EmptyState title="گزارشی نیست" icon="🚩" /> : (
+      <PageHeader title="گزارش‌های تخلف" icon="Flag" subtitle={`${toFa(list.length)} گزارش`} />
+      {list.length === 0 ? <EmptyState title="گزارشی نیست" icon="Flag" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>ملک</TH><TH>دلیل</TH><TH>توضیحات</TH><TH>وضعیت</TH><TH>تاریخ</TH><TH>عملیات</TH></tr>}

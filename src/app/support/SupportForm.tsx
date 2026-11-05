@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 
 const CATEGORIES = [
   { v: "technical", l: "فنی" },
@@ -45,7 +46,7 @@ export default function SupportForm() {
   if (done) {
     return (
       <div className="grid place-items-center rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
-        <div className="text-5xl">✅</div>
+        <div className="text-success"><Icon name="TickCircle" size={42} /></div>
         <div className="mt-3 font-bold text-emerald-800">تیکت شما ثبت شد</div>
         <div className="mt-1 text-xs text-emerald-700">شماره پیگیری: #{done.id}</div>
         <button onClick={() => { setDone(null); setSubject(""); setBody(""); }} className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">
@@ -75,7 +76,7 @@ export default function SupportForm() {
         onClick={submit}
         className="mt-3 w-full rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-2.5 text-sm font-bold text-white disabled:opacity-40 hover:shadow-md"
       >
-        {loading ? "در حال ارسال..." : "🎫 ثبت تیکت"}
+        {loading ? "در حال ارسال..." : <><Icon name="Ticket" size={16} /> ثبت تیکت</>}
       </button>
     </div>
   );

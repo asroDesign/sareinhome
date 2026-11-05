@@ -22,7 +22,7 @@ export default async function DiscountsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🎟️ کدهای تخفیف" subtitle={`${toFa(list.length)} کد ثبت شده`} />
+      <PageHeader title="کدهای تخفیف" icon="TicketDiscount" subtitle={`${toFa(list.length)} کد ثبت شده`} />
 
       <Card>
         <div className="mb-3 font-bold text-slate-900">افزودن کد تخفیف جدید</div>

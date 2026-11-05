@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 
 export default function PropertyRowActions({
   id, status, isFeatured, isVerified,
@@ -52,11 +53,11 @@ export default function PropertyRowActions({
       {status !== "rejected" ? (
         <button onClick={() => act({ status: "rejected" })} disabled={busy} className="rounded-md bg-rose-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-rose-700 disabled:opacity-40">رد</button>
       ) : null}
-      <button onClick={() => act({ isFeatured: !isFeatured })} disabled={busy} className={`rounded-md px-2 py-1 text-[10px] font-bold ${isFeatured ? "bg-amber-500 text-white" : "border border-slate-200 text-slate-600"}`}>
-        {isFeatured ? "★ ویژه" : "☆ ویژه"}
+      <button onClick={() => act({ isFeatured: !isFeatured })} disabled={busy} className={`btn btn-xs ${isFeatured ? "btn-warning" : "btn-ghost"}`}>
+        <Icon name="Star1" size={13} variant={isFeatured ? "Bold" : "Linear"} /> ویژه
       </button>
-      <button onClick={() => act({ isVerified: !isVerified })} disabled={busy} className={`rounded-md px-2 py-1 text-[10px] font-bold ${isVerified ? "bg-emerald-500 text-white" : "border border-slate-200 text-slate-600"}`}>
-        {isVerified ? "✓ تایید" : "تایید"}
+      <button onClick={() => act({ isVerified: !isVerified })} disabled={busy} className={`btn btn-xs ${isVerified ? "btn-success" : "btn-ghost"}`}>
+        {isVerified ? <Icon name="TickCircle" size={13} /> : null} تایید
       </button>
       <button onClick={del} disabled={busy} className="rounded-md border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
     </div>

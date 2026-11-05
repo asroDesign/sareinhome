@@ -5,6 +5,7 @@ import { listCategories, listCities, listProperties } from "@/lib/queries";
 import { DEAL_LABELS, SORT_OPTIONS, SITE_URL } from "@/lib/constants";
 import { toFa, formatNumber, parseAmount } from "@/lib/format";
 import FilterPanel from "./FilterPanel";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -149,7 +150,7 @@ export default async function PropertiesPage({
 
           {result.items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-16 text-center">
-              <div className="text-5xl">🔍</div>
+              <div className="text-base-content/35"><Icon name="SearchNormal1" size={40} /></div>
               <p className="mt-4 font-bold text-slate-800">هیچ آگهی‌ای مطابق فیلترها پیدا نشد.</p>
               <Link href="/properties" className="mt-3 inline-block text-sm text-emerald-700 hover:underline">پاک‌سازی فیلترها</Link>
             </div>

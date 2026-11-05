@@ -24,6 +24,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return { doc, status };
   });
   if (!result) return NextResponse.json({ ok: false, error: "مدرک در انتظار بررسی یا دارای فایل نیست." }, { status: 409 });
-  await notify({ userId: result.doc.hostId, kind: "account", title: result.status === "approved" ? "مدرک میزبان تأیید شد" : "مدرک نیاز به اصلاح دارد", body: result.status === "approved" ? `مدرک «${result.doc.title}» تأیید شد.` : `مدرک «${result.doc.title}» رد شد: ${note}`, url: "/host/verification", icon: result.status === "approved" ? "✅" : "📄" });
+  await notify({ userId: result.doc.hostId, kind: "account", title: result.status === "approved" ? "مدرک میزبان تأیید شد" : "مدرک نیاز به اصلاح دارد", body: result.status === "approved" ? `مدرک «${result.doc.title}» تأیید شد.` : `مدرک «${result.doc.title}» رد شد: ${note}`, url: "/host/verification", icon: "/icon-192.png" });
   return NextResponse.json({ ok: true });
 }

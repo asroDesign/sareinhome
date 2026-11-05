@@ -61,12 +61,12 @@ export default async function HostListingsPage() {
                 <div className="mt-2 font-bold text-emerald-700 font-num">{formatPrice(p.dailyPrice)}/شب</div>
                 <div className="mt-3 flex flex-wrap gap-1 text-[10px]">
                   {p.bookingCommissionRate ? <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-700 font-num">کمیسیون {toFa(p.bookingCommissionRate)}٪</span> : null}
-                  {p.maxGuests ? <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 font-num">👥 {toFa(p.maxGuests)}</span> : null}
-                  {p.maxCars ? <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 font-num">🚗 {toFa(p.maxCars)}</span> : null}
+                  {p.maxGuests ? <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-1 text-base-content/70 font-num"><Icon name="People" size={13} /> {toFa(p.maxGuests)}</span> : null}
+                  {p.maxCars ? <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-1 text-base-content/70 font-num"><Icon name="Car" size={13} /> {toFa(p.maxCars)}</span> : null}
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <Link href={`/host/calendar?propertyId=${p.id}`} className="flex-1 rounded-lg bg-emerald-50 py-1.5 text-center text-[11px] font-bold text-emerald-700">📆 تقویم</Link>
-                  <Link href={propertyHref(p.slug)} className="flex-1 rounded-lg bg-slate-100 py-1.5 text-center text-[11px] font-bold text-slate-700">مشاهده</Link>
+                  <Link href={`/host/calendar?propertyId=${p.id}`} className="btn btn-primary btn-sm flex-1"><Icon name="Calendar1" size={14} /> تقویم</Link>
+                  <Link href={propertyHref(p.slug)} className="btn btn-ghost btn-sm flex-1">مشاهده</Link>
                 </div>
               </div>
             </div>

@@ -1,7 +1,39 @@
 @import "tailwindcss";
+@plugin "daisyui" {
+  themes: sarein --default;
+}
+@plugin "daisyui/theme" {
+  name: "sarein";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(99.5% 0.006 100);
+  --color-base-200: oklch(97.2% 0.008 105);
+  --color-base-300: oklch(92.5% 0.01 125);
+  --color-base-content: oklch(25% 0.03 145);
+  --color-primary: oklch(39% 0.075 150);
+  --color-primary-content: oklch(99% 0.005 100);
+  --color-secondary: oklch(54% 0.045 145);
+  --color-secondary-content: oklch(99% 0.005 100);
+  --color-accent: oklch(73% 0.08 78);
+  --color-accent-content: oklch(26% 0.03 145);
+  --color-neutral: oklch(27% 0.03 145);
+  --color-neutral-content: oklch(98% 0.006 100);
+  --color-info: oklch(61% 0.09 230);
+  --color-info-content: oklch(98% 0.01 230);
+  --color-success: oklch(53% 0.11 150);
+  --color-success-content: oklch(98% 0.01 150);
+  --color-warning: oklch(77% 0.12 83);
+  --color-warning-content: oklch(27% 0.04 75);
+  --color-error: oklch(57% 0.16 28);
+  --color-error-content: oklch(98% 0.01 28);
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+}
 
 @theme {
-  --font-sans: "Vazirmatn", "IRANSans", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Vazirmatn", Tahoma, ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -11,8 +43,34 @@ html {
 
 @font-face {
   font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 400;
   font-display: swap;
-  src: local("Vazirmatn"), local("Tahoma");
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
 }
 
 body {

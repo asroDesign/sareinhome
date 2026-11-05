@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { agencies, packages } from "@/db/schema";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -63,15 +64,15 @@ export default async function Page() {
 
       {blockedForAgency ? (
         <div className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center">
-          <div className="text-5xl">🔒</div>
+          <div className="text-warning"><Icon name="Lock1" size={42} /></div>
           <div className="mt-3 text-lg font-extrabold text-amber-900">اشتراک آژانس شما فعال نیست</div>
           <p className="mt-2 text-sm text-amber-800">
             برای ثبت آگهی به عنوان آژانس، ابتدا باید اشتراک فعال داشته باشید.
             پس از خرید پکیج، مدیر باید اشتراک شما را فعال کند.
           </p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link href="/packages" className="rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-bold text-white">🎁 خرید پکیج اشتراک</Link>
-            <Link href="/support" className="rounded-xl border border-amber-300 px-5 py-2.5 text-sm font-bold text-amber-800">📞 پشتیبانی</Link>
+            <Link href="/packages" className="btn btn-warning btn-sm"><Icon name="Gift" size={15} /> خرید پکیج اشتراک</Link>
+            <Link href="/support" className="btn btn-outline btn-sm"><Icon name="Call" size={15} /> پشتیبانی</Link>
           </div>
         </div>
       ) : (

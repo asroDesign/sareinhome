@@ -19,7 +19,7 @@ export default async function SmsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="📱 لاگ پیامک" subtitle="ارسال‌های SMS.ir و Kavenegar" />
+      <PageHeader title="لاگ پیامک" icon="Sms" subtitle="ارسال‌های SMS.ir و Kavenegar" />
 
       <div className="grid gap-3 md:grid-cols-4">
         <Stat label="کل ارسال" value={toFa(totals?.total ?? 0)} color="from-teal-500 to-cyan-600" />
@@ -28,7 +28,7 @@ export default async function SmsAdminPage() {
         <Stat label="موفق" value={toFa(totals?.sent ?? 0)} color="from-amber-500 to-orange-600" />
       </div>
 
-      {list.length === 0 ? <EmptyState title="پیامکی ارسال نشده" icon="📱" /> : (
+      {list.length === 0 ? <EmptyState title="پیامکی ارسال نشده" icon="Sms" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>گیرنده</TH><TH>سرویس</TH><TH>الگو</TH><TH>متن</TH><TH>وضعیت</TH><TH>زمان</TH></tr>}

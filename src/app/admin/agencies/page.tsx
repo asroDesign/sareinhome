@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { agencies, packages, properties } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 import { Card, PageHeader, TD, TH, Table } from "../_ui";
 import AgencyActions from "./AgencyActions";
 import AgencySubscription from "./AgencySubscription";
@@ -40,12 +41,12 @@ export default async function AgenciesAdminPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={a.logo} alt="" className="h-8 w-8 rounded-full object-cover" />
                   ) : (
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-sm">🏢</span>
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-base-200 text-primary"><Icon name="Buildings2" size={16} /></span>
                   )}
                   <div>
                     <Link href={`/agencies/${a.slug}`} className="font-bold text-slate-800 hover:text-emerald-700">{a.name}</Link>
                     <div className="text-[10px] text-slate-500 font-mono">{a.slug}</div>
-                    <div className="text-[10px] text-amber-600">⭐ {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</div>
+                    <div className="inline-flex items-center gap-1 text-[10px] text-amber-600"><Icon name="Star1" size={11} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</div>
                   </div>
                 </div>
               </TD>

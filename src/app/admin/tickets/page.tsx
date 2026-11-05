@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { ticketMessages, tickets } from "@/db/schema";
 import { asc, desc, eq } from "drizzle-orm";
 import { toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 import { Badge, Card, EmptyState, PageHeader } from "../_ui";
 import TicketReply from "./TicketReply";
 
@@ -23,8 +24,8 @@ export default async function TicketsAdminPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🎫 تیکت‌های پشتیبانی" subtitle={`${toFa(list.length)} تیکت`} />
-      {list.length === 0 ? <EmptyState title="تیکتی نیست" icon="🎫" /> : (
+      <PageHeader title="تیکت‌های پشتیبانی" icon="Ticket" subtitle={`${toFa(list.length)} تیکت`} />
+      {list.length === 0 ? <EmptyState title="تیکتی نیست" icon="Ticket" /> : (
         <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
           <Card className="max-h-[75vh] overflow-y-auto">
             <div className="space-y-2">
@@ -45,7 +46,7 @@ export default async function TicketsAdminPage({ searchParams }: { searchParams:
             {!current ? (
               <div className="grid h-full place-items-center text-slate-400">
                 <div className="text-center">
-                  <div className="text-4xl">🎫</div>
+                  <Icon name="Ticket" size={26} className="text-base-content/50" />
                   <div className="mt-2 text-sm">یک تیکت را انتخاب کنید</div>
                 </div>
               </div>

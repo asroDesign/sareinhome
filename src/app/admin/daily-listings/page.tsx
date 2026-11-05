@@ -49,7 +49,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🏖️ اقامتگاه‌های اجاره روزانه" subtitle={`${toFa(stats?.total ?? 0)} اقامتگاه • ${toFa(stats?.hosts ?? 0)} میزبان فعال`} />
+      <PageHeader title="اقامتگاه‌های اجاره روزانه" icon="House2" subtitle={`${toFa(stats?.total ?? 0)} اقامتگاه • ${toFa(stats?.hosts ?? 0)} میزبان فعال`} />
 
       <div className="grid gap-3 md:grid-cols-4">
         <StatCard i="Home2" l="کل اقامتگاه‌ها" v={toFa(stats?.total ?? 0)} color="from-emerald-500 to-teal-600" />
@@ -80,7 +80,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
       </Card>
 
       {list.length === 0 ? (
-        <EmptyState title="اقامتگاهی یافت نشد" icon="🏖️" />
+        <EmptyState title="اقامتگاهی یافت نشد" icon="House2" />
       ) : (
         <Card>
           <Table
@@ -119,8 +119,8 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                 </TD>
                 <TD className="font-bold text-emerald-700 font-num">{formatPrice(p.dailyPrice)}</TD>
                 <TD className="text-xs font-num">
-                  {p.maxGuests ? <div>👥 {toFa(p.maxGuests)}</div> : <div className="text-slate-400">—</div>}
-                  {p.maxCars ? <div>🚗 {toFa(p.maxCars)}</div> : null}
+                  {p.maxGuests ? <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(p.maxGuests)}</div> : <div className="text-slate-400">—</div>}
+                  {p.maxCars ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(p.maxCars)}</div> : null}
                 </TD>
                 <TD className="font-bold font-num">
                   <span className="rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-700">{toFa(p.bookingCommissionRate ?? 10)}٪</span>

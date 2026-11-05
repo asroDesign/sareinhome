@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { formatArea, formatPrice, toFa } from "@/lib/format";
 import { DEAL_LABELS } from "@/lib/constants";
 import { propertyHref } from "@/lib/property-url";
+import { Icon } from "@/components/Icon";
 
 type Point = {
   id: number;
@@ -194,7 +195,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
           {filteredPoints.length === 0 ? (
             <div className="grid place-items-center py-8 text-center text-xs text-slate-400">
               <div>
-                <div className="text-3xl">🔍</div>
+                <div className="text-base-content/35"><Icon name="SearchNormal1" size={32} /></div>
                 <div className="mt-2">آگهی‌ای با این فیلترها یافت نشد</div>
               </div>
             </div>
@@ -247,18 +248,18 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
                     onClick={() => setSelected(null)}
                     className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70"
                   >
-                    ✕
+                    <Icon name="CloseSquare" size={18} />
                   </button>
                 </div>
                 <div className="p-5">
                   <div className="text-xs text-slate-500">{selected.categoryName}</div>
                   <h3 className="mt-1 text-lg font-bold text-slate-900">{selected.title}</h3>
                   <div className="mt-2 text-xs text-slate-500">
-                    📍 {selected.neighborhoodName}، {selected.cityName}
+                    <Icon name="MapPin" size={13} className="ml-1 inline-block align-middle" /> {selected.neighborhoodName}، {selected.cityName}
                   </div>
                   <div className="mt-3 flex gap-4 text-xs text-slate-600">
-                    <span>📐 {formatArea(selected.area)}</span>
-                    {selected.rooms ? <span>🛏 {toFa(selected.rooms)} خواب</span> : null}
+                    <span className="inline-flex items-center gap-1"><Icon name="Ruler" size={13} /> {formatArea(selected.area)}</span>
+                    {selected.rooms ? <span className="inline-flex items-center gap-1"><Icon name="BedDouble" size={13} /> {toFa(selected.rooms)} خواب</span> : null}
                   </div>
                   <div className="mt-4 text-lg font-extrabold text-emerald-700 font-num">{priceOf(selected)}</div>
                   <div className="mt-4 flex gap-2">

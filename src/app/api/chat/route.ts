@@ -132,10 +132,10 @@ export async function POST(req: Request) {
         // In-app + push
         await notify({
           userId: owner.id, kind: "chat",
-          title: "💬 پیام چت جدید",
+          title: "پیام چت جدید",
           body: `${conv.guestName} در «${prop.title}» پیام داد.`,
           url: "/host/bookings",
-          icon: "💬",
+          icon: "/icon-192.png",
         });
         // SMS (rate-limited by user preference in a real system)
         await sendTemplateSms("chat_new_message", owner.phone, {

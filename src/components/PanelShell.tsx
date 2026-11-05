@@ -31,78 +31,82 @@ export default function PanelShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/60">
+    <div className="min-h-screen bg-base-200/70">
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
-        <button onClick={() => setOpen(!open)} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200">
-          <Icon name="HambergerMenu" size={18} />
+      <div className="navbar sticky top-0 z-40 min-h-14 border-b border-base-300 bg-base-100/95 px-3 shadow-sm backdrop-blur lg:hidden">
+        <button onClick={() => setOpen(!open)} aria-label={open ? "بستن منو" : "باز کردن منو"} className="btn btn-ghost btn-square btn-sm">
+          <Icon name={open ? "CloseSquare" : "HambergerMenu"} size={18} />
         </button>
-        <div className="font-extrabold text-slate-900">{title}</div>
-        <div className="grid h-9 w-9 place-items-center rounded-full bg-emerald-600 text-xs font-bold text-white">{user.name[0]}</div>
+        <div className="flex-1 text-center text-sm font-extrabold text-base-content">{title}</div>
+        <div className="avatar placeholder"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content">{user.name[0]}</div></div>
       </div>
 
-      <div className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[260px_1fr]">
+      <div className="mx-auto grid max-w-[1400px] gap-4 px-3 py-4 sm:px-5 sm:py-6 lg:grid-cols-[260px_1fr] lg:gap-6">
         <aside className={`${open ? "block" : "hidden"} lg:sticky lg:top-6 lg:block lg:self-start`}>
-          <div className="rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm backdrop-blur">
+          <div className="card rounded-box border border-base-300 bg-base-100 shadow-sm">
+            <div className="card-body gap-0 p-3 sm:p-4">
             <Link href="/" className="mb-4 flex items-center gap-2 px-2">
-              <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${accent} text-white shadow-sm`}>
+              <span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${accent} text-white shadow-sm`}>
                 <Icon name="Home2" size={20} variant="Bold" color="white" />
               </span>
               <div>
-                <div className="text-sm font-extrabold text-slate-900">املاک‌یاب</div>
-                <div className="text-[10px] text-slate-500">{title}</div>
+                <div className="text-sm font-extrabold text-base-content">املاک‌یاب</div>
+                <div className="text-[10px] text-base-content/60">{title}</div>
               </div>
             </Link>
 
-            <div className="mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-3 text-white">
-              <div className={`grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br ${accent} text-sm font-bold`}>
+            <div className="card card-compact mb-4 rounded-2xl bg-neutral text-neutral-content shadow-sm">
+              <div className="card-body flex-row items-center gap-3 p-3">
+              <div className={`avatar placeholder`}><div className={`grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br ${accent} text-sm font-bold text-white`}>
                 {user.name[0]}
-              </div>
+              </div></div>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-xs font-bold">{user.name}</div>
                 <div className="mt-0.5 truncate text-[10px] text-white/70 font-num">{user.phone}</div>
               </div>
-              <button onClick={logout} title="خروج" className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-white/80 hover:bg-white/20">
+              <button onClick={logout} title="خروج" aria-label="خروج از حساب" className="btn btn-ghost btn-square btn-sm text-white/80 hover:bg-white/15 hover:text-white">
                 <Icon name="LogoutCurve" size={16} color="currentColor" />
               </button>
+              </div>
             </div>
 
-            <nav>
+            <nav aria-label={`منوی ${title}`}>
+              <ul className="menu menu-sm w-full gap-1 p-0">
               {links.map((n) => {
                 const active = pathname === n.href || (n.href !== "/" && pathname.startsWith(n.href + "/"));
                 return (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    onClick={() => setOpen(false)}
-                    className={`mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
-                      active
-                        ? `bg-gradient-to-l ${accent} font-bold text-white shadow-sm`
-                        : "text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    <span className={`grid h-8 w-8 place-items-center rounded-lg ${active ? "bg-white/20" : "bg-slate-100"}`}>
-                      <Icon name={n.icon} size={18} variant={active ? "Bold" : "Linear"} color={active ? "white" : "#334155"} />
-                    </span>
-                    <span className="flex-1">{n.label}</span>
-                  </Link>
+                  <li key={n.href}>
+                    <Link
+                      href={n.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={active ? "menu-active bg-primary text-primary-content shadow-sm" : "text-base-content/75 hover:bg-base-200"}
+                    >
+                      <span className={`grid h-8 w-8 place-items-center rounded-xl ${active ? "bg-primary-content/15" : "bg-base-200"}`}>
+                        <Icon name={n.icon} size={18} variant={active ? "Bold" : "Linear"} color={active ? "currentColor" : "#526056"} />
+                      </span>
+                      <span className="flex-1">{n.label}</span>
+                    </Link>
+                  </li>
                 );
               })}
-              <div className="mt-3 border-t border-slate-100 pt-3">
-                <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs text-slate-500 hover:bg-slate-100">
-                  <span className="grid h-6 w-6 place-items-center rounded-md bg-slate-100">
+                <li className="mt-2 border-t border-base-300 pt-2">
+                <Link href="/" className="text-xs text-base-content/60 hover:bg-base-200">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-base-200">
                     <Icon name="Global" size={14} color="#64748b" />
                   </span>
                   بازگشت به سایت
                 </Link>
-              </div>
+                </li>
+              </ul>
             </nav>
+            </div>
           </div>
         </aside>
 
         <div className="min-w-0">
-          <div className="rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-sm backdrop-blur">
-            {children}
+          <div className="card rounded-box border border-base-300 bg-base-100 shadow-sm">
+            <div className="card-body min-w-0 p-4 sm:p-6 lg:p-7">{children}</div>
           </div>
         </div>
       </div>

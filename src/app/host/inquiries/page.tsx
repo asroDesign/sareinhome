@@ -59,9 +59,9 @@ export default async function HostInquiriesListPage() {
                 <span className="rounded-md bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700">{cityName}</span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-700 font-num">📅 {formatJalali(i.checkIn)} → {formatJalali(i.checkOut)}</span>
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-700 font-num">👥 {toFa(i.guests)}</span>
-                {i.budget ? <span className="rounded-md bg-emerald-50 px-2 py-1 text-emerald-700 font-num">💰 {formatPrice(i.budget)}</span> : null}
+                <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-1 text-base-content/70 font-num"><Icon name="Calendar1" size={13} /> {formatJalali(i.checkIn)} → {formatJalali(i.checkOut)}</span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-1 text-base-content/70 font-num"><Icon name="People" size={13} /> {toFa(i.guests)}</span>
+                {i.budget ? <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-1 text-success font-num"><Icon name="MoneyRecive" size={13} /> {formatPrice(i.budget)}</span> : null}
               </div>
             </Link>
           ))}

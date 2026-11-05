@@ -171,7 +171,7 @@ export default function BlogEditor({
             <span>مقاله برجسته</span>
           </label>
           {error ? <div className="mt-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}
-          {saved ? <div className="mt-2 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700">✓ ذخیره شد</div> : null}
+          {saved ? <div className="alert alert-success mt-2 py-2 text-xs"><Icon name="TickCircle" size={15} /> ذخیره شد</div> : null}
           <button onClick={submit} disabled={busy || !form.title || !form.slug || !form.body} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-40">
             {busy ? <Spinner size={14} /> : <Icon name="TickCircle" size={16} color="white" variant="Bold" />}
             {mode === "create" ? "ایجاد مقاله" : "ذخیره تغییرات"}

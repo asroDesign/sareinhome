@@ -1,3 +1,5 @@
+import { Icon } from "@/components/Icon";
+
 export function PageLoader({ label = "در حال بارگذاری..." }: { label?: string }) {
   return (
     <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4 py-16">
@@ -5,7 +7,7 @@ export function PageLoader({ label = "در حال بارگذاری..." }: { labe
         <div className="relative mx-auto h-16 w-16">
           <div className="absolute inset-0 rounded-full border-4 border-emerald-100"></div>
           <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-emerald-500 border-r-emerald-500"></div>
-          <div className="absolute inset-2 grid place-items-center rounded-full bg-emerald-50 text-emerald-600">🏠</div>
+          <div className="absolute inset-2 grid place-items-center rounded-full bg-emerald-50 text-emerald-600"><Icon name="Home2" size={19} /></div>
         </div>
         <div className="mt-5 text-sm font-bold text-slate-700">{label}</div>
         <div className="mt-1 text-xs text-slate-400">لطفاً چند لحظه صبر کنید</div>

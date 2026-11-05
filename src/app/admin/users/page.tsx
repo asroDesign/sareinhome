@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 import { Badge, Card, PageHeader, TD, TH, Table } from "../_ui";
 import UserActions from "./UserActions";
 
@@ -12,7 +13,7 @@ export default async function UsersAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="👥 مدیریت کاربران" subtitle={`${toFa(list.length)} کاربر`} />
+      <PageHeader title="مدیریت کاربران" icon="People" subtitle={`${toFa(list.length)} کاربر`} />
       <Card>
         <Table
           head={<tr><TH>#</TH><TH>نام</TH><TH>موبایل</TH><TH>ایمیل</TH><TH>نقش</TH><TH>موجودی کیف پول</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
@@ -25,7 +26,7 @@ export default async function UsersAdminPage() {
               <TD className="text-slate-500">{u.email ?? "—"}</TD>
               <TD>{roleBadge(u.role)}</TD>
               <TD className="font-bold text-emerald-700 font-num">{formatPrice(u.walletBalance)}</TD>
-              <TD>{u.isVerified ? <Badge color="green">✓ تایید شده</Badge> : <Badge color="slate">در انتظار</Badge>}</TD>
+              <TD>{u.isVerified ? <Badge color="green"><Icon name="TickCircle" size={12} /> تایید شده</Badge> : <Badge color="slate">در انتظار</Badge>}</TD>
               <TD><UserActions id={u.id} role={u.role} isVerified={u.isVerified} /></TD>
             </tr>
           ))}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { Icon } from "@/components/Icon";
 
 type Pkg = {
   id?: number;
@@ -80,7 +81,7 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
         </div>
         <div className="flex flex-wrap gap-1">
           {toggleFields.filter(([k]) => form[k]).map(([k, l]) => (
-            <span key={k as string} className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">✓ {l}</span>
+            <span key={k as string} className="badge badge-success badge-sm gap-1"><Icon name="TickCircle" size={12} /> {l}</span>
           ))}
         </div>
         <div className="flex gap-2 pt-2">

@@ -51,7 +51,7 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
                     <Icon name="MoneySend" size={18} color="#059669" variant="Bold" />
                     تسویه حساب میزبان
                   </div>
-                  <button onClick={() => setOpen(false)} className="text-slate-400">✕</button>
+                  <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/50"><Icon name="CloseSquare" size={15} /></button>
                 </div>
 
                 <div className="mb-3 rounded-xl bg-emerald-50 p-3 text-center">

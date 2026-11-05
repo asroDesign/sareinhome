@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 
 export default function UserActions({ id, role, isVerified }: { id: number; role: string; isVerified: boolean }) {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function UserActions({ id, role, isVerified }: { id: number; role
         <option value="admin">مدیر</option>
       </select>
       <button onClick={() => act({ isVerified: !isVerified })} disabled={busy} className={`rounded-md px-2 py-1 text-[10px] font-bold ${isVerified ? "bg-emerald-500 text-white" : "border border-slate-200 text-slate-600"}`}>
-        {isVerified ? "✓" : "تایید"}
+        {isVerified ? <Icon name="TickCircle" size={14} /> : "تایید"}
       </button>
       <button onClick={del} disabled={busy} className="rounded-md border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
     </div>

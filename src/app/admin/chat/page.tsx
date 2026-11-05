@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { chatConversations, chatMessages, properties } from "@/db/schema";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import { toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 import { Card, EmptyState, PageHeader } from "../_ui";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +33,8 @@ export default async function ChatsAdminPage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-6">
-      <PageHeader title="💬 مدیریت چت‌ها" subtitle={`${toFa(list.length)} گفتگو`} />
-      {list.length === 0 ? <EmptyState title="هنوز چتی ایجاد نشده" icon="💬" /> : (
+      <PageHeader title="مدیریت چت‌ها" icon="Messages2" subtitle={`${toFa(list.length)} گفتگو`} />
+      {list.length === 0 ? <EmptyState title="هنوز چتی ایجاد نشده" icon="Messages2" /> : (
         <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
           <Card className="max-h-[75vh] overflow-y-auto">
             <div className="space-y-2">
@@ -44,7 +45,7 @@ export default async function ChatsAdminPage({ searchParams }: { searchParams: P
                     <span className="text-[10px] text-slate-500">{toFa(msgCount)} پیام</span>
                   </div>
                   <div className="mt-1 text-[10px] text-slate-500 font-num">{c.guestPhone}</div>
-                  {propTitle ? <div className="mt-1 line-clamp-1 text-[10px] text-slate-500">📌 {propTitle}</div> : null}
+                  {propTitle ? <div className="mt-1 flex items-center gap-1 line-clamp-1 text-[10px] text-slate-500"><Icon name="House2" size={12} /> {propTitle}</div> : null}
                 </Link>
               ))}
             </div>
@@ -54,7 +55,7 @@ export default async function ChatsAdminPage({ searchParams }: { searchParams: P
             {activeId === 0 ? (
               <div className="grid h-full place-items-center text-slate-400">
                 <div className="text-center">
-                  <div className="text-4xl">💬</div>
+                  <Icon name="Messages2" size={28} className="text-base-content/50" />
                   <div className="mt-2 text-sm">یک گفتگو را انتخاب کنید</div>
                 </div>
               </div>

@@ -5,6 +5,7 @@ import { agencies } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { toFa } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -39,14 +40,14 @@ export default async function AgenciesPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-2xl">🏢</div>
+                  <div className="grid h-full w-full place-items-center text-slate-400"><Icon name="Buildings2" size={26} /></div>
                 )}
               </div>
               <div className="mt-3 font-bold text-slate-900">{a.name}</div>
               <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                <span>📍 {a.city}</span>
+                <span className="inline-flex items-center gap-1"><Icon name="MapPin" size={13} /> {a.city}</span>
                 <span>•</span>
-                <span>⭐ {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</span>
+                <span className="inline-flex items-center gap-1"><Icon name="Star1" size={13} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</span>
               </div>
               <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-600">{a.about}</p>
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">

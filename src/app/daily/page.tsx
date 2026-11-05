@@ -4,6 +4,7 @@ import MapView from "@/app/map/MapView";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/constants";
 import { PropertyCard } from "@/components/PropertyCard";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +43,11 @@ export default async function Page() {
     <div className="mx-auto max-w-7xl px-4 py-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">🏖️ اجاره روزانه ویلا و اقامتگاه</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900"><Icon name="House2" size={24} className="text-primary" /> اجاره روزانه ویلا و اقامتگاه</h1>
           <p className="mt-1 text-sm text-slate-500">نقشه اقامتگاه‌های فعال + رزرو آنلاین با پرداخت امن.</p>
         </div>
         <Link href="/inquiry" className="rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:shadow-md">
-          🔎 استعلام هوشمند رزرو
+          <Icon name="SearchNormal1" size={16} /> استعلام هوشمند رزرو
         </Link>
       </div>
 

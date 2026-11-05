@@ -91,7 +91,7 @@ export default async function SeoAdminPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
-          ✅ تمام محتواهای منتشر شده دارای Meta کامل هستند
+          <span className="inline-flex items-center gap-2"><Icon name="TickCircle" size={16} /> تمام محتواهای منتشر شده دارای Meta کامل هستند</span>
         </div>
       )}
 
@@ -109,7 +109,7 @@ export default async function SeoAdminPage() {
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800 font-num">{toFa(idx + 1)}</span>
                   <span className="line-clamp-1 max-w-[240px] font-bold text-slate-800">{p.title}</span>
                 </div>
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 font-num">👁 {toFa(p.views)}</span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-0.5 text-[10px] font-bold text-base-content/70 font-num"><Icon name="Eye" size={12} /> {toFa(p.views)}</span>
               </Link>
             ))}
           </div>
@@ -127,7 +127,7 @@ export default async function SeoAdminPage() {
                   <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-800 font-num">{toFa(idx + 1)}</span>
                   <span className="line-clamp-1 max-w-[240px] font-bold text-slate-800">{p.title}</span>
                 </div>
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 font-num">👁 {toFa(p.views)}</span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-0.5 text-[10px] font-bold text-base-content/70 font-num"><Icon name="Eye" size={12} /> {toFa(p.views)}</span>
               </Link>
             ))}
             {topBlog.length === 0 ? <div className="p-3 text-center text-xs text-slate-500">مقاله‌ای هنوز منتشر نشده</div> : null}

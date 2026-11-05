@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatPrice, toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
+import { Icon } from "@/components/Icon";
 
 export function PurchaseButton({ packageId, isGold, label = "خرید این پکیج" }: { packageId: number; isGold: boolean; label?: string }) {
   const [open, setOpen] = useState(false);
@@ -18,7 +19,7 @@ export function PurchaseButton({ packageId, isGold, label = "خرید این پ�
         }`}
       >
         {label}
-        <span>←</span>
+        <Icon name="ArrowLeft2" size={15} />
       </button>
 
       {open ? <PurchaseModal packageId={packageId} onClose={() => setOpen(false)} /> : null}
@@ -151,7 +152,7 @@ export function PurchaseModal({
           {/* Invoice preview */}
           {quote ? (
             <div className="rounded-2xl bg-slate-50 p-4">
-              <div className="mb-3 text-[11px] font-bold text-slate-500">📄 خلاصه فاکتور</div>
+              <div className="mb-3 flex items-center gap-1 text-[11px] font-bold text-slate-500"><Icon name="DocumentText" size={13} /> خلاصه فاکتور</div>
               <div className="space-y-2 text-xs">
                 <Row label="قیمت پکیج" value={formatPrice(quote.pkgPrice)} />
                 {quote.discount > 0 ? <Row label="تخفیف" value={`- ${formatPrice(quote.discount)}`} color="text-rose-600" /> : null}
@@ -175,17 +176,17 @@ export function PurchaseModal({
             disabled={loading || !name || !phone || !quote}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg disabled:opacity-40"
           >
-            {loading ? <Spinner size={16} /> : "🔒"}
+            {loading ? <Spinner size={16} /> : <Icon name="Lock1" size={15} />}
             {loading ? "در حال انتقال به درگاه..." : "پرداخت با زرین‌پال"}
           </button>
 
           {/* Trust badges */}
           <div className="mt-3 flex items-center justify-center gap-4 text-[10px] text-slate-400">
-            <span className="flex items-center gap-1">🔒 اتصال امن SSL</span>
+            <span className="flex items-center gap-1"><Icon name="Lock1" size={12} /> اتصال امن SSL</span>
             <span>•</span>
-            <span className="flex items-center gap-1">↩️ ضمانت بازگشت</span>
+            <span className="flex items-center gap-1"><Icon name="Wallet2" size={12} /> ضمانت بازگشت</span>
             <span>•</span>
-            <span className="flex items-center gap-1">🎧 پشتیبانی ۲۴/۷</span>
+            <span className="flex items-center gap-1"><Icon name="MessageQuestion" size={12} /> پشتیبانی ۲۴/۷</span>
           </div>
         </div>
       </div>

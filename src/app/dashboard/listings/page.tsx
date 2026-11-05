@@ -59,9 +59,9 @@ export default async function MyListingsPage() {
                 ) : null}
                 <div className="absolute top-2 right-2">
                   {p.status === "published" ? (
-                    <span className="rounded-md bg-emerald-500 px-2 py-1 text-[10px] font-bold text-white">✓ منتشر</span>
+                    <span className="badge badge-success badge-sm gap-1"><Icon name="TickCircle" size={12} /> منتشر</span>
                   ) : p.status === "pending" ? (
-                    <span className="rounded-md bg-amber-500 px-2 py-1 text-[10px] font-bold text-white">⏳ در انتظار</span>
+                    <span className="badge badge-warning gap-1 border-0 px-2 py-2 text-[10px] font-bold"><Icon name="Clock" size={12} />در انتظار</span>
                   ) : (
                     <span className="rounded-md bg-slate-500 px-2 py-1 text-[10px] font-bold text-white">{p.status}</span>
                   )}

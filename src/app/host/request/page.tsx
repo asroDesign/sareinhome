@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { hostRequests } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { Icon } from "@/components/Icon";
 import HostRequestForm from "./HostRequestForm";
 import { formatJalali } from "@/lib/jalali";
 
@@ -29,7 +30,7 @@ export default async function HostRequestPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="mb-6 text-center">
-        <div className="text-5xl">🏖️</div>
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-primary/10 text-primary"><Icon name="House2" size={30} /></div>
         <h1 className="mt-3 text-2xl font-extrabold text-slate-900">درخواست پنل میزبانی</h1>
         <p className="mt-2 text-sm text-slate-500">
           برای ثبت اقامتگاه اجاره روزانه، فرم زیر را تکمیل کنید. پس از تایید مدیر، پنل میزبانی برای شما فعال می‌شود.
@@ -42,8 +43,8 @@ export default async function HostRequestPage() {
             : existing.status === "approved" ? "border-emerald-200 bg-emerald-50"
             : "border-rose-200 bg-rose-50"
         }`}>
-          <div className="text-4xl">
-            {existing.status === "pending" ? "⏳" : existing.status === "approved" ? "✅" : "❌"}
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/70 text-primary">
+            <Icon name={existing.status === "pending" ? "Clock" : existing.status === "approved" ? "TickCircle" : "CloseCircle"} size={24} />
           </div>
           <div className="mt-3 text-lg font-extrabold text-slate-900">
             {existing.status === "pending" ? "درخواست شما در حال بررسی است"
@@ -58,8 +59,8 @@ export default async function HostRequestPage() {
             </div>
           ) : null}
           {existing.status === "approved" ? (
-            <Link href="/host" className="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">
-              ورود به پنل میزبان →
+            <Link href="/host" className="btn btn-primary mt-4">
+              ورود به پنل میزبان <Icon name="ArrowLeft2" size={16} />
             </Link>
           ) : null}
           {existing.status === "rejected" ? (
@@ -74,14 +75,14 @@ export default async function HostRequestPage() {
 
       <div className="mt-8 grid gap-3 text-center md:grid-cols-4">
         {[
-          { i: "📝", t: "ثبت درخواست" },
-          { i: "🔍", t: "بررسی مدیر" },
-          { i: "✅", t: "فعال‌سازی پنل" },
-          { i: "🎉", t: "شروع رزرو" },
+          { i: "DocumentText" as const, t: "ثبت درخواست" },
+          { i: "SearchNormal1" as const, t: "بررسی مدیر" },
+          { i: "TickCircle" as const, t: "فعال‌سازی پنل" },
+          { i: "Calendar1" as const, t: "شروع رزرو" },
         ].map((s, i) => (
-          <div key={i} className="rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="text-3xl">{s.i}</div>
-            <div className="mt-2 text-xs font-bold text-slate-800">{s.t}</div>
+          <div key={i} className="card rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm">
+            <div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name={s.i} size={21} /></div>
+            <div className="mt-2 text-xs font-bold text-base-content">{s.t}</div>
           </div>
         ))}
       </div>

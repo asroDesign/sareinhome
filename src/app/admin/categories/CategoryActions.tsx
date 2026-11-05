@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MediaUploadField } from "@/components/MediaUploadField";
+import { Icon, type IconProps, resolveIconName } from "@/components/Icon";
 
 type Initial = { name: string; slug: string; dealType: string; icon: string; coverImage: string };
 
@@ -45,20 +46,20 @@ export default function CategoryActions({ id, initial }: { id: number; initial: 
   if (edit) {
     return (
       <div className="min-w-64 space-y-2">
-        <input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} className="w-10 rounded border border-slate-200 px-1 py-1 text-center" />
-        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-24 rounded border border-slate-200 px-1 py-1 text-xs" />
-        <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="w-28 rounded border border-slate-200 px-1 py-1 text-xs" dir="ltr" aria-label="نامک دسته" />
-        <select value={form.dealType} onChange={(e) => setForm({ ...form, dealType: e.target.value })} className="rounded border border-slate-200 px-2 py-1 text-xs"><option value="sale">فروش</option><option value="rent">اجاره</option><option value="mortgage">رهن کامل</option><option value="daily">روزانه</option><option value="preSale">پیش‌فروش</option></select>
+        <label className="flex items-center gap-1"><Icon name={resolveIconName(form.icon, "House2")} size={16} className="text-primary" /><select aria-label="آیکن دسته" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value as IconProps["name"] })} className="select select-bordered select-xs w-28"><option value="House2">خانه</option><option value="Buildings2">آپارتمان</option><option value="Building2">ساختمان</option><option value="LandPlot">زمین</option><option value="BedDouble">اقامتگاه</option></select></label>
+        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input input-bordered input-xs w-24" aria-label="نام دسته" />
+        <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="input input-bordered input-xs w-28" dir="ltr" aria-label="نامک دسته" />
+        <select value={form.dealType} onChange={(e) => setForm({ ...form, dealType: e.target.value })} className="select select-bordered select-xs"><option value="sale">فروش</option><option value="rent">اجاره</option><option value="mortgage">رهن کامل</option><option value="daily">روزانه</option><option value="preSale">پیش‌فروش</option></select>
         <MediaUploadField label="تصویر دسته‌بندی" purpose="category" value={form.coverImage} onChange={(v) => setForm({ ...form, coverImage: typeof v === "string" ? v : "" })} />
-        <div className="flex gap-1"><button onClick={save} disabled={busy} className="rounded bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">ذخیره</button><button onClick={() => setEdit(false)} className="rounded border border-slate-200 px-2 py-1 text-[10px]">لغو</button></div>
+        <div className="flex gap-1"><button onClick={save} disabled={busy} className="btn btn-primary btn-xs">ذخیره</button><button onClick={() => setEdit(false)} className="btn btn-ghost btn-xs">لغو</button></div>
       </div>
     );
   }
 
   return (
     <div className="flex gap-1">
-      <button onClick={() => setEdit(true)} className="rounded-md border border-slate-200 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-50">ویرایش</button>
-      <button onClick={del} disabled={busy} className="rounded-md border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
+      <button onClick={() => { setForm({ ...initial, icon: resolveIconName(initial.icon, "House2") }); setEdit(true); }} className="btn btn-ghost btn-xs">ویرایش</button>
+      <button onClick={del} disabled={busy} className="btn btn-error btn-outline btn-xs">حذف</button>
     </div>
   );
 }

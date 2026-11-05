@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 
 export default function DiscountActions({ id, isActive }: { id: number; isActive: boolean }) {
   const router = useRouter();
@@ -23,10 +24,10 @@ export default function DiscountActions({ id, isActive }: { id: number; isActive
   };
   return (
     <div className="flex gap-1">
-      <button onClick={() => act({ isActive: !isActive })} disabled={busy} className={`rounded-md px-2 py-1 text-[10px] font-bold ${isActive ? "bg-emerald-500 text-white" : "border border-slate-200 text-slate-600"}`}>
-        {isActive ? "✓ فعال" : "فعال‌سازی"}
+      <button onClick={() => act({ isActive: !isActive })} disabled={busy} className={`btn btn-xs ${isActive ? "btn-success" : "btn-ghost"}`}>
+        {isActive ? <><Icon name="TickCircle" size={13} /> فعال</> : "فعال‌سازی"}
       </button>
-      <button onClick={del} disabled={busy} className="rounded-md border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
+      <button onClick={del} disabled={busy} className="btn btn-error btn-outline btn-xs">حذف</button>
     </div>
   );
 }

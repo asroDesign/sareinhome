@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
 import { PurchaseButton } from "./PurchaseButton";
+import { Icon, type IconProps } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -18,20 +19,20 @@ export const metadata: Metadata = {
 export default async function PackagesPage() {
   const list = await db.select().from(packages).where(eq(packages.isActive, true));
 
-  const featureRows: Array<{ key: keyof typeof packages.$inferSelect; label: string; kind?: "count" | "bool" }> = [
-    { key: "maxListings", label: "تعداد آگهی فعال", kind: "count" },
-    { key: "maxImages", label: "تعداد تصویر برای هر آگهی", kind: "count" },
-    { key: "maxVideos", label: "تعداد ویدیو", kind: "count" },
-    { key: "durationDays", label: "مدت اعتبار (روز)", kind: "count" },
-    { key: "priorityBoost", label: "اولویت نمایش (+)", kind: "count" },
-    { key: "allowFeatured", label: "نمایش ویژه ⭐", kind: "bool" },
-    { key: "allowUrgent", label: "نمایش فوری 🔥", kind: "bool" },
-    { key: "allowLadder", label: "نردبان و ارتقا 📈", kind: "bool" },
-    { key: "allowColored", label: "آگهی رنگی 🎨", kind: "bool" },
-    { key: "allowHomeFeature", label: "نمایش در صفحه اول 🏠", kind: "bool" },
-    { key: "allowSlider", label: "نمایش در اسلایدر 🎞️", kind: "bool" },
-    { key: "allowVirtualTour", label: "تور مجازی ۳۶۰° 🌐", kind: "bool" },
-    { key: "allow3dFile", label: "فایل ۳ بعدی 🧊", kind: "bool" },
+  const featureRows: Array<{ key: keyof typeof packages.$inferSelect; label: string; icon: IconProps["name"]; kind?: "count" | "bool" }> = [
+    { key: "maxListings", label: "تعداد آگهی فعال", icon: "House2", kind: "count" },
+    { key: "maxImages", label: "تعداد تصویر برای هر آگهی", icon: "Image", kind: "count" },
+    { key: "maxVideos", label: "تعداد ویدیو", icon: "Play", kind: "count" },
+    { key: "durationDays", label: "مدت اعتبار (روز)", icon: "Calendar1", kind: "count" },
+    { key: "priorityBoost", label: "اولویت نمایش (+)", icon: "Sparkles", kind: "count" },
+    { key: "allowFeatured", label: "نمایش ویژه", icon: "Star1", kind: "bool" },
+    { key: "allowUrgent", label: "نمایش فوری", icon: "NotificationBing", kind: "bool" },
+    { key: "allowLadder", label: "نردبان و ارتقا", icon: "ArrowUp2", kind: "bool" },
+    { key: "allowColored", label: "آگهی رنگی", icon: "Palette", kind: "bool" },
+    { key: "allowHomeFeature", label: "نمایش در صفحه اول", icon: "Home2", kind: "bool" },
+    { key: "allowSlider", label: "نمایش در اسلایدر", icon: "PanelsTopLeft", kind: "bool" },
+    { key: "allowVirtualTour", label: "تور مجازی ۳۶۰°", icon: "Eye", kind: "bool" },
+    { key: "allow3dFile", label: "فایل ۳ بعدی", icon: "Box1", kind: "bool" },
   ];
 
   return (
@@ -39,7 +40,7 @@ export default async function PackagesPage() {
       {/* Hero */}
       <div className="text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
-          🎁 پکیج‌های شفاف و اقتصادی
+          <Icon name="Gift" size={14} /> پکیج‌های شفاف و اقتصادی
         </div>
         <h1 className="mt-4 text-3xl font-extrabold text-slate-900 md:text-4xl">پکیج خود را انتخاب کنید</h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-8 text-slate-500">
@@ -63,12 +64,12 @@ export default async function PackagesPage() {
             >
               {isGold ? (
                 <div className="absolute -top-0 right-0 left-0 bg-gradient-to-l from-emerald-500 to-teal-600 py-1.5 text-center text-[11px] font-extrabold text-white">
-                  ⭐ پیشنهاد ویژه املاک‌یاب
+                  <span className="inline-flex items-center justify-center gap-1"><Icon name="Star1" size={13} /> پیشنهاد ویژه املاک‌یاب</span>
                 </div>
               ) : null}
 
               <div className={`p-6 ${isGold ? "pt-10" : ""}`}>
-                <div className="mb-1 text-4xl">{idx === 0 ? "🎁" : idx === 1 ? "🥇" : "🏆"}</div>
+                <div className="mb-1 text-primary"><Icon name={idx === 0 ? "Gift" : idx === 1 ? "Star1" : "Crown1"} size={34} /></div>
                 <div className="text-xl font-extrabold text-slate-900">{p.name}</div>
                 <p className="mt-1 text-xs leading-6 text-slate-500">{p.description}</p>
 
@@ -92,8 +93,8 @@ export default async function PackagesPage() {
                   <Highlight text={`تا ${toFa(p.maxListings)} آگهی فعال`} />
                   <Highlight text={`${toFa(p.maxImages)} تصویر برای هر آگهی`} />
                   {p.maxVideos > 0 ? <Highlight text={`${toFa(p.maxVideos)} ویدیو`} /> : null}
-                  {p.allowFeatured ? <Highlight text="نمایش ویژه ⭐" /> : null}
-                  {p.allowLadder ? <Highlight text="نردبان و ارتقاء 📈" /> : null}
+                  {p.allowFeatured ? <Highlight text="نمایش ویژه" /> : null}
+                  {p.allowLadder ? <Highlight text="نردبان و ارتقاء" /> : null}
                   {p.allowVirtualTour ? <Highlight text="تور مجازی ۳۶۰°" /> : null}
                 </ul>
 
@@ -124,7 +125,7 @@ export default async function PackagesPage() {
             <tbody className="divide-y divide-slate-100">
               {featureRows.map((f) => (
                 <tr key={String(f.key)} className="hover:bg-slate-50/50">
-                  <td className="p-3 font-bold text-slate-700">{f.label}</td>
+                  <td className="p-3 font-bold text-slate-700"><span className="inline-flex items-center gap-2"><Icon name={f.icon} size={14} className="text-primary" />{f.label}</span></td>
                   {list.map((p) => {
                     const v = (p as unknown as Record<string, unknown>)[f.key as string];
                     return (
@@ -146,9 +147,9 @@ export default async function PackagesPage() {
 
       {/* FAQ callouts */}
       <div className="mt-14 grid gap-4 md:grid-cols-3">
-        <FaqCard icon="🔒" title="پرداخت امن" text="پرداخت از طریق درگاه رسمی زرین‌پال با رمزنگاری کامل." />
-        <FaqCard icon="↩️" title="ضمانت بازگشت" text="اگر تا ۷ روز راضی نبودید، مبلغ به کیف پول شما بازمی‌گردد." />
-        <FaqCard icon="🎟️" title="کد تخفیف" text="در صفحه پرداخت می‌توانید کد تخفیف خود را وارد کنید." />
+        <FaqCard icon="Lock1" title="پرداخت امن" text="پرداخت از طریق درگاه رسمی زرین‌پال با رمزنگاری کامل." />
+        <FaqCard icon="Wallet2" title="ضمانت بازگشت" text="اگر تا ۷ روز راضی نبودید، مبلغ به کیف پول شما بازمی‌گردد." />
+        <FaqCard icon="Ticket" title="کد تخفیف" text="در صفحه پرداخت می‌توانید کد تخفیف خود را وارد کنید." />
       </div>
 
       {/* CTA */}
@@ -159,7 +160,7 @@ export default async function PackagesPage() {
             <p className="mt-2 max-w-md text-sm text-white/75">پکیج آژانس با پروفایل اختصاصی، اسلایدر صفحه اول، تور مجازی و پشتیبانی ۲۴ ساعته را از دست ندهید.</p>
           </div>
           <Link href="/support" className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 hover:bg-slate-100">
-            مشاوره رایگان 📞
+            مشاوره رایگان <Icon name="Call" size={15} />
           </Link>
         </div>
       </div>
@@ -170,16 +171,16 @@ export default async function PackagesPage() {
 function Highlight({ text }: { text: string }) {
   return (
     <li className="flex items-center gap-2 text-slate-700">
-      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">✓</span>
+      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="TickCircle" size={13} /></span>
       {text}
     </li>
   );
 }
 
-function FaqCard({ icon, title, text }: { icon: string; title: string; text: string }) {
+function FaqCard({ icon, title, text }: { icon: IconProps["name"]; title: string; text: string }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
-      <div className="text-3xl">{icon}</div>
+      <div className="text-primary"><Icon name={icon} size={28} /></div>
       <div className="mt-2 font-bold text-slate-900">{title}</div>
       <p className="mt-1 text-xs leading-6 text-slate-500">{text}</p>
     </div>

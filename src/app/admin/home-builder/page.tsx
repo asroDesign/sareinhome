@@ -23,7 +23,7 @@ export default async function HomeBuilderPage() {
       </div>
 
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
-        💡 هر بلاک را می‌توانید فعال/غیرفعال، جابجا، یا ویرایش کنید. نتیجه بلافاصله در صفحه اصلی نمایش داده می‌شود.
+        <Icon name="Lightbulb" size={16} className="mt-0.5 shrink-0 text-amber-600" /> هر بلاک را می‌توانید فعال/غیرفعال، جابجا، یا ویرایش کنید. نتیجه بلافاصله در صفحه اصلی نمایش داده می‌شود.
       </div>
 
       <HomeBuilderClient

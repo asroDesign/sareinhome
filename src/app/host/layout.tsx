@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { hostProfiles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import PanelShell from "@/components/PanelShell";
+import { Icon } from "@/components/Icon";
 import HostAccessGuard from "./HostAccessGuard";
 
 export default async function HostLayout({ children }: { children: ReactNode }) {
@@ -16,17 +17,17 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
     return (
       <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10 text-center">
         <div>
-          <div className="text-6xl">🏖️</div>
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-warning/15 text-warning"><Icon name="House2" size={30} /></div>
           <h1 className="mt-4 text-xl font-extrabold text-slate-900">پنل میزبانی هنوز فعال نیست</h1>
           <p className="mt-2 text-sm text-slate-500">
             برای دسترسی به پنل میزبان اجاره روزانه، ابتدا درخواست خود را ارسال کنید.
             پس از تایید مدیر، پنل برای شما فعال می‌شود.
           </p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link href="/host/request" className="rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 px-6 py-3 text-sm font-bold text-white">
-              📩 ارسال درخواست میزبانی
+            <Link href="/host/request" className="btn btn-primary rounded-xl px-5">
+              <Icon name="Send2" size={17} /> ارسال درخواست میزبانی
             </Link>
-            <Link href="/dashboard" className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700">
+            <Link href="/dashboard" className="btn btn-outline rounded-xl px-5">
               پنل کاربری
             </Link>
           </div>

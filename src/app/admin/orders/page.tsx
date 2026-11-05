@@ -34,7 +34,7 @@ export default async function OrdersAdminPage() {
         <Stat label="مجموع درآمد" value={formatPrice(totals?.revenue ?? 0)} color="from-indigo-500 to-purple-600" />
       </div>
 
-      {list.length === 0 ? <EmptyState title="هنوز سفارشی ثبت نشده" icon="💳" /> : (
+      {list.length === 0 ? <EmptyState title="هنوز سفارشی ثبت نشده" icon="Card" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>پکیج</TH><TH>آژانس</TH><TH>روش دریافت</TH><TH>مبلغ اصلی</TH><TH>تخفیف</TH><TH>کد تخفیف</TH><TH>مالیات</TH><TH>پرداخت نهایی</TH><TH>کد پیگیری / صورتحساب</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}

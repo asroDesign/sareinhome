@@ -94,7 +94,7 @@ export async function POST(req: Request) {
   if (prop.userId) {
     const [host] = await db.select().from(users).where(eq(users.id, prop.userId)).limit(1);
     if (host) {
-      await notify({ userId: host.id, kind: "booking_new", title: "درخواست رزرو جدید", body: `${guestName} برای ${nights} شب در ${prop.title} درخواست رزرو داده است.`, url: "/host/bookings", icon: "📅" });
+      await notify({ userId: host.id, kind: "booking_new", title: "درخواست رزرو جدید", body: `${guestName} برای ${nights} شب در ${prop.title} درخواست رزرو داده است.`, url: "/host/bookings", icon: "/icon-192.png" });
       await sendTemplateSms("booking_new_for_host", host.phone, {
         hostName: host.name, guestName, checkIn: formatJalali(inD), checkOut: formatJalali(outD), nights, propertyTitle: prop.title,
       }).catch(() => null);

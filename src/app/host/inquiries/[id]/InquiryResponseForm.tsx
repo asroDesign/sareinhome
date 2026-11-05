@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Spinner } from "@/components/Loading";
 import { formatPrice } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { Icon } from "@/components/Icon";
 
 export default function InquiryResponseForm({
   inquiryId, propertyId, defaultPrice, hostName, hostPhone,
@@ -43,7 +44,7 @@ export default function InquiryResponseForm({
       </label>
       <button onClick={submit} disabled={busy || offerPrice <= 0} className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">
         {busy ? <Spinner size={12} /> : null}
-        ✅ اعلام آمادگی و ارسال پیشنهاد
+        <Icon name="TickCircle" size={16} /> اعلام آمادگی و ارسال پیشنهاد
       </button>
     </div>
   );

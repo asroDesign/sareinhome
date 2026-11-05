@@ -12,7 +12,7 @@ export default async function PackagesAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="📦 مدیریت پکیج‌های آگهی" subtitle="تعریف مدت اعتبار، امکانات و قیمت هر پکیج" />
+      <PageHeader title="مدیریت پکیج‌های آگهی" icon="Box1" subtitle="تعریف مدت اعتبار، امکانات و قیمت هر پکیج" />
 
       <Card>
         <div className="mb-3 font-bold text-slate-900">افزودن پکیج جدید</div>

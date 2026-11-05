@@ -21,8 +21,8 @@ export default async function InquiriesAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🎯 استعلام‌های هوشمند رزرو" subtitle={`${toFa(list.length)} استعلام`} />
-      {list.length === 0 ? <EmptyState title="استعلامی نیست" icon="🎯" /> : (
+      <PageHeader title="استعلام‌های هوشمند رزرو" icon="MessageQuestion" subtitle={`${toFa(list.length)} استعلام`} />
+      {list.length === 0 ? <EmptyState title="استعلامی نیست" icon="MessageQuestion" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>درخواست‌دهنده</TH><TH>شهر</TH><TH>تاریخ</TH><TH>نفرات</TH><TH>بودجه</TH><TH>ارسال شده به</TH><TH>پاسخ‌ها</TH><TH>وضعیت</TH></tr>}

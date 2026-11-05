@@ -71,7 +71,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
-      <PageHeader title="📅 مدیریت رزروهای اجاره روزانه" subtitle={`${toFa(s.total)} رزرو ثبت شده`} />
+      <PageHeader title="مدیریت رزروهای اجاره روزانه" icon="Calendar1" subtitle={`${toFa(s.total)} رزرو ثبت شده`} />
 
       {/* KPI cards */}
       <div className="grid gap-3 md:grid-cols-4">
@@ -107,7 +107,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
         </form>
       </Card>
 
-      {list.length === 0 ? <EmptyState title="رزروی یافت نشد" icon="📅" /> : (
+      {list.length === 0 ? <EmptyState title="رزروی یافت نشد" icon="Calendar1" /> : (
         <Card>
           <div className="overflow-x-auto">
             <Table
@@ -144,11 +144,11 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
                   <TD className="text-[10px] text-slate-600 font-num">
                     <div>ورود: {formatJalali(b.checkIn)}</div>
                     <div>خروج: {formatJalali(b.checkOut)}</div>
-                    <div className="mt-0.5 text-emerald-700 font-bold">🌙 {toFa(b.nights)} شب</div>
+                    <div className="mt-0.5 flex items-center gap-1 text-emerald-700 font-bold"><Icon name="Moon" size={14} /> {toFa(b.nights)} شب</div>
                   </TD>
                   <TD className="text-xs font-num">
-                    <div>👥 {toFa(b.guestCount)}</div>
-                    {b.carCount > 0 ? <div>🚗 {toFa(b.carCount)}</div> : null}
+                    <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(b.guestCount)}</div>
+                    {b.carCount > 0 ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(b.carCount)}</div> : null}
                   </TD>
                   <TD className="font-bold text-slate-800 font-num">{formatPrice(b.total)}</TD>
                   <TD className="font-num">

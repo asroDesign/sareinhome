@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { categories, cities, inquiries, inquiryResponses, properties } from "@/db/schema";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import InquiryResponseForm from "./InquiryResponseForm";
@@ -56,7 +57,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
     <div className="space-y-6">
       <div>
         <Link href="/host" className="text-xs text-slate-500 hover:text-emerald-700">← بازگشت</Link>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">🎯 پاسخ به استعلام رزرو</h1>
+        <h1 className="mt-2 flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="MessageQuestion" size={23} className="text-primary" /> پاسخ به استعلام رزرو</h1>
       </div>
 
       <div className="grid gap-3 rounded-3xl bg-gradient-to-l from-indigo-500 to-purple-600 p-6 text-white md:grid-cols-4">
@@ -89,7 +90,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
         <h2 className="mb-3 font-bold text-slate-900">اقامتگاه‌های شما در این شهر</h2>
         {myProps.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-            <div className="text-4xl">😕</div>
+            <Icon name="SearchNormal1" size={34} className="mx-auto text-base-content/35" />
             <div className="mt-3 font-bold text-slate-700">شما اقامتگاهی در این شهر ندارید</div>
             <div className="mt-1 text-xs text-slate-500">فقط برای درخواست‌های در شهر اقامتگاه‌های خود می‌توانید پاسخ دهید.</div>
           </div>
@@ -109,7 +110,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
                 </div>
                 {respondedPropIds.has(p.id) ? (
                   <div className="mt-3 rounded-lg bg-emerald-50 p-2 text-center text-xs font-bold text-emerald-700">
-                    ✅ برای این اقامتگاه پاسخ داده‌اید
+                    <Icon name="TickCircle" size={15} /> برای این اقامتگاه پاسخ داده‌اید
                   </div>
                 ) : (
                   <InquiryResponseForm

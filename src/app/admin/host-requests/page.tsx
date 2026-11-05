@@ -17,8 +17,8 @@ export default async function AdminHostRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="🏖️ درخواست‌های پنل میزبانی" subtitle={`${toFa(list.length)} درخواست`} />
-      {list.length === 0 ? <EmptyState title="درخواستی نیست" icon="📭" /> : (
+      <PageHeader title="درخواست‌های پنل میزبانی" icon="People" subtitle={`${toFa(list.length)} درخواست`} />
+      {list.length === 0 ? <EmptyState title="درخواستی نیست" icon="Inbox" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>متقاضی</TH><TH>ملک</TH><TH>شهر</TH><TH>یادداشت</TH><TH>تاریخ</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}

@@ -19,7 +19,7 @@ export function PushToggle() {
   const [busy, setBusy] = useState(false);
   const [vapidKey, setVapidKey] = useState<string | null>(null);
   const [vapidEnabled, setVapidEnabled] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; tone: "success" | "warning" | "error" } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -41,11 +41,11 @@ export function PushToggle() {
   }, []);
 
   const subscribe = async () => {
-    if (!vapidKey) { setMsg("⚠️ کلید VAPID تنظیم نشده — از پنل ادمین تنظیم کنید"); return; }
+    if (!vapidKey) { setMsg({ text: "کلید VAPID تنظیم نشده — از پنل ادمین تنظیم کنید", tone: "warning" }); return; }
     setBusy(true); setMsg(null);
     try {
       const perm = await Notification.requestPermission();
-      if (perm !== "granted") { setMsg("❌ دسترسی اعلان‌ها رد شد"); return; }
+      if (perm !== "granted") { setMsg({ text: "دسترسی اعلان‌ها رد شد", tone: "error" }); return; }
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
@@ -60,10 +60,10 @@ export function PushToggle() {
           userAgent: navigator.userAgent,
         }),
       });
-      if (r.ok) { setEnabled(true); setMsg("✅ اعلان‌ها فعال شد"); }
-      else setMsg("❌ خطا در ثبت subscription");
+      if (r.ok) { setEnabled(true); setMsg({ text: "اعلان‌ها فعال شد", tone: "success" }); }
+      else setMsg({ text: "خطا در ثبت subscription", tone: "error" });
     } catch (e) {
-      setMsg(`❌ ${e instanceof Error ? e.message : "خطا"}`);
+      setMsg({ text: e instanceof Error ? e.message : "خطا", tone: "error" });
     } finally { setBusy(false); }
   };
 
@@ -77,14 +77,14 @@ export function PushToggle() {
         await sub.unsubscribe();
       }
       setEnabled(false);
-      setMsg("🔕 اعلان‌ها غیرفعال شد");
+      setMsg({ text: "اعلان‌ها غیرفعال شد", tone: "success" });
     } finally { setBusy(false); }
   };
 
   if (!supported) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-        ⚠️ مرورگر شما از اعلان‌های وب پشتیبانی نمی‌کند
+      <div className="alert alert-warning rounded-xl p-3 text-xs">
+        <Icon name="Warning2" size={16} /> مرورگر شما از اعلان‌های وب پشتیبانی نمی‌کند
       </div>
     );
   }
@@ -110,10 +110,10 @@ export function PushToggle() {
           {enabled ? "غیرفعال" : "فعال‌سازی"}
         </button>
       </div>
-      {msg ? <div className="mt-2 text-[11px] text-slate-700">{msg}</div> : null}
+      {msg ? <div role="status" aria-live="polite" className={`alert mt-2 py-2 text-[11px] ${msg.tone === "success" ? "alert-success" : msg.tone === "warning" ? "alert-warning" : "alert-error"}`}><Icon name={msg.tone === "success" ? "TickCircle" : msg.tone === "warning" ? "Warning2" : "CloseCircle"} size={15} /> {msg.text}</div> : null}
       {!vapidEnabled ? (
-        <div className="mt-2 rounded-lg bg-amber-100 p-2 text-[10px] text-amber-900">
-          💡 برای فعال‌سازی، کلیدهای VAPID را در متغیرهای محیطی سرور تنظیم کنید:
+        <div className="alert alert-warning mt-2 py-2 text-[10px]">
+          <Icon name="Lightbulb" size={15} /> برای فعال‌سازی، کلیدهای VAPID را در متغیرهای محیطی سرور تنظیم کنید:
           <code className="mr-1 rounded bg-white px-1 font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> و
           <code className="mr-1 rounded bg-white px-1 font-mono">VAPID_PRIVATE_KEY</code>
         </div>

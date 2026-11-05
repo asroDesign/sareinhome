@@ -10,6 +10,7 @@ import { toFa } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
 import { getSessionUser } from "@/lib/auth";
 import AgencyTicketButton from "./AgencyTicketButton";
+import { Icon, type IconProps } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -104,25 +105,25 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-4xl">🏢</div>
+                  <div className="grid h-full w-full place-items-center text-slate-400"><Icon name="Buildings2" size={42} /></div>
                 )}
               </div>
               <div className="mb-2 min-w-0 flex-1 text-white">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {isSubActive ? (
-                    <span className="rounded-full bg-emerald-500/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur">✓ آژانس فعال</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur"><Icon name="TickCircle" size={13} /> آژانس فعال</span>
                   ) : (
                     <span className="rounded-full bg-slate-500/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur">آژانس ثبت شده</span>
                   )}
                   {a.rating >= 4.5 ? (
-                    <span className="rounded-full bg-amber-500/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur">⭐ برتر</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur"><Icon name="Star1" size={13} /> برتر</span>
                   ) : null}
                 </div>
                 <h1 className="text-2xl font-extrabold md:text-3xl">{a.name}</h1>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-white/90">
-                  <span className="flex items-center gap-1">📍 {a.city}، {a.province}</span>
-                  <span className="flex items-center gap-1">⭐ {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)} نظر)</span>
-                  <span className="flex items-center gap-1">🏠 {toFa(totalListings)} آگهی فعال</span>
+                  <span className="flex items-center gap-1"><Icon name="MapPin" size={13} /> {a.city}، {a.province}</span>
+                  <span className="flex items-center gap-1"><Icon name="Star1" size={13} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)} نظر)</span>
+                  <span className="flex items-center gap-1"><Icon name="House2" size={13} /> {toFa(totalListings)} آگهی فعال</span>
                 </div>
               </div>
             </div>
@@ -134,22 +135,22 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
         {/* ─── Action bar ─────────────────────────────────────── */}
         <div className="-mt-2 mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <a href={`tel:${a.phone}`} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 md:flex-none md:px-6">
-            📞 نمایش شماره
+            <Icon name="Call" size={16} /> نمایش شماره
           </a>
           <AgencyTicketButton agencyId={a.id} agencySlug={a.slug} isVerified={Boolean(viewer?.isVerified)} isOwner={viewer?.id === a.ownerId} />
           {a.lat && a.lng ? (
             <a href={`https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lng}#map=17/${a.lat}/${a.lng}`} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 md:flex-none md:px-6">
-              🗺️ مسیریابی
+              <Icon name="Map1" size={16} /> مسیریابی
             </a>
           ) : null}
         </div>
 
         {/* ─── Stats row ──────────────────────────────────────── */}
         <div className="mb-6 grid gap-3 md:grid-cols-4">
-          <StatChip icon="🏠" label="آگهی‌های فعال" value={toFa(totalListings)} color="from-emerald-500 to-teal-600" />
-          <StatChip icon="⭐" label="امتیاز کاربران" value={`${toFa(a.rating.toFixed(1))}/۵`} color="from-amber-500 to-orange-600" />
-          <StatChip icon="💬" label="تعداد نظرات" value={toFa(a.reviewsCount)} color="from-indigo-500 to-purple-600" />
-          <StatChip icon="⏰" label="ساعات کاری" value={a.workingHours ?? "—"} color="from-cyan-500 to-blue-600" small />
+          <StatChip icon="House2" label="آگهی‌های فعال" value={toFa(totalListings)} color="from-emerald-500 to-teal-600" />
+          <StatChip icon="Star1" label="امتیاز کاربران" value={`${toFa(a.rating.toFixed(1))}/۵`} color="from-amber-500 to-orange-600" />
+          <StatChip icon="Messages2" label="تعداد نظرات" value={toFa(a.reviewsCount)} color="from-indigo-500 to-purple-600" />
+          <StatChip icon="Clock" label="ساعات کاری" value={a.workingHours ?? "—"} color="from-cyan-500 to-blue-600" small />
         </div>
 
         {/* ─── Two-column layout ──────────────────────────────── */}
@@ -158,7 +159,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
             {a.about ? (
               <div className="rounded-3xl border border-slate-200 bg-white p-6">
                 <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900">
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700">ℹ️</span>
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Icon name="InfoCircle" size={17} /></span>
                   درباره ما
                 </h2>
                 <p className="text-sm leading-8 text-slate-700">{a.about}</p>
@@ -180,12 +181,12 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
             <div>
               <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700">🏠</span>
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Icon name="House2" size={17} /></span>
                 آگهی‌های آژانس ({toFa(totalListings)})
               </h2>
               {agencyProps.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
-                  <div className="text-5xl">📭</div>
+                  <div className="text-base-content/35"><Icon name="Inbox" size={42} /></div>
                   <div className="mt-4 font-bold text-slate-800">هنوز آگهی‌ای ثبت نشده</div>
                   <div className="mt-1 text-xs text-slate-500">بزودی آگهی‌های جدید منتشر خواهد شد</div>
                 </div>
@@ -200,7 +201,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
             <div className="rounded-3xl border border-slate-200 bg-white p-6">
               <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-amber-700">💬</span>
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-amber-700"><Icon name="Messages2" size={17} /></span>
                 نظرات کاربران ({toFa(reviewList.length)})
               </h2>
               {reviewList.length === 0 ? (
@@ -216,7 +217,9 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                           <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-bold text-white">{r.authorName[0]}</div>
                           <div className="font-bold text-slate-900">{r.authorName}</div>
                         </div>
-                        <div className="text-amber-500 text-sm">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
+                        <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-amber-500">
+                          {Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={14} variant={i < r.rating ? "Bold" : "Linear"} />)}
+                        </div>
                       </div>
                       <p className="mt-3 text-sm leading-7 text-slate-600">{r.comment}</p>
                     </div>
@@ -230,25 +233,25 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
           <aside className="space-y-4">
             <div className="rounded-3xl border border-slate-200 bg-white p-5">
               <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
-                <span className="text-lg">📞</span> اطلاعات تماس
+                <Icon name="Call" size={17} /> اطلاعات تماس
               </div>
               <ul className="space-y-3 text-xs text-slate-600">
                 <li className="flex items-start gap-2">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">📱</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Icon name="Sms" size={16} /></span>
                   <div>
                     <div className="text-[10px] text-slate-400">تلفن</div>
                     <a href={`tel:${a.phone}`} className="font-num font-bold text-slate-800 hover:text-emerald-700">{a.phone}</a>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700">📍</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700"><Icon name="MapPin" size={16} /></span>
                   <div>
                     <div className="text-[10px] text-slate-400">آدرس</div>
                     <div className="font-bold text-slate-800">{a.address}</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-700">⏰</span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-700"><Icon name="Clock" size={16} /></span>
                   <div>
                     <div className="text-[10px] text-slate-400">ساعات کاری</div>
                     <div className="font-bold text-slate-800">{a.workingHours ?? "—"}</div>
@@ -260,7 +263,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
             {a.social && Object.keys(a.social).length > 0 ? (
               <div className="rounded-3xl border border-slate-200 bg-white p-5">
                 <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <span className="text-lg">🌐</span> شبکه‌های اجتماعی
+                  <Icon name="Global" size={17} /> شبکه‌های اجتماعی
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {Object.entries(a.social).map(([k, v]) => (
@@ -284,7 +287,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                   />
                 </div>
                 <div className="border-t border-slate-100 p-3 text-xs">
-                  <Link href="/map" className="font-bold text-emerald-700 hover:underline">🗺️ مشاهده روی نقشه کامل ←</Link>
+                  <Link href="/map" className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"><Icon name="Map1" size={14} /> مشاهده روی نقشه کامل <Icon name="ArrowLeft2" size={13} /></Link>
                 </div>
               </div>
             ) : null}
@@ -297,10 +300,10 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
   );
 }
 
-function StatChip({ icon, label, value, color, small }: { icon: string; label: string; value: string; color: string; small?: boolean }) {
+function StatChip({ icon, label, value, color, small }: { icon: IconProps["name"]; label: string; value: string; color: string; small?: boolean }) {
   return (
     <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-sm`}>
-      <div className="flex items-center gap-2 text-lg">{icon}</div>
+      <div className="flex items-center gap-2 text-lg"><Icon name={icon} size={20} /></div>
       <div className="mt-2 text-xs opacity-85">{label}</div>
       <div className={`mt-1 font-num font-extrabold ${small ? "text-xs" : "text-lg"}`}>{value}</div>
     </div>
@@ -309,8 +312,8 @@ function StatChip({ icon, label, value, color, small }: { icon: string; label: s
 
 function dealLabel(t: string) {
   const m: Record<string, string> = {
-    sale: "🏠 فروش", rent: "🔑 اجاره", mortgage: "🗝️ رهن کامل",
-    daily: "🏖️ روزانه", preSale: "🏗️ پیش‌فروش",
+    sale: "فروش", rent: "اجاره", mortgage: "رهن کامل",
+    daily: "روزانه", preSale: "پیش‌فروش",
   };
   return m[t] ?? t;
 }

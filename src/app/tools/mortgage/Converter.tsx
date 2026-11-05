@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { Icon } from "@/components/Icon";
 
 const RATIO = 30_000 / 1_000_000; // 30k per million
 
@@ -19,7 +20,7 @@ export default function Converter() {
   return (
     <div className="mt-6 space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-bold text-slate-900">💠 محاسبه اجاره از رهن</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Icon name="Wallet2" size={18} className="text-primary" /> محاسبه اجاره از رهن</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">رهن (تومان)</span>
@@ -34,7 +35,7 @@ export default function Converter() {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-bold text-slate-900">🔁 تبدیل اجاره به رهن</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Icon name="ArrowRight2" size={18} className="text-primary" /> تبدیل اجاره به رهن</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">اجاره ماهانه (تومان)</span>
@@ -49,7 +50,7 @@ export default function Converter() {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-bold text-slate-900">🔀 جابجایی مبلغ از رهن ↔ اجاره</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Icon name="ArrowLeftRight" size={18} className="text-primary" /> جابجایی مبلغ از رهن ↔ اجاره</h2>
         <div className="mt-2 text-xs text-slate-500">می‌خواهید مبلغی از رهن را به اجاره یا برعکس منتقل کنید.</div>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <label className="block">

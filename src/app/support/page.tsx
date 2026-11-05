@@ -5,6 +5,7 @@ import { desc } from "drizzle-orm";
 import { SITE_URL } from "@/lib/constants";
 import { toFa } from "@/lib/format";
 import SupportForm from "./SupportForm";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <div className="mb-6 text-center">
-        <div className="text-4xl">🎫</div>
+        <div className="text-primary"><Icon name="Ticket" size={36} /></div>
         <h1 className="mt-2 text-2xl font-extrabold text-slate-900">پشتیبانی املاک‌یاب</h1>
         <p className="mt-2 text-sm text-slate-500">با ثبت تیکت، مشکل خود را با کارشناسان ما در میان بگذارید.</p>
       </div>

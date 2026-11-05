@@ -58,7 +58,7 @@ export default async function CaseFilesListPage() {
             <Icon name="Bookmark2" size={20} color="#059669" variant="Bold" />
           </div>
           <div className="flex-1 text-xs text-emerald-900">
-            <div className="font-bold">📌 راهنما — فایل مشتری چیست؟</div>
+            <div className="flex items-center gap-2 font-bold"><Icon name="Bookmark2" size={15} /> راهنما — فایل مشتری چیست؟</div>
             <p className="mt-1 leading-6 text-emerald-800">
               برای هر مشتری، مجموعه‌ای از املاک منتخب را در یک «فایل» جمع کنید و لینک اختصاصی آن را برای مشتری ارسال کنید.
               مشتری می‌تواند به هر ملک واکنش (پسندید / نپسندید / علاقه‌مند) و یادداشت اضافه کند —

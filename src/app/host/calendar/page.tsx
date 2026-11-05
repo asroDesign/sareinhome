@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import HostCalendarClient from "./HostCalendarClient";
 import type { Metadata } from "next";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "تقویم قیمت‌گذاری اقامتگاه", robots: { index: false } };
@@ -28,7 +29,7 @@ export default async function HostCalendarPage({ searchParams }: { searchParams:
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">📆 تقویم قیمت‌گذاری اقامتگاه</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="Calendar1" size={24} className="text-primary" /> تقویم قیمت‌گذاری اقامتگاه</h1>
         <p className="mt-1 text-sm text-slate-500">
           قیمت پیش‌فرض هر اقامتگاه ثابت است، اما می‌توانید برای تاریخ‌های خاص (تعطیلات، نوروز و ...) قیمت متفاوت تعریف کنید یا آن روز را بلاک کنید.
         </p>
@@ -36,7 +37,7 @@ export default async function HostCalendarPage({ searchParams }: { searchParams:
 
       {myProps.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <div className="text-5xl">🏖️</div>
+          <Icon name="House2" size={44} className="mx-auto text-base-content/30" />
           <div className="mt-4 font-bold text-slate-800">هنوز اقامتگاه ثبت نکرده‌اید</div>
           <Link href="/submit" className="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">+ ثبت اقامتگاه</Link>
         </div>

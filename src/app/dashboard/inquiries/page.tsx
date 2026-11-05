@@ -54,7 +54,7 @@ export default async function MyInquiriesPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="text-[10px] text-slate-500">استعلام #{toFa(i.id)}</div>
-                  <div className="mt-1 font-bold text-slate-800">📍 {cityName ?? "—"}</div>
+                  <div className="mt-1 flex items-center gap-1 font-bold text-slate-800"><Icon name="MapPin" size={14} /> {cityName ?? "—"}</div>
                   <div className="mt-1 text-[11px] text-slate-500 font-num">
                     {formatJalali(i.checkIn)} → {formatJalali(i.checkOut)}
                   </div>
@@ -65,9 +65,9 @@ export default async function MyInquiriesPage() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3 text-[11px]">
-                <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-700 font-num">👥 {toFa(i.guests)} نفر</span>
-                {i.budget ? <span className="rounded-md bg-emerald-50 px-2 py-1 text-emerald-700 font-num">💰 {formatPrice(i.budget)}</span> : null}
-                <span className="rounded-md bg-indigo-50 px-2 py-1 text-indigo-700 font-num">📡 {toFa(i.notifiedCount)} میزبان مطلع شد</span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-1 text-base-content/70 font-num"><Icon name="People" size={13} /> {toFa(i.guests)} نفر</span>
+                {i.budget ? <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-1 text-success font-num"><Icon name="MoneyRecive" size={13} /> {formatPrice(i.budget)}</span> : null}
+                <span className="inline-flex items-center gap-1 rounded-md bg-info/10 px-2 py-1 text-info font-num"><Icon name="Brodcast" size={13} /> {toFa(i.notifiedCount)} میزبان مطلع شد</span>
               </div>
             </div>
           ))}

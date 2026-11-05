@@ -18,6 +18,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     return row;
   });
-  await notify({ userId: hostId, kind: "account", title: "درخواست مدرک جدید", body: `مدیر مدرک «${title}» را درخواست کرده است.`, url: "/host/verification", icon: "📄" });
+  await notify({ userId: hostId, kind: "account", title: "درخواست مدرک جدید", body: `مدیر مدرک «${title}» را درخواست کرده است.`, url: "/host/verification", icon: "/icon-192.png" });
   return NextResponse.json({ ok: true, id: doc.id }, { status: 201 });
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import PanelShell from "@/components/PanelShell";
+import { Icon } from "@/components/Icon";
 
 export default async function AgencyLayout({ children }: { children: ReactNode }) {
   const user = await getSessionUser();
@@ -12,15 +13,15 @@ export default async function AgencyLayout({ children }: { children: ReactNode }
     return (
       <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10 text-center">
         <div>
-          <div className="text-6xl">🏢</div>
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-primary/10 text-primary"><Icon name="Buildings2" size={30} /></div>
           <h1 className="mt-4 text-xl font-extrabold text-slate-900">پنل آژانس در دسترس نیست</h1>
           <p className="mt-2 text-sm text-slate-500">
             برای دسترسی به پنل آژانس، حساب شما باید نقش «آژانس» داشته باشد.
             لطفاً با پشتیبانی تماس بگیرید تا حساب شما ارتقا داده شود.
           </p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link href="/support" className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white">تماس با پشتیبانی</Link>
-            <Link href="/dashboard" className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700">پنل کاربری</Link>
+            <Link href="/support" className="btn btn-primary rounded-xl px-5">تماس با پشتیبانی</Link>
+            <Link href="/dashboard" className="btn btn-outline rounded-xl px-5">پنل کاربری</Link>
           </div>
         </div>
       </div>

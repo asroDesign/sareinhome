@@ -5,6 +5,7 @@ import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import { propertyHref } from "@/lib/property-url";
+import { Icon } from "@/components/Icon";
 import PropertyRowActions from "./PropertyRowActions";
 
 export const dynamic = "force-dynamic";
@@ -92,7 +93,7 @@ export default async function PropertiesAdminPage({
       </Card>
 
       {list.length === 0 ? (
-        <EmptyState title="آگهی‌ای یافت نشد" icon="🔍" />
+        <EmptyState title="آگهی‌ای یافت نشد" icon="SearchNormal1" />
       ) : (
         <Table
           head={
@@ -117,8 +118,8 @@ export default async function PropertiesAdminPage({
                   {p.title}
                 </Link>
                 <div className="mt-1 flex gap-1">
-                  {p.isFeatured ? <Badge color="amber">⭐ ویژه</Badge> : null}
-                  {p.isVerified ? <Badge color="green">✓ تایید</Badge> : null}
+                  {p.isFeatured ? <Badge color="amber"><Icon name="Star1" size={12} /> ویژه</Badge> : null}
+                  {p.isVerified ? <Badge color="green"><Icon name="TickCircle" size={12} /> تایید</Badge> : null}
                 </div>
               </TD>
               <TD className="text-slate-600">{p.categoryName}</TD>

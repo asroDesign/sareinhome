@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { categories, categoryFeatures, featureDefinitions } from "@/db/schema";
 import { asc, eq } from "drizzle-orm";
 import { toFa } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 import { Card, PageHeader } from "../_ui";
 import FeaturesManager from "./FeaturesManager";
 
@@ -27,10 +28,10 @@ export default async function FeaturesAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="✨ مدیریت امکانات و اتصال به دسته‌ها" subtitle={`${toFa(feats.length)} امکان — ${toFa(cats.length)} دسته`} />
+      <PageHeader title="مدیریت امکانات و اتصال به دسته‌ها" icon="Sparkles" subtitle={`${toFa(feats.length)} امکان — ${toFa(cats.length)} دسته`} />
       <Card>
         <div className="mb-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
-          💡 امکانات را تعریف کنید و برای هر دسته انتخاب نمایید که چه امکاناتی به آگهی‌های آن دسته نمایش داده شود.
+          <Icon name="Lightbulb" size={17} className="mt-0.5 shrink-0 text-amber-600" /> امکانات را تعریف کنید و برای هر دسته انتخاب نمایید که چه امکاناتی به آگهی‌های آن دسته نمایش داده شود.
         </div>
         <FeaturesManager
           features={feats.map((f) => ({ id: f.id, key: f.key, label: f.label, groupName: f.groupName, icon: f.icon }))}

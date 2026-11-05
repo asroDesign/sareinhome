@@ -56,7 +56,7 @@ export default async function ChatsPage() {
               <div className="min-w-0 flex-1">
                 <div className="line-clamp-1 text-sm font-bold text-slate-800">{propTitle ?? "گفتگو"}</div>
                 <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
-                  <span>💬 {toFa(msgCount)} پیام</span>
+                  <span className="inline-flex items-center gap-1"><Icon name="Messages2" size={14} /> {toFa(msgCount)} پیام</span>
                   <span>•</span>
                   <span>{formatJalali(c.lastMessageAt)}</span>
                 </div>

@@ -8,6 +8,7 @@ import {
 import { formatPrice, toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { Icon } from "@/components/Icon";
 
 type Override = { id: number; date: string; price: number; isBlocked: boolean; requiresApproval: boolean; commissionOnly: boolean; note: string | null };
 
@@ -257,7 +258,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
                 <div className="flex items-center gap-2">
                   {o.isBlocked ? <span className="rounded-md bg-rose-100 px-2 py-0.5 font-bold text-rose-700">بلاک</span>
                     : <span className="font-bold text-emerald-700 font-num">{formatPrice(o.price)}{o.requiresApproval ? " • تأیید میزبان" : o.commissionOnly ? " • فقط کمیسیون" : ""}</span>}
-                  <button onClick={() => clearOverride(o.date)} className="text-rose-500" title="حذف">✕</button>
+                  <button onClick={() => clearOverride(o.date)} className="btn btn-ghost btn-square btn-xs text-error" title="حذف" aria-label="حذف قیمت ویژه"><Icon name="CloseSquare" size={14} /></button>
                 </div>
               </div>
             ))}

@@ -25,7 +25,7 @@ export default async function WalletAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="👛 کیف پول و تسویه" subtitle="تراکنش‌های همه کاربران و میزبانان" />
+      <PageHeader title="کیف پول و تسویه" icon="Wallet2" subtitle="تراکنش‌های همه کاربران و میزبانان" />
 
       <div className="grid gap-3 md:grid-cols-4">
         <Stat label="مجموع شارژ" value={formatPrice(totals?.deposit ?? 0)} color="from-emerald-500 to-teal-600" />
@@ -34,7 +34,7 @@ export default async function WalletAdminPage() {
         <Stat label="مجموع موجودی کاربران" value={formatPrice(totals?.totalBalance ?? 0)} color="from-indigo-500 to-purple-600" />
       </div>
 
-      {txs.length === 0 ? <EmptyState title="هنوز تراکنشی ثبت نشده" icon="👛" /> : (
+      {txs.length === 0 ? <EmptyState title="هنوز تراکنشی ثبت نشده" icon="Wallet2" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>کاربر</TH><TH>نوع</TH><TH>مبلغ</TH><TH>موجودی پس از تراکنش</TH><TH>توضیح</TH></tr>}
@@ -63,8 +63,8 @@ export default async function WalletAdminPage() {
 
 function kindLabel(k: string) {
   const map: Record<string, string> = {
-    deposit: "🟢 شارژ", withdraw: "🔴 تسویه", booking: "📅 درآمد رزرو",
-    commission: "💸 کمیسیون", refund: "↩️ بازگشت",
+    deposit: "شارژ", withdraw: "تسویه", booking: "درآمد رزرو",
+    commission: "کمیسیون", refund: "بازگشت",
   };
   return map[k] ?? k;
 }

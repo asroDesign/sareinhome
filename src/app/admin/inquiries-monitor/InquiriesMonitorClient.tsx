@@ -95,7 +95,7 @@ export default function InquiriesMonitorClient() {
         {/* Inquiries list */}
         <div className="max-h-[75vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white">
           <div className="sticky top-0 border-b border-slate-100 bg-white p-3 text-xs font-bold text-slate-500">
-            📋 لیست استعلام‌ها
+            <span className="inline-flex items-center gap-2"><Icon name="ClipboardText" size={15} /> لیست استعلام‌ها</span>
           </div>
           {data.inquiries.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-500">استعلامی ثبت نشده</div>
@@ -125,9 +125,9 @@ export default function InquiriesMonitorClient() {
                     <div className="mt-1 line-clamp-1 text-xs font-bold text-slate-800">{inq.i.requesterName}</div>
                     <div className="text-[10px] text-slate-500 font-num">{inq.i.requesterPhone}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px]">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">📍 {inq.cityName ?? "—"}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600 font-num">👥 {toFa(inq.i.guests)}</span>
-                      {inq.i.budget ? <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700 font-num">💰 {formatPrice(inq.i.budget)}</span> : null}
+                      <span className="inline-flex items-center gap-1 rounded bg-base-200 px-1.5 py-0.5 text-base-content/70"><Icon name="MapPin" size={12} /> {inq.cityName ?? "—"}</span>
+                      <span className="inline-flex items-center gap-1 rounded bg-base-200 px-1.5 py-0.5 text-base-content/70 font-num"><Icon name="People" size={12} /> {toFa(inq.i.guests)}</span>
+                      {inq.i.budget ? <span className="inline-flex items-center gap-1 rounded bg-success/10 px-1.5 py-0.5 text-success font-num"><Icon name="MoneyRecive" size={12} /> {formatPrice(inq.i.budget)}</span> : null}
                     </div>
                   </button>
                 );
@@ -156,7 +156,7 @@ export default function InquiriesMonitorClient() {
                     <div className="text-[11px] opacity-80 font-num">{active.i.requesterPhone}</div>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-[10px] font-bold ${active.i.status === "open" ? "bg-rose-500" : "bg-emerald-500"}`}>
-                    {active.i.status === "open" ? "🔴 در جریان" : "✓ بسته"}
+                    {active.i.status === "open" ? <span className="inline-flex items-center gap-1"><Icon name="Activity" size={13} /> در جریان</span> : <span className="inline-flex items-center gap-1"><Icon name="TickCircle" size={13} /> بسته</span>}
                   </span>
                 </div>
                 <div className="mt-4 grid gap-2 text-xs md:grid-cols-4">
@@ -172,11 +172,11 @@ export default function InquiriesMonitorClient() {
                   </div>
                 ) : null}
                 <div className="mt-3 flex flex-wrap gap-4 text-[10px] opacity-80">
-                  <span>📡 اعلان به {toFa(active.i.notifiedCount)} میزبان</span>
-                  <span>📅 ثبت: {formatJalali(active.i.createdAt)}</span>
+                  <span className="inline-flex items-center gap-1"><Icon name="Brodcast" size={12} /> اعلان به {toFa(active.i.notifiedCount)} میزبان</span>
+                  <span className="inline-flex items-center gap-1"><Icon name="Calendar1" size={12} /> ثبت: {formatJalali(active.i.createdAt)}</span>
                   {active.responsesCount > 0 && active.minOffer ? (
                     <span className="font-bold text-emerald-300 font-num">
-                      💰 قیمت پیشنهادی: {formatPrice(active.minOffer)} - {formatPrice(active.maxOffer ?? 0)}
+                      <Icon name="MoneyRecive" size={12} /> قیمت پیشنهادی: {formatPrice(active.minOffer)} - {formatPrice(active.maxOffer ?? 0)}
                     </span>
                   ) : null}
                 </div>
@@ -213,12 +213,12 @@ export default function InquiriesMonitorClient() {
                         </div>
                         {r.propTitle ? (
                           <div className="mt-2 rounded-lg bg-white p-2 text-[11px] text-slate-600">
-                            🏠 <b>{r.propTitle}</b>
+                            <Icon name="House2" size={13} className="ml-1 inline" /> <b>{r.propTitle}</b>
                           </div>
                         ) : null}
                         {r.r.message ? (
                           <div className="mt-2 rounded-lg bg-white p-2 text-[11px] text-slate-600">
-                            💬 {r.r.message}
+                            <Icon name="Messages2" size={13} className="ml-1 inline" /> {r.r.message}
                           </div>
                         ) : null}
                         <div className="mt-2 text-[9px] text-slate-400">

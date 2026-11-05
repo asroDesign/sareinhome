@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import LoginForm from "./LoginForm";
 import { getSessionUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -17,14 +18,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto grid min-h-[calc(100vh-140px)] max-w-6xl place-items-center px-4 py-10">
-      <div className="grid w-full items-stretch overflow-hidden rounded-3xl bg-white shadow-[0_30px_80px_-20px_rgba(15,23,42,0.15)] md:grid-cols-2">
+      <div className="card grid w-full items-stretch overflow-hidden border border-base-300 bg-base-100 shadow-xl md:grid-cols-2">
         {/* Left: form */}
-        <div className="p-8 md:p-12">
+        <div className="card-body justify-center p-8 md:p-12">
           <div className="mb-8 flex items-center gap-2">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-                <path d="M12 2.1 2 10h3v10h5v-6h4v6h5V10h3z" />
-              </svg>
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-content">
+              <Icon name="Home2" size={20} variant="Bold" />
             </span>
             <span className="text-lg font-extrabold text-slate-900">املاک‌یاب</span>
           </div>
@@ -50,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div className="relative z-10 flex h-full flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[11px] font-medium backdrop-blur">
-                🎯 سریع و امن
+                <Icon name="Sparkles" size={14} /> سریع و امن
               </div>
               <div className="mt-6 text-3xl font-extrabold leading-relaxed">
                 خانه‌ی رویایی‌ات را
@@ -64,13 +63,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               {[
-                { i: "🔐", t: "امنیت بالا با OTP" },
-                { i: "⚡", t: "بدون رمز عبور" },
-                { i: "📱", t: "پنل موبایل فرست" },
-                { i: "🎨", t: "طراحی شیک" },
+                { i: "Lock1", t: "امنیت بالا با OTP" },
+                { i: "EyeSlash", t: "بدون رمز عبور" },
+                { i: "Sms", t: "پنل موبایل‌محور" },
+                { i: "Sparkles", t: "طراحی شیک" },
               ].map((f) => (
                 <div key={f.t} className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur">
-                  <span className="text-lg">{f.i}</span>
+                  <Icon name={f.i as "Lock1" | "EyeSlash" | "Sms" | "Sparkles"} size={18} />
                   <span className="font-semibold">{f.t}</span>
                 </div>
               ))}

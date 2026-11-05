@@ -50,8 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const settings = await getSiteSettings();
   return (
-    <html lang="fa" dir="rtl">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <html lang="fa" dir="rtl" data-theme="sarein">
+      <body className="min-h-screen bg-[#fdfdfa] text-[#25352a] antialiased">
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>

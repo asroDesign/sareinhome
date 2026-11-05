@@ -38,8 +38,8 @@ export default async function AgencyProfilePage() {
           <Field label="Slug صفحه" value={agency.slug} mono />
         </div>
         <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
-          <Link href={`/agencies/${agency.slug}`} target="_blank" className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">مشاهده صفحه عمومی ↗</Link>
-          <Link href="/support" className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700">ویرایش از طریق پشتیبانی</Link>
+          <Link href={`/agencies/${agency.slug}`} target="_blank" className="btn btn-primary btn-sm">مشاهده صفحه عمومی <Icon name="Global" size={14} /></Link>
+          <Link href="/support" className="btn btn-outline btn-sm">ویرایش از طریق پشتیبانی</Link>
         </div>
       </div>
     </div>

@@ -89,7 +89,16 @@ export function OfflineTinyMCEEditor({ value, onChange, purpose, label, packageI
           image_advtab: false,
           object_resizing: true,
           paste_data_images: true,
-          content_style: "body { direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.9; } img { max-width: 100%; height: auto; } .aparat-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; } .aparat-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }",
+          content_style: `
+            @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-Regular.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+            @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-Medium.woff2') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
+            @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-SemiBold.woff2') format('woff2'); font-style: normal; font-weight: 600; font-display: swap; }
+            @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-Bold.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
+            body { direction: rtl; text-align: right; font-family: Vazirmatn, Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.9; }
+            img { max-width: 100%; height: auto; }
+            .aparat-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+            .aparat-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+          `,
           images_upload_handler: (blobInfo: TinyMceBlobInfo, success: (url: string) => void, failure: (message: string) => void) => {
             void uploadMediaFile(new File([blobInfo.blob()], blobInfo.filename(), { type: blobInfo.blob().type || "image/jpeg" }), purpose, packageIdRef.current)
               .then((media) => success(media.url))

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DEAL_LABELS } from "@/lib/constants";
 import { parseAmount, toFa } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { Icon } from "@/components/Icon";
 
 type Opt = { id: number; name: string; slug: string };
 type CityOpt = Opt & { provinceName: string };
@@ -23,7 +24,7 @@ export default function FilterPanel({
     <form className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
       {/* ─── Basic filters ─── */}
       <div>
-        <label className="mb-2 block text-xs font-bold text-slate-700">🔍 جستجو</label>
+        <label className="mb-2 flex items-center gap-1 text-xs font-bold text-slate-700"><Icon name="SearchNormal1" size={14} /> جستجو</label>
         <input
           name="q"
           defaultValue={sp.q ?? ""}
@@ -67,7 +68,7 @@ export default function FilterPanel({
           className="flex w-full items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
         >
           <span className="flex items-center gap-1">
-            <span>⚙️</span> جستجوی پیشرفته
+            <Icon name="Setting2" size={14} /> جستجوی پیشرفته
             {hasAdvanced ? <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-white">فعال</span> : null}
           </span>
           <span className={`transition-transform ${showAdvanced ? "rotate-180" : ""}`}>▼</span>
@@ -109,11 +110,11 @@ export default function FilterPanel({
             <div className="space-y-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
                 <input type="checkbox" name="featuredOnly" value="1" defaultChecked={sp.featuredOnly === "1"} className="h-4 w-4 accent-emerald-600" />
-                ⭐ فقط آگهی‌های ویژه
+                <Icon name="Star1" size={14} /> فقط آگهی‌های ویژه
               </label>
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
                 <input type="checkbox" name="verifiedOnly" value="1" defaultChecked={sp.verifiedOnly === "1"} className="h-4 w-4 accent-emerald-600" />
-                ✅ فقط تایید شده‌ها
+                <Icon name="TickCircle" size={14} /> فقط تایید شده‌ها
               </label>
             </div>
           </div>
@@ -122,7 +123,7 @@ export default function FilterPanel({
 
       <div className="flex gap-2 border-t border-slate-100 pt-3">
         <button className="flex-1 rounded-lg bg-gradient-to-l from-emerald-600 to-teal-600 py-2.5 text-sm font-bold text-white shadow-sm hover:shadow-md">
-          🔎 اعمال فیلتر
+          <Icon name="SearchNormal1" size={15} /> اعمال فیلتر
         </button>
         <Link href="/properties" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
           پاک‌سازی

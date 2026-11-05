@@ -50,7 +50,7 @@ export default function NewCaseFileButton() {
                     <Icon name="Folder2" size={20} color="#059669" variant="Bold" />
                     ایجاد فایل مشتری جدید
                   </div>
-                  <button onClick={() => setOpen(false)} className="text-slate-400">✕</button>
+                  <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/50"><Icon name="CloseSquare" size={15} /></button>
                 </div>
                 <div className="space-y-3">
                   <label className="block">
@@ -77,7 +77,7 @@ export default function NewCaseFileButton() {
                     </select>
                   </label>
                   <div>
-                    <span className="mb-2 block text-xs font-bold text-slate-700">🎨 تم پرزنتیشن</span>
+                    <span className="mb-2 flex items-center gap-1 text-xs font-bold text-slate-700"><Icon name="Palette" size={14} /> تم پرزنتیشن</span>
                     <div className="flex gap-2">
                       {["emerald", "indigo", "amber", "rose", "slate"].map((t) => (
                         <button

@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import BlogCategoryForm from "./BlogCategoryForm";
 import BlogRowActions from "./BlogRowActions";
 import { OptimizedImage } from "@/components/OptimizedImage";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function BlogAdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="📝 مدیریت بلاگ" subtitle={`${toFa(posts.length)} مقاله در ${toFa(cats.length)} دسته`} action={{ href: "/admin/blog/new", label: "+ مقاله جدید" }} />
+      <PageHeader title="مدیریت بلاگ" icon="DocumentText" subtitle={`${toFa(posts.length)} مقاله در ${toFa(cats.length)} دسته`} action={{ href: "/admin/blog/new", label: "مقاله جدید" }} />
 
       <Card>
         <div className="mb-3 font-bold text-slate-900">دسته‌بندی‌های بلاگ</div>
@@ -32,7 +33,7 @@ export default async function BlogAdminPage() {
         </div>
       </Card>
 
-      {posts.length === 0 ? <EmptyState title="مقاله‌ای ثبت نشده" icon="📝" /> : (
+      {posts.length === 0 ? <EmptyState title="مقاله‌ای ثبت نشده" icon="DocumentText" /> : (
         <Card>
           <Table
             head={<tr><TH>#</TH><TH>عنوان</TH><TH>دسته</TH><TH>نویسنده</TH><TH>وضعیت</TH><TH>بازدید</TH><TH>عملیات</TH></tr>}
@@ -43,8 +44,8 @@ export default async function BlogAdminPage() {
                 <TD>
                   <Link href={`/blog/${p.slug}`} target="_blank" className="line-clamp-1 max-w-[300px] font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link>
                   <div className="mt-1 flex gap-1">
-                    {p.isFeatured ? <Badge color="amber">⭐ برجسته</Badge> : null}
-                    <Badge color="slate">⏱ {toFa(p.readingMinutes)} د</Badge>
+                    {p.isFeatured ? <Badge color="amber"><Icon name="Star1" size={12} /> برجسته</Badge> : null}
+                    <Badge color="slate"><Icon name="Clock" size={12} /> {toFa(p.readingMinutes)} د</Badge>
                   </div>
                 </TD>
                 <TD className="text-slate-600">{catName ?? "—"}</TD>

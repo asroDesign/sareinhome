@@ -77,9 +77,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         });
         await notify({
           userId: host.id, kind: "booking_cancelled",
-          title: "❌ رزرو لغو شد",
+          title: "رزرو لغو شد",
           body: `رزرو #${row.id} — ${prop?.title ?? ""}`,
-          url: "/host/bookings", icon: "❌",
+          url: "/host/bookings", icon: "/icon-192.png",
         });
       }
     }
