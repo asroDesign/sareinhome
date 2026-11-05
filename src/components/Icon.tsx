@@ -46,7 +46,7 @@ const legacyIcons: Record<string, IconName> = {
   "\u{1f3e2}": "Buildings2", "\u{1f3e1}": "House2", "\u{1f3e0}": "Home2",
   "\u{1f3d9}": "Buildings2", "\u{1f3d8}": "House2", "\u{1f3da}": "House2",
   "\u{1f33e}": "LandPlot", "\u{1f3de}": "LandPlot", "\u{1f333}": "LandPlot",
-  "\u{1f69c}": "LandPlot", "\u{1f6cd}": "Building2", "\u{1f3db}": "Landmark",
+  "\u{1f69c}": "LandPlot", "\u{1f6cd}": "Building2", "\u{1f3db}": "Ranking",
   "\u{1f3ed}": "Buildings2", "\u{1f4e6}": "Box1", "\u{1f3e8}": "Building2",
   "\u{1f3e5}": "Building2", "\u{1f3d7}": "Building2", "\u{1f17f}": "Car",
   "\u{1f511}": "Lock1", "\u{1f6d2}": "Building2", "\u{1f4bc}": "Buildings2",
