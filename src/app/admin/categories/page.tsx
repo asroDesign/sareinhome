@@ -82,6 +82,6 @@ function dealBadge(t: string) {
 function categoryIcon(slug: string): IconProps["name"] {
   if (slug.includes("apartment") || slug.includes("penthouse")) return "Buildings2";
   if (slug.includes("land") || slug.includes("garden") || slug.includes("farm")) return "LandPlot";
-  if (slug.includes("shop") || slug.includes("office") || slug.includes("industrial") || slug.includes("hotel")) return "Building2";
+  if (slug.includes("shop") || slug.includes("office") || slug.includes("industrial") || slug.includes("hotel")) return "Buildings2";
   return "House2";
 }
