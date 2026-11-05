@@ -18,7 +18,7 @@ export type IconVariant = "Linear" | "Outline" | "Broken" | "Bold" | "Bulk" | "T
 const iconMap = {
   Activity, Add: SquarePlus, AddSquare: SquarePlus, ArrowDown2: ArrowDown, ArrowLeftRight, Calculator,
   ArrowLeft2: ArrowLeft, ArrowRight2: ArrowRight, ArrowUp2: ArrowUp,
-  BadgeCheck, Bath, BedDouble, Bookmark2: Bookmark, Box1: Box, Brodcast: Radio, Buildings2: Building2,
+  BadgeCheck, Bath, BedDouble, Bookmark2: Bookmark, Box1: Box, Brodcast: Radio, Building2, Buildings2: Building2,
   Calendar: CalendarDays, Calendar1: CalendarDays, Call: Phone, Card: CreditCard,
   Category: Tags, Category2: PanelsTopLeft, Chart: ChartNoAxesCombined,
   ChartSquare: ChartNoAxesCombined, ClipboardText: ClipboardList,
