@@ -96,6 +96,7 @@ export default async function PropertiesAdminPage({
         <EmptyState title="آگهی‌ای یافت نشد" icon="SearchNormal1" />
       ) : (
         <Table
+          tableClassName="min-w-[980px]"
           head={
             <tr>
               <TH>#</TH>
@@ -126,7 +127,7 @@ export default async function PropertiesAdminPage({
               <TD className="text-slate-600">{p.cityName ?? "—"}</TD>
               <TD className="text-slate-600">{p.agencyName ?? "شخصی"}</TD>
               <TD className="font-bold text-emerald-700 font-num">{formatPrice(p.price)}</TD>
-              <TD>{statusBadge(p.status)}</TD>
+              <TD className="min-w-[7.5rem] whitespace-nowrap">{statusBadge(p.status)}</TD>
               <TD className="font-num text-slate-500">{toFa(p.views)}</TD>
               <TD>
                 <PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} />

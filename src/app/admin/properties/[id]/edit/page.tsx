@@ -39,6 +39,7 @@ export default async function EditPropertyAdminPage({ params }: { params: Promis
         currentUser={{ id: admin.id, name: admin.name, phone: admin.phone, role: admin.role }}
         isAgencyOnly={false}
         adminMode
+        editorMode="offline"
         editId={property.id}
         initialListingBy={property.agencyId ? "agency" : "personal"}
         initialAgencyId={property.agencyId}

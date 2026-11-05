@@ -34,10 +34,10 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   );
 }
 
-export function Table({ head, children }: { head: ReactNode; children: ReactNode }) {
+export function Table({ head, children, tableClassName = "" }: { head: ReactNode; children: ReactNode; tableClassName?: string }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-base-300 bg-base-100">
-      <table className="table table-sm w-full text-right text-xs">
+      <table className={`table table-sm w-full text-right text-xs ${tableClassName}`}>
         <thead className="bg-base-200 text-base-content/70">{head}</thead>
         <tbody className="divide-y divide-base-200">{children}</tbody>
       </table>
