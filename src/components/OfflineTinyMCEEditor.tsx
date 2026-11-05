@@ -11,7 +11,7 @@ type TinyMceEditor = {
   insertContent: (value: string) => void;
   on: (events: string, callback: () => void) => void;
   remove: () => void;
-  ui: { registry: { addButton: (name: string, options: { text: string; tooltip?: boolean; onAction: () => void }) => void } };
+  ui: { registry: { addButton: (name: string, options: { text: string; tooltip?: string; onAction: () => void }) => void } };
 };
 type TinyMceApi = { init: (options: Record<string, unknown>) => Promise<TinyMceEditor[]> };
 
@@ -76,7 +76,7 @@ export function OfflineTinyMCEEditor({ value, onChange, purpose, label, packageI
           suffix: ".min",
           height: 440,
           menubar: "edit insert view format table tools",
-          plugins: "advlist autolink charmap code directionality fullscreen hr image link lists media pagebreak paste preview searchreplace table textcolor wordcount",
+          plugins: "advlist autolink charmap code directionality fullscreen hr image link lists media pagebreak paste preview searchreplace table wordcount",
           toolbar: "formatselect | bold italic underline strikethrough | forecolor backcolor | link image media | alignleft aligncenter alignright alignjustify | numlist bullist outdent indent | blockquote table hr | ltr rtl | undo redo | aparat code fullscreen preview",
           toolbar_drawer: "sliding",
           directionality: "rtl",
@@ -121,7 +121,7 @@ export function OfflineTinyMCEEditor({ value, onChange, purpose, label, packageI
           setup: (editor: TinyMceEditor) => {
             editor.ui.registry.addButton("aparat", {
               text: "ویدیو آپارات",
-              tooltip: true,
+              tooltip: "جاسازی ویدیوی آپارات",
               onAction: () => {
                 const rawUrl = window.prompt("پیوند ویدیوی آپارات را وارد کنید:");
                 if (!rawUrl) return;
