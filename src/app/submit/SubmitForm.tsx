@@ -309,7 +309,7 @@ export default function SubmitForm({
             <Field label="عنوان آگهی" full>
               <input value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
             </Field>
-            <Field label="توضیحات کامل" full>
+            <Field label="توضیحات کامل" full asContainer>
               {editorMode === "offline"
                 ? <OfflineTinyMCEEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />
                 : <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />}
@@ -537,13 +537,11 @@ export default function SubmitForm({
   );
 }
 
-function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
-  return (
-    <label className={`block ${full ? "md:col-span-2" : ""}`}>
-      <span className="mb-2 block text-xs font-bold text-slate-700">{label}</span>
-      {children}
-    </label>
-  );
+function Field({ label, children, full, asContainer = false }: { label: string; children: React.ReactNode; full?: boolean; asContainer?: boolean }) {
+  const className = `block ${full ? "md:col-span-2" : ""}`;
+  const fieldLabel = <span className="mb-2 block text-xs font-bold text-slate-700">{label}</span>;
+  if (asContainer) return <div className={className}>{fieldLabel}{children}</div>;
+  return <label className={className}>{fieldLabel}{children}</label>;
 }
 
 function NumField({ label, v, on, currency = false }: { label: string; v: number; on: (n: number) => void; currency?: boolean }) {

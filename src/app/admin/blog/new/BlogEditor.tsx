@@ -104,14 +104,14 @@ export default function BlogEditor({
             <span className="mb-1 block text-xs font-bold text-slate-700">چکیده (Excerpt)</span>
             <textarea value={form.excerpt} onChange={(e) => upd("excerpt", e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="خلاصه کوتاه مقاله — این متن در کارت مقاله و متا نمایش داده می‌شود" />
           </label>
-          <label className="mt-3 block">
+          <div className="mt-3">
             {editorMode === "offline"
               ? <OfflineTinyMCEEditor value={form.body} onChange={(body) => upd("body", body)} purpose="blog" label="متن کامل مقاله" />
               : <RichTextEditor value={form.body} onChange={(body) => upd("body", body)} purpose="blog" label="متن کامل مقاله" />}
             <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
               <span>{toFa(wordCount)} کلمه • تخمین مطالعه: {toFa(estimatedReading)} دقیقه</span>
             </div>
-          </label>
+          </div>
         </div>
 
         {/* SEO section */}
