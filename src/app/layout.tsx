@@ -5,15 +5,19 @@ import "./globals.css";
 import { RouteProgress } from "@/components/RouteProgress";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { getSiteSettings } from "@/lib/settings";
+import { siteThemeStyle } from "@/lib/site-theme";
 import { getSiteUrl } from "@/lib/site-url";
 import { PWARegister } from "@/components/PWARegister";
 
-export const viewport: Viewport = {
-  themeColor: "#059669",
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 5,
-};
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getSiteSettings();
+  return {
+    themeColor: settings.themePrimaryColor,
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 5,
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
@@ -50,8 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const settings = await getSiteSettings();
   return (
-    <html lang="fa" dir="rtl" data-theme="sarein">
-      <body className="min-h-screen bg-[#fdfdfa] text-[#25352a] antialiased">
+    <html lang="fa" dir="rtl" data-theme="sarein" style={siteThemeStyle(settings.themePrimaryColor)}>
+      <body className="min-h-screen bg-base-100 text-base-content antialiased">
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>

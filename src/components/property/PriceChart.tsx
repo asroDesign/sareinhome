@@ -64,11 +64,11 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
           {/* Area */}
           <path d={areaPath} fill="url(#chartFill)" />
           {/* Line */}
-          <path d={linePath} fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={linePath} fill="none" stroke="var(--color-primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           {/* Points */}
           {points.map((p, i) => (
             <g key={i} className="group cursor-pointer">
-              <circle cx={p.x} cy={p.y} r={4} fill="white" stroke="#059669" strokeWidth="2" />
+              <circle cx={p.x} cy={p.y} r={4} fill="white" stroke="var(--color-primary)" strokeWidth="2" />
               <circle cx={p.x} cy={p.y} r={14} fill="transparent" />
               <title>{`${formatJalaliMonthKey(p.monthKey)} — ${formatPrice(p.avgPricePerMeter)}`}</title>
             </g>

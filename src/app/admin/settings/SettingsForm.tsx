@@ -5,6 +5,15 @@ import type { SiteSettings } from "@/lib/settings";
 import { Spinner } from "@/components/Loading";
 import { useRouter } from "next/navigation";
 import { Icon, type IconProps } from "@/components/Icon";
+import { siteThemeStyle } from "@/lib/site-theme";
+
+const COLOR_PRESETS = [
+  { name: "سبز جنگلی", value: "#244a35" },
+  { name: "آبی دریا", value: "#1d4ed8" },
+  { name: "بنفش", value: "#6d3fc0" },
+  { name: "زرشکی", value: "#a83255" },
+  { name: "فیروزه‌ای", value: "#0f766e" },
+];
 
 export default function SettingsForm({ initial }: { initial: SiteSettings }) {
   const router = useRouter();
@@ -48,6 +57,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           social_twitter: form.socialTwitter,
           social_linkedin: form.socialLinkedin,
           booking_default_commission: form.bookingDefaultCommission,
+          theme_primary_color: form.themePrimaryColor,
         }),
       });
       const d = await r.json();
@@ -78,6 +88,49 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           <Field label="توضیحات سایت (SEO)" full>
             <textarea value={form.siteDescription} onChange={(e) => upd("siteDescription", e.target.value)} rows={3} className="textarea textarea-bordered min-h-24 w-full text-sm" />
           </Field>
+        </div>
+      </Section>
+
+      <Section title="رنگ‌بندی سایت" icon="Palette">
+        <div className="grid gap-4 md:grid-cols-2 md:items-center">
+          <Field label="رنگ اصلی سایت">
+            <div className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-200/60 p-3">
+              <input
+                type="color"
+                aria-label="انتخاب رنگ اصلی سایت"
+                value={form.themePrimaryColor}
+                onChange={(e) => upd("themePrimaryColor", e.target.value.toLowerCase())}
+                className="h-12 w-16 cursor-pointer rounded-lg border border-base-300 bg-base-100 p-1"
+              />
+              <div>
+                <div className="font-mono text-sm font-bold uppercase text-base-content">{form.themePrimaryColor}</div>
+                <p className="mt-1 text-[11px] leading-5 text-base-content/60">رنگ دکمه‌ها، لینک‌ها و نشان‌های اصلی</p>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {COLOR_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  aria-label={`انتخاب رنگ ${preset.name}`}
+                  aria-pressed={form.themePrimaryColor === preset.value}
+                  title={preset.name}
+                  onClick={() => upd("themePrimaryColor", preset.value)}
+                  className={`h-8 w-8 rounded-full border border-base-300 ring-offset-2 transition hover:scale-110 ${form.themePrimaryColor === preset.value ? "ring-2 ring-base-content" : ""}`}
+                  style={{ backgroundColor: preset.value }}
+                />
+              ))}
+            </div>
+          </Field>
+          <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4" style={siteThemeStyle(form.themePrimaryColor)}>
+            <div className="mb-3 text-xs font-bold text-base-content">پیش‌نمایش ترکیب رنگ</div>
+            <div className="flex flex-wrap gap-2">
+              <span className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-content">اصلی</span>
+              <span className="rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary">پس‌زمینهٔ کارت</span>
+              <span className="rounded-lg px-3 py-2 text-xs font-bold text-white" style={{ backgroundColor: "var(--site-footer)" }}>هدر و فوتر</span>
+            </div>
+            <p className="mt-3 text-[11px] leading-5 text-base-content/60">پس از ذخیره، ترکیب رنگ در صفحه‌ها، کارت‌ها، هدر، فوتر و پنل‌ها اعمال می‌شود.</p>
+          </div>
         </div>
       </Section>
 

@@ -139,7 +139,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
     for (const p of filteredPoints) {
       const icon = L.divIcon({
         className: "custom-marker",
-        html: `<div style="background:#059669;color:white;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.25);white-space:nowrap;font-family:inherit;">${priceOf(p)}</div>`,
+        html: `<div style="background:var(--site-brand-accessible);color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.25);white-space:nowrap;font-family:inherit;">${priceOf(p)}</div>`,
         iconSize: [80, 24],
       });
       const marker = L.marker([p.lat, p.lng], { icon }).addTo(mapInstance.current!) as LeafletMarker & { remove: () => void };

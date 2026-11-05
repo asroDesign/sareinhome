@@ -41,6 +41,42 @@ html {
   scroll-behavior: smooth;
 }
 
+html[data-theme="sarein"] {
+  --color-slate-50: color-mix(in srgb, #f8fafc 97%, var(--site-brand) 3%);
+  --color-slate-100: color-mix(in srgb, #f1f5f9 96%, var(--site-brand) 4%);
+  --color-slate-200: color-mix(in srgb, #e2e8f0 95%, var(--site-brand) 5%);
+  --color-slate-300: color-mix(in srgb, #cbd5e1 96%, var(--site-brand) 4%);
+  --color-slate-400: color-mix(in srgb, #94a3b8 97%, var(--site-brand) 3%);
+  --color-slate-500: color-mix(in srgb, #64748b 95%, var(--site-brand) 5%);
+  --color-slate-600: color-mix(in srgb, #475569 95%, var(--site-brand) 5%);
+  --color-slate-700: color-mix(in srgb, #334155 96%, var(--site-brand) 4%);
+  --color-slate-800: color-mix(in srgb, #1e293b 97%, var(--site-brand) 3%);
+  --color-slate-900: color-mix(in srgb, #0f172a 98%, var(--site-brand) 2%);
+  --color-slate-950: color-mix(in srgb, #020617 98%, var(--site-brand) 2%);
+  --color-emerald-50: color-mix(in srgb, var(--site-brand) 4%, white);
+  --color-emerald-100: color-mix(in srgb, var(--site-brand) 9%, white);
+  --color-emerald-200: color-mix(in srgb, var(--site-brand) 18%, white);
+  --color-emerald-300: color-mix(in srgb, var(--site-brand) 32%, white);
+  --color-emerald-400: color-mix(in srgb, var(--site-brand) 52%, white);
+  --color-emerald-500: var(--site-brand-accessible);
+  --color-emerald-600: var(--site-brand-accessible);
+  --color-emerald-700: color-mix(in srgb, var(--site-brand-accessible) 82%, black);
+  --color-emerald-800: color-mix(in srgb, var(--site-brand-accessible) 68%, black);
+  --color-emerald-900: color-mix(in srgb, var(--site-brand-accessible) 54%, black);
+  --color-emerald-950: color-mix(in srgb, var(--site-brand-accessible) 42%, black);
+  --color-teal-50: color-mix(in srgb, var(--site-secondary) 4%, white);
+  --color-teal-100: color-mix(in srgb, var(--site-secondary) 9%, white);
+  --color-teal-200: color-mix(in srgb, var(--site-secondary) 18%, white);
+  --color-teal-300: color-mix(in srgb, var(--site-secondary) 32%, white);
+  --color-teal-400: color-mix(in srgb, var(--site-secondary) 52%, white);
+  --color-teal-500: var(--site-secondary-accessible);
+  --color-teal-600: var(--site-secondary-accessible);
+  --color-teal-700: color-mix(in srgb, var(--site-secondary-accessible) 82%, black);
+  --color-teal-800: color-mix(in srgb, var(--site-secondary-accessible) 68%, black);
+  --color-teal-900: color-mix(in srgb, var(--site-secondary-accessible) 54%, black);
+  --color-teal-950: color-mix(in srgb, var(--site-secondary-accessible) 42%, black);
+}
+
 @font-face {
   font-family: "Vazirmatn";
   font-style: normal;
@@ -107,7 +143,7 @@ body {
 .rich-editor-content .tiptap ol,
 .prose-content ol { list-style: decimal; }
 .rich-editor-content .tiptap blockquote,
-.prose-content blockquote { margin: 1.25rem 0; border-right: 3px solid #059669; padding-right: 1rem; color: #475569; }
+.prose-content blockquote { margin: 1.25rem 0; border-right: 3px solid var(--color-primary); padding-right: 1rem; color: #475569; }
 .rich-editor-content .tiptap table,
 .prose-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
 .rich-editor-content .tiptap th,
@@ -119,7 +155,7 @@ body {
 .rich-editor-content .tiptap img,
 .prose-content img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; border-radius: 1rem; }
 .rich-editor-content .tiptap a,
-.prose-content a { color: #047857; text-decoration: underline; text-underline-offset: 3px; }
+.prose-content a { color: var(--site-brand-strong); text-decoration: underline; text-underline-offset: 3px; }
 .rich-editor-content .tiptap pre,
 .prose-content pre { overflow-x: auto; border-radius: 0.75rem; background: #f1f5f9; padding: 1rem; }
 .aparat-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; margin: 1.5rem 0; border-radius: 1rem; background: #020617; }

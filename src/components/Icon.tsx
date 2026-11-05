@@ -81,13 +81,16 @@ export type IconProps = {
   strokeWidth?: number;
 };
 
+const DYNAMIC_BRAND_COLORS = new Set(["#059669", "#047857", "#10b981", "#244a35"]);
+
 export function Icon({ name, size = 20, color, variant = "Linear", className, strokeWidth }: IconProps) {
   const Comp = iconMap[name];
   const filled = variant === "Bold" || variant === "Bulk";
+  const iconColor = color && DYNAMIC_BRAND_COLORS.has(color.toLowerCase()) ? "var(--color-primary)" : color;
   return (
     <Comp
       size={size}
-      color={color}
+      color={iconColor}
       className={className}
       strokeWidth={strokeWidth ?? (filled ? 2.5 : 2)}
       fill={filled ? "currentColor" : "none"}

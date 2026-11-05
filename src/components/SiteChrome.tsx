@@ -18,26 +18,26 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   if (useHide()) return null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e8e9e3]/80 bg-[#fdfdfa]/95 shadow-[0_5px_24px_-20px_rgba(23,55,38,.36)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-base-300/80 bg-base-100/95 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[5rem] lg:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           {settings.siteLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={settings.siteLogoUrl} alt={settings.siteName} className="h-9 w-9 rounded-xl object-cover" />
           ) : (
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#244a35] text-white shadow-[0_6px_15px_-7px_rgba(28,70,47,.8)]">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary text-primary-content shadow-md">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                 <path d="M12 2.1 2 10h3v10h5v-6h4v6h5V10h3z" />
               </svg>
             </span>
           )}
           <div className="leading-tight">
-            <div className="text-[17px] font-black tracking-tight text-[#1c3327]">{settings.siteName}</div>
-            <div className="mt-0.5 text-[10px] text-[#758078]">{settings.siteTagline}</div>
+            <div className="text-[17px] font-black tracking-tight text-base-content">{settings.siteName}</div>
+            <div className="mt-0.5 text-[10px] text-base-content/60">{settings.siteTagline}</div>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 rounded-2xl bg-[#f4f5f0] p-1 text-[13px] font-semibold text-[#58655b] lg:flex">
+        <nav className="hidden items-center gap-0.5 rounded-2xl bg-base-200 p-1 text-[13px] font-semibold text-base-content/70 lg:flex">
           <NavLink href="/properties">آگهی‌ها</NavLink>
           <NavLink href="/map">نقشه</NavLink>
           <NavLink href="/daily">اجاره روزانه</NavLink>
@@ -50,19 +50,19 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <Link href="/login" aria-label="ورود به حساب" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 md:hidden"><Icon name="User" size={18} /></Link>
           <Link
             href="/login"
-            className="hidden rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#526056] transition hover:bg-[#f1f3ee] hover:text-[#244a35] md:inline-block"
+            className="hidden rounded-xl px-3.5 py-2.5 text-sm font-bold text-base-content/70 transition hover:bg-base-200 hover:text-primary md:inline-block"
           >
             ورود / ثبت‌نام
           </Link>
           <Link
             href="/submit"
-            className="rounded-xl bg-[#244a35] px-4 py-2.5 text-sm font-bold text-white shadow-[0_7px_18px_-9px_rgba(24,62,42,.8)] transition hover:-translate-y-0.5 hover:bg-[#193c2b] hover:shadow-md"
+            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-content shadow-md transition hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg"
           >
             ثبت آگهی
           </Link>
         </div>
       </div>
-      <nav aria-label="منوی موبایل" className="flex gap-1 overflow-x-auto border-t border-[#eeefe9] px-3 py-1.5 text-xs text-[#526056] lg:hidden"><NavLink href="/properties">آگهی‌ها</NavLink><NavLink href="/daily">اقامت روزانه</NavLink><NavLink href="/map">نقشه</NavLink><NavLink href="/agencies">آژانس‌ها</NavLink></nav>
+      <nav aria-label="منوی موبایل" className="flex gap-1 overflow-x-auto border-t border-base-300 px-3 py-1.5 text-xs text-base-content/70 lg:hidden"><NavLink href="/properties">آگهی‌ها</NavLink><NavLink href="/daily">اقامت روزانه</NavLink><NavLink href="/map">نقشه</NavLink><NavLink href="/agencies">آژانس‌ها</NavLink></nav>
     </header>
   );
 }
@@ -71,7 +71,7 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className="shrink-0 rounded-xl px-3 py-2 transition hover:bg-white hover:text-[#244a35]"
+      className="shrink-0 rounded-xl px-3 py-2 transition hover:bg-base-100 hover:text-primary"
     >
       {children}
     </Link>
@@ -87,7 +87,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
     { key: "linkedin", url: settings.socialLinkedin, label: "LinkedIn", i: "L" },
   ].filter((s) => !!s.url);
   return (
-    <footer className="border-t border-slate-200 bg-[#112e28] text-slate-300">
+    <footer className="border-t border-slate-200 text-slate-300" style={{ backgroundColor: "var(--site-footer)" }}>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">

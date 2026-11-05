@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { inArray } from "drizzle-orm";
+import { DEFAULT_THEME_PRIMARY, normalizeThemeColor } from "@/lib/site-theme";
 
 export type SiteSettings = {
   siteName: string;
@@ -11,6 +12,7 @@ export type SiteSettings = {
   siteEmail: string;
   siteAddress: string;
   siteWorkingHours: string;
+  themePrimaryColor: string;
   socialTelegram: string;
   socialInstagram: string;
   socialTwitter: string;
@@ -27,6 +29,7 @@ const DEFAULTS: SiteSettings = {
   siteEmail: "info@amlak.example.com",
   siteAddress: "تهران، خیابان ولیعصر، پلاک ۱۲۳",
   siteWorkingHours: "شنبه تا پنج‌شنبه ۸ الی ۲۰",
+  themePrimaryColor: DEFAULT_THEME_PRIMARY,
   socialTelegram: "",
   socialInstagram: "",
   socialTwitter: "",
@@ -37,6 +40,7 @@ const DEFAULTS: SiteSettings = {
 const KEYS = [
   "site_name", "site_tagline", "site_description", "site_logo_url",
   "site_phone", "site_email", "site_address", "site_working_hours",
+  "theme_primary_color",
   "social_telegram", "social_instagram", "social_twitter", "social_linkedin",
   "booking_default_commission",
 ];
@@ -58,6 +62,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     if (map.has("site_email")) s.siteEmail = String(map.get("site_email"));
     if (map.has("site_address")) s.siteAddress = String(map.get("site_address"));
     if (map.has("site_working_hours")) s.siteWorkingHours = String(map.get("site_working_hours"));
+    if (map.has("theme_primary_color")) s.themePrimaryColor = normalizeThemeColor(map.get("theme_primary_color")) ?? DEFAULTS.themePrimaryColor;
     if (map.has("social_telegram")) s.socialTelegram = String(map.get("social_telegram"));
     if (map.has("social_instagram")) s.socialInstagram = String(map.get("social_instagram"));
     if (map.has("social_twitter")) s.socialTwitter = String(map.get("social_twitter"));

@@ -58,7 +58,7 @@ export function PropertyCard({ p }: { p: PropertyCardData }) {
         )}
         <div className="absolute right-3 top-3 flex flex-wrap gap-1.5">
           {p.isFeatured ? (
-            <span className="rounded-full bg-[#244a35]/95 px-3 py-1.5 text-[10px] font-bold text-white shadow-sm backdrop-blur">
+            <span className="rounded-full bg-primary/95 px-3 py-1.5 text-[10px] font-bold text-primary-content shadow-sm backdrop-blur">
               منتخب
             </span>
           ) : null}
