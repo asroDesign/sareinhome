@@ -1,10 +1,9 @@
+import Link from "next/link";
+import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { and, desc, ilike, or, eq, type SQL } from "drizzle-orm";
-import Link from "next/link";
 import { formatPrice, toFa } from "@/lib/format";
 import { Icon } from "@/components/Icon";
-import { Badge, Card, PageHeader, TD, TH, Table } from "../_ui";
 import UserActions from "./UserActions";
 
 export const dynamic = "force-dynamic";
@@ -17,53 +16,144 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
   if (["user", "agency", "host", "admin"].includes(params.role ?? "")) wheres.push(eq(users.role, params.role!));
   if (params.verified === "yes") wheres.push(eq(users.isVerified, true));
   if (params.verified === "no") wheres.push(eq(users.isVerified, false));
-  const list = await db.select().from(users).where(wheres.length ? and(...wheres) : undefined).orderBy(desc(users.createdAt)).limit(200);
+
+  const [list, statsRows] = await Promise.all([
+    db.select({ id: users.id, name: users.name, phone: users.phone, email: users.email, role: users.role, walletBalance: users.walletBalance, isVerified: users.isVerified, createdAt: users.createdAt })
+      .from(users).where(wheres.length ? and(...wheres) : undefined).orderBy(desc(users.createdAt)).limit(200),
+    db.execute<{ total: number; verified: number; hosts: number; admins: number }>(sql`
+      select count(*)::int as total,
+        count(*) filter (where is_verified = true)::int as verified,
+        count(*) filter (where role = 'host')::int as hosts,
+        count(*) filter (where role = 'admin')::int as admins
+      from users
+    `).then((result) => result.rows),
+  ]);
+  const stats = statsRows[0] ?? { total: 0, verified: 0, hosts: 0, admins: 0 };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="مدیریت کاربران" icon="People" subtitle={`نمایش ${toFa(list.length)} کاربر`} action={{ href: "/admin/users/new", label: "ایجاد کاربر" }} />
-      <Card>
-        <form method="get" className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl bg-base-200/55 p-3">
-          <label className="input input-bordered input-sm flex min-w-52 flex-1 items-center gap-2 bg-base-100">
-            <Icon name="SearchNormal1" size={15} className="text-base-content/45" />
-            <input name="q" defaultValue={q ?? ""} placeholder="جستجوی نام، موبایل یا ایمیل" />
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-primary px-5 py-6 text-primary-content shadow-lg shadow-primary/10 sm:px-8 sm:py-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-24 -z-10 h-64 w-64 rounded-full bg-primary-content/10 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 right-1/3 -z-10 h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-5">
+          <div className="flex items-start gap-4">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-primary-content/15 bg-primary-content/10"><Icon name="People" size={26} /></span>
+            <div>
+              <div className="text-[11px] font-bold tracking-wide text-primary-content/65">مدیریت دسترسی‌ها</div>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">کاربران سامانه</h1>
+              <p className="mt-2 max-w-xl text-xs leading-6 text-primary-content/75 sm:text-sm">پروفایل کاربران، نقش‌ها، اطلاعات تماس و وضعیت تایید حساب را از یکجا مدیریت کنید.</p>
+            </div>
+          </div>
+          <Link href="/admin/users/new" className="btn border-0 bg-base-100 text-primary shadow-sm hover:bg-base-200">
+            <Icon name="AddSquare" size={18} /> ایجاد کاربر جدید
+          </Link>
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="آمار کاربران">
+        <StatCard icon="People" label="کل کاربران" value={stats.total} tone="primary" />
+        <StatCard icon="BadgeCheck" label="حساب‌های تاییدشده" value={stats.verified} tone="success" />
+        <StatCard icon="House2" label="میزبان‌ها" value={stats.hosts} tone="warning" />
+        <StatCard icon="Lock1" label="مدیران" value={stats.admins} tone="info" />
+      </section>
+
+      <section className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+        <div className="border-b border-base-200 px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-base-200 text-base-content/65"><Icon name="SearchNormal1" size={17} /></span>
+            <div><h2 className="text-sm font-extrabold text-base-content">پیدا کردن کاربر</h2><p className="mt-1 text-[11px] text-base-content/50">جستجو و فیلتر بر اساس اطلاعات حساب</p></div>
+          </div>
+        </div>
+        <form method="get" className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_220px_220px_auto_auto] sm:p-5">
+          <label className="input input-bordered flex w-full items-center gap-2 bg-base-100">
+            <Icon name="SearchNormal1" size={16} className="text-base-content/40" />
+            <input name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" />
           </label>
-          <select name="role" defaultValue={params.role ?? ""} className="select select-bordered select-sm bg-base-100">
-            <option value="">همه نقش‌ها</option><option value="user">کاربر</option><option value="agency">آژانس</option><option value="host">میزبان</option><option value="admin">مدیر</option>
+          <select name="role" defaultValue={params.role ?? ""} className="select select-bordered w-full bg-base-100" aria-label="فیلتر نقش">
+            <option value="">همه نقش‌ها</option><option value="user">کاربر عادی</option><option value="agency">آژانس</option><option value="host">میزبان</option><option value="admin">مدیر سامانه</option>
           </select>
-          <select name="verified" defaultValue={params.verified ?? ""} className="select select-bordered select-sm bg-base-100">
-            <option value="">همه وضعیت‌ها</option><option value="yes">تایید شده</option><option value="no">در انتظار تایید</option>
+          <select name="verified" defaultValue={params.verified ?? ""} className="select select-bordered w-full bg-base-100" aria-label="فیلتر وضعیت تایید">
+            <option value="">همه وضعیت‌ها</option><option value="yes">تایید شده</option><option value="no">تایید نشده</option>
           </select>
-          <button className="btn btn-primary btn-sm"><Icon name="SearchNormal1" size={14} /> اعمال فیلتر</button>
-          <Link href="/admin/users" className="btn btn-ghost btn-sm">پاک‌کردن</Link>
+          <button className="btn btn-primary"><Icon name="SearchNormal1" size={16} /> جستجو</button>
+          <Link href="/admin/users" className="btn btn-ghost border border-base-300">پاک‌کردن</Link>
         </form>
-        {list.length ? (
-          <Table tableClassName="min-w-[980px]" head={<tr><TH>#</TH><TH>کاربر</TH><TH>اطلاعات تماس</TH><TH>نقش</TH><TH>موجودی کیف پول</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}>
-            {list.map((u) => (
-              <tr key={u.id} className="hover:bg-base-200/60">
-                <TD className="font-num text-base-content/50">{toFa(u.id)}</TD>
-                <TD><div className="font-bold text-base-content">{u.name}</div><div className="mt-1 text-[10px] text-base-content/45">عضویت {new Date(u.createdAt).toLocaleDateString("fa-IR")}</div></TD>
-                <TD><div dir="ltr" className="w-fit font-mono font-num text-base-content/75">{u.phone}</div><div dir="ltr" className="mt-1 max-w-56 truncate text-left text-[10px] text-base-content/45">{u.email ?? "—"}</div></TD>
-                <TD>{roleBadge(u.role)}</TD>
-                <TD className="font-bold text-success font-num">{formatPrice(u.walletBalance)}</TD>
-                <TD>{u.isVerified ? <Badge color="green"><Icon name="TickCircle" size={12} /> تایید شده</Badge> : <Badge color="slate">در انتظار</Badge>}</TD>
-                <TD><div className="flex min-w-48 flex-wrap items-center gap-2"><Link href={`/admin/users/${u.id}/edit`} className="btn btn-primary btn-xs"><Icon name="Edit2" size={13} /> ویرایش</Link><UserActions id={u.id} role={u.role} isVerified={u.isVerified} /></div></TD>
-              </tr>
-            ))}
-          </Table>
-        ) : <div className="rounded-2xl border border-dashed border-base-300 p-10 text-center text-sm text-base-content/50">کاربری با این فیلترها پیدا نشد.</div>}
-      </Card>
+      </section>
+
+      <section className="space-y-3" aria-label="فهرست کاربران">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 className="font-extrabold text-base-content">فهرست کاربران</h2>
+          <span className="badge badge-ghost px-3 py-3">نمایش {toFa(list.length)} از {toFa(stats.total)} حساب</span>
+        </div>
+        {list.length ? list.map((user) => (
+          <article key={user.id} className="group rounded-3xl border border-base-300 bg-base-100 shadow-sm transition hover:border-primary/25 hover:shadow-md">
+            <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
+              <div className="flex min-w-0 flex-1 items-start gap-4">
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-xl font-black text-primary ring-1 ring-primary/10">{user.name.trim().slice(0, 1) || "؟"}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="truncate font-extrabold text-base-content">{user.name}</h3>
+                    <span className="badge badge-ghost badge-sm font-num">شناسه {toFa(user.id)}</span>
+                    <RoleBadge role={user.role} />
+                    {user.isVerified ? <span className="badge badge-success badge-outline badge-sm gap-1"><Icon name="BadgeCheck" size={13} /> تایید شده</span> : <span className="badge badge-warning badge-outline badge-sm">نیازمند تایید</span>}
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-base-content/60">
+                    <span className="inline-flex items-center gap-1.5"><Icon name="Call" size={14} className="text-base-content/40" /><b dir="ltr" className="font-mono font-num text-base-content/80">{user.phone}</b></span>
+                    <span className="inline-flex min-w-0 items-center gap-1.5"><Icon name="Sms" size={14} className="text-base-content/40" /><b dir="ltr" className="max-w-56 truncate font-normal text-base-content/75">{user.email ?? "ایمیل ثبت نشده"}</b></span>
+                    <span className="inline-flex items-center gap-1.5"><Icon name="Calendar1" size={14} className="text-base-content/40" />عضویت {new Date(user.createdAt).toLocaleDateString("fa-IR")}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-base-200 pt-4 lg:min-w-[390px] lg:justify-end lg:border-r lg:border-t-0 lg:pr-5 lg:pt-0">
+                <div className="min-w-32 rounded-2xl bg-success/5 px-3 py-2.5">
+                  <div className="text-[10px] font-bold text-base-content/45">موجودی کیف پول</div>
+                  <div className="mt-1 text-sm font-black text-success font-num">{formatPrice(user.walletBalance)}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href={`/admin/users/${user.id}/edit`} className="btn btn-primary btn-sm"><Icon name="Edit2" size={15} /> ویرایش حساب</Link>
+                  <UserActions id={user.id} isVerified={user.isVerified} />
+                </div>
+              </div>
+            </div>
+          </article>
+        )) : (
+          <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 px-6 py-14 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-base-200 text-base-content/45"><Icon name="SearchZoomOut" size={25} /></span>
+            <h3 className="mt-4 font-extrabold text-base-content">کاربری پیدا نشد</h3>
+            <p className="mt-1 text-xs text-base-content/50">عبارت جستجو یا فیلترها را تغییر دهید و دوباره امتحان کنید.</p>
+          </div>
+        )}
+        {list.length === 200 ? <p className="px-2 text-center text-[11px] text-base-content/45">برای نمایش نتایج بیشتر، جستجو یا فیلتر دقیق‌تری انتخاب کنید.</p> : null}
+      </section>
     </div>
   );
 }
 
-function roleBadge(role: string) {
-  const map: Record<string, { c: "green" | "amber" | "rose" | "slate" | "indigo" | "cyan"; t: string }> = {
-    user: { c: "slate", t: "کاربر" },
-    agency: { c: "indigo", t: "آژانس" },
-    admin: { c: "rose", t: "مدیر" },
-    host: { c: "cyan", t: "میزبان" },
+function StatCard({ icon, label, value, tone }: { icon: "People" | "BadgeCheck" | "House2" | "Lock1"; label: string; value: number; tone: "primary" | "success" | "warning" | "info" }) {
+  const tones = {
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/15 text-warning",
+    info: "bg-info/10 text-info",
   };
-  const m = map[role] ?? { c: "slate" as const, t: role };
-  return <Badge color={m.c}>{m.t}</Badge>;
+  return (
+    <div className="card rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+      <div className="card-body flex-row items-center gap-4 p-4 sm:p-5">
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tones[tone]}`}><Icon name={icon} size={21} /></span>
+        <div><div className="text-[11px] font-semibold text-base-content/50">{label}</div><div className="mt-1 text-2xl font-black text-base-content font-num">{toFa(value)}</div></div>
+      </div>
+    </div>
+  );
+}
+
+function RoleBadge({ role }: { role: string }) {
+  const meta: Record<string, { label: string; className: string }> = {
+    user: { label: "کاربر عادی", className: "badge-ghost" },
+    agency: { label: "آژانس", className: "badge-info badge-outline" },
+    host: { label: "میزبان", className: "badge-warning badge-outline" },
+    admin: { label: "مدیر سامانه", className: "badge-error badge-outline" },
+  };
+  const item = meta[role] ?? { label: role, className: "badge-ghost" };
+  return <span className={`badge badge-sm ${item.className}`}>{item.label}</span>;
 }

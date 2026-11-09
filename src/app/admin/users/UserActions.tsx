@@ -4,30 +4,31 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 
-export default function UserActions({ id, role, isVerified }: { id: number; role: string; isVerified: boolean }) {
+export default function UserActions({ id, isVerified }: { id: number; isVerified: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  const act = async (patch: Record<string, unknown>) => {
+  const toggleVerification = async () => {
     setBusy(true);
     try {
       const response = await fetch(`/api/admin/users/${id}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isVerified: !isVerified }),
       });
       const data = await response.json();
-      if (!response.ok || !data.ok) { alert(data.error ?? "ذخیره تغییر انجام نشد."); return; }
+      if (!response.ok || !data.ok) { alert(data.error ?? "ذخیره وضعیت تایید انجام نشد."); return; }
       router.refresh();
     } catch {
       alert("ارتباط با سرور برقرار نشد.");
     } finally { setBusy(false); }
   };
-  const del = async () => {
+
+  const remove = async () => {
     if (!confirm("این کاربر حذف شود؟")) return;
     setBusy(true);
     try {
-      const r = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
-      const d = await r.json();
-      if (!r.ok || !d.ok) { alert(d.error ?? "حذف کاربر انجام نشد."); return; }
+      const response = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) { alert(data.error ?? "حذف کاربر انجام نشد."); return; }
       router.refresh();
     } catch {
       alert("ارتباط با سرور برقرار نشد.");
@@ -35,17 +36,13 @@ export default function UserActions({ id, role, isVerified }: { id: number; role
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <select aria-label="تغییر نقش کاربر" value={role} onChange={(e) => act({ role: e.target.value })} disabled={busy} className="select select-bordered select-xs min-w-24 bg-base-100">
-        <option value="user">کاربر</option>
-        <option value="agency">آژانس</option>
-        <option value="host">میزبان</option>
-        <option value="admin">مدیر</option>
-      </select>
-      <button onClick={() => act({ isVerified: !isVerified })} disabled={busy} aria-label={isVerified ? "برداشتن تایید کاربر" : "تایید کاربر"} className={`btn btn-xs ${isVerified ? "btn-success" : "btn-ghost border border-base-300"}`}>
-        {isVerified ? <Icon name="TickCircle" size={14} /> : <><Icon name="TickCircle" size={14} /> تایید</>}
+    <div className="flex items-center gap-1.5">
+      <button type="button" onClick={toggleVerification} disabled={busy} aria-label={isVerified ? "لغو تایید حساب" : "تایید حساب"} title={isVerified ? "لغو تایید" : "تایید حساب"} className={`btn btn-sm ${isVerified ? "btn-success btn-outline" : "btn-ghost border border-base-300 text-base-content/70 hover:border-success/40 hover:bg-success/5 hover:text-success"}`}>
+        <Icon name="BadgeCheck" size={16} />{isVerified ? "تاییدشده" : "تایید"}
       </button>
-      <button onClick={del} disabled={busy} className="btn btn-error btn-outline btn-xs"><Icon name="Trash" size={13} /> حذف</button>
+      <button type="button" onClick={remove} disabled={busy} aria-label="حذف کاربر" title="حذف کاربر" className="btn btn-square btn-sm btn-ghost text-error hover:bg-error/10">
+        <Icon name="Trash" size={16} />
+      </button>
     </div>
   );
 }
