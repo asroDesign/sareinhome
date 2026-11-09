@@ -30,15 +30,15 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`card rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5 ${className}`}>{children}</div>
+    <div className={`card rounded-3xl border border-base-300 bg-base-100 p-4 shadow-sm ring-1 ring-base-300/30 sm:p-5 ${className}`}>{children}</div>
   );
 }
 
 export function Table({ head, children, tableClassName = "" }: { head: ReactNode; children: ReactNode; tableClassName?: string }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-base-300 bg-base-100">
-      <table className={`table table-sm w-full text-right text-xs ${tableClassName}`}>
-        <thead className="bg-base-200 text-base-content/70">{head}</thead>
+    <div className="overflow-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+      <table className={`table table-zebra table-sm w-full text-right text-xs [&_tbody_tr]:transition-colors ${tableClassName}`}>
+        <thead className="sticky top-0 z-10 bg-base-200 text-base-content/70">{head}</thead>
         <tbody className="divide-y divide-base-200">{children}</tbody>
       </table>
     </div>
@@ -46,10 +46,10 @@ export function Table({ head, children, tableClassName = "" }: { head: ReactNode
 }
 
 export function TH({ children }: { children: ReactNode }) {
-  return <th className="whitespace-nowrap p-3 font-bold">{children}</th>;
+  return <th className="whitespace-nowrap border-b border-base-300 px-4 py-3.5 text-[11px] font-extrabold">{children}</th>;
 }
 export function TD({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <td className={`p-3 ${className}`}>{children}</td>;
+  return <td className={`px-4 py-3.5 align-middle ${className}`}>{children}</td>;
 }
 
 export function Badge({ color, children }: { color: "green" | "amber" | "rose" | "slate" | "indigo" | "cyan"; children: ReactNode }) {

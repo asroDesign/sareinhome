@@ -49,7 +49,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
 
   return (
     <div className="space-y-6">
-      <PageHeader title="اقامتگاه‌های اجاره روزانه" icon="House2" subtitle={`${toFa(stats?.total ?? 0)} اقامتگاه • ${toFa(stats?.hosts ?? 0)} میزبان فعال`} />
+      <PageHeader title="اقامتگاه‌های اجاره روزانه" icon="House2" subtitle={`${toFa(stats?.total ?? 0)} اقامتگاه • ${toFa(stats?.hosts ?? 0)} میزبان فعال`} action={{ href: "/admin/daily-listings/new", label: "افزودن اقامتگاه" }} />
 
       <div className="grid gap-3 md:grid-cols-4">
         <StatCard i="Home2" l="کل اقامتگاه‌ها" v={toFa(stats?.total ?? 0)} color="from-emerald-500 to-teal-600" />

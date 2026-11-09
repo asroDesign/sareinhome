@@ -29,7 +29,7 @@ type AdminPropertyStatus = "pending" | "published" | "draft" | "rejected" | "arc
 type DynamicFeature = { id: number; key: string; label: string; groupName: string; icon: string | null };
 
 export default function SubmitForm({
-  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [], editId, initialForm, initialListingBy, initialAgencyId, initialOwnerId, initialPackageId, initialStatus, editorMode = "tiptap",
+  currentUser, isAgencyOnly, ownedAgencies, categories, cities, packages, adminMode = false, adminOwners = [], editId, initialForm, initialListingBy, initialAgencyId, initialOwnerId, initialPackageId, initialStatus, adminSuccessHref, editorMode = "tiptap",
 }: {
   currentUser: CurrentUser;
   isAgencyOnly: boolean;
@@ -44,6 +44,7 @@ export default function SubmitForm({
   initialOwnerId?: number | null;
   initialPackageId?: number;
   initialStatus?: AdminPropertyStatus;
+  adminSuccessHref?: string;
   editorMode?: "tiptap" | "offline";
 }) {
   const router = useRouter();
@@ -141,7 +142,7 @@ export default function SubmitForm({
       });
       const data = await res.json();
       if (data.ok && adminMode) {
-        router.push("/admin/properties");
+        router.push(adminSuccessHref ?? "/admin/properties");
         router.refresh();
       } else if (data.ok) setDone({ id: data.id, slug: data.slug, expiresAt: data.expiresAt, suggestedPrice: data.suggestedPrice });
       else alert(data.error ?? "خطا در ثبت آگهی");
