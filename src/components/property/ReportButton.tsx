@@ -49,7 +49,7 @@ export function ReportButton({ propertyId }: { propertyId: number }) {
           <div className="w-full max-w-md overflow-hidden rounded-2xl bg-base-100" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-base-300 p-4">
               <div className="font-bold text-base-content">گزارش تخلف آگهی</div>
-              <button onClick={() => setOpen(false)} className="text-base-content/50">✕</button>
+              <button onClick={() => setOpen(false)} className="text-base-content/65">✕</button>
             </div>
             {done ? (
               <div className="p-6 text-center">

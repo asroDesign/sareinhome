@@ -95,7 +95,7 @@ export default function InquiriesMonitorClient() {
       </div>
 
       {lastUpdate ? (
-        <div className="mt-2 text-left text-[10px] text-base-content/50 font-num">
+        <div className="mt-2 text-left text-[10px] text-base-content/65 font-num">
           آخرین بروزرسانی: {lastUpdate.toLocaleTimeString("fa-IR")} • هر ۵ ثانیه به‌روز می‌شود
         </div>
       ) : null}
@@ -159,7 +159,7 @@ export default function InquiriesMonitorClient() {
         <div className="rounded-2xl border border-base-300 bg-base-100">
           {!active ? (
             <div className="grid h-full place-items-center p-16">
-              <div className="text-center text-base-content/50">
+              <div className="text-center text-base-content/65">
                 <Icon name="Activity" size={56} color="#cbd5e1" />
                 <div className="mt-3 text-sm">یک استعلام را انتخاب کنید</div>
               </div>
@@ -240,7 +240,7 @@ export default function InquiriesMonitorClient() {
                             <Icon name="Messages2" size={13} className="ml-1 inline" /> {r.r.message}
                           </div>
                         ) : null}
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[9px] text-base-content/50">
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[9px] text-base-content/65">
                           <span>{formatJalali(r.r.createdAt, { withTime: true })}</span>
                           {r.r.status === "accepted" ? <span className="rounded-full bg-success/10 px-2 py-0.5 font-bold text-success">رزرو شده</span> : null}
                           {r.r.status === "expired" ? <span className="rounded-full bg-error/10 px-2 py-0.5 font-bold text-error">پیشنهاد منقضی شده</span> : null}

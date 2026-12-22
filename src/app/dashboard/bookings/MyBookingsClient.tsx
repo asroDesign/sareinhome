@@ -56,7 +56,7 @@ function BookingCard({ row: b }: { row: MyBooking }) {
           <span className="sr-only">تصویر {b.propTitle ?? "اقامتگاه"}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={b.propCover} alt={b.propTitle ?? "اقامتگاه"} className="h-full w-full object-cover" />
-        </> : <div className="grid h-full place-items-center text-sm text-base-content/50">تصویر اقامتگاه</div>}
+        </> : <div className="grid h-full place-items-center text-sm text-base-content/65">تصویر اقامتگاه</div>}
         <div className="absolute right-3 top-3"><Status status={b.status} /></div>
       </div>
       <div className="p-5 sm:p-6">

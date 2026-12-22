@@ -102,7 +102,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
         <h2 className="mb-3 font-bold text-base-content">اقامتگاه‌های شما در این شهر</h2>
         {myProps.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
-            <Icon name="SearchNormal1" size={34} className="mx-auto text-base-content/35" />
+            <Icon name="SearchNormal1" size={34} className="mx-auto text-base-content/65" />
             <div className="mt-3 font-bold text-base-content">شما اقامتگاهی در این شهر ندارید</div>
             <div className="mt-1 text-xs text-base-content/60">فقط برای درخواست‌های در شهر اقامتگاه‌های خود می‌توانید پاسخ دهید.</div>
           </div>

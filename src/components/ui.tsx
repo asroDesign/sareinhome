@@ -84,7 +84,7 @@ export function Panel({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-200 px-6 py-4">
           <div>
             {title ? <h2 className="ds-title text-base-content">{title}</h2> : null}
-            {subtitle ? <p className="mt-1 ds-caption text-base-content/55">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-1 ds-caption text-base-content/65">{subtitle}</p> : null}
           </div>
           {link ? (
             <Link href={link.href} className="ds-small font-medium text-primary hover:underline">
@@ -145,7 +145,7 @@ export function StatCard({
       <div className="ds-display mt-4 truncate font-num text-base-content">{value}</div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {delta ? <Delta value={delta} up={deltaUp} /> : null}
-        {caption ? <span className="ds-caption text-base-content/50">{caption}</span> : null}
+        {caption ? <span className="ds-caption text-base-content/65">{caption}</span> : null}
       </div>
     </>
   );
@@ -225,9 +225,9 @@ export function QuickAction({ href, icon, title, hint, tone = "primary" }: { hre
       <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}><Icon name={icon} size={22} /></span>
       <span className="min-w-0 flex-1">
         <span className="block ds-small font-bold text-base-content">{title}</span>
-        <span className="mt-0.5 block ds-caption text-base-content/50">{hint}</span>
+        <span className="mt-0.5 block ds-caption text-base-content/65">{hint}</span>
       </span>
-      <span className="text-base-content/30 transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
+      <span className="text-base-content/65 transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
     </Link>
   );
 }
@@ -250,7 +250,7 @@ export function TransactionRow({
       </span>
       <div className="min-w-0 flex-1">
         <div className="truncate ds-small font-semibold text-base-content">{title}</div>
-        {subtitle ? <div className="mt-0.5 ds-caption text-base-content/50">{subtitle}</div> : null}
+        {subtitle ? <div className="mt-0.5 ds-caption text-base-content/65">{subtitle}</div> : null}
       </div>
       <span className={`font-num ds-small font-bold ${amountUp === false ? "text-error" : "text-base-content"}`}>{amount}</span>
     </div>
@@ -276,7 +276,7 @@ export function TimelineItem({
       <div className="min-w-0 flex-1 pt-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="ds-small font-bold text-base-content">{title}</span>
-          <span className="ds-caption text-base-content/50">{time}</span>
+          <span className="ds-caption text-base-content/65">{time}</span>
         </div>
         {children ? <div className="mt-1 ds-small leading-6 text-base-content/60">{children}</div> : null}
       </div>

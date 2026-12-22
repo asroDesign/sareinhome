@@ -93,7 +93,7 @@ export default async function CaseFilesListPage() {
                     {f.clientPhone ? <span className="text-base-content/60 font-num">{f.clientPhone}</span> : null}
                   </div>
                 ) : (
-                  <div className="text-xs text-base-content/50">بدون مشتری مشخص</div>
+                  <div className="text-xs text-base-content/65">بدون مشتری مشخص</div>
                 )}
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
                   <div className="rounded-lg bg-base-200/60 p-2">

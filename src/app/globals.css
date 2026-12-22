@@ -71,13 +71,37 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Light theme tokens. Brand-derived values come from the --site-* variables
+   set inline on <html> by siteThemeStyle(); everything else is fixed so the
+   semantic colors keep ≥4.5:1 contrast on the light surfaces. Unlayered on
+   purpose: beats the DaisyUI theme layer. */
 html[data-theme="sarein"] {
+  --color-base-100: #fdfdfa;
+  --color-base-200: #f3f4ef;
+  --color-base-300: #e7e8e1;
+  --color-base-content: #22302a;
+  --color-primary: var(--site-brand-accessible, #244a35);
+  --color-primary-content: #ffffff;
+  --color-secondary: var(--site-secondary-accessible, #3f5b4a);
+  --color-secondary-content: #ffffff;
+  --color-accent: oklch(58% 0.11 80);
+  --color-accent-content: #ffffff;
+  --color-neutral: var(--site-footer, #0d1f16);
+  --color-neutral-content: #ffffff;
+  --color-info: oklch(52% 0.11 232);
+  --color-info-content: #ffffff;
+  --color-success: oklch(46% 0.11 152);
+  --color-success-content: #ffffff;
+  --color-warning: oklch(55% 0.12 75);
+  --color-warning-content: #ffffff;
+  --color-error: oklch(54% 0.17 28);
+  --color-error-content: #ffffff;
   --color-slate-50: color-mix(in srgb, #f8fafc 97%, var(--site-brand) 3%);
   --color-slate-100: color-mix(in srgb, #f1f5f9 96%, var(--site-brand) 4%);
   --color-slate-200: color-mix(in srgb, #e2e8f0 95%, var(--site-brand) 5%);
   --color-slate-300: color-mix(in srgb, #cbd5e1 96%, var(--site-brand) 4%);
-  --color-slate-400: color-mix(in srgb, #94a3b8 97%, var(--site-brand) 3%);
-  --color-slate-500: color-mix(in srgb, #64748b 95%, var(--site-brand) 5%);
+  --color-slate-400: color-mix(in srgb, #64748b 96%, var(--site-brand) 4%);
+  --color-slate-500: color-mix(in srgb, #475569 96%, var(--site-brand) 4%);
   --color-slate-600: color-mix(in srgb, #475569 95%, var(--site-brand) 5%);
   --color-slate-700: color-mix(in srgb, #334155 96%, var(--site-brand) 4%);
   --color-slate-800: color-mix(in srgb, #1e293b 97%, var(--site-brand) 3%);
@@ -110,19 +134,59 @@ html[data-theme="sarein"] {
 /* Dark mode: invert the legacy slate scale so not-yet-migrated
    surfaces (which still use slate-*) stay readable. The preferred
    path is migrating them to base-* / semantic tokens. */
+/* Dark theme tokens: surfaces stay dark green-tinted; brand colors are
+   lightened with color-mix so they stay readable on dark backgrounds. */
 html[data-theme="sarein-dark"] {
+  --color-base-100: oklch(18% 0.012 160);
+  --color-base-200: oklch(22% 0.012 160);
+  --color-base-300: oklch(30% 0.014 160);
+  --color-base-content: oklch(93% 0.008 150);
+  --color-primary: color-mix(in oklab, var(--site-brand-accessible, #244a35) 48%, white);
+  --color-primary-content: #0e1a12;
+  --color-secondary: color-mix(in oklab, var(--site-secondary-accessible, #3f5b4a) 55%, white);
+  --color-secondary-content: #0e1a12;
+  --color-accent: oklch(76% 0.11 80);
+  --color-accent-content: #221a06;
+  --color-neutral: oklch(12% 0.012 160);
+  --color-neutral-content: oklch(94% 0.008 150);
+  --color-info: oklch(70% 0.11 232);
+  --color-info-content: #0a1220;
+  --color-success: oklch(66% 0.12 152);
+  --color-success-content: #0a1a10;
+  --color-warning: oklch(78% 0.13 82);
+  --color-warning-content: #241a05;
+  --color-error: oklch(66% 0.17 28);
+  --color-error-content: #200a06;
   --color-slate-50: oklch(16% 0.015 160);
   --color-slate-100: oklch(20% 0.015 160);
   --color-slate-200: oklch(27% 0.015 160);
   --color-slate-300: oklch(36% 0.015 160);
-  --color-slate-400: oklch(58% 0.02 160);
-  --color-slate-500: oklch(68% 0.02 160);
+  --color-slate-400: oklch(64% 0.02 160);
+  --color-slate-500: oklch(72% 0.02 160);
   --color-slate-600: oklch(76% 0.015 160);
   --color-slate-700: oklch(84% 0.01 160);
   --color-slate-800: oklch(92% 0.01 150);
   --color-slate-900: oklch(96% 0.008 150);
   --color-slate-950: oklch(99% 0.005 150);
 }
+
+/* Public rich-text pages keep hard-coded light colors; remap them to tokens
+   so blog/article pages stay readable in dark mode. */
+html[data-theme="sarein-dark"] .prose-content p,
+html[data-theme="sarein-dark"] .prose-content ul,
+html[data-theme="sarein-dark"] .prose-content ol { color: var(--color-base-content); }
+html[data-theme="sarein-dark"] .prose-content h1,
+html[data-theme="sarein-dark"] .prose-content h2,
+html[data-theme="sarein-dark"] .prose-content h3,
+html[data-theme="sarein-dark"] .prose-content h4,
+html[data-theme="sarein-dark"] .prose-content h5,
+html[data-theme="sarein-dark"] .prose-content h6 { color: var(--color-base-content); }
+html[data-theme="sarein-dark"] .prose-content blockquote { color: var(--color-base-content); }
+html[data-theme="sarein-dark"] .prose-content th,
+html[data-theme="sarein-dark"] .prose-content td { border-color: var(--color-base-300); }
+html[data-theme="sarein-dark"] .prose-content th { background: var(--color-base-200); }
+html[data-theme="sarein-dark"] .prose-content pre { background: var(--color-base-200); }
+html[data-theme="sarein-dark"] .prose-content a { color: var(--color-primary); }
 
 /* Dark-mode safety net: surfaces still hard-coded as bg-white (not yet
    migrated to bg-base-100) must not stay white in dark mode. */
@@ -251,11 +315,11 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-base-300, #cbd5e1);
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--color-base-content, #94a3b8);
 }
 
 /* Leaflet z-index containment so our modals always render on top */

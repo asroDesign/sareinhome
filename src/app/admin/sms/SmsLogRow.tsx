@@ -21,8 +21,8 @@ export default function SmsLogRow({ log }: { log: LogRow }) {
         <span className="font-bold">{log.provider}</span>
         <span className="text-base-content/70">{log.phone}</span>
         {log.template ? <span className="badge badge-outline badge-xs">{log.template}</span> : null}
-        {log.providerMessageId ? <span className="text-[10px] text-base-content/50">ID: {log.providerMessageId}</span> : null}
-        <span className="mr-auto text-[10px] text-base-content/50">{formatJalali(log.createdAt)}</span>
+        {log.providerMessageId ? <span className="text-[10px] text-base-content/65">ID: {log.providerMessageId}</span> : null}
+        <span className="mr-auto text-[10px] text-base-content/65">{formatJalali(log.createdAt)}</span>
       </button>
       <p className="mt-1 whitespace-pre-wrap leading-5 text-base-content/80">{log.body}</p>
       {log.status === "failed" && log.errorMessage ? (

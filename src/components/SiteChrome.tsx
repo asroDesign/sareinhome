@@ -134,7 +134,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           ) : null}
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-neutral-content/50">
+      <div className="border-t border-white/10 py-4 text-center text-xs text-neutral-content/65">
         © {settings.siteName} — تمامی حقوق محفوظ است
       </div>
     </footer>

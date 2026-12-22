@@ -80,7 +80,7 @@ export default function AppShell({
             <div key={g.title ?? `g${gi}`}>
               {g.title ? (
                 <li className="menu-title !px-3 !pt-4 first:!pt-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-content/45">{g.title}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-content/65">{g.title}</span>
                 </li>
               ) : null}
               {g.items.map((n) => {
@@ -117,7 +117,7 @@ export default function AppShell({
         <Link href={homeHref} className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs text-neutral-content/60 transition hover:bg-white/5 hover:text-white">
           <Icon name="Global" size={14} color="currentColor" /> بازگشت به سایت
         </Link>
-        <p className="px-2 pt-2 text-[10px] text-neutral-content/40">نسخه ۱٫۰ — املاک‌یاب</p>
+        <p className="px-2 pt-2 text-[10px] text-neutral-content/65">نسخه ۱٫۰ — املاک‌یاب</p>
       </div>
     </div>
   );
@@ -144,9 +144,9 @@ export default function AppShell({
             </button>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-extrabold text-base-content sm:text-base">{title}</div>
-              {subtitle ? <div className="truncate text-[11px] text-base-content/55">{subtitle}</div> : null}
+              {subtitle ? <div className="truncate text-[11px] text-base-content/65">{subtitle}</div> : null}
             </div>
-            <div className="hidden items-center gap-1 text-xs text-base-content/55 md:flex">
+            <div className="hidden items-center gap-1 text-xs text-base-content/65 md:flex">
               <Icon name="Calendar1" size={15} />
               <span className="font-num">
                 {new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
@@ -163,7 +163,7 @@ export default function AppShell({
                 <li className="menu-title !px-3 !py-2">
                   <span className="block">
                     <span className="block text-xs font-bold text-base-content">{user.name}</span>
-                    <span className="block text-[11px] text-base-content/55 font-num" dir="ltr">{user.phone}</span>
+                    <span className="block text-[11px] text-base-content/65 font-num" dir="ltr">{user.phone}</span>
                   </span>
                 </li>
                 <li><Link href={homeHref}><Icon name="Global" size={15} /> بازگشت به سایت</Link></li>

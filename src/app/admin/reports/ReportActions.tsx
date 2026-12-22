@@ -30,7 +30,7 @@ export default function ReportActions({ id, status, propertyId }: { id: number; 
           <button onClick={archiveProp} disabled={busy} className="rounded-md bg-error px-2 py-1 text-[10px] font-bold text-white">آرشیو ملک</button>
         </>
       ) : (
-        <span className="text-[10px] text-base-content/50">حل شد</span>
+        <span className="text-[10px] text-base-content/65">حل شد</span>
       )}
     </div>
   );

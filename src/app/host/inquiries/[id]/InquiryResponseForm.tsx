@@ -44,14 +44,14 @@ export default function InquiryResponseForm({
       <label className="block">
         <span className="mb-1 block text-[11px] font-bold text-base-content">پیشنهاد قیمت هر شب (تومان)</span>
         <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full font-num" />
-        <div className="mt-1 text-[10px] text-base-content/50">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
+        <div className="mt-1 text-[10px] text-base-content/65">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
       </label>
       <label className="block">
         <span className="mb-1 block text-[11px] font-bold text-base-content">پیشنهاد تا چه مدت معتبر باشد؟</span>
         <SelectInput value={String(validMinutes)} onChange={(e) => setValidMinutes(Number(e.target.value))} className="w-full">
           {OFFER_VALIDITY_OPTIONS.map((m) => <option key={m} value={m}>تا {VALIDITY_LABEL[m]} معتبر است</option>)}
         </SelectInput>
-        <div className="mt-1 text-[10px] leading-5 text-base-content/50">پس از پایان این زمان، مسافر نمی‌تواند با این قیمت از شما رزرو کند.</div>
+        <div className="mt-1 text-[10px] leading-5 text-base-content/65">پس از پایان این زمان، مسافر نمی‌تواند با این قیمت از شما رزرو کند.</div>
       </label>
       <label className="block">
         <span className="mb-1 block text-[11px] font-bold text-base-content">پیام برای مسافر</span>

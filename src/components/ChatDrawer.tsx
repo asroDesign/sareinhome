@@ -104,7 +104,7 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
 
             <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-base-200/60 p-4">
               {messages.length === 0 ? (
-                <div className="grid h-full place-items-center text-center text-xs text-base-content/50">
+                <div className="grid h-full place-items-center text-center text-xs text-base-content/65">
                   <div>
                     <div className="mb-2 text-4xl"><Icon name="Messages2" size={32} /></div>
                     <div>هنوز پیامی ارسال نشده است</div>
@@ -122,7 +122,7 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
                     }`}
                   >
                     {m.body}
-                    <div className={`mt-1 text-[9px] ${m.sender === "guest" ? "text-white/70" : "text-base-content/50"} font-num`}>
+                    <div className={`mt-1 text-[9px] ${m.sender === "guest" ? "text-white/70" : "text-base-content/65"} font-num`}>
                       {toFa(new Date(m.createdAt).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }))}
                     </div>
                   </div>
@@ -147,7 +147,7 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
                   ➤
                 </button>
               </div>
-              <div className="mt-2 text-center text-[10px] text-base-content/50">
+              <div className="mt-2 text-center text-[10px] text-base-content/65">
                 پیام‌ها به‌طور خودکار برای کلمات نامناسب فیلتر می‌شوند
               </div>
             </div>

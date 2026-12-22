@@ -5,7 +5,7 @@ import type { SiteSettings } from "@/lib/settings";
 import { Spinner } from "@/components/Loading";
 import { useRouter } from "next/navigation";
 import { Icon, type IconProps } from "@/components/Icon";
-import { siteThemeStyle } from "@/lib/site-theme";
+import { siteThemePreviewStyle } from "@/lib/site-theme";
 import { Field, TextInput, TextareaInput } from "@/components/forms";
 
 const COLOR_PRESETS = [
@@ -123,7 +123,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
               ))}
             </div>
           </Field>
-          <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4" style={siteThemeStyle(form.themePrimaryColor)}>
+          <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4" style={siteThemePreviewStyle(form.themePrimaryColor)}>
             <div className="mb-3 text-xs font-bold text-base-content">پیش‌نمایش ترکیب رنگ</div>
             <div className="flex flex-wrap gap-2">
               <span className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-content">اصلی</span>

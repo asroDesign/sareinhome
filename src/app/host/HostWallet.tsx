@@ -29,10 +29,10 @@ export default function HostWallet({ userId }: { userId: number }) {
       <div className="mt-4">
         <div className="mb-2 text-[11px] font-bold text-base-content/60">آخرین تراکنش‌ها</div>
         <div className="max-h-72 space-y-1 overflow-y-auto text-[11px]">
-          {!busy && txs.length === 0 ? <div className="rounded-lg bg-base-200/60 p-3 text-center text-base-content/50">تراکنشی موجود نیست</div> : null}
+          {!busy && txs.length === 0 ? <div className="rounded-lg bg-base-200/60 p-3 text-center text-base-content/65">تراکنشی موجود نیست</div> : null}
           {txs.map((t) => <div key={t.id} className="flex items-center justify-between gap-2 rounded-lg border border-base-300 p-2">
             <div className="min-w-0"><div className={t.kind === "withdraw" ? "font-bold text-error" : "font-bold text-success"}>{kindLabel(t.kind)}</div><div className="line-clamp-1 text-[10px] text-base-content/60">{t.description}</div></div>
-            <div className="shrink-0 text-left"><div className="font-bold font-num">{t.kind === "withdraw" ? "−" : "+"}{formatPrice(t.amount)}</div><div className="text-[10px] text-base-content/50 font-num">مانده: {toFa(Number(t.balanceAfter).toLocaleString("en-US"))}</div></div>
+            <div className="shrink-0 text-left"><div className="font-bold font-num">{t.kind === "withdraw" ? "−" : "+"}{formatPrice(t.amount)}</div><div className="text-[10px] text-base-content/65 font-num">مانده: {toFa(Number(t.balanceAfter).toLocaleString("en-US"))}</div></div>
           </div>)}
         </div>
       </div>

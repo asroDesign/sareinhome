@@ -57,7 +57,7 @@ export default async function CategoriesAdminPage() {
             <TD className="font-bold text-base-content">{c.name}</TD>
             <TD className="font-mono text-[11px] text-base-content/60">{c.slug}</TD>
             <TD>{dealBadge(c.dealType)}</TD>
-            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-lg object-cover" /> : <span className="text-xs text-base-content/50">—</span>}</TD>
+            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-lg object-cover" /> : <span className="text-xs text-base-content/65">—</span>}</TD>
             <TD className="font-num text-base-content/70">{toFa(c.count)}</TD>
             <TD><CategoryActions id={c.id} initial={{ name: c.name, slug: c.slug, dealType: c.dealType, icon: categoryIcon(c.slug), coverImage: c.coverImage ?? "" }} /></TD>
           </tr>

@@ -147,7 +147,7 @@ export function PurchaseModal({
             </div>
             {codeError ? <div className="mt-1 text-[11px] text-error">{codeError}</div> : null}
             {codeValid ? <div className="mt-1 text-[11px] text-success">✓ کد با موفقیت اعمال شد</div> : null}
-            <div className="mt-1 text-[10px] text-base-content/50">کدهای نمونه: WELCOME10 • FIRST20 • GOLD500K</div>
+            <div className="mt-1 text-[10px] text-base-content/65">کدهای نمونه: WELCOME10 • FIRST20 • GOLD500K</div>
           </div>
 
           {/* Invoice preview */}
@@ -182,7 +182,7 @@ export function PurchaseModal({
           </button>
 
           {/* Trust badges */}
-          <div className="mt-3 flex items-center justify-center gap-4 text-[10px] text-base-content/50">
+          <div className="mt-3 flex items-center justify-center gap-4 text-[10px] text-base-content/65">
             <span className="flex items-center gap-1"><Icon name="Lock1" size={12} /> اتصال امن SSL</span>
             <span>•</span>
             <span className="flex items-center gap-1"><Icon name="Wallet2" size={12} /> ضمانت بازگشت</span>

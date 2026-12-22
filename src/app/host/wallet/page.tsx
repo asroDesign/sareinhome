@@ -70,7 +70,7 @@ export default async function HostWalletPage() {
                 {r.trackingCode ? <p className="mt-1 text-xs text-base-content/70">کد پیگیری: {r.trackingCode}</p> : null}
                 {r.status === "pending" ? <PayoutRequestCancelButton id={r.id} /> : null}
               </div>)}
-            </div> : <p className="text-sm text-base-content/50">درخواستی ثبت نشده است.</p>}
+            </div> : <p className="text-sm text-base-content/65">درخواستی ثبت نشده است.</p>}
           </section>
         </div>
 
@@ -89,7 +89,7 @@ export default async function HostWalletPage() {
                     <td className="p-3">{entry.description}</td><td className="p-3">{code} · {name}</td>
                     <td className="p-3 font-num">{line.debit ? formatPrice(line.debit) : "—"}</td><td className="p-3 font-num">{line.credit ? formatPrice(line.credit) : "—"}</td>
                   </tr>)}
-                  {!entries.length ? <tr><td colSpan={6} className="p-8 text-center text-base-content/50">سند مالی ثبت نشده است.</td></tr> : null}
+                  {!entries.length ? <tr><td colSpan={6} className="p-8 text-center text-base-content/65">سند مالی ثبت نشده است.</td></tr> : null}
                 </tbody>
               </table>
             </div>
@@ -99,10 +99,10 @@ export default async function HostWalletPage() {
             <h2 className="mb-3 font-bold text-base-content">تراکنش‌های کیف پول قدیمی</h2>
             <div className="divide-y divide-base-200">
               {transactions.slice(0, 10).map((t) => <div key={t.id} className="flex items-center justify-between gap-3 py-2 text-xs">
-                <div><b>{walletLabel(t.kind)}</b><div className="mt-0.5 text-base-content/50">{formatJalali(t.createdAt)} · {t.description}</div></div>
+                <div><b>{walletLabel(t.kind)}</b><div className="mt-0.5 text-base-content/65">{formatJalali(t.createdAt)} · {t.description}</div></div>
                 <b className={`whitespace-nowrap font-num ${t.kind === "withdraw" ? "text-error" : "text-success"}`}>{t.kind === "withdraw" ? "−" : "+"}{formatPrice(t.amount)}</b>
               </div>)}
-              {!transactions.length ? <p className="py-6 text-center text-xs text-base-content/50">تراکنشی ثبت نشده است.</p> : null}
+              {!transactions.length ? <p className="py-6 text-center text-xs text-base-content/65">تراکنشی ثبت نشده است.</p> : null}
             </div>
           </section>
         </div>

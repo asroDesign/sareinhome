@@ -76,7 +76,7 @@ export default async function PackagesPage() {
                 <div className="my-6 text-center">
                   {p.discountPercent > 0 ? (
                     <div className="mb-1 flex items-center justify-center gap-2">
-                      <span className="text-xs text-base-content/50 line-through font-num">{formatPrice(p.price)}</span>
+                      <span className="text-xs text-base-content/65 line-through font-num">{formatPrice(p.price)}</span>
                       <span className="rounded-full bg-error px-2 py-0.5 text-[10px] font-bold text-white">{toFa(p.discountPercent)}٪ تخفیف</span>
                     </div>
                   ) : null}

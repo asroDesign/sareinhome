@@ -93,14 +93,14 @@ export function PropertyCard({ p }: { p: PropertyCardData }) {
           {p.title}
         </h3>
         <div className="flex items-center gap-1.5 text-xs text-base-content/60">
-          <svg className="h-3.5 w-3.5 shrink-0 text-base-content/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg className="h-3.5 w-3.5 shrink-0 text-base-content/65" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 22s-8-7.5-8-13a8 8 0 1116 0c0 5.5-8 13-8 13z" />
             <circle cx="12" cy="9" r="3" />
           </svg>
           <span>{p.neighborhoodName ?? "—"}، {p.cityName ?? ""}</span>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-base-200 pt-3 text-[11px] font-medium text-base-content/55">
+        <div className="flex items-center gap-3 border-t border-base-200 pt-3 text-[11px] font-medium text-base-content/65">
           {p.area ? (
             <span className="flex items-center gap-1">
               <Icon name="Ruler" size={15} /> {formatArea(p.area)}
@@ -115,7 +115,7 @@ export function PropertyCard({ p }: { p: PropertyCardData }) {
 
         <div className="flex flex-wrap items-end justify-between gap-2 border-t border-base-200 pt-3.5">
           <div className="text-sm font-black text-success font-num">{priceOf(p)}</div>
-          <div className="text-[10px] text-base-content/45">{timeAgo(p.publishedAt)}</div>
+          <div className="text-[10px] text-base-content/65">{timeAgo(p.publishedAt)}</div>
         </div>
       </div>
     </Link>

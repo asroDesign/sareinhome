@@ -40,7 +40,7 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
           <div className="flex items-start gap-4">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-primary-content/15 bg-primary-content/10"><Icon name="People" size={26} /></span>
             <div>
-              <div className="text-[11px] font-bold tracking-wide text-primary-content/65">مدیریت دسترسی‌ها</div>
+              <div className="text-[11px] font-bold tracking-wide text-primary-content/85">مدیریت دسترسی‌ها</div>
               <h1 className="mt-1 text-2xl font-black sm:text-3xl">کاربران سامانه</h1>
               <p className="mt-2 max-w-xl text-xs leading-6 text-primary-content/75 sm:text-sm">پروفایل کاربران، نقش‌ها، اطلاعات تماس و وضعیت تایید حساب را از یکجا مدیریت کنید.</p>
             </div>
@@ -62,12 +62,12 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
         <div className="border-b border-base-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-base-200 text-base-content/65"><Icon name="SearchNormal1" size={17} /></span>
-            <div><h2 className="text-sm font-extrabold text-base-content">پیدا کردن کاربر</h2><p className="mt-1 text-[11px] text-base-content/50">جستجو و فیلتر بر اساس اطلاعات حساب</p></div>
+            <div><h2 className="text-sm font-extrabold text-base-content">پیدا کردن کاربر</h2><p className="mt-1 text-[11px] text-base-content/65">جستجو و فیلتر بر اساس اطلاعات حساب</p></div>
           </div>
         </div>
         <form method="get" className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_220px_220px_auto_auto] sm:p-5">
           <div className="flex w-full min-w-0 items-center gap-2 rounded-md border border-base-300 bg-base-100 px-4 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20">
-            <Icon name="SearchNormal1" size={16} className="shrink-0 text-base-content/40" />
+            <Icon name="SearchNormal1" size={16} className="shrink-0 text-base-content/65" />
             <TextInput name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" className="min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus:shadow-none" />
           </div>
           <SelectInput name="role" defaultValue={params.role ?? ""} aria-label="فیلتر نقش" className="w-full">
@@ -99,16 +99,16 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
                     {user.isVerified ? <span className="badge badge-success badge-outline badge-sm gap-1"><Icon name="BadgeCheck" size={13} /> تایید شده</span> : <span className="badge badge-warning badge-outline badge-sm">نیازمند تایید</span>}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-base-content/60">
-                    <span className="inline-flex items-center gap-1.5"><Icon name="Call" size={14} className="text-base-content/40" /><b dir="ltr" className="font-mono font-num text-base-content/80">{user.phone}</b></span>
-                    <span className="inline-flex min-w-0 items-center gap-1.5"><Icon name="Sms" size={14} className="text-base-content/40" /><b dir="ltr" className="max-w-56 truncate font-normal text-base-content/75">{user.email ?? "ایمیل ثبت نشده"}</b></span>
-                    <span className="inline-flex items-center gap-1.5"><Icon name="Calendar1" size={14} className="text-base-content/40" />عضویت {new Date(user.createdAt).toLocaleDateString("fa-IR")}</span>
+                    <span className="inline-flex items-center gap-1.5"><Icon name="Call" size={14} className="text-base-content/65" /><b dir="ltr" className="font-mono font-num text-base-content/80">{user.phone}</b></span>
+                    <span className="inline-flex min-w-0 items-center gap-1.5"><Icon name="Sms" size={14} className="text-base-content/65" /><b dir="ltr" className="max-w-56 truncate font-normal text-base-content/75">{user.email ?? "ایمیل ثبت نشده"}</b></span>
+                    <span className="inline-flex items-center gap-1.5"><Icon name="Calendar1" size={14} className="text-base-content/65" />عضویت {new Date(user.createdAt).toLocaleDateString("fa-IR")}</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-base-200 pt-4 lg:min-w-[390px] lg:justify-end lg:border-r lg:border-t-0 lg:pr-5 lg:pt-0">
                 <div className="min-w-32 rounded-2xl bg-success/5 px-3 py-2.5">
-                  <div className="text-[10px] font-bold text-base-content/45">موجودی کیف پول</div>
+                  <div className="text-[10px] font-bold text-base-content/65">موجودی کیف پول</div>
                   <div className="mt-1 text-sm font-black text-success font-num">{formatPrice(user.walletBalance)}</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -120,12 +120,12 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
           </article>
         )) : (
           <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 px-6 py-14 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-base-200 text-base-content/45"><Icon name="SearchZoomOut" size={25} /></span>
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-base-200 text-base-content/65"><Icon name="SearchZoomOut" size={25} /></span>
             <h3 className="mt-4 font-extrabold text-base-content">کاربری پیدا نشد</h3>
-            <p className="mt-1 text-xs text-base-content/50">عبارت جستجو یا فیلترها را تغییر دهید و دوباره امتحان کنید.</p>
+            <p className="mt-1 text-xs text-base-content/65">عبارت جستجو یا فیلترها را تغییر دهید و دوباره امتحان کنید.</p>
           </div>
         )}
-        {list.length === 200 ? <p className="px-2 text-center text-[11px] text-base-content/45">برای نمایش نتایج بیشتر، جستجو یا فیلتر دقیق‌تری انتخاب کنید.</p> : null}
+        {list.length === 200 ? <p className="px-2 text-center text-[11px] text-base-content/65">برای نمایش نتایج بیشتر، جستجو یا فیلتر دقیق‌تری انتخاب کنید.</p> : null}
       </section>
     </div>
   );
@@ -142,7 +142,7 @@ function StatCard({ icon, label, value, tone }: { icon: "People" | "BadgeCheck" 
     <div className="card rounded-3xl border border-base-300 bg-base-100 shadow-sm">
       <div className="card-body flex-row items-center gap-4 p-4 sm:p-5">
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tones[tone]}`}><Icon name={icon} size={21} /></span>
-        <div><div className="text-[11px] font-semibold text-base-content/50">{label}</div><div className="mt-1 text-2xl font-black text-base-content font-num">{toFa(value)}</div></div>
+        <div><div className="text-[11px] font-semibold text-base-content/65">{label}</div><div className="mt-1 text-2xl font-black text-base-content font-num">{toFa(value)}</div></div>
       </div>
     </div>
   );

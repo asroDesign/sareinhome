@@ -157,7 +157,7 @@ export default async function AdminDashboardPage() {
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> ۷ روز اخیر</span>
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-info" /> کل درآمد</span>
               </div>
-              <p className="mt-2 text-center ds-caption text-base-content/55">مجموع: <b className="font-num text-base-content">{formatPrice(s.revenue)}</b></p>
+              <p className="mt-2 text-center ds-caption text-base-content/65">مجموع: <b className="font-num text-base-content">{formatPrice(s.revenue)}</b></p>
             </div>
           </div>
         </Panel>
@@ -219,7 +219,7 @@ export default async function AdminDashboardPage() {
               <Link key={p.id} href={propertyHref(p.slug)} className="flex items-center justify-between gap-3 py-3.5 hover:bg-base-50">
                 <div className="min-w-0 flex-1">
                   <div className="truncate ds-small font-semibold text-base-content">{p.title}</div>
-                  <div className="mt-1.5 flex items-center gap-2"><StatusBadge status={p.status} /><span className="ds-caption text-base-content/55 font-num">{toFa(p.views)} بازدید</span></div>
+                  <div className="mt-1.5 flex items-center gap-2"><StatusBadge status={p.status} /><span className="ds-caption text-base-content/65 font-num">{toFa(p.views)} بازدید</span></div>
                 </div>
                 <div className="ds-small font-bold text-success font-num">{formatPrice(p.price)}</div>
               </Link>
@@ -276,7 +276,7 @@ export default async function AdminDashboardPage() {
 }
 
 function EmptyRow({ text }: { text: string }) {
-  return <div className="py-6 text-center ds-small text-base-content/55">{text}</div>;
+  return <div className="py-6 text-center ds-small text-base-content/65">{text}</div>;
 }
 
 const ALERT_DOTS: Record<string, string> = {
@@ -298,7 +298,7 @@ function ActionAlert({ href, label, count, tone }: { href: string; label: string
       {count !== undefined ? (
         <b className="ds-display font-num text-base-content">{toFa(count)}</b>
       ) : (
-        <span className="ds-small font-semibold text-base-content/50">مدیریت ←</span>
+        <span className="ds-small font-semibold text-base-content/65">مدیریت ←</span>
       )}
     </Link>
   );

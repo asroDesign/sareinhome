@@ -167,7 +167,7 @@ function NumField({ label, v, on, currency = false }: { label: string; v: number
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-base-200 p-2 text-center">
-      <div className="text-[10px] text-base-content/55">{label}</div>
+      <div className="text-[10px] text-base-content/65">{label}</div>
       <div className="font-bold text-base-content font-num">{value}</div>
     </div>
   );

@@ -119,7 +119,7 @@ export function StatusDonut({
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-black text-base-content font-num">{toFa(total)}</span>
-          {centerLabel ? <span className="text-[11px] text-base-content/55">{centerLabel}</span> : null}
+          {centerLabel ? <span className="text-[11px] text-base-content/65">{centerLabel}</span> : null}
         </div>
       </div>
       <ul className="mt-3 space-y-1.5">
@@ -128,7 +128,7 @@ export function StatusDonut({
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: d.color ?? palette[i % palette.length] }} />
             <span className="flex-1 text-base-content/70">{d.name}</span>
             <b className="font-num text-base-content">{toFa(d.value)}</b>
-            <span className="w-11 text-left text-base-content/50 font-num">{total ? toFa(Math.round((d.value / total) * 100)) : "۰"}٪</span>
+            <span className="w-11 text-left text-base-content/65 font-num">{total ? toFa(Math.round((d.value / total) * 100)) : "۰"}٪</span>
           </li>
         ))}
       </ul>
@@ -157,7 +157,7 @@ export function GrowthRadial({
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="ds-display font-num text-base-content">{toFa(clamped)}٪</span>
         <span className="ds-small text-base-content/60">{label}</span>
-        {subLabel ? <span className="mt-1 ds-caption text-base-content/50">{subLabel}</span> : null}
+        {subLabel ? <span className="mt-1 ds-caption text-base-content/65">{subLabel}</span> : null}
       </div>
     </div>
   );

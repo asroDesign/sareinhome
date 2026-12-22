@@ -124,7 +124,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
                 className="w-full border-0 bg-transparent text-lg font-num outline-none"
               />
             </div>
-            <p className="mt-2 text-[11px] text-base-content/50">با ادامه، شرایط و قوانین را می‌پذیرم.</p>
+            <p className="mt-2 text-[11px] text-base-content/65">با ادامه، شرایط و قوانین را می‌پذیرم.</p>
           </label>
           {error ? <Alert kind="error">{error}</Alert> : null}
           <button
@@ -180,11 +180,11 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
           </button>
 
           <div className="flex items-center justify-between text-xs">
-            <button onClick={() => { setStep("phone"); setCode(""); setError(null); setNotice(null); }} className="text-base-content/55 hover:text-primary">
+            <button onClick={() => { setStep("phone"); setCode(""); setError(null); setNotice(null); }} className="text-base-content/65 hover:text-primary">
               <Icon name="ArrowLeft2" size={14} className="ml-1 inline-block align-middle" /> تغییر شماره
             </button>
             {countdown > 0 ? (
-              <span className="text-base-content/50 font-num">ارسال مجدد در {toFa(countdown)} ثانیه</span>
+              <span className="text-base-content/65 font-num">ارسال مجدد در {toFa(countdown)} ثانیه</span>
             ) : (
               <button onClick={() => requestOtp(true)} disabled={busy} className="font-bold text-primary hover:underline">
                 ارسال مجدد کد

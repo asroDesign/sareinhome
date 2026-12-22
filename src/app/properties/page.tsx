@@ -150,7 +150,7 @@ export default async function PropertiesPage({
 
           {result.items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
-              <div className="text-base-content/35"><Icon name="SearchNormal1" size={40} /></div>
+              <div className="text-base-content/65"><Icon name="SearchNormal1" size={40} /></div>
               <p className="mt-4 font-bold text-base-content">هیچ آگهی‌ای مطابق فیلترها پیدا نشد.</p>
               <Link href="/properties" className="mt-3 inline-block text-sm text-success hover:underline">پاک‌سازی فیلترها</Link>
             </div>

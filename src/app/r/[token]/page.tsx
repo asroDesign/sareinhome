@@ -77,7 +77,7 @@ export default async function InquiryInvitePage({ params }: { params: Promise<{ 
           )}
         </div>
       </div>
-      <p className="text-center text-[11px] text-base-content/50">این صفحه بدون ورود به پنل کار می‌کند. لینک فقط برای میزبان مقصد معتبر است.</p>
+      <p className="text-center text-[11px] text-base-content/65">این صفحه بدون ورود به پنل کار می‌کند. لینک فقط برای میزبان مقصد معتبر است.</p>
     </div>
   );
 }

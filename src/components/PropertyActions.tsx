@@ -144,7 +144,7 @@ export function AddToCaseFileButton({ propertyId }: { propertyId: number }) {
                     <Icon name="Folder2" size={18} color="#059669" />
                     افزودن به فایل مشتری
                   </div>
-                  <button onClick={() => setOpen(false)} className="text-base-content/50">✕</button>
+                  <button onClick={() => setOpen(false)} className="text-base-content/65">✕</button>
                 </div>
 
                 {needsAuth ? (

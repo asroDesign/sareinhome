@@ -55,10 +55,10 @@ export function JalaliDatePicker({ value, onChange, placeholder = "تاریخ", 
         aria-haspopup="dialog"
         onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         onClick={() => { if (!open && jSelected) { setViewY(jSelected.jy); setViewM(jSelected.jm); } setOpen(!open); }}
-        className={`flex h-[42px] w-full items-center justify-between gap-2 rounded-md border border-base-300 bg-base-100 px-4 text-sm ${jSelected ? "text-base-content" : "text-base-content/50"} hover:border-primary/50`}
+        className={`flex h-[42px] w-full items-center justify-between gap-2 rounded-md border border-base-300 bg-base-100 px-4 text-sm ${jSelected ? "text-base-content" : "text-base-content/65"} hover:border-primary/50`}
       >
         <span className="flex items-center gap-2"><Icon name="Calendar1" size={18} />{label}</span>
-        <svg className="h-4 w-4 text-base-content/50" viewBox="0 0 20 20" fill="currentColor"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" /></svg>
+        <svg className="h-4 w-4 text-base-content/65" viewBox="0 0 20 20" fill="currentColor"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" /></svg>
       </button>
       {open ? (
         <div role="dialog" aria-label="انتخاب تاریخ شمسی" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }} className="absolute z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-base-300 bg-base-100 p-3 shadow-2xl">
@@ -129,7 +129,7 @@ export function JalaliRangePicker({
             selectedISO={from} rangeFromISO={from} rangeToISO={to}
             onPick={pick}
           />
-          <div className="mt-2 flex items-center justify-between text-[11px] text-base-content/55">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-base-content/65">
             <span>{from ? `از: ${jFmt(from)}` : "ورود را انتخاب کنید"}</span>
             <span>{to ? `تا: ${jFmt(to)}` : "خروج را انتخاب کنید"}</span>
           </div>
@@ -188,7 +188,7 @@ function MonthGrid({
     <div>
       {/* Header */}
       <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label="ماه بعد" onClick={next} className="grid h-7 w-7 place-items-center rounded-lg text-base-content/55 hover:bg-base-200">‹</button>
+        <button type="button" aria-label="ماه بعد" onClick={next} className="grid h-7 w-7 place-items-center rounded-lg text-base-content/65 hover:bg-base-200">‹</button>
         <div className="flex items-center gap-2 text-sm font-bold text-base-content">
           <SelectInput aria-label="ماه شمسی" size="xs" value={viewM} onChange={(e) => onNav(viewY, Number(e.target.value))} className="w-auto border-0 bg-transparent">
             {JALALI_MONTHS.map((m, i) => (
@@ -202,11 +202,11 @@ function MonthGrid({
             className="w-16 border-0 bg-transparent text-center font-num"
           />
         </div>
-        <button type="button" aria-label="ماه قبل" onClick={prev} className="grid h-7 w-7 place-items-center rounded-lg text-base-content/55 hover:bg-base-200">›</button>
+        <button type="button" aria-label="ماه قبل" onClick={prev} className="grid h-7 w-7 place-items-center rounded-lg text-base-content/65 hover:bg-base-200">›</button>
       </div>
 
       {/* Weekday header */}
-      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-base-content/50">
+      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-base-content/65">
         {JALALI_WEEKDAYS_SHORT.map((w) => <div key={w}>{w}</div>)}
       </div>
 
@@ -233,7 +233,7 @@ function MonthGrid({
               onClick={() => onPick(c.iso)}
               className={[
                 "h-10 rounded-xl text-center text-xs font-num transition",
-                disabled ? "cursor-not-allowed text-base-content/35" : "hover:bg-success/10",
+                disabled ? "cursor-not-allowed text-base-content/65" : "hover:bg-success/10",
                 isSelected || isRangeStart || isRangeEnd
                   ? "bg-primary font-bold text-primary-content hover:bg-primary/90"
                   : isInRange

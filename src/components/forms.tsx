@@ -48,7 +48,7 @@ export function Field({
       {error ? (
         <p role="alert" className="label-text-alt font-bold text-error">{error}</p>
       ) : hint ? (
-        <p className="label-text-alt text-base-content/50">{hint}</p>
+        <p className="label-text-alt text-base-content/65">{hint}</p>
       ) : null}
     </fieldset>
   );
@@ -103,7 +103,7 @@ export function CheckboxField({
       <input type="checkbox" className={`checkbox checkbox-primary ${props.className ?? ""}`} {...props} />
       <span>
         <span className="label-text font-bold">{label}</span>
-        {hint ? <span className="label-text-alt block text-base-content/50">{hint}</span> : null}
+        {hint ? <span className="label-text-alt block text-base-content/65">{hint}</span> : null}
         {error ? <span className="label-text-alt block font-bold text-error">{error}</span> : null}
       </span>
     </label>
@@ -118,7 +118,7 @@ export function RadioField({
       <input type="radio" className={`radio radio-primary ${props.className ?? ""}`} {...props} />
       <span>
         <span className="label-text">{label}</span>
-        {hint ? <span className="label-text-alt block text-base-content/50">{hint}</span> : null}
+        {hint ? <span className="label-text-alt block text-base-content/65">{hint}</span> : null}
       </span>
     </label>
   );
@@ -133,7 +133,7 @@ export function SwitchField({
       <input type="checkbox" className={`toggle toggle-primary ${props.className ?? ""}`} {...props} />
       <span>
         <span className="label-text">{label}</span>
-        {hint ? <span className="label-text-alt block text-base-content/50">{hint}</span> : null}
+        {hint ? <span className="label-text-alt block text-base-content/65">{hint}</span> : null}
         {error ? <span className="label-text-alt block font-bold text-error">{error}</span> : null}
       </span>
     </label>
@@ -151,7 +151,7 @@ export function FileField({
       {error ? (
         <p role="alert" className="label-text-alt font-bold text-error">{error}</p>
       ) : hint ? (
-        <p className="label-text-alt text-base-content/50">{hint}</p>
+        <p className="label-text-alt text-base-content/65">{hint}</p>
       ) : null}
     </fieldset>
   );

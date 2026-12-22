@@ -59,7 +59,7 @@ export default async function DashboardHome() {
                       <TD className="max-w-64"><Link href={propertyHref(p.slug)} className="line-clamp-1 font-bold text-base-content hover:text-primary">{p.title}</Link></TD>
                       <TD className="whitespace-nowrap font-bold text-success font-num">{formatPrice(p.price)}</TD>
                       <TD><StatusBadge status={p.status} /></TD>
-                      <TD className="whitespace-nowrap text-base-content/55">{p.expiresAt ? formatJalali(p.expiresAt) : "—"}</TD>
+                      <TD className="whitespace-nowrap text-base-content/65">{p.expiresAt ? formatJalali(p.expiresAt) : "—"}</TD>
                       <TD className="font-num text-base-content/70">{toFa(p.views)}</TD>
                     </tr>
                   ))}

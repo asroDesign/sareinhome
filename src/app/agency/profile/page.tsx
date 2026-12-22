@@ -49,7 +49,7 @@ export default async function AgencyProfilePage() {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <div className="text-[10px] font-bold text-base-content/55">{label}</div>
+      <div className="text-[10px] font-bold text-base-content/65">{label}</div>
       <div className={`mt-1 rounded-lg bg-base-200 px-3 py-2 text-sm ${mono ? "font-mono" : ""}`}>{value}</div>
     </div>
   );

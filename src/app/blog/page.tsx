@@ -123,7 +123,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
         {/* Posts grid */}
         {all.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
-            <div className="text-base-content/35"><Icon name="Inbox" size={42} /></div>
+            <div className="text-base-content/65"><Icon name="Inbox" size={42} /></div>
             <div className="mt-3 font-bold text-base-content">مقاله‌ای یافت نشد.</div>
           </div>
         ) : (

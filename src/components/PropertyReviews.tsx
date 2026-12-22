@@ -95,7 +95,7 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
           <div className="mb-4 rounded-2xl border border-success/30 bg-base-100 p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <div className="text-sm font-bold text-base-content">ثبت نظر جدید</div>
-              <button onClick={() => setShowForm(false)} aria-label="بستن فرم نظر" className="btn btn-ghost btn-square btn-xs text-base-content/50 hover:text-base-content/70"><Icon name="CloseSquare" size={15} /></button>
+              <button onClick={() => setShowForm(false)} aria-label="بستن فرم نظر" className="btn btn-ghost btn-square btn-xs text-base-content/65 hover:text-base-content/70"><Icon name="CloseSquare" size={15} /></button>
             </div>
             <div className="mb-3">
               <div className="mb-2 text-xs font-bold text-base-content">امتیاز شما</div>
@@ -164,7 +164,7 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
                         <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[9px] font-bold text-success"><Icon name="TickCircle" size={11} /> مسافر تایید شده</span>
                       ) : null}
                     </div>
-                    <div className="text-[10px] text-base-content/50">{formatJalali(r.createdAt)}</div>
+                    <div className="text-[10px] text-base-content/65">{formatJalali(r.createdAt)}</div>
                   </div>
                 </div>
                 <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-warning">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={13} variant={i < r.rating ? "Bold" : "Linear"} />)}</div>

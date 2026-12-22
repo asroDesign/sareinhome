@@ -149,7 +149,7 @@ export function RichTextEditor({ value, onChange, purpose, label = "توضیحا
     {error && <div role="alert" className="mx-4 mt-3 rounded-lg bg-error/10 px-3 py-2 text-xs text-error">{error}</div>}
     {busy && <div className="mx-4 mt-3 text-xs text-base-content/60">تصویر در حال بارگذاری است…</div>}
     <div className={`rich-editor-content ${preview ? "is-preview" : ""}`}>
-      {editor ? <EditorContent editor={editor} className="min-h-64 px-5 py-4 text-sm leading-8 text-base-content" /> : <div className="min-h-64 p-5 text-sm text-base-content/50">ویرایشگر در حال آماده‌سازی است…</div>}
+      {editor ? <EditorContent editor={editor} className="min-h-64 px-5 py-4 text-sm leading-8 text-base-content" /> : <div className="min-h-64 p-5 text-sm text-base-content/65">ویرایشگر در حال آماده‌سازی است…</div>}
     </div>
     <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-base-300 bg-base-200/60 px-4 py-3 text-[10px] leading-5 text-base-content/60"><span>قالب‌بندی، جدول، بارگذاری تصویر و جاسازی آپارات</span><span>{purpose === "blog" ? "متن مقاله" : "توضیحات آگهی"} در پیش‌نمایش با همین قالب نمایش داده می‌شود.</span></div>
   </div>;

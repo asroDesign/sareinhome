@@ -51,7 +51,7 @@ export default function NewCaseFileButton() {
                     <Icon name="Folder2" size={20} color="#059669" variant="Bold" />
                     ایجاد فایل مشتری جدید
                   </div>
-                  <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/50"><Icon name="CloseSquare" size={15} /></button>
+                  <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/65"><Icon name="CloseSquare" size={15} /></button>
                 </div>
                 <div className="space-y-3">
                   <label className="block">

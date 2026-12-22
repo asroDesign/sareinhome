@@ -18,7 +18,7 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
   const [error, setError] = useState<string | null>(null);
 
   if (balance <= 0) {
-    return <span className="text-[10px] text-base-content/50">بدون موجودی</span>;
+    return <span className="text-[10px] text-base-content/65">بدون موجودی</span>;
   }
 
   const payout = async () => {
@@ -52,7 +52,7 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
                     <Icon name="MoneySend" size={18} color="#059669" variant="Bold" />
                     تسویه حساب میزبان
                   </div>
-                  <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/50"><Icon name="CloseSquare" size={15} /></button>
+                  <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/65"><Icon name="CloseSquare" size={15} /></button>
                 </div>
 
                 <div className="mb-3 rounded-xl bg-success/10 p-3 text-center">

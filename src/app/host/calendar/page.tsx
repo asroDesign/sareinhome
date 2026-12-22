@@ -37,7 +37,7 @@ export default async function HostCalendarPage({ searchParams }: { searchParams:
 
       {myProps.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
-          <Icon name="House2" size={44} className="mx-auto text-base-content/30" />
+          <Icon name="House2" size={44} className="mx-auto text-base-content/65" />
           <div className="mt-4 font-bold text-base-content">هنوز اقامتگاه ثبت نکرده‌اید</div>
           <Link href="/submit" className="mt-4 inline-block rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">+ ثبت اقامتگاه</Link>
         </div>

@@ -123,12 +123,12 @@ export default function BlogEditor({
           <label className="block">
             <span className="mb-1 block text-xs font-bold text-base-content">Meta Title (حداکثر ۶۰ کاراکتر)</span>
             <TextInput value={form.metaTitle} onChange={(e) => upd("metaTitle", e.target.value)} maxLength={60} className="w-full" />
-            <div className="mt-1 text-[10px] text-base-content/50">{toFa(form.metaTitle.length)}/۶۰</div>
+            <div className="mt-1 text-[10px] text-base-content/65">{toFa(form.metaTitle.length)}/۶۰</div>
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-base-content">Meta Description (حداکثر ۱۶۰ کاراکتر)</span>
             <TextareaInput value={form.metaDescription} onChange={(e) => upd("metaDescription", e.target.value)} maxLength={160} rows={2} className="w-full" />
-            <div className="mt-1 text-[10px] text-base-content/50">{toFa(form.metaDescription.length)}/۱۶۰</div>
+            <div className="mt-1 text-[10px] text-base-content/65">{toFa(form.metaDescription.length)}/۱۶۰</div>
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-base-content">Meta Keywords (با ویرگول جدا کنید)</span>

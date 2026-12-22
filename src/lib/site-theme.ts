@@ -106,21 +106,12 @@ export function siteThemeStyle(value: string): CSSProperties {
   const secondaryAccessible = readableWithWhite(secondary);
   const footer = mix(primary, "#07130f", 0.82);
 
+  // Brand-only variables. Deliberately NO --color-* tokens here: an inline
+  // style on <html> beats every [data-theme] rule, which would freeze the
+  // whole palette in light mode and break dark mode entirely. The
+  // --color-* tokens are defined per-theme in globals.css, derived from
+  // these --site-* variables.
   return {
-    "--color-primary": primary,
-    "--color-primary-content": readableText(primary),
-    "--color-secondary": secondary,
-    "--color-secondary-content": readableText(secondary),
-    "--color-accent": accent,
-    "--color-accent-content": readableText(accent),
-    "--color-info": secondary,
-    "--color-info-content": readableText(secondary),
-    "--color-neutral": footer,
-    "--color-neutral-content": "#ffffff",
-    "--color-base-100": "#fdfdfa",
-    "--color-base-200": mix("#f4f5f0", primary, 0.04),
-    "--color-base-300": mix("#e8e9e3", primary, 0.05),
-    "--color-base-content": mix("#25352a", primary, 0.04),
     "--site-brand": primary,
     "--site-brand-strong": mix(primary, "#10251a", 0.24),
     "--site-brand-soft": mix(primary, "#ffffff", 0.93),
@@ -128,5 +119,39 @@ export function siteThemeStyle(value: string): CSSProperties {
     "--site-secondary": secondary,
     "--site-secondary-accessible": secondaryAccessible,
     "--site-footer": footer,
+  } as CSSProperties;
+}
+
+/** Light-mode --color-* preview tokens for the admin settings preview box
+ *  only (it renders against the current page theme, not the chosen one). */
+export function siteThemePreviewStyle(value: string): CSSProperties {
+  const primary = normalizeThemeColor(value) ?? DEFAULT_THEME_PRIMARY;
+  const base = rgbToHsl(primary);
+  const secondary = hslToHex({
+    h: (base.h + 22) % 360,
+    s: Math.min(0.72, Math.max(0.28, base.s)),
+    l: Math.min(0.46, Math.max(0.3, base.l + 0.12)),
+  });
+  const accent = hslToHex({
+    h: (base.h + 290) % 360,
+    s: Math.min(0.72, Math.max(0.35, base.s * 0.9)),
+    l: 0.66,
+  });
+  return {
+    ...siteThemeStyle(value),
+    "--color-primary": readableWithWhite(primary),
+    "--color-primary-content": "#ffffff",
+    "--color-secondary": readableWithWhite(secondary),
+    "--color-secondary-content": "#ffffff",
+    "--color-accent": accent,
+    "--color-accent-content": readableText(accent),
+    "--color-info": readableWithWhite(secondary),
+    "--color-info-content": "#ffffff",
+    "--color-neutral": mix(primary, "#07130f", 0.82),
+    "--color-neutral-content": "#ffffff",
+    "--color-base-100": "#fdfdfa",
+    "--color-base-200": mix("#f4f5f0", primary, 0.04),
+    "--color-base-300": mix("#e8e9e3", primary, 0.05),
+    "--color-base-content": mix("#25352a", primary, 0.04),
   } as CSSProperties;
 }

@@ -27,7 +27,7 @@ export default function HostRequestActions({ id, status }: { id: number; status:
   };
 
   if (status !== "pending") {
-    return <span className="text-[10px] text-base-content/50">پاسخ داده شد</span>;
+    return <span className="text-[10px] text-base-content/65">پاسخ داده شد</span>;
   }
 
   return (

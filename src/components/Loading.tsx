@@ -10,7 +10,7 @@ export function PageLoader({ label = "در حال بارگذاری..." }: { labe
           <div className="absolute inset-2 grid place-items-center rounded-full bg-success/10 text-success"><Icon name="Home2" size={19} /></div>
         </div>
         <div className="mt-5 text-sm font-bold text-base-content">{label}</div>
-        <div className="mt-1 text-xs text-base-content/50">لطفاً چند لحظه صبر کنید</div>
+        <div className="mt-1 text-xs text-base-content/65">لطفاً چند لحظه صبر کنید</div>
       </div>
     </div>
   );

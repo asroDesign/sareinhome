@@ -43,7 +43,7 @@ export default function AgencyTicketButton({ agencyId, agencySlug, isVerified, i
           <p className="mt-2 text-sm text-base-content/70">شماره تیکت: #{ticketId}. پاسخ آژانس را در پنل کاربری پیگیری کنید.</p>
           <div className="mt-5 flex gap-2"><Link href={`/dashboard/tickets?ticket=${ticketId}`} className="rounded-xl bg-success px-4 py-2.5 text-sm font-bold text-white">مشاهده تیکت</Link><button onClick={() => setOpen(false)} className="rounded-xl border border-base-300 px-4 py-2.5 text-sm font-semibold text-base-content">بستن</button></div>
         </> : <>
-          <div className="flex items-center justify-between"><h2 id="agency-ticket-title" className="text-lg font-extrabold text-base-content">پیام به آژانس</h2><button onClick={() => setOpen(false)} aria-label="بستن" className="text-xl text-base-content/50">×</button></div>
+          <div className="flex items-center justify-between"><h2 id="agency-ticket-title" className="text-lg font-extrabold text-base-content">پیام به آژانس</h2><button onClick={() => setOpen(false)} aria-label="بستن" className="text-xl text-base-content/65">×</button></div>
           <p className="mt-2 text-xs leading-5 text-base-content/60">پیام شما به‌صورت تیکت برای آژانس ثبت می‌شود و پاسخ در پنل کاربری قابل مشاهده است.</p>
           <label className="mt-4 block text-xs font-bold text-base-content">موضوع
             <TextInput value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={240} className="mt-2 w-full font-normal" />

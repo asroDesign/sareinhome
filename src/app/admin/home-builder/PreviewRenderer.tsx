@@ -37,7 +37,7 @@ function SectionHeader({ title, subtitle, action }: { title?: string; subtitle?:
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         {title ? <h2 className="text-xl font-extrabold text-base-content md:text-2xl">{title}</h2> : null}
-        {subtitle ? <p className="mt-1.5 text-sm text-base-content/55">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1.5 text-sm text-base-content/65">{subtitle}</p> : null}
       </div>
       {action ? <span className="inline-flex shrink-0 items-center gap-2 text-xs font-bold text-primary md:text-sm">{action.label}<Icon name="ArrowLeft2" size={15} /></span> : null}
     </div>
@@ -79,7 +79,7 @@ function SectionView({ section, data }: { section: SectionNode; data: PreviewDat
 }
 
 function Placeholder({ label }: { label: string }) {
-  return <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/50 p-6 text-center text-xs text-base-content/50">{label} — در پیش‌نمایش زنده نمایش داده می‌شود</div>;
+  return <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/50 p-6 text-center text-xs text-base-content/65">{label} — در پیش‌نمایش زنده نمایش داده می‌شود</div>;
 }
 
 export function WidgetView({ widget, data }: { widget: WidgetNode; data: PreviewData | null }) {
@@ -108,7 +108,7 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
         <div className="block rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6" style={css}>
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={(p.icon as never) ?? "BadgeCheck"} size={19} /></span>
           <span className="mt-4 block text-base font-bold text-base-content">{String(p.title ?? "")}</span>
-          <span className="mt-2 block text-sm leading-7 text-base-content/55">{String(p.description ?? "")}</span>
+          <span className="mt-2 block text-sm leading-7 text-base-content/65">{String(p.description ?? "")}</span>
         </div>
       );
     case "spacer":
@@ -150,7 +150,7 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-extrabold text-base-content sm:text-lg">{String(p.title ?? "جست‌وجوی ملک و اقامتگاه")}</h2>
-              {p.subtitle ? <p className="mt-1 text-xs text-base-content/55">{String(p.subtitle)}</p> : null}
+              {p.subtitle ? <p className="mt-1 text-xs text-base-content/65">{String(p.subtitle)}</p> : null}
             </div>
             <span className="btn btn-sm gap-1.5"><Icon name="Map1" size={16} /> دیدن روی نقشه</span>
           </div>
@@ -226,7 +226,7 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
               <div key={t.title} className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={t.icon} size={19} /></span>
                 <span className="mt-4 block text-base font-bold text-base-content">{t.title}</span>
-                <span className="mt-2 block text-sm leading-7 text-base-content/55">{t.desc}</span>
+                <span className="mt-2 block text-sm leading-7 text-base-content/65">{t.desc}</span>
               </div>
             ))}
           </div>
@@ -249,7 +249,7 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
                   <OptimizedImage width={720} height={640} sizes="(max-width: 640px) 50vw, 16vw" src={category.coverImage || stockPhoto(categoryPhotos[index % categoryPhotos.length], 720)} alt={category.name} loading="lazy" className="h-full w-full object-cover" />
                   <span className="absolute inset-x-3 bottom-3 text-sm font-extrabold text-white drop-shadow-sm sm:inset-x-4 sm:bottom-4">{category.name}</span>
                 </div>
-                <div className="flex items-center justify-between px-3 py-3 sm:px-4"><span className="text-[10px] text-base-content/55 sm:text-xs">مشاهده آگهی‌ها</span></div>
+                <div className="flex items-center justify-between px-3 py-3 sm:px-4"><span className="text-[10px] text-base-content/65 sm:text-xs">مشاهده آگهی‌ها</span></div>
               </div>
             ))}
           </div>
@@ -302,7 +302,7 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
           <div>
             <p className="text-xs font-bold text-primary/70">راهنمای شما</p>
             {p.title ? <h2 className="mt-3 text-2xl font-black text-base-content">{String(p.title)}</h2> : null}
-            {p.subtitle ? <p className="mt-3 text-sm leading-7 text-base-content/55">{String(p.subtitle)}</p> : null}
+            {p.subtitle ? <p className="mt-3 text-sm leading-7 text-base-content/65">{String(p.subtitle)}</p> : null}
           </div>
           <div className="divide-y divide-base-300 border-y border-base-300">
             {rows.map((faq: any) => (
@@ -316,6 +316,6 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
       );
     }
     default:
-      return <div className="rounded-xl border border-dashed border-base-300 p-4 text-xs text-base-content/50">ویدجت ناشناخته: {widget.type}</div>;
+      return <div className="rounded-xl border border-dashed border-base-300 p-4 text-xs text-base-content/65">ویدجت ناشناخته: {widget.type}</div>;
   }
 }

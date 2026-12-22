@@ -298,7 +298,7 @@ export default function SubmitForm({
                   </option>
                 ))}
               </SelectInput>
-              <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-base-content/50"><span><Icon name="Gift" size={11} className="ml-1 inline-block align-middle" /> رایگان</span><span><Icon name="Wallet2" size={11} className="ml-1 inline-block align-middle" /> پرداختی</span><span><Icon name="Ticket" size={11} className="ml-1 inline-block align-middle" /> نیازمند پکیج</span></div>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-base-content/65"><span><Icon name="Gift" size={11} className="ml-1 inline-block align-middle" /> رایگان</span><span><Icon name="Wallet2" size={11} className="ml-1 inline-block align-middle" /> پرداختی</span><span><Icon name="Ticket" size={11} className="ml-1 inline-block align-middle" /> نیازمند پکیج</span></div>
             </Field>
             <Field label="شهر">
               <SelectInput value={form.cityId as number} onChange={(e) => update("cityId", Number(e.target.value))} className="w-full">

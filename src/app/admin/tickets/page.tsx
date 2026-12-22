@@ -91,9 +91,9 @@ export default async function TicketsAdminPage({ searchParams }: { searchParams:
 
           <Card className="max-h-[75vh] overflow-y-auto">
             {!current ? (
-              <div className="grid h-full place-items-center text-base-content/50">
+              <div className="grid h-full place-items-center text-base-content/65">
                 <div className="text-center">
-                  <Icon name="Ticket" size={26} className="text-base-content/50" />
+                  <Icon name="Ticket" size={26} className="text-base-content/65" />
                   <div className="mt-2 text-sm">یک تیکت را انتخاب کنید</div>
                 </div>
               </div>

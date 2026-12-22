@@ -40,7 +40,7 @@ export default async function AgenciesPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-base-content/50"><Icon name="Buildings2" size={26} /></div>
+                  <div className="grid h-full w-full place-items-center text-base-content/65"><Icon name="Buildings2" size={26} /></div>
                 )}
               </div>
               <div className="mt-3 font-bold text-base-content">{a.name}</div>

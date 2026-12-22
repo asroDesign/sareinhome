@@ -139,7 +139,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
           <button onClick={prev} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-base-200">›</button>
         </div>
 
-        <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-base-content/50">
+        <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-base-content/65">
           {JALALI_WEEKDAYS_SHORT.map((w) => <div key={w}>{w}</div>)}
         </div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-base-200/60 p-2">
@@ -249,7 +249,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
           <div className="mb-2 text-xs font-bold text-base-content/60">تغییرات ثبت‌شده در این ماه</div>
           <div className="max-h-64 space-y-1 overflow-y-auto">
             {Object.values(overrides).length === 0 ? (
-              <div className="text-center text-[11px] text-base-content/50">هیچ قیمت ویژه‌ای ثبت نشده</div>
+              <div className="text-center text-[11px] text-base-content/65">هیچ قیمت ویژه‌ای ثبت نشده</div>
             ) : Object.values(overrides).map((o) => (
               <div key={o.id} className="flex items-center justify-between rounded-lg border border-base-300 p-2 text-[11px]">
                 <div>

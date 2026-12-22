@@ -317,7 +317,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
           <section className="rounded-[1.75rem] border border-base-300 bg-base-100 p-5 shadow-[0_18px_50px_-35px_rgba(15,23,42,.3)] sm:p-7">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-xs font-bold text-base-content/50">مشخصات اصلی ملک</div>
+                <div className="text-xs font-bold text-base-content/65">مشخصات اصلی ملک</div>
                 <h2 className="mt-1 text-lg font-extrabold text-base-content">همه‌چیز در یک نگاه</h2>
               </div>
               <span className="rounded-full bg-base-200 px-3 py-1 text-[11px] font-bold text-base-content/60">کد آگهی {toFa(p.id)}</span>
@@ -429,7 +429,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={row.agency.logoUrl} alt={row.agency.name} className="h-full w-full object-cover" />
                   ) : (
-                    <div className="grid h-full w-full place-items-center text-base-content/50"><Icon name="Buildings2" size={24} /></div>
+                    <div className="grid h-full w-full place-items-center text-base-content/65"><Icon name="Buildings2" size={24} /></div>
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -508,7 +508,7 @@ function Spec({ icon, label, value }: { icon: IconName; label: string; value: st
   return (
     <div className="group rounded-xl border border-[#e8e6df] bg-[#faf9f6] p-4">
       <span className="grid h-9 w-9 place-items-center rounded-xl bg-base-100 text-success shadow-sm"><Icon name={icon} size={18} /></span>
-      <div className="mt-3 text-[10px] font-medium text-base-content/50">{label}</div>
+      <div className="mt-3 text-[10px] font-medium text-base-content/65">{label}</div>
       <div className="mt-0.5 text-sm font-extrabold text-base-content">{value}</div>
     </div>
   );

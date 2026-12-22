@@ -64,7 +64,7 @@ export default function UserForm({ user }: { user?: AdminUserFormValue }) {
           <div className="card-body gap-5 p-5 sm:p-7">
             <div className="flex items-start gap-3 border-b border-base-200 pb-5">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name="User" size={20} /></span>
-              <div><h2 className="font-extrabold text-base-content">اطلاعات حساب</h2><p className="mt-1 text-xs leading-6 text-base-content/55">اطلاعات تماس و مشخصات نمایشی کاربر را وارد کنید.</p></div>
+              <div><h2 className="font-extrabold text-base-content">اطلاعات حساب</h2><p className="mt-1 text-xs leading-6 text-base-content/65">اطلاعات تماس و مشخصات نمایشی کاربر را وارد کنید.</p></div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -85,7 +85,7 @@ export default function UserForm({ user }: { user?: AdminUserFormValue }) {
           <div className="card-body gap-5 p-5 sm:p-7">
             <div className="flex items-start gap-3 border-b border-base-200 pb-5">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary/10 text-secondary"><Icon name="Lock1" size={20} /></span>
-              <div><h2 className="font-extrabold text-base-content">نقش و دسترسی</h2><p className="mt-1 text-xs leading-6 text-base-content/55">نقش متناسب با نوع فعالیت حساب را انتخاب کنید.</p></div>
+              <div><h2 className="font-extrabold text-base-content">نقش و دسترسی</h2><p className="mt-1 text-xs leading-6 text-base-content/65">نقش متناسب با نوع فعالیت حساب را انتخاب کنید.</p></div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -93,13 +93,13 @@ export default function UserForm({ user }: { user?: AdminUserFormValue }) {
                 const active = role === option.value;
                 return (
                   <button type="button" key={option.value} aria-pressed={active} onClick={() => setRole(option.value)} className={`group flex min-h-28 items-start gap-3 rounded-2xl border p-4 text-right transition ${active ? "border-primary bg-primary/5 ring-2 ring-primary/15" : "border-base-300 bg-base-100 hover:border-primary/40 hover:bg-base-200/40"}`}>
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition ${active ? "bg-primary text-primary-content" : "bg-base-200 text-base-content/55 group-hover:text-primary"}`}><Icon name={option.icon} size={18} /></span>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition ${active ? "bg-primary text-primary-content" : "bg-base-200 text-base-content/65 group-hover:text-primary"}`}><Icon name={option.icon} size={18} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2 font-bold text-base-content">
                         {option.label}
                         {active ? <Icon name="TickCircle" size={16} className="text-primary" /> : null}
                       </span>
-                      <span className="mt-1 block text-[11px] leading-5 text-base-content/55">{option.description}</span>
+                      <span className="mt-1 block text-[11px] leading-5 text-base-content/65">{option.description}</span>
                     </span>
                   </button>
                 );
@@ -108,8 +108,8 @@ export default function UserForm({ user }: { user?: AdminUserFormValue }) {
 
             <label className={`flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 transition ${isVerified ? "border-success/30 bg-success/5" : "border-base-300 bg-base-200/35"}`}>
               <span className="flex items-center gap-3">
-                <span className={`grid h-10 w-10 place-items-center rounded-xl ${isVerified ? "bg-success/10 text-success" : "bg-base-300/60 text-base-content/50"}`}><Icon name="BadgeCheck" size={19} /></span>
-                <span><span className="block text-sm font-bold">حساب تایید شده</span><span className="mt-1 block text-[11px] text-base-content/55">وضعیت تایید این حساب را در سامانه مشخص می‌کند.</span></span>
+                <span className={`grid h-10 w-10 place-items-center rounded-xl ${isVerified ? "bg-success/10 text-success" : "bg-base-300/60 text-base-content/65"}`}><Icon name="BadgeCheck" size={19} /></span>
+                <span><span className="block text-sm font-bold">حساب تایید شده</span><span className="mt-1 block text-[11px] text-base-content/65">وضعیت تایید این حساب را در سامانه مشخص می‌کند.</span></span>
               </span>
               <input type="checkbox" checked={isVerified} onChange={(event) => setIsVerified(event.target.checked)} className="toggle toggle-success shrink-0" aria-label="تایید حساب کاربر" />
             </label>
@@ -130,20 +130,20 @@ export default function UserForm({ user }: { user?: AdminUserFormValue }) {
         <section className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
           <div className="bg-primary px-5 py-5 text-primary-content">
             <div className="flex items-center justify-between gap-3">
-              <div><div className="text-[11px] font-bold text-primary-content/65">پیش‌نمایش حساب</div><div className="mt-1 text-sm font-extrabold">نمای کاربر در سامانه</div></div>
+              <div><div className="text-[11px] font-bold text-primary-content/85">پیش‌نمایش حساب</div><div className="mt-1 text-sm font-extrabold">نمای کاربر در سامانه</div></div>
               <Icon name="People" size={22} className="text-primary-content/75" />
             </div>
           </div>
           <div className="p-5">
             <div className="flex items-center gap-3">
               <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-xl font-black text-primary">{previewName.slice(0, 1)}</div>
-              <div className="min-w-0"><div className="truncate font-extrabold text-base-content">{previewName}</div><div className="mt-1 text-xs text-base-content/50">{user ? `شناسه ${user.id}` : "کاربر جدید"}</div></div>
+              <div className="min-w-0"><div className="truncate font-extrabold text-base-content">{previewName}</div><div className="mt-1 text-xs text-base-content/65">{user ? `شناسه ${user.id}` : "کاربر جدید"}</div></div>
             </div>
             <div className="mt-5 space-y-3 border-t border-base-200 pt-4 text-xs">
-              <div className="flex items-center justify-between gap-3"><span className="text-base-content/50">شماره موبایل</span><span dir="ltr" className="font-mono font-bold text-base-content">{phone || "—"}</span></div>
-              <div className="flex items-center justify-between gap-3"><span className="text-base-content/50">ایمیل</span><span dir="ltr" className="max-w-40 truncate font-medium text-base-content">{email || "—"}</span></div>
-              <div className="flex items-center justify-between gap-3"><span className="text-base-content/50">نقش</span><span className="badge badge-primary badge-outline">{selectedRole.label}</span></div>
-              <div className="flex items-center justify-between gap-3"><span className="text-base-content/50">وضعیت تایید</span><span className={`badge ${isVerified ? "badge-success" : "badge-ghost"}`}>{isVerified ? "تایید شده" : "تایید نشده"}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className="text-base-content/65">شماره موبایل</span><span dir="ltr" className="font-mono font-bold text-base-content">{phone || "—"}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className="text-base-content/65">ایمیل</span><span dir="ltr" className="max-w-40 truncate font-medium text-base-content">{email || "—"}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className="text-base-content/65">نقش</span><span className="badge badge-primary badge-outline">{selectedRole.label}</span></div>
+              <div className="flex items-center justify-between gap-3"><span className="text-base-content/65">وضعیت تایید</span><span className={`badge ${isVerified ? "badge-success" : "badge-ghost"}`}>{isVerified ? "تایید شده" : "تایید نشده"}</span></div>
             </div>
           </div>
         </section>

@@ -117,7 +117,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                 </TD>
                 <TD className="font-bold text-success font-num">{formatPrice(p.dailyPrice)}</TD>
                 <TD className="text-xs font-num">
-                  {p.maxGuests ? <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(p.maxGuests)}</div> : <div className="text-base-content/50">—</div>}
+                  {p.maxGuests ? <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(p.maxGuests)}</div> : <div className="text-base-content/65">—</div>}
                   {p.maxCars ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(p.maxCars)}</div> : null}
                 </TD>
                 <TD className="font-bold font-num">

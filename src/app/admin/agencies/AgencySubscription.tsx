@@ -85,7 +85,7 @@ export default function AgencySubscription({
 
       {open ? <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={() => setOpen(false)}>
         <div className="w-full max-w-lg rounded-2xl bg-base-100 p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
-          <div className="mb-4 flex items-center justify-between"><h2 className="font-bold text-base-content">صدور صورتحساب پکیج آژانس</h2><button onClick={() => setOpen(false)} className="text-base-content/50" aria-label="بستن">×</button></div>
+          <div className="mb-4 flex items-center justify-between"><h2 className="font-bold text-base-content">صدور صورتحساب پکیج آژانس</h2><button onClick={() => setOpen(false)} className="text-base-content/65" aria-label="بستن">×</button></div>
           <div className="space-y-4">
             <label className="block text-xs font-bold text-base-content">پکیج
               <SelectInput value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="mt-2 w-full font-normal">

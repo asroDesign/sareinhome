@@ -29,7 +29,7 @@ export default async function AdminHostRequestsPage() {
                 <TD>
                   <div className="font-bold text-base-content">{r.fullName}</div>
                   <div className="text-[10px] text-base-content/60 font-num">{r.phone}</div>
-                  <div className="text-[10px] text-base-content/50">حساب: {userName ?? "—"} ({userPhone ?? ""})</div>
+                  <div className="text-[10px] text-base-content/65">حساب: {userName ?? "—"} ({userPhone ?? ""})</div>
                 </TD>
                 <TD className="text-base-content/70">{typeLabel(r.propertyType)}</TD>
                 <TD className="text-base-content/70">{r.city ?? "—"}</TD>

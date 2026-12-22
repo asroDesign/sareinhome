@@ -158,7 +158,7 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
               {item.clientNote ? <div className="mt-1 flex items-start gap-1"><Icon name="Messages2" size={13} className="mt-1 shrink-0" /> {item.clientNote}</div> : null}
             </div>
           ) : (
-            <div className="mt-3 text-[10px] text-base-content/50">مشتری هنوز واکنشی ثبت نکرده</div>
+            <div className="mt-3 text-[10px] text-base-content/65">مشتری هنوز واکنشی ثبت نکرده</div>
           )}
         </div>
 

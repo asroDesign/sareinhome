@@ -175,7 +175,7 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.prop.coverImage} alt={item.prop.title} className="h-40 w-full rounded-xl object-cover sm:h-24 sm:w-32" />
               </>
-            ) : <div className="grid h-40 w-full place-items-center rounded-xl bg-base-200 text-sm text-base-content/50 sm:h-24 sm:w-32">تصویر اقامتگاه</div>}
+            ) : <div className="grid h-40 w-full place-items-center rounded-xl bg-base-200 text-sm text-base-content/65 sm:h-24 sm:w-32">تصویر اقامتگاه</div>}
             <div className="min-w-0 flex-1"><h4 className="truncate text-sm font-extrabold text-base-content">{item.prop?.title ?? "اقامتگاه"}</h4><p className="mt-1 text-xs leading-6 text-base-content/60">{item.resp.message || "پیشنهاد میزبان برای تاریخ انتخابی شما"}</p><div className="mt-2 text-xs text-base-content/60">{item.prop?.area ? `${toFa(item.prop.area)} متر` : ""}{item.prop?.rooms ? ` · ${toFa(item.prop.rooms)} اتاق` : ""}</div></div>
             <div className="flex items-center justify-between gap-3 sm:block sm:text-left">
               <div className="text-sm font-black text-success font-num">{formatPrice(item.resp.offerPrice)} <span className="text-[10px] font-semibold">/ شب</span></div>
@@ -207,7 +207,7 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
 
         {error && <p role="alert" className="rounded-xl bg-error/10 p-3 text-xs text-error">{error}</p>}
         <button type="button" onClick={submit} disabled={loading || !cityId || name.trim().length < 2 || !checkIn || !checkOut || !verifiedPhone || verifiedPhone !== phone} className="w-full rounded-xl bg-success py-3.5 text-sm font-extrabold text-white shadow-lg shadow-success/10 transition hover:bg-success disabled:cursor-not-allowed disabled:opacity-40">{loading ? "در حال ثبت درخواست…" : "ثبت درخواست و دریافت پیشنهاد"}</button>
-        <p className="text-center text-[11px] leading-5 text-base-content/50">شماره شما پس از تأیید برای میزبانان منتخب ارسال می‌شود. ثبت استعلام هزینه‌ای ندارد.</p>
+        <p className="text-center text-[11px] leading-5 text-base-content/65">شماره شما پس از تأیید برای میزبانان منتخب ارسال می‌شود. ثبت استعلام هزینه‌ای ندارد.</p>
       </div>
     </div>
   );
@@ -247,5 +247,5 @@ function OfferCountdownLabel({ expiresAt, status }: { expiresAt: string; status:
 }
 
 function DeliveryStat({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl bg-base-200 p-4"><div className="text-[11px] text-base-content/55">{label}</div><div className="mt-1 text-sm font-extrabold text-base-content">{value}</div></div>;
+  return <div className="rounded-xl bg-base-200 p-4"><div className="text-[11px] text-base-content/65">{label}</div><div className="mt-1 text-sm font-extrabold text-base-content">{value}</div></div>;
 }

@@ -73,7 +73,7 @@ export default function CreateTicketForUser({ staff }: { staff: StaffRow[] }) {
                 <input type="checkbox" checked={selected.some((x) => x.id === u.id)} onChange={() => toggle(u)} className="checkbox checkbox-xs" />
                 <span className="font-bold">{u.name}</span>
                 <span className="text-base-content/60">{u.phone}</span>
-                <span className="text-base-content/50">{u.role}</span>
+                <span className="text-base-content/65">{u.role}</span>
               </label>
             ))}
           </div>

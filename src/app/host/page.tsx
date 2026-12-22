@@ -109,7 +109,7 @@ export default async function HostHome() {
           {statusDonut.length ? (
             <StatusDonut centerLabel="رزرو" data={statusDonut} />
           ) : (
-            <div className="py-8 text-center text-xs text-base-content/55">رزروی برای نمایش وجود ندارد.</div>
+            <div className="py-8 text-center text-xs text-base-content/65">رزروی برای نمایش وجود ندارد.</div>
           )}
         </Panel>
       </div>
@@ -119,7 +119,7 @@ export default async function HostHome() {
           <Panel title="اقامتگاه‌های من" subtitle="آگهی‌های فعال اجاره روزانه">
             {myProps.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/60 p-9 text-center">
-                <div className="text-sm font-bold text-base-content">هنوز اقامتگاهی ثبت نکرده‌اید</div><p className="mt-2 text-xs leading-6 text-base-content/55">اولین آگهی خود را اضافه کنید تا آماده دریافت رزرو شود.</p><Link href="/submit" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">ثبت اولین اقامتگاه</Link>
+                <div className="text-sm font-bold text-base-content">هنوز اقامتگاهی ثبت نکرده‌اید</div><p className="mt-2 text-xs leading-6 text-base-content/65">اولین آگهی خود را اضافه کنید تا آماده دریافت رزرو شود.</p><Link href="/submit" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">ثبت اولین اقامتگاه</Link>
               </div>
             ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -133,7 +133,7 @@ export default async function HostHome() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="line-clamp-2 text-xs font-extrabold leading-5 text-base-content">{p.title}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-base-content/55">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-base-content/65">
                         <span>{toFa(p.views)} بازدید</span>
                         {p.commissionRate ? <span className="rounded-md bg-warning/10 px-1.5 py-0.5 font-bold text-warning">کمیسیون {toFa(p.commissionRate)}٪</span> : null}
                       </div>
@@ -147,11 +147,11 @@ export default async function HostHome() {
 
           <Panel title="رزروهای اخیر" subtitle="آخرین درخواست‌های مهمانان">
             {recentBookings.length === 0 ? (
-              <div className="rounded-xl bg-base-200/60 px-4 py-8 text-center text-xs text-base-content/55">رزروی برای نمایش وجود ندارد.</div>
+              <div className="rounded-xl bg-base-200/60 px-4 py-8 text-center text-xs text-base-content/65">رزروی برای نمایش وجود ندارد.</div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-base-200">
                 <table className="w-full min-w-[600px] text-right text-xs">
-                  <thead className="bg-base-200/60 text-base-content/55">
+                  <thead className="bg-base-200/60 text-base-content/65">
                     <tr>
                       <th className="p-2 font-bold">مهمان</th>
                       <th className="p-2 font-bold">ورود/خروج</th>
@@ -164,7 +164,7 @@ export default async function HostHome() {
                     {recentBookings.map((b) => (
                       <tr key={b.id} className="hover:bg-base-200/60">
                         <td className="p-3 font-bold text-base-content">{b.guestName}</td>
-                        <td className="p-3 text-[10px] text-base-content/55">{formatJalali(b.checkIn)} تا {formatJalali(b.checkOut)}</td>
+                        <td className="p-3 text-[10px] text-base-content/65">{formatJalali(b.checkIn)} تا {formatJalali(b.checkOut)}</td>
                         <td className="p-3 font-num">{toFa(b.nights)}</td>
                         <td className="p-3 font-bold text-success font-num">{formatPrice(b.hostShare)}</td>
                         <td className="p-3">
@@ -184,11 +184,11 @@ export default async function HostHome() {
         <div className="space-y-4">
           <PushToggle />
           <Panel title="استعلام‌های اخیر" subtitle="درخواست‌های قیمت‌گیری">
-          {openInquiries.length === 0 ? <div className="rounded-xl bg-base-200/60 px-4 py-7 text-center text-xs text-base-content/55">استعلامی برای نمایش وجود ندارد.</div> : null}
+          {openInquiries.length === 0 ? <div className="rounded-xl bg-base-200/60 px-4 py-7 text-center text-xs text-base-content/65">استعلامی برای نمایش وجود ندارد.</div> : null}
           {openInquiries.map((i) => (
             <Link key={i.id} href={`/host/inquiries/${i.id}`} className="block border-b border-base-200 py-2 text-xs hover:bg-base-200/60">
               <div className="font-bold text-base-content">{i.requesterName} — {toFa(i.guests)} نفر</div>
-              <div className="text-[10px] text-base-content/55 font-num">{formatJalali(i.checkIn)} تا {formatJalali(i.checkOut)}</div>
+              <div className="text-[10px] text-base-content/65 font-num">{formatJalali(i.checkIn)} تا {formatJalali(i.checkOut)}</div>
               {i.budget ? <div className="mt-0.5 text-success font-bold font-num">بودجه: {formatPrice(i.budget)}</div> : null}
             </Link>
           ))}

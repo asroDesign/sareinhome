@@ -140,7 +140,7 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
                         <div className="text-base-content">{hostName}</div>
                         <div className="text-[10px] text-base-content/60 font-num">{hostPhone}</div>
                       </>
-                    ) : <span className="text-base-content/50 text-xs">—</span>}
+                    ) : <span className="text-base-content/65 text-xs">—</span>}
                   </TD>
                   <TD className="text-[10px] text-base-content/70 font-num">
                     <div>ورود: {formatJalali(b.checkIn)}</div>

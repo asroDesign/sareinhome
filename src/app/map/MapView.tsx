@@ -194,9 +194,9 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
             آخرین آگهی‌ها ({toFa(filteredPoints.length)})
           </div>
           {filteredPoints.length === 0 ? (
-            <div className="grid place-items-center py-8 text-center text-xs text-base-content/50">
+            <div className="grid place-items-center py-8 text-center text-xs text-base-content/65">
               <div>
-                <div className="text-base-content/35"><Icon name="SearchNormal1" size={32} /></div>
+                <div className="text-base-content/65"><Icon name="SearchNormal1" size={32} /></div>
                 <div className="mt-2">آگهی‌ای با این فیلترها یافت نشد</div>
               </div>
             </div>

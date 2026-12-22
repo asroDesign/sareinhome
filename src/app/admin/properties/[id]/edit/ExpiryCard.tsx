@@ -18,7 +18,7 @@ export default function ExpiryCard({ id, title, expiresAt, status }: { id: numbe
             {expired ? <span className="font-bold text-error"> — منقضی شده</span> : null}
             {status === "archived" || status === "expired" ? <span className="text-warning"> — تمدید، آگهی را دوباره منتشر می‌کند.</span> : null}
           </div>
-          <p className="mt-1 text-[11px] leading-5 text-base-content/50">تمدید مستقل از پکیج است؛ پکیج فقط هنگام ساخت آگهی مدت اولیه را تعیین می‌کند.</p>
+          <p className="mt-1 text-[11px] leading-5 text-base-content/65">تمدید مستقل از پکیج است؛ پکیج فقط هنگام ساخت آگهی مدت اولیه را تعیین می‌کند.</p>
         </div>
         {status === "published" || status === "archived" || status === "expired" ? (
           <button onClick={() => setOpen(true)} className="btn btn-primary btn-sm">تمدید مهلت</button>
@@ -40,7 +40,7 @@ export function RenewalHistory({ rows }: { rows: { id: number; previousExpiresAt
             <span className="font-num">{formatJalali(r.createdAt, { withTime: true })}</span>
             <span>از <b className="font-num">{r.previousExpiresAt ? formatJalali(r.previousExpiresAt) : "بدون انقضا"}</b> به <b className="font-num text-success">{formatJalali(r.newExpiresAt)}</b></span>
             {r.days ? <span className="badge badge-outline badge-xs">{toFa(r.days)} روز</span> : null}
-            {r.reason ? <span className="text-base-content/50">— {r.reason}</span> : null}
+            {r.reason ? <span className="text-base-content/65">— {r.reason}</span> : null}
           </li>
         ))}
       </ul>

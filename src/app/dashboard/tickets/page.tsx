@@ -30,12 +30,12 @@ export default async function MyTicketsPage({ searchParams }: { searchParams: Pr
           {list.map(({ ticket, agencyName }) => <Link key={ticket.id} href={`/dashboard/tickets?ticket=${ticket.id}`} className={`block rounded-xl border p-3 ${selectedId === ticket.id ? "border-success/30 bg-success/10" : "border-base-300 hover:bg-base-200/60"}`}>
             <div className="flex justify-between gap-2"><b className="text-xs text-base-content">#{toFa(ticket.id)}</b><span className={`text-[10px] ${ticket.status === "open" ? "text-warning" : "text-base-content/60"}`}>{ticket.status === "open" ? "باز" : "بسته"}</span></div>
             <div className="mt-1 line-clamp-1 text-xs font-semibold text-base-content">{ticket.subject}</div>
-            <div className="mt-1 text-[10px] text-base-content/50">{agencyName ? `آژانس ${agencyName}` : "پشتیبانی سایت"} · {formatJalali(ticket.createdAt)}</div>
+            <div className="mt-1 text-[10px] text-base-content/65">{agencyName ? `آژانس ${agencyName}` : "پشتیبانی سایت"} · {formatJalali(ticket.createdAt)}</div>
           </Link>)}
           {list.length === 0 ? <div className="p-6 text-center text-xs text-base-content/60">تیکتی ثبت نکرده‌اید.</div> : null}
         </aside>
         <section className="min-h-80 rounded-2xl border border-base-300 bg-base-100 p-5">
-          {!selected ? <div className="grid h-full min-h-64 place-items-center text-sm text-base-content/50">یک تیکت را برای مشاهده انتخاب کنید.</div> : <>
+          {!selected ? <div className="grid h-full min-h-64 place-items-center text-sm text-base-content/65">یک تیکت را برای مشاهده انتخاب کنید.</div> : <>
             <div className="border-b border-base-300 pb-4"><h2 className="font-bold text-base-content">{selected.ticket.subject}</h2><div className="mt-1 text-xs text-base-content/60">{selected.agencyName ? `آژانس ${selected.agencyName}` : "پشتیبانی سایت"} · #{toFa(selected.ticket.id)}</div></div>
             <div className="mt-4 space-y-3">
               {messages.map((message) => <div key={message.id} className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}>

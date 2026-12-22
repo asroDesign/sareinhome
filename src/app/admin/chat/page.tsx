@@ -53,9 +53,9 @@ export default async function ChatsAdminPage({ searchParams }: { searchParams: P
 
           <Card className="max-h-[75vh] overflow-y-auto">
             {activeId === 0 ? (
-              <div className="grid h-full place-items-center text-base-content/50">
+              <div className="grid h-full place-items-center text-base-content/65">
                 <div className="text-center">
-                  <Icon name="Messages2" size={28} className="text-base-content/50" />
+                  <Icon name="Messages2" size={28} className="text-base-content/65" />
                   <div className="mt-2 text-sm">یک گفتگو را انتخاب کنید</div>
                 </div>
               </div>

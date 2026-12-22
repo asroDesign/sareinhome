@@ -246,7 +246,7 @@ export function BookingWidget({
             <span className="text-xs text-base-content/60">بزرگسال</span>
             <button type="button" aria-label="افزایش تعداد مهمان" onClick={() => setGuests(Math.min(maxG, guests + 1))} className="grid h-9 w-9 place-items-center rounded-lg bg-base-200 text-lg font-bold text-base-content hover:bg-base-300">+</button>
           </div>
-          {options.maxGuests ? <div className="mt-1.5 text-[11px] text-base-content/50">حداکثر ظرفیت {toFa(options.maxGuests)} نفر</div> : null}
+          {options.maxGuests ? <div className="mt-1.5 text-[11px] text-base-content/65">حداکثر ظرفیت {toFa(options.maxGuests)} نفر</div> : null}
         </div>
       ) : null}
 
@@ -261,7 +261,7 @@ export function BookingWidget({
             <span className="text-xs text-base-content/60">خودرو</span>
             <button type="button" aria-label="افزایش تعداد خودرو" onClick={() => setCars(Math.min(maxC, cars + 1))} className="grid h-9 w-9 place-items-center rounded-lg bg-base-200 text-lg font-bold text-base-content hover:bg-base-300">+</button>
           </div>
-          {options.maxCars ? <div className="mt-1.5 text-[11px] text-base-content/50">ظرفیت پارکینگ {toFa(options.maxCars)} خودرو</div> : null}
+          {options.maxCars ? <div className="mt-1.5 text-[11px] text-base-content/65">ظرفیت پارکینگ {toFa(options.maxCars)} خودرو</div> : null}
         </div>
       ) : null}
 
@@ -315,7 +315,7 @@ export function BookingWidget({
       >
         {loading ? "در حال بررسی درخواست…" : quoteLoading ? "در حال بررسی تاریخ و قیمت…" : quote?.requiresApproval ? "ارسال درخواست برای میزبان" : "ادامه و پرداخت امن"}
       </button>
-      <p className="text-center text-[10px] leading-5 text-base-content/50">درخواست شما پس از تکمیل اطلاعات برای میزبان ارسال می‌شود.</p>
+      <p className="text-center text-[10px] leading-5 text-base-content/65">درخواست شما پس از تکمیل اطلاعات برای میزبان ارسال می‌شود.</p>
       </div>
     </div>
   );

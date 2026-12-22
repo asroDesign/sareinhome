@@ -97,7 +97,7 @@ function Toggle({ label, v, setV }: { label: string; v: boolean; setV: (b: boole
       type="button"
       onClick={() => setV(!v)}
       className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-        v ? "border-success bg-success/10 text-success" : "border-base-300 text-base-content/55 hover:bg-base-200"
+        v ? "border-success bg-success/10 text-success" : "border-base-300 text-base-content/65 hover:bg-base-200"
       }`}
     >
       {v ? "✓ " : ""}{label}

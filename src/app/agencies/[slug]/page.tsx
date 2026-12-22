@@ -105,7 +105,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-base-content/50"><Icon name="Buildings2" size={42} /></div>
+                  <div className="grid h-full w-full place-items-center text-base-content/65"><Icon name="Buildings2" size={42} /></div>
                 )}
               </div>
               <div className="mb-2 min-w-0 flex-1 text-white">
@@ -186,7 +186,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
               </h2>
               {agencyProps.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
-                  <div className="text-base-content/35"><Icon name="Inbox" size={42} /></div>
+                  <div className="text-base-content/65"><Icon name="Inbox" size={42} /></div>
                   <div className="mt-4 font-bold text-base-content">هنوز آگهی‌ای ثبت نشده</div>
                   <div className="mt-1 text-xs text-base-content/60">بزودی آگهی‌های جدید منتشر خواهد شد</div>
                 </div>
@@ -239,21 +239,21 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                 <li className="flex items-start gap-2">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-success/10 text-success"><Icon name="Sms" size={16} /></span>
                   <div>
-                    <div className="text-[10px] text-base-content/50">تلفن</div>
+                    <div className="text-[10px] text-base-content/65">تلفن</div>
                     <a href={`tel:${a.phone}`} className="font-num font-bold text-base-content hover:text-success">{a.phone}</a>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-info/10 text-info"><Icon name="MapPin" size={16} /></span>
                   <div>
-                    <div className="text-[10px] text-base-content/50">آدرس</div>
+                    <div className="text-[10px] text-base-content/65">آدرس</div>
                     <div className="font-bold text-base-content">{a.address}</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning"><Icon name="Clock" size={16} /></span>
                   <div>
-                    <div className="text-[10px] text-base-content/50">ساعات کاری</div>
+                    <div className="text-[10px] text-base-content/65">ساعات کاری</div>
                     <div className="font-bold text-base-content">{a.workingHours ?? "—"}</div>
                   </div>
                 </li>
@@ -304,7 +304,7 @@ function StatChip({ icon, label, value, small }: { icon: IconProps["name"]; labe
   return (
     <div className="rounded-lg border border-base-300 bg-base-100 p-4 shadow-sm">
       <div className="flex items-center gap-2 text-base-content/60"><Icon name={icon} size={20} /></div>
-      <div className="mt-3 ds-caption text-base-content/55">{label}</div>
+      <div className="mt-3 ds-caption text-base-content/65">{label}</div>
       <div className={`mt-1 font-num font-extrabold text-base-content ${small ? "ds-small" : "ds-title"}`}>{value}</div>
     </div>
   );

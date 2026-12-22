@@ -449,7 +449,7 @@ function SectionView({
               <ColumnDropStrip active={indicator?.kind === "column" && indicator.sectionId === section.id && indicator.col === ci && indicator.index === col.length} dragging={dragging}
                 onOver={() => onOverColumn(ci, col.length)}
                 onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, col.length); onClearIndicator(); }} />
-              {col.length === 0 ? <div className="pointer-events-none grid h-16 place-items-center text-[11px] text-base-content/50">اینجا رها کنید</div> : null}
+              {col.length === 0 ? <div className="pointer-events-none grid h-16 place-items-center text-[11px] text-base-content/65">اینجا رها کنید</div> : null}
             </div>
           ))}
         </div>
