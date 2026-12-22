@@ -147,7 +147,7 @@ export function FileField({
   return (
     <fieldset className={`fieldset ${className}`}>
       <legend className="fieldset-legend mb-1.5">{label}</legend>
-      <input type="file" className="file-input file-input-bordered file-input-primary w-full !h-[42px] !rounded-md" {...props} />
+      <input type="file" className="file-input file-input-bordered file-input-primary w-full !h-10 !rounded-md" {...props} />
       {error ? (
         <p role="alert" className="label-text-alt font-bold text-error">{error}</p>
       ) : hint ? (

@@ -50,8 +50,8 @@ export function PageHeader({
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="flex items-start gap-4">
         {icon ? (
-          <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
-            <Icon name={icon} size={24} />
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
+            <Icon name={icon} size={22} />
           </span>
         ) : null}
         <div>
@@ -81,10 +81,10 @@ export function Panel({
   return (
     <section className={`card border border-base-300 bg-base-100 ${className}`}>
       {title || link ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-200 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-200 px-6 py-6">
           <div>
             {title ? <h2 className="ds-title text-base-content">{title}</h2> : null}
-            {subtitle ? <p className="mt-1 ds-caption text-base-content/65">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-1 ds-small text-base-content/60">{subtitle}</p> : null}
           </div>
           {link ? (
             <Link href={link.href} className="ds-small font-medium text-primary hover:underline">
@@ -100,13 +100,13 @@ export function Panel({
 
 /** Backwards-compatible alias used by admin pages. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`card border border-base-300 bg-base-100 p-5 ${className}`}>{children}</div>;
+  return <div className={`card border border-base-300 bg-base-100 p-6 ${className}`}>{children}</div>;
 }
 
 /** Sneat-style delta: ↑/↓ arrow + percent, success for up / error for down. */
 export function Delta({ value, up = true, className = "" }: { value: string; up?: boolean; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 ds-small font-semibold ${up ? "text-success" : "text-error"} ${className}`}>
+    <span className={`inline-flex items-center gap-1 ds-small font-medium ${up ? "text-success" : "text-error"} ${className}`}>
       <Icon name={up ? "ArrowUp2" : "ArrowDown2"} size={14} />
       {value}
     </span>
@@ -134,22 +134,20 @@ export function StatCard({
 }) {
   const inner = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <span className="ds-small font-medium text-base-content/60">{label}</span>
-        {icon ? (
-          <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
-            <Icon name={icon} size={24} />
-          </span>
-        ) : null}
-      </div>
-      <div className="ds-display mt-4 truncate font-num text-base-content">{value}</div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      {icon ? (
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
+          <Icon name={icon} size={22} />
+        </span>
+      ) : null}
+      <p className="mb-1 mt-4 ds-body text-base-content/70">{label}</p>
+      <div className="ds-display mb-3 truncate font-num text-base-content">{value}</div>
+      <div className="flex flex-wrap items-center gap-2">
         {delta ? <Delta value={delta} up={deltaUp} /> : null}
-        {caption ? <span className="ds-caption text-base-content/65">{caption}</span> : null}
+        {caption ? <span className="ds-small text-base-content/60">{caption}</span> : null}
       </div>
     </>
   );
-  const cls = "group block card border border-base-300 bg-base-100 p-5 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md";
+  const cls = "group block card border border-base-300 bg-base-100 p-6 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md";
   return href ? <Link href={href} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
@@ -222,9 +220,9 @@ export function EmptyState({ title, description, icon = "Inbox", action }: { tit
 export function QuickAction({ href, icon, title, hint, tone = "primary" }: { href: string; icon: IconProps["name"]; title: string; hint: string; tone?: Tone }) {
   return (
     <Link href={href} className="group flex items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-4 transition hover:border-primary/30 hover:shadow-sm">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}><Icon name={icon} size={22} /></span>
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}><Icon name={icon} size={22} /></span>
       <span className="min-w-0 flex-1">
-        <span className="block ds-small font-bold text-base-content">{title}</span>
+          <span className="ds-body font-medium text-base-content">{title}</span>
         <span className="mt-0.5 block ds-caption text-base-content/65">{hint}</span>
       </span>
       <span className="text-base-content/65 transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
@@ -249,8 +247,8 @@ export function TransactionRow({
         <Icon name={icon} size={20} />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate ds-small font-semibold text-base-content">{title}</div>
-        {subtitle ? <div className="mt-0.5 ds-caption text-base-content/65">{subtitle}</div> : null}
+        <div className="truncate ds-body font-medium text-base-content">{title}</div>
+        {subtitle ? <div className="mt-0.5 ds-small text-base-content/60">{subtitle}</div> : null}
       </div>
       <span className={`font-num ds-small font-bold ${amountUp === false ? "text-error" : "text-base-content"}`}>{amount}</span>
     </div>
@@ -276,7 +274,7 @@ export function TimelineItem({
       <div className="min-w-0 flex-1 pt-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="ds-small font-bold text-base-content">{title}</span>
-          <span className="ds-caption text-base-content/65">{time}</span>
+          <span className="ds-small text-base-content/60">{time}</span>
         </div>
         {children ? <div className="mt-1 ds-small leading-6 text-base-content/60">{children}</div> : null}
       </div>

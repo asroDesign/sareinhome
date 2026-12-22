@@ -43,7 +43,7 @@ function ChartTooltip({ active, payload, label, money }: any) {
 }
 
 export function RevenueAreaChart({
-  data, height = 280, money = true, name = "درآمد",
+  data, height = 300, money = true, name = "درآمد",
 }: {
   data: SeriesPoint[];
   height?: number;
@@ -73,7 +73,7 @@ export function RevenueAreaChart({
 }
 
 export function ActivityBarChart({
-  data, height = 280, aLabel = "رزرو", bLabel = "سفارش",
+  data, height = 300, aLabel = "رزرو", bLabel = "سفارش",
 }: {
   data: { label: string; a: number; b: number }[];
   height?: number;
@@ -138,7 +138,7 @@ export function StatusDonut({
 
 /** Sneat "Growth" radial gauge: arc with the percentage in the centre. */
 export function GrowthRadial({
-  value, label = "رشد", subLabel, height = 190,
+  value, label = "رشد", subLabel, height = 165,
 }: {
   value: number; // 0–100
   label?: string;
@@ -165,7 +165,7 @@ export function GrowthRadial({
 
 /** Sneat profile-report sparkline: borderless area chart, no axes. */
 export function Sparkline({
-  data, height = 90, color = "#ffab00",
+  data, height = 60, color = "#ffab00",
 }: {
   data: SeriesPoint[];
   height?: number;

@@ -98,7 +98,7 @@ export default function AppShell({
                       }
                     >
                       <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${active ? "bg-primary-content/15" : "bg-white/10"}`}>
-                        <Icon name={n.icon} size={16} variant={active ? "Bold" : "Linear"} color={active ? "currentColor" : "currentColor"} />
+                        <Icon name={n.icon} size={22} variant={active ? "Bold" : "Linear"} color={active ? "currentColor" : "currentColor"} />
                       </span>
                       <span className="flex-1 text-[13px]">{n.label}</span>
                       {n.badge ? (

@@ -397,18 +397,20 @@ body {
   --ds-page-bg: #f5f5f9;
   --ds-border: #d9dee3;
   --ds-border-soft: #eceef1;
-  --ds-shadow: 0 4px 24px 0 rgba(164, 172, 190, 0.1);
-  --ds-radius: 0.5rem;
-  --ds-control-h: 2.625rem; /* 42px — Sneat .form-control */
+  --ds-shadow: 0 0.1875rem 0.5rem 0 rgba(34, 48, 62, 0.1); /* Sneat --bs-box-shadow */
+  --ds-radius: 0.375rem; /* Sneat --bs-border-radius (6px) */
+  --ds-control-h: 2.5rem; /* 40px — Sneat .form-control (0.543rem padding) */
   --ds-control-radius: 0.375rem;
 }
 
-/* Typography scale helpers (use these instead of ad-hoc text sizes). */
-.ds-display { font-size: 1.5rem; line-height: 1.35; font-weight: 800; letter-spacing: -0.01em; }
-.ds-title   { font-size: 1.125rem; line-height: 1.5; font-weight: 700; }
-.ds-body    { font-size: 0.9375rem; line-height: 1.7; }
-.ds-small   { font-size: 0.8125rem; line-height: 1.6; }
-.ds-caption { font-size: 0.75rem; line-height: 1.5; }
+/* Typography — measured from Sneat core.css: body 15px/1.375, headings
+   weight 500 (h4 24px, h5 18px, h6 15px), .small/.form-text 13px. */
+body { font-size: 0.9375rem; line-height: 1.375; }
+.ds-display { font-size: 1.5rem; line-height: 1.1; font-weight: 500; }   /* Sneat h4 */
+.ds-title   { font-size: 1.125rem; line-height: 1.375; font-weight: 500; } /* Sneat h5 */
+.ds-body    { font-size: 0.9375rem; line-height: 1.375; font-weight: 400; }
+.ds-small   { font-size: 0.8125rem; line-height: 1.375; font-weight: 400; } /* Sneat .small */
+.ds-caption { font-size: 0.8125rem; line-height: 1.375; font-weight: 400; }
 
 /* ── Cards ── */
 .card {
@@ -416,19 +418,18 @@ body {
   border-color: var(--ds-border-soft);
   box-shadow: var(--ds-shadow);
 }
-.card-body { padding: 1.25rem; }
+.card-body { padding: 1.5rem; } /* Sneat card spacer 24px */
 
 /* ── Form controls (Sneat .form-control) ── */
 .input,
 .select,
 .textarea {
   min-height: var(--ds-control-h);
-  height: var(--ds-control-h);
   border-radius: var(--ds-control-radius);
   border: 1px solid var(--ds-border);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  padding-inline: 1rem;
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.375;
+  padding: 0.543rem 0.9375rem; /* Sneat .form-control */
   background-color: var(--color-base-100);
   box-shadow: none;
 }
@@ -441,33 +442,35 @@ body {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 22%, transparent);
 }
-.input-xs, .select-xs, .textarea-xs { min-height: 2rem; height: 2rem; font-size: 0.8125rem; }
-.input-sm, .select-sm, .textarea-sm { min-height: 2.25rem; height: 2.25rem; font-size: 0.875rem; }
-.input-lg, .select-lg, .textarea-lg { min-height: 3rem; height: 3rem; font-size: 1rem; }
+.input-xs, .select-xs, .textarea-xs { min-height: 2rem; padding: 0.3165rem 0.8125rem; font-size: 0.8125rem; } /* Sneat .form-control-sm */
+.input-sm, .select-sm, .textarea-sm { min-height: 2.25rem; padding: 0.3165rem 0.8125rem; font-size: 0.875rem; }
+.input-lg, .select-lg, .textarea-lg { min-height: 3rem; padding: 0.7075rem 1.3125rem; font-size: 1.0625rem; } /* Sneat .form-control-lg */
 
 /* ── Buttons ── */
 /* Same 42px height as form controls so buttons sit level in filter rows. */
 .btn {
-  min-height: 2.625rem;
-  height: 2.625rem;
+  min-height: 2.375rem; /* 38px — Sneat .btn (0.4812rem padding) */
   border-radius: var(--ds-control-radius);
   font-size: 0.9375rem;
   font-weight: 500;
-  padding-inline: 1.25rem;
+  line-height: 1.375;
+  padding: 0.4812rem 1.25rem;
 }
-.btn-sm { min-height: 2rem; height: 2rem; font-size: 0.875rem; }
-.btn-lg { min-height: 3rem; height: 3rem; font-size: 1rem; }
+.btn-sm { min-height: 2rem; padding: 0.317rem 0.75rem; font-size: 0.8125rem; border-radius: 0.25rem; } /* Sneat .btn-sm */
+.btn-lg { min-height: 3rem; padding: 0.708rem 1.5rem; font-size: 1.0625rem; } /* Sneat .btn-lg */
 .btn-square, .btn-circle { padding: 0; }
 
 /* ── Badges / labels ── */
-.badge { border-radius: 9999px; font-size: 0.75rem; font-weight: 500; height: 1.375rem; }
-.badge-sm { height: 1.25rem; font-size: 0.6875rem; }
-.fieldset-legend, .label-text { font-size: 0.875rem; font-weight: 500; }
+.badge { border-radius: 0.25rem; font-size: 0.8125rem; font-weight: 500; height: auto; padding: 0.4235em 0.77em; } /* Sneat .badge */
+.badge-sm { font-size: 0.75rem; }
+.fieldset-legend, .label-text { font-size: 0.8125rem; font-weight: 500; } /* Sneat .form-label 13px */
+.fieldset-legend { margin-bottom: 0.25rem; }
 .label-text-alt { font-size: 0.8125rem; }
 
 /* ── Switch / checkbox / radio (Sneat proportions) ── */
-.toggle { width: 2.75rem; height: 1.5rem; }
-.toggle::before { width: 1.125rem; height: 1.125rem; }
+.toggle { width: 2rem; height: 1.125rem; } /* Sneat .form-switch: 2em × 1.2em */
+.toggle::before { width: 0.875rem; height: 0.875rem; }
+.checkbox, .radio { width: 1.125rem; height: 1.125rem; } /* Sneat .form-check-input: 1.2em */
 
 /* ── Tables ── */
 .table th { font-size: 0.8125rem; font-weight: 600; }

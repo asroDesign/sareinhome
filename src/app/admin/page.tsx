@@ -118,25 +118,25 @@ export default async function AdminDashboardPage() {
   ].sort((a, b) => b.sortKey - a.sortKey).slice(0, 6);
 
   return (
-    <div className="space-y-5 pb-8">
+    <div className="space-y-6 pb-8">
       {/* Row 1 — welcome + 2×2 stat tiles (Sneat analytics) */}
-      <div className="grid gap-5 xl:grid-cols-12">
-        <section className="card border border-base-300 bg-base-100 p-6 xl:col-span-8 sm:p-7">
+      <div className="grid gap-6 xl:grid-cols-12">
+        <section className="card border border-base-300 bg-base-100 p-6 xl:col-span-4">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-md">
-              <h2 className="ds-title text-base-content">نمای کلی سامانه</h2>
+              <h2 className="ds-title text-primary">نمای کلی سامانه</h2>
               <p className="mt-2 ds-body leading-8 text-base-content/70">
                 آگهی‌های منتشرشده، رزروها و استعلام‌های جدید را از همین‌جا مدیریت کنید.
                 در حال حاضر <b className="font-num text-base-content">{toFa(s.published)}</b> آگهی منتشرشده و <b className="font-num text-base-content">{toFa(s.pending)}</b> آگهی در انتظار بررسی دارید.
               </p>
-              <Link href="/admin/users" className="btn btn-outline btn-primary mt-5">مشاهده کاربران</Link>
+              <Link href="/admin/users" className="btn btn-sm btn-outline btn-primary mt-5">مشاهده کاربران</Link>
             </div>
-            <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-              <Icon name="Sparkles" size={44} />
+            <span className="shrink-0 place-self-start text-primary">
+              <Icon name="Sparkles" size={72} />
             </span>
           </div>
         </section>
-        <div className="grid grid-cols-2 gap-5 xl:col-span-4">
+        <div className="grid grid-cols-2 gap-6 xl:col-span-8">
           <StatCard label="کاربران" value={toFa(formatNumber(s.users))} caption="حساب‌های ثبت‌شده" href="/admin/users" icon="People" tone="info" />
           <StatCard label="آگهی منتشرشده" value={toFa(formatNumber(s.published))} caption="قابل مشاهده برای کاربران" href="/admin/properties?status=published" icon="House2" tone="success" />
           <StatCard label="رزروها" value={toFa(formatNumber(s.bookings))} delta={bookingsGrowth ? `${bookingsGrowth > 0 ? "+" : ""}${toFa(bookingsGrowth)}٪` : undefined} deltaUp={bookingsGrowth >= 0} href="/admin/bookings" icon="Calendar1" tone="primary" />
@@ -145,11 +145,11 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Row 2 — total revenue (area + growth radial) + inquiries / pending */}
-      <div className="grid gap-5 xl:grid-cols-12">
+      <div className="grid gap-6 xl:grid-cols-12">
         <Panel title="درآمد ۷ روز اخیر" subtitle="سفارش‌های پرداخت‌شده + رزروها" className="xl:col-span-8">
           <div className="grid items-center gap-4 md:grid-cols-5">
             <div className="md:col-span-3">
-              <RevenueAreaChart data={revenueData} name="درآمد" height={260} />
+              <RevenueAreaChart data={revenueData} name="درآمد" height={300} />
             </div>
             <div className="border-t border-base-200 pt-4 md:col-span-2 md:border-r md:border-t-0 md:pt-0 md:pr-5">
               <GrowthRadial value={revenueGrowth} label="رشد درآمد" subLabel="۳ روز اخیر در برابر ۳ روز اول بازه" />
@@ -161,14 +161,14 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
         </Panel>
-        <div className="flex flex-col gap-5 xl:col-span-4">
+        <div className="flex flex-col gap-6 xl:col-span-4">
           <StatCard label="استعلام‌های هوشمند" value={toFa(formatNumber(s.inquiries))} caption="کل استعلام‌های ثبت‌شده" href="/admin/inquiries" icon="MessageQuestion" tone="info" />
           <StatCard label="نیازمند بررسی" value={toFa(formatNumber(s.pending))} caption="آگهی‌های منتظر تأیید" href="/admin/properties?status=pending" icon="Warning2" tone="error" />
         </div>
       </div>
 
       {/* Row 3 — order statistics / income tabs / transactions */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="آمار وضعیت آگهی‌ها" subtitle="توزیع بر اساس وضعیت">
           <StatusDonut
             centerLabel="آگهی"
@@ -184,7 +184,7 @@ export default async function AdminDashboardPage() {
           <IncomeTabs income={revenueData} bookings={bookingsSeries} orders={ordersSeries} />
         </Panel>
         <Panel title="تراکنش‌های اخیر" subtitle="آخرین رزروها" link={{ href: "/admin/bookings", label: "همه رزروها" }} padding={false}>
-          <div className="divide-y divide-base-200 px-5 sm:px-6">
+          <div className="divide-y divide-base-200 px-6">
             {recentBookings.length === 0 ? <EmptyRow text="رزروی ثبت نشده." /> : null}
             {recentBookings.map((b) => (
               <TransactionRow
@@ -201,7 +201,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Row 4 — activity timeline + recent listings */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid gap-6 lg:grid-cols-12">
         <Panel title="فعالیت اخیر" subtitle="تیکت‌ها، گزارش‌ها و استعلام‌ها" className="lg:col-span-7">
           {timeline.length === 0 ? <EmptyRow text="فعالیتی ثبت نشده است." /> : (
             <ul>
@@ -214,7 +214,7 @@ export default async function AdminDashboardPage() {
           )}
         </Panel>
         <Panel title="آخرین آگهی‌ها" link={{ href: "/admin/properties", label: "مدیریت آگهی‌ها" }} className="lg:col-span-5" padding={false}>
-          <div className="divide-y divide-base-200 px-5 sm:px-6">
+          <div className="divide-y divide-base-200 px-6">
             {recentProps.map((p) => (
               <Link key={p.id} href={propertyHref(p.slug)} className="flex items-center justify-between gap-3 py-3.5 hover:bg-base-50">
                 <div className="min-w-0 flex-1">
@@ -230,7 +230,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Row 5 — needs attention + recent payments */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="نیازمند رسیدگی" subtitle="مواردی که به اقدام شما نیاز دارند">
           <div className="grid gap-3 sm:grid-cols-2">
             <ActionAlert href="/admin/tickets" label="تیکت‌های باز" count={s.openTickets} tone="warning" />
@@ -242,7 +242,7 @@ export default async function AdminDashboardPage() {
           </div>
         </Panel>
         <Panel title="آخرین پرداخت‌ها" link={{ href: "/admin/orders", label: "همه پرداخت‌ها" }} padding={false}>
-          <div className="divide-y divide-base-200 px-5 sm:px-6">
+          <div className="divide-y divide-base-200 px-6">
             {recentOrders.length === 0 ? <EmptyRow text="سفارشی ثبت نشده." /> : null}
             {recentOrders.map((o) => (
               <TransactionRow
@@ -267,7 +267,7 @@ export default async function AdminDashboardPage() {
             <p className="mt-1 ds-small text-base-content/60">درآمد سفارش‌های پرداخت‌شده • کمیسیون رزرو: <b className="font-num text-success">{formatPrice(s.commission)}</b></p>
           </div>
           <div className="md:col-span-2">
-            <Sparkline data={revenueData} height={110} />
+            <Sparkline data={revenueData} height={80} />
           </div>
         </div>
       </Panel>
