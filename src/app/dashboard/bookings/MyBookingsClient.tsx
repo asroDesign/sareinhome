@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
 import { propertyHref } from "@/lib/property-url";
+import { TextareaInput } from "@/components/forms";
 
 export type MyBooking = {
   id: number; guestName: string; checkIn: string; checkOut: string; nights: number; guestCount: number; carCount: number;
@@ -72,7 +73,7 @@ function BookingCard({ row: b }: { row: MyBooking }) {
         {cancelOpen ? <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/60 p-4">
           <h3 className="font-bold text-rose-900">تأیید لغو رزرو</h3>
           <p className="mt-1 text-xs leading-6 text-slate-600">لغو فقط تا پیش از روز ورود ممکن است. {paid ? `مبلغ آنلاین ${formatPrice(b.amountDueNow)} به کیف پول شما برمی‌گردد؛ مبلغ قابل پرداخت در محل شامل بازپرداخت نیست.` : "چون پرداختی انجام نشده، مبلغی برای بازگشت وجود ندارد."}</p>
-          <label className="mt-3 block text-xs font-semibold text-slate-600">دلیل لغو (اختیاری)<textarea value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} maxLength={300} rows={2} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm" /></label>
+          <label className="mt-3 block text-xs font-semibold text-slate-600">دلیل لغو (اختیاری)<TextareaInput value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} maxLength={300} rows={2} className="mt-1 w-full" /></label>
           {cancelError ? <p role="alert" className="mt-2 text-xs text-rose-700">{cancelError}</p> : null}
           <div className="mt-3 flex gap-2"><button disabled={cancelling} onClick={cancel} className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{cancelling ? "در حال لغو…" : "لغو رزرو و بازگشت وجه"}</button><button disabled={cancelling} onClick={() => setCancelOpen(false)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600">انصراف</button></div>
         </div> : null}

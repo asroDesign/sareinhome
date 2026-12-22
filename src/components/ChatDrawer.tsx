@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 
 import { useEffect, useRef, useState } from "react";
 import { toFa } from "@/lib/format";
+import { TextInput } from "@/components/forms";
 
 type Message = { id: number; sender: "guest" | "owner"; body: string; createdAt: string };
 
@@ -95,8 +96,8 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
               <div className="border-b border-slate-100 bg-emerald-50/50 p-4">
                 <div className="mb-2 text-xs font-bold text-slate-700">برای شروع گفتگو، اطلاعات خود را وارد کنید:</div>
                 <div className="grid grid-cols-2 gap-2">
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام شما" className="rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                  <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-num" />
+                  <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="نام شما"  />
+                  <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" className="font-num" />
                 </div>
               </div>
             ) : null}
@@ -131,12 +132,12 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
 
             <div className="border-t border-slate-100 bg-white p-3">
               <div className="flex gap-2">
-                <input
+                <TextInput
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && send()}
                   placeholder="پیام خود را بنویسید..."
-                  className="flex-1 rounded-full border border-slate-200 px-4 py-2.5 text-xs outline-none focus:border-emerald-500"
+                  className="flex-1 outline-none"
                 />
                 <button
                   onClick={send}

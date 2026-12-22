@@ -7,29 +7,59 @@
   default: true;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: oklch(99.5% 0.006 100);
-  --color-base-200: oklch(97.2% 0.008 105);
-  --color-base-300: oklch(92.5% 0.01 125);
-  --color-base-content: oklch(25% 0.03 145);
-  --color-primary: oklch(39% 0.075 150);
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(96.8% 0.006 100);
+  --color-base-300: oklch(91% 0.008 110);
+  --color-base-content: oklch(26% 0.025 150);
+  --color-primary: oklch(38% 0.08 152);
   --color-primary-content: oklch(99% 0.005 100);
-  --color-secondary: oklch(54% 0.045 145);
+  --color-secondary: oklch(52% 0.05 160);
   --color-secondary-content: oklch(99% 0.005 100);
-  --color-accent: oklch(73% 0.08 78);
+  --color-accent: oklch(72% 0.09 80);
   --color-accent-content: oklch(26% 0.03 145);
-  --color-neutral: oklch(27% 0.03 145);
+  --color-neutral: oklch(24% 0.03 160);
   --color-neutral-content: oklch(98% 0.006 100);
-  --color-info: oklch(61% 0.09 230);
+  --color-info: oklch(58% 0.1 232);
   --color-info-content: oklch(98% 0.01 230);
-  --color-success: oklch(53% 0.11 150);
+  --color-success: oklch(52% 0.12 152);
   --color-success-content: oklch(98% 0.01 150);
-  --color-warning: oklch(77% 0.12 83);
+  --color-warning: oklch(76% 0.13 82);
   --color-warning-content: oklch(27% 0.04 75);
-  --color-error: oklch(57% 0.16 28);
+  --color-error: oklch(56% 0.17 28);
   --color-error-content: oklch(98% 0.01 28);
-  --radius-selector: 0.75rem;
-  --radius-field: 0.75rem;
-  --radius-box: 1.25rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+}
+
+@plugin "daisyui/theme" {
+  name: "sarein-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(20% 0.015 160);
+  --color-base-200: oklch(23.5% 0.015 160);
+  --color-base-300: oklch(29% 0.015 160);
+  --color-base-content: oklch(92% 0.01 150);
+  --color-primary: oklch(62% 0.09 152);
+  --color-primary-content: oklch(15% 0.02 160);
+  --color-secondary: oklch(68% 0.06 160);
+  --color-secondary-content: oklch(15% 0.02 160);
+  --color-accent: oklch(76% 0.1 80);
+  --color-accent-content: oklch(20% 0.03 145);
+  --color-neutral: oklch(14% 0.015 160);
+  --color-neutral-content: oklch(93% 0.01 150);
+  --color-info: oklch(68% 0.1 232);
+  --color-info-content: oklch(14% 0.02 230);
+  --color-success: oklch(64% 0.12 152);
+  --color-success-content: oklch(14% 0.02 150);
+  --color-warning: oklch(78% 0.13 82);
+  --color-warning-content: oklch(22% 0.04 75);
+  --color-error: oklch(66% 0.17 28);
+  --color-error-content: oklch(14% 0.02 28);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
 }
 
 @theme {
@@ -75,6 +105,29 @@ html[data-theme="sarein"] {
   --color-teal-800: color-mix(in srgb, var(--site-secondary-accessible) 68%, black);
   --color-teal-900: color-mix(in srgb, var(--site-secondary-accessible) 54%, black);
   --color-teal-950: color-mix(in srgb, var(--site-secondary-accessible) 42%, black);
+}
+
+/* Dark mode: invert the legacy slate scale so not-yet-migrated
+   surfaces (which still use slate-*) stay readable. The preferred
+   path is migrating them to base-* / semantic tokens. */
+html[data-theme="sarein-dark"] {
+  --color-slate-50: oklch(16% 0.015 160);
+  --color-slate-100: oklch(20% 0.015 160);
+  --color-slate-200: oklch(27% 0.015 160);
+  --color-slate-300: oklch(36% 0.015 160);
+  --color-slate-400: oklch(58% 0.02 160);
+  --color-slate-500: oklch(68% 0.02 160);
+  --color-slate-600: oklch(76% 0.015 160);
+  --color-slate-700: oklch(84% 0.01 160);
+  --color-slate-800: oklch(92% 0.01 150);
+  --color-slate-900: oklch(96% 0.008 150);
+  --color-slate-950: oklch(99% 0.005 150);
+}
+
+/* Dark-mode safety net: surfaces still hard-coded as bg-white (not yet
+   migrated to bg-base-100) must not stay white in dark mode. */
+html[data-theme="sarein-dark"] .bg-white {
+  background-color: var(--color-base-100) !important;
 }
 
 @font-face {

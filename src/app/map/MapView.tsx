@@ -7,6 +7,7 @@ import { formatArea, formatPrice, toFa } from "@/lib/format";
 import { DEAL_LABELS } from "@/lib/constants";
 import { propertyHref } from "@/lib/property-url";
 import { Icon } from "@/components/Icon";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Point = {
   id: number;
@@ -156,26 +157,26 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
     <div className="space-y-3">
       {/* Filter bar */}
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3">
-        <input
+        <TextInput
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="جستجو در عنوان / محله / شهر..."
-          className="min-w-[180px] flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
+          className="flex-1 outline-none"
         />
         {!fixedDealType ? (
-          <select value={dealFilter} onChange={(e) => setDealFilter(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs">
+          <SelectInput value={dealFilter} onChange={(e) => setDealFilter(e.target.value)} >
             <option value="">همه معاملات</option>
             {Object.entries(DEAL_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
-          </select>
+          </SelectInput>
         ) : null}
-        <select value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs">
+        <SelectInput value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} >
           <option value="">همه شهرها</option>
           {availableCities.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
-        </select>
+        </SelectInput>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
           {toFa(filteredPoints.length)} آگهی
         </span>

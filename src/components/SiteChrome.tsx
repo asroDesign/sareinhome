@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { SiteSettings } from "@/lib/settings";
+import ThemeToggle from "@/components/ThemeToggle";
 
 // Panels have their own chrome — don't render the site header/footer on those routes.
 const HIDE_PREFIXES = ["/admin", "/dashboard", "/host", "/agency", "/login"];
@@ -14,67 +15,64 @@ function useHide() {
   return HIDE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
+const NAV = [
+  { href: "/properties", label: "آگهی‌ها" },
+  { href: "/map", label: "نقشه" },
+  { href: "/daily", label: "اجاره روزانه" },
+  { href: "/agencies", label: "آژانس‌ها" },
+  { href: "/blog", label: "بلاگ" },
+  { href: "/packages", label: "پکیج‌ها" },
+];
+
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   if (useHide()) return null;
-
   return (
-    <header className="sticky top-0 z-40 border-b border-base-300/80 bg-base-100/95 shadow-sm backdrop-blur-xl">
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[5rem] lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-base-300 bg-base-100/95 backdrop-blur-xl">
+      <div className="navbar mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="dropdown lg:hidden">
+          <button tabIndex={0} role="button" aria-label="منو" className="btn btn-ghost btn-square">
+            <Icon name="HambergerMenu" size={22} />
+          </button>
+          <ul tabIndex={0} className="menu dropdown-content z-50 mt-2 w-56 rounded-xl border border-base-300 bg-base-100 p-2 shadow-xl">
+            {NAV.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}
+            <li><Link href="/login">ورود / ثبت‌نام</Link></li>
+          </ul>
+        </div>
+
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           {settings.siteLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={settings.siteLogoUrl} alt={settings.siteName} className="h-9 w-9 rounded-xl object-cover" />
+            <img src={settings.siteLogoUrl} alt={settings.siteName} className="h-9 w-9 rounded-lg object-cover" />
           ) : (
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary text-primary-content shadow-md">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-                <path d="M12 2.1 2 10h3v10h5v-6h4v6h5V10h3z" />
-              </svg>
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-content shadow">
+              <Icon name="Home2" size={20} variant="Bold" color="white" />
             </span>
           )}
-          <div className="leading-tight">
-            <div className="text-[17px] font-black tracking-tight text-base-content">{settings.siteName}</div>
-            <div className="mt-0.5 text-[10px] text-base-content/60">{settings.siteTagline}</div>
-          </div>
+          <span className="leading-tight">
+            <span className="block text-[17px] font-black tracking-tight text-base-content">{settings.siteName}</span>
+            <span className="mt-0.5 block text-[10px] text-base-content/60">{settings.siteTagline}</span>
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 rounded-2xl bg-base-200 p-1 text-[13px] font-semibold text-base-content/70 lg:flex">
-          <NavLink href="/properties">آگهی‌ها</NavLink>
-          <NavLink href="/map">نقشه</NavLink>
-          <NavLink href="/daily">اجاره روزانه</NavLink>
-          <NavLink href="/agencies">آژانس‌ها</NavLink>
-          <NavLink href="/blog">بلاگ</NavLink>
-          <NavLink href="/packages">پکیج‌ها</NavLink>
+        <nav aria-label="منوی اصلی" className="mx-auto hidden items-center gap-1 lg:flex">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="btn btn-ghost btn-sm !text-sm font-semibold !text-base-content/70 hover:!text-primary">
+              {n.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Link href="/login" aria-label="ورود به حساب" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700 md:hidden"><Icon name="User" size={18} /></Link>
-          <Link
-            href="/login"
-            className="hidden rounded-xl px-3.5 py-2.5 text-sm font-bold text-base-content/70 transition hover:bg-base-200 hover:text-primary md:inline-block"
-          >
+        <div className="ms-auto flex items-center gap-2">
+          <ThemeToggle />
+          <Link href="/login" className="btn btn-ghost btn-sm hidden !text-sm font-bold !text-base-content/70 hover:!text-primary md:inline-flex">
             ورود / ثبت‌نام
           </Link>
-          <Link
-            href="/submit"
-            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-content shadow-md transition hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg"
-          >
-            ثبت آگهی
+          <Link href="/submit" className="btn btn-primary btn-sm gap-1.5 !text-sm font-bold">
+            <Icon name="AddSquare" size={16} /> ثبت آگهی
           </Link>
         </div>
       </div>
-      <nav aria-label="منوی موبایل" className="flex gap-1 overflow-x-auto border-t border-base-300 px-3 py-1.5 text-xs text-base-content/70 lg:hidden"><NavLink href="/properties">آگهی‌ها</NavLink><NavLink href="/daily">اقامت روزانه</NavLink><NavLink href="/map">نقشه</NavLink><NavLink href="/agencies">آژانس‌ها</NavLink></nav>
     </header>
-  );
-}
-
-function NavLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="shrink-0 rounded-xl px-3 py-2 transition hover:bg-base-100 hover:text-primary"
-    >
-      {children}
-    </Link>
   );
 }
 
@@ -86,54 +84,39 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
     { key: "twitter", url: settings.socialTwitter, label: "Twitter", i: "X" },
     { key: "linkedin", url: settings.socialLinkedin, label: "LinkedIn", i: "L" },
   ].filter((s) => !!s.url);
+  const quick: [string, string][] = [
+    ["خرید ملک", "/properties?deal=sale"], ["اجاره ملک", "/properties?deal=rent"],
+    ["اجاره روزانه روی نقشه", "/daily"], ["استعلام هوشمند رزرو", "/inquiry"],
+    ["آژانس‌های املاک", "/agencies"], ["پکیج‌های ثبت آگهی", "/packages"],
+    ["بلاگ", "/blog"], ["پشتیبانی و تیکت", "/support"],
+  ];
+  const tools: [string, string][] = [
+    ["تخمین قیمت ملک", "/tools/price-estimator"], ["محاسبه کمیسیون", "/tools/commission"],
+    ["تبدیل رهن و اجاره", "/tools/mortgage"], ["درخواست میزبانی", "/host/request"],
+    ["سوالات متداول", "/faq"], ["ورود به حساب", "/login"],
+  ];
   return (
-    <footer className="border-t border-slate-200 text-slate-300" style={{ backgroundColor: "var(--site-footer)" }}>
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
+    <footer className="bg-neutral text-neutral-content/70">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
         <div>
           <div className="flex items-center gap-2">
             {settings.siteLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={settings.siteLogoUrl} alt="" className="h-9 w-9 rounded-xl object-cover" />
+              <img src={settings.siteLogoUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
             ) : (
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-                  <path d="M12 2.1 2 10h3v10h5v-6h4v6h5V10h3z" />
-                </svg>
+              <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-content">
+                <Icon name="Home2" size={18} variant="Bold" color="white" />
               </span>
             )}
             <span className="text-lg font-extrabold text-white">{settings.siteName}</span>
           </div>
-          <p className="mt-4 text-sm leading-7 text-slate-400">
-            {settings.siteDescription}
-          </p>
+          <p className="mt-4 text-sm leading-7 text-neutral-content/60">{settings.siteDescription}</p>
         </div>
-        <div>
-          <div className="mb-4 font-bold text-white">دسترسی سریع</div>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/properties?deal=sale" className="hover:text-white">خرید ملک</Link></li>
-            <li><Link href="/properties?deal=rent" className="hover:text-white">اجاره ملک</Link></li>
-            <li><Link href="/daily" className="hover:text-white">اجاره روزانه روی نقشه</Link></li>
-            <li><Link href="/inquiry" className="hover:text-white">استعلام هوشمند رزرو</Link></li>
-            <li><Link href="/agencies" className="hover:text-white">آژانس‌های املاک</Link></li>
-            <li><Link href="/packages" className="hover:text-white">پکیج‌های ثبت آگهی</Link></li>
-            <li><Link href="/blog" className="hover:text-white">بلاگ</Link></li>
-            <li><Link href="/support" className="hover:text-white">پشتیبانی و تیکت</Link></li>
-          </ul>
-        </div>
-        <div>
-          <div className="mb-4 font-bold text-white">ابزارها</div>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/tools/price-estimator" className="hover:text-white">تخمین قیمت ملک</Link></li>
-            <li><Link href="/tools/commission" className="hover:text-white">محاسبه کمیسیون</Link></li>
-            <li><Link href="/tools/mortgage" className="hover:text-white">تبدیل رهن و اجاره</Link></li>
-            <li><Link href="/host/request" className="hover:text-white">درخواست میزبانی</Link></li>
-            <li><Link href="/faq" className="hover:text-white">سوالات متداول</Link></li>
-            <li><Link href="/login" className="hover:text-white">ورود به حساب</Link></li>
-          </ul>
-        </div>
+        <FooterLinks title="دسترسی سریع" links={quick} />
+        <FooterLinks title="ابزارها" links={tools} />
         <div>
           <div className="mb-4 font-bold text-white">تماس با ما</div>
-          <ul className="space-y-2 text-sm text-slate-400">
+          <ul className="space-y-3 text-sm text-neutral-content/60">
             <li className="flex items-start gap-2"><Icon name="MapPin" size={16} className="mt-0.5 shrink-0" />{settings.siteAddress}</li>
             <li className="flex items-start gap-2"><Icon name="Call" size={16} className="mt-0.5 shrink-0" /><span className="font-num">{settings.sitePhone}</span></li>
             <li className="flex items-start gap-2"><Icon name="Sms" size={16} className="mt-0.5 shrink-0" />{settings.siteEmail}</li>
@@ -142,7 +125,8 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           {socials.length > 0 ? (
             <div className="mt-4 flex gap-2">
               {socials.map((s) => (
-                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" title={s.label} className="grid h-9 w-9 place-items-center rounded-lg bg-slate-800 text-slate-400 hover:bg-emerald-600 hover:text-white">
+                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" title={s.label}
+                   className="btn btn-circle btn-sm border border-white/10 bg-white/5 text-neutral-content/70 hover:bg-primary hover:text-primary-content">
                   <span className="text-xs font-bold">{s.i}</span>
                 </a>
               ))}
@@ -150,9 +134,22 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           ) : null}
         </div>
       </div>
-      <div className="border-t border-slate-800 bg-slate-950/50 py-4 text-center text-xs text-slate-500">
+      <div className="border-t border-white/10 py-4 text-center text-xs text-neutral-content/50">
         © {settings.siteName} — تمامی حقوق محفوظ است
       </div>
     </footer>
+  );
+}
+
+function FooterLinks({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <div className="mb-4 font-bold text-white">{title}</div>
+      <ul className="space-y-2 text-sm">
+        {links.map(([label, href]) => (
+          <li key={href}><Link href={href} className="transition hover:text-white">{label}</Link></li>
+        ))}
+      </ul>
+    </div>
   );
 }

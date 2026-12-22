@@ -6,6 +6,7 @@ import { Spinner } from "@/components/Loading";
 import { useRouter } from "next/navigation";
 import { Icon, type IconProps } from "@/components/Icon";
 import { siteThemeStyle } from "@/lib/site-theme";
+import { Field, TextInput, TextareaInput } from "@/components/forms";
 
 const COLOR_PRESETS = [
   { name: "سبز جنگلی", value: "#244a35" },
@@ -71,12 +72,12 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="اطلاعات سایت" icon="Buildings2">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="نام سایت">
-            <input value={form.siteName} onChange={(e) => upd("siteName", e.target.value)} className="input input-bordered input-sm w-full" />
+            <TextInput value={form.siteName} onChange={(e) => upd("siteName", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
           <Field label="شعار سایت">
-            <input value={form.siteTagline} onChange={(e) => upd("siteTagline", e.target.value)} className="input input-bordered input-sm w-full" />
+            <TextInput value={form.siteTagline} onChange={(e) => upd("siteTagline", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
-          <Field label="بارگذاری لوگوی سایت" full>
+          <Field label="بارگذاری لوگوی سایت" className="md:col-span-2">
             <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="تصویر لوگو" disabled={uploading} onChange={e => uploadLogo(e.target.files?.[0])} className="w-full rounded-xl border border-dashed border-emerald-300 bg-emerald-50 p-4 text-sm" />
             <p className="mt-2 text-xs text-slate-500">PNG، JPEG یا WebP؛ حداکثر ۵۱۲ کیلوبایت. لوگو پس از بارگذاری ذخیره می‌شود.</p>
             {uploading && <p role="status">در حال بارگذاری…</p>}{uploadError && <p role="alert" className="text-rose-700">{uploadError}</p>}
@@ -85,8 +86,8 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
               <img src={form.siteLogoUrl} alt="لوگو" className="mt-2 h-16 w-16 rounded-xl object-cover" />
             ) : null}
           </Field>
-          <Field label="توضیحات سایت (SEO)" full>
-            <textarea value={form.siteDescription} onChange={(e) => upd("siteDescription", e.target.value)} rows={3} className="textarea textarea-bordered min-h-24 w-full text-sm" />
+          <Field label="توضیحات سایت (SEO)" className="md:col-span-2">
+            <TextareaInput value={form.siteDescription} onChange={(e) => upd("siteDescription", e.target.value)} rows={3} className="textarea-bordered w-full" />
           </Field>
         </div>
       </Section>
@@ -137,16 +138,16 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="اطلاعات تماس" icon="Call">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="تلفن">
-            <input value={form.sitePhone} onChange={(e) => upd("sitePhone", e.target.value)} className="input input-bordered input-sm w-full font-num" />
+            <TextInput value={form.sitePhone} onChange={(e) => upd("sitePhone", e.target.value)} className="input-bordered input-sm w-full font-num" />
           </Field>
           <Field label="ایمیل">
-            <input value={form.siteEmail} onChange={(e) => upd("siteEmail", e.target.value)} className="input input-bordered input-sm w-full" />
+            <TextInput value={form.siteEmail} onChange={(e) => upd("siteEmail", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
-          <Field label="آدرس" full>
-            <input value={form.siteAddress} onChange={(e) => upd("siteAddress", e.target.value)} className="input input-bordered input-sm w-full" />
+          <Field label="آدرس" className="md:col-span-2">
+            <TextInput value={form.siteAddress} onChange={(e) => upd("siteAddress", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
-          <Field label="ساعات کاری" full>
-            <input value={form.siteWorkingHours} onChange={(e) => upd("siteWorkingHours", e.target.value)} className="input input-bordered input-sm w-full" />
+          <Field label="ساعات کاری" className="md:col-span-2">
+            <TextInput value={form.siteWorkingHours} onChange={(e) => upd("siteWorkingHours", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
         </div>
       </Section>
@@ -154,16 +155,16 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="شبکه‌های اجتماعی" icon="Global">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="تلگرام">
-            <input value={form.socialTelegram} onChange={(e) => upd("socialTelegram", e.target.value)} placeholder="https://t.me/..." className="input input-bordered input-sm w-full" />
+            <TextInput value={form.socialTelegram} onChange={(e) => upd("socialTelegram", e.target.value)} placeholder="https://t.me/..." className="input-bordered input-sm w-full" />
           </Field>
           <Field label="اینستاگرام">
-            <input value={form.socialInstagram} onChange={(e) => upd("socialInstagram", e.target.value)} placeholder="https://instagram.com/..." className="input input-bordered input-sm w-full" />
+            <TextInput value={form.socialInstagram} onChange={(e) => upd("socialInstagram", e.target.value)} placeholder="https://instagram.com/..." className="input-bordered input-sm w-full" />
           </Field>
           <Field label="توییتر / X">
-            <input value={form.socialTwitter} onChange={(e) => upd("socialTwitter", e.target.value)} className="input input-bordered input-sm w-full" />
+            <TextInput value={form.socialTwitter} onChange={(e) => upd("socialTwitter", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
           <Field label="لینکدین">
-            <input value={form.socialLinkedin} onChange={(e) => upd("socialLinkedin", e.target.value)} className="input input-bordered input-sm w-full" />
+            <TextInput value={form.socialLinkedin} onChange={(e) => upd("socialLinkedin", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
         </div>
       </Section>
@@ -171,7 +172,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="پیش‌فرض تجاری" icon="MoneyRecive">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="کمیسیون پیش‌فرض رزرو (٪)">
-            <input type="number" value={form.bookingDefaultCommission || ""} onChange={(e) => upd("bookingDefaultCommission", Number(e.target.value) || 0)} className="input input-bordered input-sm w-full font-num" />
+            <TextInput type="number" value={form.bookingDefaultCommission || ""} onChange={(e) => upd("bookingDefaultCommission", Number(e.target.value) || 0)} className="input-bordered input-sm w-full font-num" />
           </Field>
         </div>
       </Section>
@@ -198,11 +199,3 @@ function Section({ title, icon, children }: { title: string; icon: IconProps["na
   );
 }
 
-function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
-  return (
-    <label className={`block ${full ? "md:col-span-2" : ""}`}>
-      <span className="mb-1 block text-[11px] font-bold text-base-content/65">{label}</span>
-      {children}
-    </label>
-  );
-}

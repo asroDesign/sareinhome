@@ -6,6 +6,7 @@ import { Spinner } from "@/components/Loading";
 import { formatPrice } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon } from "@/components/Icon";
+import { TextareaInput } from "@/components/forms";
 
 export default function InquiryResponseForm({
   inquiryId, propertyId, defaultPrice, hostName, hostPhone,
@@ -35,12 +36,12 @@ export default function InquiryResponseForm({
     <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
       <label className="block">
         <span className="mb-1 block text-[11px] font-bold text-slate-700">پیشنهاد قیمت هر شب (تومان)</span>
-        <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+        <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full font-num" />
         <div className="mt-1 text-[10px] text-slate-400">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
       </label>
       <label className="block">
         <span className="mb-1 block text-[11px] font-bold text-slate-700">پیام برای مسافر</span>
-        <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="مثلاً: اقامتگاه آماده پذیرایی است، ساعت ورود ۱۴..." className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+        <TextareaInput value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="مثلاً: اقامتگاه آماده پذیرایی است، ساعت ورود ۱۴..." className="w-full" />
       </label>
       <button onClick={submit} disabled={busy || offerPrice <= 0} className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">
         {busy ? <Spinner size={12} /> : null}

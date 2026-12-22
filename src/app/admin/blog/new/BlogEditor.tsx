@@ -8,6 +8,7 @@ import { slugify, toFa } from "@/lib/format";
 import { MediaUploadField } from "@/components/MediaUploadField";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { OfflineTinyMCEEditor } from "@/components/OfflineTinyMCEEditor";
+import { SelectInput, TextInput, TextareaInput } from "@/components/forms";
 
 type Post = {
   id?: number;
@@ -94,15 +95,15 @@ export default function BlogEditor({
           </div>
           <label className="block">
             <span className="mb-1 block text-xs font-bold text-slate-700">عنوان *</span>
-            <input value={form.title} onChange={(e) => setTitleAndSlug(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-3 text-base font-bold" placeholder="مثلاً: راهنمای جامع خرید ملک در سال ۱۴۰۴" />
+            <TextInput value={form.title} onChange={(e) => setTitleAndSlug(e.target.value)} className="w-full font-bold" placeholder="مثلاً: راهنمای جامع خرید ملک در سال ۱۴۰۴" />
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Slug *</span>
-            <input value={form.slug} onChange={(e) => upd("slug", e.target.value)} placeholder="slug-en" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
+            <TextInput value={form.slug} onChange={(e) => upd("slug", e.target.value)} placeholder="slug-en" className="w-full font-mono" />
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">چکیده (Excerpt)</span>
-            <textarea value={form.excerpt} onChange={(e) => upd("excerpt", e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="خلاصه کوتاه مقاله — این متن در کارت مقاله و متا نمایش داده می‌شود" />
+            <TextareaInput value={form.excerpt} onChange={(e) => upd("excerpt", e.target.value)} rows={2} className="w-full" placeholder="خلاصه کوتاه مقاله — این متن در کارت مقاله و متا نمایش داده می‌شود" />
           </label>
           <div className="mt-3">
             {editorMode === "offline"
@@ -121,21 +122,21 @@ export default function BlogEditor({
           </div>
           <label className="block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Meta Title (حداکثر ۶۰ کاراکتر)</span>
-            <input value={form.metaTitle} onChange={(e) => upd("metaTitle", e.target.value)} maxLength={60} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <TextInput value={form.metaTitle} onChange={(e) => upd("metaTitle", e.target.value)} maxLength={60} className="w-full" />
             <div className="mt-1 text-[10px] text-slate-400">{toFa(form.metaTitle.length)}/۶۰</div>
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Meta Description (حداکثر ۱۶۰ کاراکتر)</span>
-            <textarea value={form.metaDescription} onChange={(e) => upd("metaDescription", e.target.value)} maxLength={160} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <TextareaInput value={form.metaDescription} onChange={(e) => upd("metaDescription", e.target.value)} maxLength={160} rows={2} className="w-full" />
             <div className="mt-1 text-[10px] text-slate-400">{toFa(form.metaDescription.length)}/۱۶۰</div>
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Meta Keywords (با ویرگول جدا کنید)</span>
-            <input value={form.metaKeywords} onChange={(e) => upd("metaKeywords", e.target.value)} placeholder="خرید ملک, راهنما, سرمایه‌گذاری" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <TextInput value={form.metaKeywords} onChange={(e) => upd("metaKeywords", e.target.value)} placeholder="خرید ملک, راهنما, سرمایه‌گذاری" className="w-full" />
           </label>
           <label className="mt-3 block">
             <span className="mb-1 block text-xs font-bold text-slate-700">Canonical URL (اختیاری)</span>
-            <input value={form.canonical} onChange={(e) => upd("canonical", e.target.value)} placeholder="https://..." className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
+            <TextInput value={form.canonical} onChange={(e) => upd("canonical", e.target.value)} placeholder="https://..." className="w-full font-mono" />
           </label>
 
           <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={form.noIndex} onChange={e => upd("noIndex", e.target.checked)} />عدم نمایه‌سازی در موتورهای جستجو (noindex)</label>
@@ -161,12 +162,12 @@ export default function BlogEditor({
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-3 text-sm font-bold text-slate-900">انتشار</div>
           <label className="mb-2 flex cursor-pointer items-center gap-2 rounded-lg p-2 text-xs hover:bg-slate-50">
-            <input type="checkbox" checked={form.isPublished} onChange={(e) => upd("isPublished", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+            <input type="checkbox" checked={form.isPublished} onChange={(e) => upd("isPublished", e.target.checked)} className="checkbox checkbox-primary" />
             <Icon name="Global" size={14} color="#059669" />
             <span>منتشر شود</span>
           </label>
           <label className="mb-3 flex cursor-pointer items-center gap-2 rounded-lg p-2 text-xs hover:bg-slate-50">
-            <input type="checkbox" checked={form.isFeatured} onChange={(e) => upd("isFeatured", e.target.checked)} className="h-4 w-4 accent-amber-500" />
+            <input type="checkbox" checked={form.isFeatured} onChange={(e) => upd("isFeatured", e.target.checked)} className="checkbox checkbox-primary" />
             <Icon name="Star1" size={14} color="#f59e0b" variant="Bold" />
             <span>مقاله برجسته</span>
           </label>
@@ -180,16 +181,16 @@ export default function BlogEditor({
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-3 text-sm font-bold text-slate-900">دسته‌بندی</div>
-          <select value={form.categoryId ?? ""} onChange={(e) => upd("categoryId", e.target.value ? Number(e.target.value) : null)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          <SelectInput value={form.categoryId ?? ""} onChange={(e) => upd("categoryId", e.target.value ? Number(e.target.value) : null)} className="w-full">
             <option value="">— انتخاب کنید —</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </SelectInput>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-3 text-sm font-bold text-slate-900">تصاویر</div>
           <MediaUploadField label="تصویر کاور مقاله" purpose="blog" value={form.coverImage} onChange={(v) => upd("coverImage", typeof v === "string" ? v : "")} hint="JPEG، PNG، WebP، AVIF یا GIF تا ۱۲ مگابایت" />
-          <label className="mt-3 block text-xs">متن جایگزین تصویر کاور<input value={form.coverAlt} onChange={e => upd("coverAlt", e.target.value)} maxLength={240} className="mt-2 w-full rounded-lg border border-slate-200 p-2" /></label>
+          <label className="mt-3 block text-xs">متن جایگزین تصویر کاور<TextInput value={form.coverAlt} onChange={e => upd("coverAlt", e.target.value)} maxLength={240} className="mt-2 w-full" /></label>
           <div className="mt-3"><MediaUploadField label="تصویر شبکه‌های اجتماعی (Open Graph)" purpose="blog" value={form.ogImage} onChange={(v) => upd("ogImage", typeof v === "string" ? v : "")} hint="اختیاری؛ نسبت تصویر پیشنهادی ۱۲۰۰×۶۳۰" /></div>
         </div>
 
@@ -204,21 +205,21 @@ export default function BlogEditor({
             ))}
           </div>
           <div className="mt-2 flex gap-1">
-            <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="افزودن برچسب..." className="flex-1 rounded-lg border border-slate-200 px-2 py-1.5 text-xs" />
+            <TextInput value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())} placeholder="افزودن برچسب..." className="flex-1" />
             <button type="button" onClick={addTag} className="rounded-lg bg-slate-800 px-3 py-1.5 text-[11px] font-bold text-white">+</button>
           </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-3 text-sm font-bold text-slate-900">نویسنده</div>
-          <input value={form.authorName} onChange={(e) => upd("authorName", e.target.value)} placeholder="نام نویسنده" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs" />
+          <TextInput value={form.authorName} onChange={(e) => upd("authorName", e.target.value)} placeholder="نام نویسنده" className="w-full" />
           <div className="mt-3"><MediaUploadField label="تصویر نویسنده" purpose="blog" value={form.authorAvatar} onChange={(v) => upd("authorAvatar", typeof v === "string" ? v : "")} /></div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="mb-2 text-sm font-bold text-slate-900">زمان مطالعه</div>
           <div className="flex items-center gap-2">
-            <input type="number" value={form.readingMinutes || ""} onChange={(e) => upd("readingMinutes", Number(e.target.value) || 0)} placeholder={String(estimatedReading)} className="w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-num" />
+            <TextInput type="number" value={form.readingMinutes || ""} onChange={(e) => upd("readingMinutes", Number(e.target.value) || 0)} placeholder={String(estimatedReading)} className="w-20 font-num" />
             <span className="text-xs text-slate-500">دقیقه (پیشنهاد: {toFa(estimatedReading)})</span>
           </div>
         </div>

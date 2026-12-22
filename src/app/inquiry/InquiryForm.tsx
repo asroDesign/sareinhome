@@ -7,6 +7,7 @@ import { formatPrice, toFa } from "@/lib/format";
 import { JalaliRangePicker } from "@/components/JalaliDatePicker";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { propertyHref } from "@/lib/property-url";
+import { Field, SelectInput, TextInput } from "@/components/forms";
 
 type City = { id: number; name: string; provinceName: string };
 type Response = {
@@ -150,15 +151,15 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
       <div className="bg-slate-950 p-5 text-white sm:p-7"><div className="text-xs font-semibold text-emerald-300">درخواست رایگان، دریافت پیشنهاد از میزبان‌ها</div><h2 className="mt-1 text-xl font-black">اقامتگاه مناسب سفرتان را پیدا کنید</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-300">با ثبت تاریخ و ظرفیت، درخواست به میزبانانی می‌رسد که اقامتگاه‌شان برای این بازه قابل رزرو است.</p></div>
       <div className="space-y-6 p-5 sm:p-7">
         <section><SectionTitle number="۱" title="جزئیات سفر" /><div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="شهر مقصد"><select value={cityId} onChange={(e) => setCityId(Number(e.target.value))} className={inputClass} required><option value={0}>انتخاب شهر</option>{cities.map((c) => <option key={c.id} value={c.id}>{c.name}، {c.provinceName}</option>)}</select></Field>
+          <Field label="شهر مقصد"><SelectInput value={cityId} onChange={(e) => setCityId(Number(e.target.value))} required><option value={0}>انتخاب شهر</option>{cities.map((c) => <option key={c.id} value={c.id}>{c.name}، {c.provinceName}</option>)}</SelectInput></Field>
           <div><div className="mb-2 text-xs font-bold text-slate-700">تعداد مهمان</div><div className="flex items-center justify-between rounded-xl border border-slate-200 p-2"><button type="button" aria-label="کاهش مهمان" onClick={() => setGuests((g) => Math.max(1, g - 1))} className={countButton}>−</button><span className="text-sm font-bold text-slate-800">{toFa(guests)} نفر</span><button type="button" aria-label="افزایش مهمان" onClick={() => setGuests((g) => Math.min(20, g + 1))} className={countButton}>+</button></div></div>
           <div className="sm:col-span-2"><div className="mb-2 text-xs font-bold text-slate-700">تاریخ ورود و خروج</div><div className="rounded-2xl border border-slate-200 p-3"><JalaliRangePicker from={checkIn} to={checkOut} onChange={(f, t) => { setCheckIn(f); setCheckOut(t); }} /></div></div>
         </div></section>
 
-        <section><SectionTitle number="۲" title="بودجه و امکانات دلخواه" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="بودجهٔ هر شب (تومان)"><CurrencyInput value={budget} onValueChange={(value) => setBudget(Math.max(0, value))} placeholder="اختیاری" className={`${inputClass} font-num`} /></Field><Field label="امکانات مورد نیاز"><input value={needs} maxLength={1000} onChange={(e) => setNeeds(e.target.value)} placeholder="مثلاً استخر، نزدیک دریا، پارکینگ" className={inputClass} /></Field></div></section>
+        <section><SectionTitle number="۲" title="بودجه و امکانات دلخواه" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="بودجهٔ هر شب (تومان)"><CurrencyInput value={budget} onValueChange={(value) => setBudget(Math.max(0, value))} placeholder="اختیاری" className="font-num" /></Field><Field label="امکانات مورد نیاز"><TextInput value={needs} maxLength={1000} onChange={(e) => setNeeds(e.target.value)} placeholder="مثلاً استخر، نزدیک دریا، پارکینگ" /></Field></div></section>
 
-        <section><SectionTitle number="۳" title="اطلاعات تماس و تأیید شماره" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="نام و نام خانوادگی"><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="نام مسافر" className={inputClass} /></Field><Field label="شماره موبایل"><input dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); setVerifiedPhone(""); setOtpSent(false); setDevCode(""); }} autoComplete="tel" inputMode="tel" placeholder="09xxxxxxxxx" className={`${inputClass} text-left font-num`} /></Field></div>
-          {Boolean(verifiedPhone) && verifiedPhone === phone ? <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">شماره موبایل با موفقیت تأیید شد.</div> : otpSent ? <div className="mt-3 space-y-3 rounded-2xl bg-slate-50 p-4"><Field label={`کد یکبارمصرف ارسال‌شده به ${phone}`}><input dir="ltr" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="------" className={`${inputClass} text-center text-lg tracking-[.45em] font-num`} /></Field>{devCode && <p className="text-center text-[11px] text-amber-700">کد آزمایشی: <b className="font-num">{devCode}</b></p>}<div className="flex gap-2"><button type="button" onClick={verifyOtp} disabled={loading || otp.length !== 6} className="flex-1 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-40">تأیید شماره</button><button type="button" onClick={sendOtp} disabled={loading || resendSeconds > 0} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-600 disabled:opacity-40">{resendSeconds ? `${toFa(resendSeconds)} ثانیه` : "ارسال دوباره"}</button></div></div> : <button type="button" onClick={sendOtp} disabled={loading || !phone} className="mt-3 w-full rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 disabled:opacity-40">ارسال کد یکبارمصرف</button>}
+        <section><SectionTitle number="۳" title="اطلاعات تماس و تأیید شماره" /><div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="نام و نام خانوادگی"><TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="نام مسافر" /></Field><Field label="شماره موبایل"><TextInput dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); setVerifiedPhone(""); setOtpSent(false); setDevCode(""); }} autoComplete="tel" inputMode="tel" placeholder="09xxxxxxxxx" className="text-left font-num" /></Field></div>
+          {Boolean(verifiedPhone) && verifiedPhone === phone ? <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">شماره موبایل با موفقیت تأیید شد.</div> : otpSent ? <div className="mt-3 space-y-3 rounded-2xl bg-slate-50 p-4"><Field label={`کد یکبارمصرف ارسال‌شده به ${phone}`}><TextInput dir="ltr" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="------" className="text-center text-lg tracking-[.45em] font-num" /></Field>{devCode && <p className="text-center text-[11px] text-amber-700">کد آزمایشی: <b className="font-num">{devCode}</b></p>}<div className="flex gap-2"><button type="button" onClick={verifyOtp} disabled={loading || otp.length !== 6} className="flex-1 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-40">تأیید شماره</button><button type="button" onClick={sendOtp} disabled={loading || resendSeconds > 0} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-600 disabled:opacity-40">{resendSeconds ? `${toFa(resendSeconds)} ثانیه` : "ارسال دوباره"}</button></div></div> : <button type="button" onClick={sendOtp} disabled={loading || !phone} className="mt-3 w-full rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 disabled:opacity-40">ارسال کد یکبارمصرف</button>}
         </section>
 
         {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{error}</p>}
@@ -169,17 +170,13 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
   );
 }
 
-const inputClass = "w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10";
 const countButton = "grid h-9 w-9 place-items-center rounded-lg bg-slate-100 text-lg font-bold text-slate-700 hover:bg-slate-200";
 
 function SectionTitle({ number, title }: { number: string; title: string }) {
   return <div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-100 text-xs font-black text-emerald-800">{toFa(number)}</span><h3 className="text-sm font-extrabold text-slate-900">{title}</h3></div>;
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="block"><span className="mb-2 block text-xs font-bold text-slate-700">{label}</span>{children}</label>;
-}
 
 function DeliveryStat({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-2xl bg-slate-50 p-4"><div className="text-[11px] text-slate-500">{label}</div><div className="mt-1 text-sm font-extrabold text-slate-900">{value}</div></div>;
+  return <div className="rounded-xl bg-base-200 p-4"><div className="text-[11px] text-base-content/55">{label}</div><div className="mt-1 text-sm font-extrabold text-base-content">{value}</div></div>;
 }

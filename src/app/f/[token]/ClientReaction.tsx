@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
+import { TextareaInput } from "@/components/forms";
 
 export default function ClientReaction({
   shareToken, itemId, current, currentNote, accent,
@@ -61,13 +62,13 @@ export default function ClientReaction({
       {saved ? <span className="text-[11px] font-bold text-emerald-600">✓ ذخیره شد</span> : null}
       {showNoteBox ? (
         <div className="mt-2 w-full">
-          <textarea
+          <TextareaInput
             value={note}
             onChange={(e) => setNote(e.target.value)}
             onBlur={() => send(reaction || "interested", note)}
             rows={2}
             placeholder="نظر یا سوال خود درباره این ملک را بنویسید..."
-            className="w-full rounded-lg border border-slate-200 p-2 text-xs"
+            className="w-full"
           />
         </div>
       ) : currentNote ? (

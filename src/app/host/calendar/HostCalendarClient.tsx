@@ -9,6 +9,7 @@ import { formatPrice, toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon } from "@/components/Icon";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Override = { id: number; date: string; price: number; isBlocked: boolean; requiresApproval: boolean; commissionOnly: boolean; note: string | null };
 
@@ -130,10 +131,10 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
         <div className="mb-3 flex items-center justify-between">
           <button onClick={next} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100">‹</button>
           <div className="flex items-center gap-3 text-sm font-bold text-slate-800">
-            <select value={viewM} onChange={(e) => setViewM(Number(e.target.value))} className="rounded border-0 bg-transparent outline-none focus:bg-slate-50">
+            <SelectInput value={viewM} onChange={(e) => setViewM(Number(e.target.value))} className="border-0 bg-transparent outline-none">
               {JALALI_MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
-            </select>
-            <input type="number" value={viewY} onChange={(e) => setViewY(Number(e.target.value) || viewY)} className="w-20 rounded border-0 bg-transparent text-center outline-none focus:bg-slate-50 font-num" />
+            </SelectInput>
+            <TextInput type="number" value={viewY} onChange={(e) => setViewY(Number(e.target.value) || viewY)} className="w-20 border-0 bg-transparent text-center outline-none font-num" />
           </div>
           <button onClick={prev} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100">›</button>
         </div>
@@ -215,27 +216,27 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
 
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-700">قیمت هر شب (تومان)</span>
-            <CurrencyInput value={price} onValueChange={setPrice} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+            <CurrencyInput value={price} onValueChange={setPrice} className="w-full font-num" />
           </label>
 
           <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
-            <input type="checkbox" checked={isBlocked} onChange={(e) => setIsBlocked(e.target.checked)} className="h-4 w-4 accent-rose-600" />
+            <input type="checkbox" checked={isBlocked} onChange={(e) => setIsBlocked(e.target.checked)} className="checkbox checkbox-primary" />
             بلاک این تاریخ‌ها (قابل رزرو نباشد)
           </label>
 
           <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
-            <input type="checkbox" checked={requiresApproval} onChange={(e) => setRequiresApproval(e.target.checked)} className="h-4 w-4 accent-indigo-600" />
+            <input type="checkbox" checked={requiresApproval} onChange={(e) => setRequiresApproval(e.target.checked)} className="checkbox checkbox-primary" />
             تأیید صاحب اقامتگاه برای رزرو الزامی است
           </label>
 
           <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
-            <input type="checkbox" checked={commissionOnly} onChange={(e) => setCommissionOnly(e.target.checked)} className="h-4 w-4 accent-cyan-600" />
+            <input type="checkbox" checked={commissionOnly} onChange={(e) => setCommissionOnly(e.target.checked)} className="checkbox checkbox-primary" />
             فقط کمیسیون سایت آنلاین پرداخت شود
           </label>
 
           <label className="mt-2 block">
             <span className="mb-1 block text-[11px] font-bold text-slate-700">یادداشت</span>
-            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: عید نوروز" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <TextInput value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: عید نوروز" className="w-full" />
           </label>
 
           <button onClick={submit} disabled={busy || selected.size === 0} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-2.5 text-sm font-bold text-white shadow-sm disabled:opacity-40">

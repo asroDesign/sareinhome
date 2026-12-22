@@ -10,6 +10,7 @@ import { formatJalali } from "@/lib/jalali";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import BookingActions from "./BookingActions";
 import { propertyHref } from "@/lib/property-url";
+import { SelectInput, TextInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "مدیریت رزروها", robots: { index: false } };
@@ -92,14 +93,14 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
       {/* Filters */}
       <Card>
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در نام مهمان یا عنوان اقامتگاه..." className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <select name="status" defaultValue={sp.status ?? ""} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در نام مهمان یا عنوان اقامتگاه..." className="flex-1" />
+          <SelectInput name="status" defaultValue={sp.status ?? ""}>
             <option value="">همه وضعیت‌ها</option>
             <option value="confirmed">تایید شده</option>
             <option value="pending">در انتظار</option>
             <option value="cancelled">لغو شده</option>
             <option value="completed">انجام شده</option>
-          </select>
+          </SelectInput>
           <JalaliDateField name="from" defaultValue={sp.from ?? ""} label="از تاریخ" />
           <JalaliDateField name="to" defaultValue={sp.to ?? ""} label="تا تاریخ" />
           <button className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">اعمال</button>

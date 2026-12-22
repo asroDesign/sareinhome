@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { slugify } from "@/lib/format";
+import { SelectField, TextField, TextareaField } from "@/components/forms";
 
 type CityOption = { id: number; name: string; provinceName: string };
 type OwnerOption = { id: number; name: string; phone: string };
@@ -57,54 +58,32 @@ export default function AgencyCreateForm({ cities, owners, initialAgency }: { ci
   return (
     <form onSubmit={submit} className="space-y-5">
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="block text-sm font-semibold text-slate-700">
-          نام آژانس *
-          <input required maxLength={200} value={name} onChange={(event) => {
-            const nextName = event.target.value;
-            setName(nextName);
-            if (!slugEdited) setSlug(slugify(nextName));
-          }} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-emerald-500" />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          نشانی صفحه *
-          <input required maxLength={160} value={slug} onChange={(event) => {
-            setSlugEdited(true);
-            setSlug(slugify(event.target.value));
-          }} dir="ltr" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-left font-mono text-sm font-normal outline-none focus:border-emerald-500" />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          شهر *
-          <select required value={cityId} onChange={(event) => setCityId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal">
-            <option value="">انتخاب شهر</option>
-            {cities.map((city) => <option key={city.id} value={city.id}>{city.name}، {city.provinceName}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          تلفن تماس
-          <input value={phone} maxLength={32} onChange={(event) => setPhone(event.target.value)} inputMode="tel" dir="ltr" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-left font-normal" />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700 md:col-span-2">
-          نشانی دفتر
-          <input value={address} maxLength={1000} onChange={(event) => setAddress(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal" />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700 md:col-span-2">
-          معرفی آژانس
-          <textarea value={about} maxLength={10000} rows={4} onChange={(event) => setAbout(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal leading-7" />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700 md:col-span-2">
-          حساب کاربری مدیر آژانس
-          <select value={ownerId} onChange={(event) => setOwnerId(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal">
-            <option value="">فعلاً بدون اتصال به حساب</option>
-            {owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.name} — {owner.phone}</option>)}
-          </select>
-          <span className="mt-1 block text-xs font-normal text-slate-500">فقط حساب‌های دارای نقش آژانس نمایش داده می‌شوند.</span>
-        </label>
+        <TextField label="نام آژانس *" required maxLength={200} value={name} onChange={(event) => {
+          const nextName = event.target.value;
+          setName(nextName);
+          if (!slugEdited) setSlug(slugify(nextName));
+        }} />
+        <TextField label="نشانی صفحه *" required maxLength={160} value={slug} onChange={(event) => {
+          setSlugEdited(true);
+          setSlug(slugify(event.target.value));
+        }} dir="ltr" inputClassName="text-left font-mono" />
+        <SelectField label="شهر *" required value={cityId} onChange={(event) => setCityId(event.target.value)}>
+          <option value="">انتخاب شهر</option>
+          {cities.map((city) => <option key={city.id} value={city.id}>{city.name}، {city.provinceName}</option>)}
+        </SelectField>
+        <TextField label="تلفن تماس" value={phone} maxLength={32} onChange={(event) => setPhone(event.target.value)} inputMode="tel" dir="ltr" inputClassName="text-left" />
+        <TextField label="نشانی دفتر" className="md:col-span-2" value={address} maxLength={1000} onChange={(event) => setAddress(event.target.value)} />
+        <TextareaField label="معرفی آژانس" className="md:col-span-2" value={about} maxLength={10000} rows={4} onChange={(event) => setAbout(event.target.value)} inputClassName="leading-7" />
+        <SelectField label="حساب کاربری مدیر آژانس" className="md:col-span-2" hint="فقط حساب‌های دارای نقش آژانس نمایش داده می‌شوند." value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
+          <option value="">فعلاً بدون اتصال به حساب</option>
+          {owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.name} — {owner.phone}</option>)}
+        </SelectField>
       </div>
 
-      {error && <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+      {error && <div role="alert" className="alert alert-error text-sm">{error}</div>}
       <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-        <button type="submit" disabled={busy || cities.length === 0} className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">{busy ? (initialAgency ? "در حال ذخیره…" : "در حال ثبت…") : (initialAgency ? "ذخیره تغییرات" : "ثبت آژانس")}</button>
-        <button type="button" onClick={() => router.back()} className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600">انصراف</button>
+        <button type="submit" disabled={busy || cities.length === 0} className="btn btn-primary">{busy ? (initialAgency ? "در حال ذخیره…" : "در حال ثبت…") : (initialAgency ? "ذخیره تغییرات" : "ثبت آژانس")}</button>
+        <button type="button" onClick={() => router.back()} className="btn btn-outline">انصراف</button>
       </div>
     </form>
   );

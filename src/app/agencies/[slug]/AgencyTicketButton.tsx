@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { TextInput, TextareaInput } from "@/components/forms";
 
 export default function AgencyTicketButton({ agencyId, agencySlug, isVerified, isOwner }: { agencyId: number; agencySlug: string; isVerified: boolean; isOwner: boolean }) {
   const [open, setOpen] = useState(false);
@@ -45,10 +46,10 @@ export default function AgencyTicketButton({ agencyId, agencySlug, isVerified, i
           <div className="flex items-center justify-between"><h2 id="agency-ticket-title" className="text-lg font-extrabold text-slate-900">پیام به آژانس</h2><button onClick={() => setOpen(false)} aria-label="بستن" className="text-xl text-slate-400">×</button></div>
           <p className="mt-2 text-xs leading-5 text-slate-500">پیام شما به‌صورت تیکت برای آژانس ثبت می‌شود و پاسخ در پنل کاربری قابل مشاهده است.</p>
           <label className="mt-4 block text-xs font-bold text-slate-700">موضوع
-            <input value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={240} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal" />
+            <TextInput value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={240} className="mt-2 w-full font-normal" />
           </label>
           <label className="mt-3 block text-xs font-bold text-slate-700">متن پیام
-            <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={5000} rows={5} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal leading-6" />
+            <TextareaInput value={body} onChange={(event) => setBody(event.target.value)} maxLength={5000} rows={5} className="mt-2 w-full font-normal leading-6" />
           </label>
           {error ? <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{error}</p> : null}
           <button onClick={submit} disabled={busy || subject.trim().length < 3 || !body.trim()} className="mt-4 flex w-full items-center justify-center rounded-xl bg-indigo-700 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "در حال ارسال…" : "ثبت و ارسال پیام"}</button>

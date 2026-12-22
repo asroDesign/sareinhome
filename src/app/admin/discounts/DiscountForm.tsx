@@ -4,6 +4,7 @@ import { CurrencyInput } from "@/components/CurrencyInput";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { SelectInput, TextInput } from "@/components/forms";
 
 export default function DiscountForm({ packages }: { packages: { id: number; name: string }[] }) {
   const router = useRouter();
@@ -38,21 +39,21 @@ export default function DiscountForm({ packages }: { packages: { id: number; nam
 
   return (
     <div className="grid gap-2 md:grid-cols-4">
-      <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="مثلاً: WELCOME10" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
-      <select value={kind} onChange={(e) => setKind(e.target.value as "percent" | "fixed")} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+      <TextInput value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="مثلاً: WELCOME10" className="font-mono" />
+      <SelectInput value={kind} onChange={(e) => setKind(e.target.value as "percent" | "fixed")} >
         <option value="percent">درصدی</option>
         <option value="fixed">مبلغ ثابت</option>
-      </select>
+      </SelectInput>
       {kind === "fixed"
-        ? <CurrencyInput value={amount} onValueChange={setAmount} placeholder="مبلغ تخفیف (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-        : <input type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} placeholder="درصد تخفیف" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />}
-      <input type="number" value={usageLimit || ""} onChange={(e) => setUsageLimit(Number(e.target.value) || 0)} placeholder="محدودیت استفاده" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-      <CurrencyInput value={minPurchase} onValueChange={setMinPurchase} placeholder="حداقل خرید (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-      <CurrencyInput value={maxDiscount} onValueChange={setMaxDiscount} placeholder="سقف تخفیف (تومان)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-      <select value={packageId} onChange={(e) => setPackageId(Number(e.target.value))} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+        ? <CurrencyInput value={amount} onValueChange={setAmount} placeholder="مبلغ تخفیف (تومان)" className="font-num" />
+        : <TextInput type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} placeholder="درصد تخفیف" className="font-num" />}
+      <TextInput type="number" value={usageLimit || ""} onChange={(e) => setUsageLimit(Number(e.target.value) || 0)} placeholder="محدودیت استفاده" className="font-num" />
+      <CurrencyInput value={minPurchase} onValueChange={setMinPurchase} placeholder="حداقل خرید (تومان)" className="font-num" />
+      <CurrencyInput value={maxDiscount} onValueChange={setMaxDiscount} placeholder="سقف تخفیف (تومان)" className="font-num" />
+      <SelectInput value={packageId} onChange={(e) => setPackageId(Number(e.target.value))} >
         <option value={0}>همه پکیج‌ها</option>
         {packages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-      </select>
+      </SelectInput>
       <JalaliDatePicker value={expiresAt} onChange={setExpiresAt} placeholder="تاریخ انقضا" />
       <button onClick={submit} disabled={busy || !code} className="md:col-span-4 rounded-lg bg-emerald-600 py-2 text-sm font-bold text-white disabled:opacity-40">+ ایجاد کد تخفیف</button>
     </div>

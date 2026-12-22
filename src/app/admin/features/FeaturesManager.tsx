@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toFa } from "@/lib/format";
 import { Icon, type IconProps, resolveIconName } from "@/components/Icon";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Feat = { id: number; key: string; label: string; groupName: string; icon: string | null };
 type Cat = { id: number; name: string; slug: string; icon: string | null; features: number[] };
@@ -122,10 +123,10 @@ export default function FeaturesManager({ features, categories }: { features: Fe
         <div className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 p-4">
           <div className="mb-2 text-xs font-bold text-emerald-900">+ افزودن امکان جدید</div>
           <div className="grid gap-2 md:grid-cols-[170px_1fr_1fr_1fr_120px]">
-            <label className="flex items-center gap-2"><Icon name={nfIcon} size={17} className="text-primary" /><select aria-label="آیکن امکان" value={nfIcon} onChange={(e) => setNfIcon(e.target.value as IconProps["name"])} className="select select-bordered select-sm w-full"><option value="House2">خانه</option><option value="BedDouble">اتاق خواب</option><option value="Bath">سرویس</option><option value="Ruler">متراژ</option><option value="MapPin">موقعیت</option><option value="Car">پارکینگ</option><option value="Building2">ساختمان</option><option value="BadgeCheck">تأییدشده</option></select></label>
-            <input value={nfKey} onChange={(e) => setNfKey(e.target.value)} placeholder="key-en" className="input input-bordered input-sm font-mono" />
-            <input value={nfLabel} onChange={(e) => setNfLabel(e.target.value)} placeholder="عنوان فارسی" className="input input-bordered input-sm" />
-            <input value={nfGroup} onChange={(e) => setNfGroup(e.target.value)} placeholder="گروه (مثلاً ساختمان)" className="input input-bordered input-sm" />
+            <label className="flex items-center gap-2"><Icon name={nfIcon} size={17} className="text-primary" /><SelectInput aria-label="آیکن امکان" value={nfIcon} onChange={(e) => setNfIcon(e.target.value as IconProps["name"])} className="select-bordered select-sm w-full"><option value="House2">خانه</option><option value="BedDouble">اتاق خواب</option><option value="Bath">سرویس</option><option value="Ruler">متراژ</option><option value="MapPin">موقعیت</option><option value="Car">پارکینگ</option><option value="Building2">ساختمان</option><option value="BadgeCheck">تأییدشده</option></SelectInput></label>
+            <TextInput value={nfKey} onChange={(e) => setNfKey(e.target.value)} placeholder="key-en" className="input-bordered input-sm font-mono" />
+            <TextInput value={nfLabel} onChange={(e) => setNfLabel(e.target.value)} placeholder="عنوان فارسی" className="input-bordered input-sm" />
+            <TextInput value={nfGroup} onChange={(e) => setNfGroup(e.target.value)} placeholder="گروه (مثلاً ساختمان)" className="input-bordered input-sm" />
             <button onClick={addFeature} disabled={busy || !nfKey || !nfLabel} className="btn btn-primary btn-sm"><Icon name="Add" size={16} /> افزودن</button>
           </div>
         </div>

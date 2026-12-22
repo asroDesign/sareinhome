@@ -12,6 +12,7 @@ import { aparatEmbedUrl } from "@/lib/rich-content";
 import { propertyHref } from "@/lib/property-url";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon, resolveIconName } from "@/components/Icon";
+import { Field, SelectInput, TextInput } from "@/components/forms";
 
 type Opt = {
   id: number; name: string; slug: string; dealType: string;
@@ -198,7 +199,7 @@ export default function SubmitForm({
         </div>
         {listingBy === "agency" && ownedAgencies.length > 0 ? (
           <div className="mt-3">
-            <select value={agencyId} onChange={(e) => {
+            <SelectInput value={agencyId} onChange={(e) => {
               const id = Number(e.target.value);
               setAgencyId(id);
               const agencyOwner = ownedAgencies.find((agency) => agency.id === id)?.ownerId;
@@ -207,13 +208,13 @@ export default function SubmitForm({
                 const owner = adminOwners.find((item) => item.id === agencyOwner);
                 if (owner) setForm((current) => ({ ...current, ownerName: owner.name, ownerPhone: owner.phone }));
               }
-            }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            }} className="w-full">
               {ownedAgencies.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name} {a.subscriptionActive ? "• اشتراک فعال" : "• بدون اشتراک"}
                 </option>
               ))}
-            </select>
+            </SelectInput>
             <div className="mt-2 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-500">
               {adminMode ? "مالک آگهی از حساب متصل به آژانس تعیین می‌شود." : <><Icon name="Lock1" size={13} className="ml-1 inline-block align-middle" /> شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید.</>}
             </div>
@@ -222,7 +223,7 @@ export default function SubmitForm({
         {adminMode ? (
           <div className="mt-3">
             <label className="block text-xs font-bold text-slate-700" htmlFor="admin-property-owner">حساب مالک آگهی</label>
-            <select
+            <SelectInput
               id="admin-property-owner"
               value={adminOwnerId}
               disabled={Boolean(listingBy === "agency" && ownedAgencies.find((agency) => agency.id === agencyId)?.ownerId)}
@@ -232,10 +233,10 @@ export default function SubmitForm({
                 const owner = adminOwners.find((item) => item.id === id);
                 if (owner) setForm((current) => ({ ...current, ownerName: owner.name, ownerPhone: owner.phone }));
               }}
-              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm disabled:bg-slate-50"
+              className="mt-2 w-full"
             >
               {adminOwners.map((owner) => <option key={owner.id} value={owner.id}>{owner.name} — {owner.phone}</option>)}
-            </select>
+            </SelectInput>
           </div>
         ) : null}
       </div>
@@ -290,27 +291,27 @@ export default function SubmitForm({
         {step === 1 && (
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="نوع آگهی">
-              <select value={form.categoryId as number} onChange={(e) => update("categoryId", Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+              <SelectInput value={form.categoryId as number} onChange={(e) => update("categoryId", Number(e.target.value))} className="w-full">
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </SelectInput>
               <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-slate-400"><span><Icon name="Gift" size={11} className="ml-1 inline-block align-middle" /> رایگان</span><span><Icon name="Wallet2" size={11} className="ml-1 inline-block align-middle" /> پرداختی</span><span><Icon name="Ticket" size={11} className="ml-1 inline-block align-middle" /> نیازمند پکیج</span></div>
             </Field>
             <Field label="شهر">
-              <select value={form.cityId as number} onChange={(e) => update("cityId", Number(e.target.value))} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+              <SelectInput value={form.cityId as number} onChange={(e) => update("cityId", Number(e.target.value))} className="w-full">
                 {cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.provinceName})</option>)}
-              </select>
+              </SelectInput>
             </Field>
-            <Field label="آدرس کامل" full>
-              <input value={form.address as string} onChange={(e) => update("address", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: ولنجک، خیابان شهید عربی، کوچه دوم" />
+            <Field label="آدرس کامل" className="md:col-span-2">
+              <TextInput value={form.address as string} onChange={(e) => update("address", e.target.value)} className="w-full" placeholder="مثلاً: ولنجک، خیابان شهید عربی، کوچه دوم" />
             </Field>
-            <Field label="عنوان آگهی" full>
-              <input value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
+            <Field label="عنوان آگهی" className="md:col-span-2">
+              <TextInput value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />
             </Field>
-            <Field label="توضیحات کامل" full asContainer>
+            <Field label="توضیحات کامل" className="md:col-span-2">
               {editorMode === "offline"
                 ? <OfflineTinyMCEEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />
                 : <RichTextEditor value={form.description as string} onChange={(value) => update("description", value)} purpose="property" packageId={packageId} label="توضیحات کامل ملک" />}
@@ -327,14 +328,14 @@ export default function SubmitForm({
             <NumField label="تعداد کل طبقات" v={form.totalFloors as number} on={(v) => update("totalFloors", v)} />
             <NumField label="سال ساخت (شمسی)" v={form.yearBuilt as number} on={(v) => update("yearBuilt", v)} />
             <Field label="نوع سند">
-              <select value={form.documentType as string} onChange={(e) => update("documentType", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+              <SelectInput value={form.documentType as string} onChange={(e) => update("documentType", e.target.value)} className="w-full">
                 {["تک برگ", "شش دانگ", "قولنامه‌ای", "وکالتی", "سرقفلی", "مشاع"].map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
+              </SelectInput>
             </Field>
             <Field label="جهت">
-              <select value={form.direction as string} onChange={(e) => update("direction", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm">
+              <SelectInput value={form.direction as string} onChange={(e) => update("direction", e.target.value)} className="w-full">
                 {["شمالی", "جنوبی", "شرقی", "غربی", "دو نبش"].map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
+              </SelectInput>
             </Field>
           </div>
         )}
@@ -361,11 +362,11 @@ export default function SubmitForm({
                     <div className="mb-3 flex items-center gap-1 text-xs font-bold text-emerald-900"><Icon name="House2" size={14} /> گزینه‌های اقامتگاه</div>
                     <div className="grid gap-3 md:grid-cols-2">
                       <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-white p-3 text-xs">
-                        <input type="checkbox" checked={!!form.askGuestCount} onChange={(e) => update("askGuestCount", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+                        <input type="checkbox" checked={!!form.askGuestCount} onChange={(e) => update("askGuestCount", e.target.checked)} className="checkbox checkbox-primary" />
                         <span className="inline-flex items-center gap-1"><Icon name="People" size={14} /> پرسیدن تعداد نفرات در فرم رزرو</span>
                       </label>
                       <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-white p-3 text-xs">
-                        <input type="checkbox" checked={!!form.askCarCount} onChange={(e) => update("askCarCount", e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+                        <input type="checkbox" checked={!!form.askCarCount} onChange={(e) => update("askCarCount", e.target.checked)} className="checkbox checkbox-primary" />
                         <span className="inline-flex items-center gap-1"><Icon name="Car" size={14} /> پرسیدن تعداد ماشین در فرم رزرو</span>
                       </label>
                       {form.askGuestCount ? (
@@ -423,14 +424,14 @@ export default function SubmitForm({
               <span className="text-[10px] opacity-80">محدودیت‌ها طبق پکیج انتخابی اعمال می‌شود.</span>
             </div>
             {adminMode ? <Field label="پکیج تعیین‌کننده سقف بارگذاری">
-              <select value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+              <SelectInput value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="w-full">
                 {packages.map((pkg) => <option key={pkg.id} value={pkg.id}>{pkg.name} · {toFa(pkg.maxImages)} تصویر · {toFa(pkg.maxVideos)} ویدیو</option>)}
-              </select>
+              </SelectInput>
             </Field> : null}
             <MediaUploadField label="تصویر اصلی آگهی" purpose="property" value={form.coverImage as string} onChange={(v) => update("coverImage", typeof v === "string" ? v : "")} hint="تصویر اصلی در کارت‌ها و صفحهٔ ملک نمایش داده می‌شود." />
             <MediaUploadField label="گالری تصاویر" purpose="property" value={(form.images as string[]) ?? []} onChange={(v) => update("images", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxImages ?? 5} hint="تصاویر تا سقف مجاز پکیج انتخاب می‌شوند." />
             <div className="space-y-3"><MediaUploadField label={`ویدیوی ملک (${toFa((form.videos as string[])?.length ?? 0)}/${toFa(currentPackage?.maxVideos ?? 0)})`} purpose="property-video" value={(form.videos as string[]) ?? []} onChange={(v) => update("videos", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxVideos ?? 0} packageId={packageId} hint="فایل MP4 یا WebM تا ۲۵ مگابایت؛ سقف تعداد تابع پکیج است." />
-              <div className="flex flex-wrap gap-2"><input value={aparatUrl} onChange={(e) => setAparatUrl(e.target.value)} placeholder="پیوند ویدیوی آپارات" dir="ltr" className="min-w-52 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-left text-xs" /><button type="button" disabled={!aparatUrl.trim() || (form.videos as string[]).length >= (currentPackage?.maxVideos ?? 0)} onClick={addAparatVideo} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-40">افزودن آپارات</button></div>
+              <div className="flex flex-wrap gap-2"><TextInput value={aparatUrl} onChange={(e) => setAparatUrl(e.target.value)} placeholder="پیوند ویدیوی آپارات" dir="ltr" className="flex-1 text-left" /><button type="button" disabled={!aparatUrl.trim() || (form.videos as string[]).length >= (currentPackage?.maxVideos ?? 0)} onClick={addAparatVideo} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-40">افزودن آپارات</button></div>
               {mediaError && <p role="alert" className="text-xs text-rose-700">{mediaError}</p>}
               {(form.videos as string[]).length > 0 && <div className="flex flex-wrap gap-2">{(form.videos as string[]).map((url, index) => <div key={`${url}-${index}`} className="flex max-w-full items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"><span className="max-w-64 truncate" dir="ltr">{url}</span><button type="button" onClick={() => removeUrl("videos", index)} className="text-rose-600">حذف</button></div>)}</div>}</div>
             {currentPackage?.allowVirtualTour ? (
@@ -495,22 +496,22 @@ export default function SubmitForm({
             )}
             {adminMode ? (
               <Field label="وضعیت انتشار آگهی">
-                <select value={adminStatus} onChange={(event) => setAdminStatus(event.target.value as typeof adminStatus)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                <SelectInput value={adminStatus} onChange={(event) => setAdminStatus(event.target.value as typeof adminStatus)} className="w-full">
                   <option value="pending">در انتظار بررسی</option>
                   <option value="published">منتشر شود</option>
                   <option value="draft">پیش‌نویس</option>
                   <option value="rejected">رد شده</option>
                   <option value="archived">آرشیو</option>
                   <option value="expired">منقضی</option>
-                </select>
+                </SelectInput>
               </Field>
             ) : null}
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="نام و نام خانوادگی">
-                <input value={form.ownerName as string} onChange={(e) => update("ownerName", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" />
+                <TextInput value={form.ownerName as string} onChange={(e) => update("ownerName", e.target.value)} className="w-full" />
               </Field>
               <Field label="شماره تماس">
-                <input value={form.ownerPhone as string} onChange={(e) => update("ownerPhone", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" placeholder="09xxxxxxxxx" />
+                <TextInput value={form.ownerPhone as string} onChange={(e) => update("ownerPhone", e.target.value)} className="w-full font-num" placeholder="09xxxxxxxxx" />
               </Field>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 text-[11px] leading-6 text-slate-600">
@@ -538,19 +539,12 @@ export default function SubmitForm({
   );
 }
 
-function Field({ label, children, full, asContainer = false }: { label: string; children: React.ReactNode; full?: boolean; asContainer?: boolean }) {
-  const className = `block ${full ? "md:col-span-2" : ""}`;
-  const fieldLabel = <span className="mb-2 block text-xs font-bold text-slate-700">{label}</span>;
-  if (asContainer) return <div className={className}>{fieldLabel}{children}</div>;
-  return <label className={className}>{fieldLabel}{children}</label>;
-}
-
 function NumField({ label, v, on, currency = false }: { label: string; v: number; on: (n: number) => void; currency?: boolean }) {
   return (
     <Field label={label}>
       {currency
-        ? <CurrencyInput value={v} onValueChange={on} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" />
-        : <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-num" />}
+        ? <CurrencyInput value={v} onValueChange={on} className="w-full font-num" />
+        : <TextInput type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full font-num" />}
     </Field>
   );
 }
@@ -574,11 +568,11 @@ function UrlListField({
     <div>
       <div className="mb-2 text-xs font-bold text-slate-700">{label}</div>
       {!multi ? (
-        <input value={value ?? ""} onChange={(e) => onChange?.(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" placeholder={placeholder ?? "https://..."} />
+        <TextInput value={value ?? ""} onChange={(e) => onChange?.(e.target.value)} className="w-full" placeholder={placeholder ?? "https://..."} />
       ) : (
         <>
           <div className="flex gap-2">
-            <input value={pending} onChange={(e) => setPending(e.target.value)} disabled={disabled} className="flex-1 rounded-lg border border-slate-200 px-3 py-2.5 text-sm disabled:bg-slate-50" placeholder={placeholder ?? "https://..."} />
+            <TextInput value={pending} onChange={(e) => setPending(e.target.value)} disabled={disabled} className="flex-1" placeholder={placeholder ?? "https://..."} />
             <button type="button" disabled={disabled || !pending.trim()} onClick={() => { onAdd?.(pending); setPending(""); }} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">+ افزودن</button>
           </div>
           {disabled && disabledHint ? <div className="mt-1 text-[10px] text-amber-700">{disabledHint}</div> : null}

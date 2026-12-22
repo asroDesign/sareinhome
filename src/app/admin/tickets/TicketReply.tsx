@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { TextareaInput } from "@/components/forms";
 
 export default function TicketReply({ id, status, canClose = true, placeholder = "پاسخ خود را بنویسید..." }: { id: number; status: string; canClose?: boolean; placeholder?: string }) {
   const router = useRouter();
@@ -26,7 +27,7 @@ export default function TicketReply({ id, status, canClose = true, placeholder =
 
   return (
     <div>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={placeholder} className="w-full rounded-lg border border-slate-200 p-2 text-xs" />
+      <TextareaInput value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={placeholder} className="w-full" />
       <div className="mt-2 flex gap-2">
         <button onClick={() => send(false)} disabled={busy || !text.trim()} className="flex-1 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">ارسال پاسخ</button>
         {canClose && status === "open" ? (

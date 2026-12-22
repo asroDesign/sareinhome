@@ -5,6 +5,7 @@ import { users } from "@/db/schema";
 import { formatPrice, toFa } from "@/lib/format";
 import { Icon } from "@/components/Icon";
 import UserActions from "./UserActions";
+import { SelectInput, TextInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 
@@ -67,14 +68,14 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
         <form method="get" className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_220px_220px_auto_auto] sm:p-5">
           <label className="input input-bordered flex w-full items-center gap-2 bg-base-100">
             <Icon name="SearchNormal1" size={16} className="text-base-content/40" />
-            <input name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" />
+            <TextInput name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" />
           </label>
-          <select name="role" defaultValue={params.role ?? ""} className="select select-bordered w-full bg-base-100" aria-label="فیلتر نقش">
+          <SelectInput name="role" defaultValue={params.role ?? ""} aria-label="فیلتر نقش" className="w-full">
             <option value="">همه نقش‌ها</option><option value="user">کاربر عادی</option><option value="agency">آژانس</option><option value="host">میزبان</option><option value="admin">مدیر سامانه</option>
-          </select>
-          <select name="verified" defaultValue={params.verified ?? ""} className="select select-bordered w-full bg-base-100" aria-label="فیلتر وضعیت تایید">
+          </SelectInput>
+          <SelectInput name="verified" defaultValue={params.verified ?? ""} aria-label="فیلتر وضعیت تایید" className="w-full">
             <option value="">همه وضعیت‌ها</option><option value="yes">تایید شده</option><option value="no">تایید نشده</option>
-          </select>
+          </SelectInput>
           <button className="btn btn-primary"><Icon name="SearchNormal1" size={16} /> جستجو</button>
           <Link href="/admin/users" className="btn btn-ghost border border-base-300">پاک‌کردن</Link>
         </form>

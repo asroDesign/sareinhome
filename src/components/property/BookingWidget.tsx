@@ -3,6 +3,7 @@ import { Icon } from "@/components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toFa, formatPrice } from "@/lib/format";
 import { JalaliRangePicker } from "@/components/JalaliDatePicker";
+import { TextInput } from "@/components/forms";
 export function BookingWidget({
   propertyId, pricePerNight, options,
 }: {
@@ -236,11 +237,11 @@ export function BookingWidget({
         <div className="mb-2 text-xs font-extrabold text-slate-800">۲. مشخصات رزروکننده</div>
         <label className="block text-xs font-semibold text-slate-600">
           نام و نام خانوادگی
-          <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" placeholder="نام کامل مهمان" autoComplete="name" />
+          <TextInput value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full outline-none" placeholder="نام کامل مهمان" autoComplete="name" />
         </label>
         <label className="mt-3 block text-xs font-semibold text-slate-600">
           شماره موبایل
-          <input dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); setVerifiedPhone(""); setOtpSent(false); setDevCode(""); }} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-left text-sm font-num outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" placeholder="09xxxxxxxxx" autoComplete="tel" inputMode="tel" />
+          <TextInput dir="ltr" value={phone} onChange={(e) => { setPhone(e.target.value); setVerifiedPhone(""); setOtpSent(false); setDevCode(""); }} className="mt-1.5 w-full text-left font-num outline-none" placeholder="09xxxxxxxxx" autoComplete="tel" inputMode="tel" />
         </label>
       </div>
 
@@ -249,7 +250,7 @@ export function BookingWidget({
       ) : otpSent ? (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
           <label className="block text-xs font-semibold leading-6 text-slate-700">کد تأیید ارسال‌شده به <span dir="ltr" className="font-num">{phone}</span>
-            <input inputMode="numeric" dir="ltr" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-xl tracking-[.5em] font-num outline-none focus:border-emerald-500" placeholder="------" />
+            <TextInput inputMode="numeric" dir="ltr" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} className="mt-2 w-full text-center text-xl tracking-[.5em] font-num outline-none" placeholder="------" />
           </label>
           {devCode && <p className="text-center text-[11px] text-amber-700">کد آزمایشی: <b className="font-num">{devCode}</b></p>}
           <div className="flex gap-2">

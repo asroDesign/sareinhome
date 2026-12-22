@@ -7,6 +7,7 @@ import { toFa } from "@/lib/format";
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { getSiteUrl } from "@/lib/site-url";
 import { Icon } from "@/components/Icon";
+import { TextInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
             مقالات کاربردی برای خریداران، فروشندگان، سرمایه‌گذاران و علاقه‌مندان به بازار مسکن ایران.
           </p>
           <form action="/blog" method="get" className="mx-auto mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-2 shadow-lg">
-            <input name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در مقالات..." className="flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-800 outline-none" />
+            <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در مقالات..." className="flex-1 border-0 bg-transparent outline-none" />
             <button aria-label="جستجو" className="btn btn-primary btn-sm"><Icon name="SearchNormal1" size={17} /></button>
           </form>
         </div>

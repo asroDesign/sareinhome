@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
 import { toFa } from "@/lib/format";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Block = {
   id: number;
@@ -96,11 +97,11 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
           افزودن بلاک جدید
         </div>
         <div className="flex flex-wrap gap-2">
-          <select value={addKind} onChange={(e) => setAddKind(e.target.value)} className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          <SelectInput value={addKind} onChange={(e) => setAddKind(e.target.value)} className="flex-1">
             {ALL_KINDS.map((k) => (
               <option key={k} value={k}>{KIND_META[k].label}</option>
             ))}
-          </select>
+          </SelectInput>
           <button onClick={addBlock} disabled={busy === "add"} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
             {busy === "add" ? <Spinner size={14} /> : <Icon name="Add" size={14} color="white" />}
             افزودن
@@ -141,11 +142,11 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
             <div className="grid gap-3 p-4 md:grid-cols-2">
               <label className="block">
                 <span className="mb-1 block text-[11px] font-bold text-slate-700">عنوان</span>
-                <input value={b.title} onChange={(e) => setBlocks(blocks.map((x) => x.id === b.id ? { ...x, title: e.target.value } : x))} onBlur={(e) => patch(b.id, { title: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <TextInput value={b.title} onChange={(e) => setBlocks(blocks.map((x) => x.id === b.id ? { ...x, title: e.target.value } : x))} onBlur={(e) => patch(b.id, { title: e.target.value })} className="w-full" />
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11px] font-bold text-slate-700">توضیحات</span>
-                <input value={b.subtitle} onChange={(e) => setBlocks(blocks.map((x) => x.id === b.id ? { ...x, subtitle: e.target.value } : x))} onBlur={(e) => patch(b.id, { subtitle: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <TextInput value={b.subtitle} onChange={(e) => setBlocks(blocks.map((x) => x.id === b.id ? { ...x, subtitle: e.target.value } : x))} onBlur={(e) => patch(b.id, { subtitle: e.target.value })} className="w-full" />
               </label>
             </div>
           </div>

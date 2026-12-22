@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
 import { formatPrice, toFa } from "@/lib/format";
 import { propertyHref } from "@/lib/property-url";
+import { TextInput } from "@/components/forms";
 
 type Item = {
   id: number;
@@ -122,11 +123,11 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
           <div className="mt-3">
             <div className="mb-1 flex items-center gap-1 text-[10px] font-bold text-slate-500"><Icon name="DocumentText" size={13} /> یادداشت شخصی کارشناس (فقط برای شما)</div>
             <div className="flex gap-2">
-              <input
+              <TextInput
                 value={note}
                 onChange={(e) => { setNote(e.target.value); setSaved(false); }}
                 placeholder="مثلاً: مالک زیر قیمت می‌فروشد، آماده مذاکره..."
-                className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
+                className="flex-1"
               />
               <button
                 onClick={() => { onSaveNote(note); setSaved(true); setTimeout(() => setSaved(false), 1500); }}

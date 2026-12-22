@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
+import { TextareaInput } from "@/components/forms";
 const REPORT_REASONS = [
   "قیمت نادرست",
   "آگهی تکراری",
@@ -73,12 +74,12 @@ export function ReportButton({ propertyId }: { propertyId: number }) {
                     </button>
                   ))}
                 </div>
-                <textarea
+                <TextareaInput
                   value={desc}
                   onChange={(e) => setDesc(e.target.value)}
                   rows={3}
                   placeholder="توضیحات (اختیاری)"
-                  className="mt-4 w-full rounded-lg border border-slate-200 p-2 text-xs"
+                  className="mt-4 w-full"
                 />
                 <button
                   disabled={!reason || loading}

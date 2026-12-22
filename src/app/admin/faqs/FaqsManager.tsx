@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
 import { toFa } from "@/lib/format";
+import { TextInput, TextareaInput } from "@/components/forms";
 
 type Faq = { id: number; question: string; answer: string; sortOrder: number };
 
@@ -54,8 +55,8 @@ export default function FaqsManager({ initial }: { initial: Faq[] }) {
           <Icon name="AddSquare" size={16} color="#059669" variant="Bold" />
           افزودن سوال جدید
         </div>
-        <input value={newQ} onChange={(e) => setNewQ(e.target.value)} placeholder="سوال (مثلاً: چطور آگهی ثبت کنم؟)" className="mb-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-        <textarea value={newA} onChange={(e) => setNewA(e.target.value)} rows={3} placeholder="پاسخ کامل به این سوال..." className="mb-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        <TextInput value={newQ} onChange={(e) => setNewQ(e.target.value)} placeholder="سوال (مثلاً: چطور آگهی ثبت کنم؟)" className="mb-2 w-full" />
+        <TextareaInput value={newA} onChange={(e) => setNewA(e.target.value)} rows={3} placeholder="پاسخ کامل به این سوال..." className="mb-2 w-full" />
         <button onClick={add} disabled={busy === "new" || !newQ || !newA} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
           {busy === "new" ? <Spinner size={14} /> : <Icon name="Add" size={14} color="white" />}
           افزودن
@@ -90,8 +91,8 @@ function FaqRow({ row, idx, busy, onSave, onRemove }: { row: Faq; idx: number; b
           </button>
         </div>
       </div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} className="mb-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold" />
-      <textarea value={a} onChange={(e) => setA(e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+      <TextInput value={q} onChange={(e) => setQ(e.target.value)} className="mb-2 w-full font-bold" />
+      <TextareaInput value={a} onChange={(e) => setA(e.target.value)} rows={2} className="w-full" />
     </div>
   );
 }

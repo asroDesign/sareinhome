@@ -8,7 +8,7 @@ import {
   LayoutDashboard, LockKeyhole, LogOut, Map, MapPin, Menu, MessageCircleQuestion,
   MessageSquareText, MessagesSquare, Moon, MoreHorizontal, PanelsTopLeft, Pencil,
   Phone, Play, Printer, Radio, Ruler, Search, Sparkles, Tags, Ticket, Users,
-  SearchCheck, SearchX, Send, Settings, ShieldAlert, SquarePlus,
+  SearchCheck, SearchX, Send, Settings, ShieldAlert, SquarePlus, Sun,
   Star, ThumbsDown, ThumbsUp, Trash2, User, Wallet, WalletCards, XSquare, Inbox, Lightbulb, Palette,
   type LucideIcon,
 } from "lucide-react";
@@ -37,7 +37,7 @@ const iconMap = {
   SearchZoomOut: SearchX, Send2: Send, Setting2: Settings, Sms: MessagesSquare,
   SmsNotification: BellRing, Star1: Star, Ticket, TicketDiscount: BadgePercent,
   TickCircle: CheckCircle2, Trash: Trash2, User, Wallet2: Wallet, Car: CarFront,
-  Warning2: ShieldAlert,
+  Warning2: ShieldAlert, Sun,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { uploadMediaFile } from "@/components/MediaUploadField";
 import { aparatEmbedUrl } from "@/lib/rich-content";
+import { TextareaInput } from "@/components/forms";
 
 type TinyMceBlobInfo = { blob: () => Blob; filename: () => string };
 type TinyMceEditor = {
@@ -171,7 +172,7 @@ export function OfflineTinyMCEEditor({ value, onChange, purpose, label, packageI
       <div><h3 className="text-sm font-bold text-slate-800">{label}</h3><p className="mt-1 text-[10px] text-slate-500">ویرایشگر آفلاین TinyMCE · بارگذاری تصویر و جاسازی آپارات</p></div>
       {loading ? <span className="text-xs text-slate-500">در حال آماده‌سازی…</span> : null}
     </div>
-    <textarea ref={textarea} id={id} defaultValue={value} aria-label={label} />
+    <TextareaInput ref={textarea} id={id} defaultValue={value} aria-label={label} />
     {error ? <p role="alert" className="border-t border-rose-100 bg-rose-50 px-4 py-2 text-xs text-rose-700">{error}</p> : null}
   </div>;
 }

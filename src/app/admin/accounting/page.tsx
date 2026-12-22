@@ -9,6 +9,7 @@ import { getSessionUser } from "@/lib/auth";
 import { formatPrice as basePrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import HostPayoutActions from "./HostPayoutActions";
+import { SelectInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "حسابداری مالی", robots: { index: false } };
@@ -111,7 +112,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
         <input type="hidden" name="tab" value={tab} />
         <label className="text-[11px] font-bold text-slate-600">از تاریخ<JalaliDateField name="from" defaultValue={from} label="از تاریخ" /></label>
         <label className="text-[11px] font-bold text-slate-600">تا تاریخ<JalaliDateField name="to" defaultValue={to} label="تا تاریخ" /></label>
-        <label className="text-xs">حساب<select name="account" defaultValue={sp.account || ""} className="mt-1 block rounded-lg border border-slate-200 bg-white p-2"><option value="">همه حساب‌ها</option>{allAccounts.map(a => <option key={a.id} value={a.code}>{a.code} · {a.name}</option>)}</select></label>
+        <label className="text-xs">حساب<SelectInput name="account" defaultValue={sp.account || ""} className="mt-1"><option value="">همه حساب‌ها</option>{allAccounts.map(a => <option key={a.id} value={a.code}>{a.code} · {a.name}</option>)}</SelectInput></label>
         <button className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-bold text-white">اعمال بازه</button>
         {(from || to) ? <Link href={`/admin/accounting?tab=${tab}`} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">حذف فیلتر</Link> : null}
       </form>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes } from "react";
+import { TextInput } from "@/components/forms";
 
 type CurrencyInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
-  "type" | "value" | "defaultValue" | "onChange" | "name" | "inputMode" | "min" | "max" | "step"
+  "type" | "value" | "defaultValue" | "onChange" | "name" | "inputMode" | "min" | "max" | "step" | "size"
 > & {
   value: number | null | undefined;
   onValueChange: (value: number) => void;
@@ -63,7 +64,7 @@ export function CurrencyInput({ value, onValueChange, name, onBlur, onFocus, ...
 
   return (
     <>
-      <input
+      <TextInput
         {...props}
         ref={inputRef}
         type="text"

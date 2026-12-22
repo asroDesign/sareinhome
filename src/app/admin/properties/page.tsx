@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import { propertyHref } from "@/lib/property-url";
 import { Icon } from "@/components/Icon";
 import PropertyRowActions from "./PropertyRowActions";
+import { SelectInput, TextInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 
@@ -71,22 +72,22 @@ export default async function PropertiesAdminPage({
       {/* Filters */}
       <Card>
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <select name="status" defaultValue={sp.status ?? ""} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="flex-1" />
+          <SelectInput name="status" defaultValue={sp.status ?? ""}>
             <option value="">همه وضعیت‌ها</option>
             <option value="published">منتشر شده</option>
             <option value="pending">در انتظار</option>
             <option value="rejected">رد شده</option>
             <option value="archived">آرشیو</option>
-          </select>
-          <select name="deal" defaultValue={sp.deal ?? ""} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          </SelectInput>
+          <SelectInput name="deal" defaultValue={sp.deal ?? ""}>
             <option value="">همه معاملات</option>
             <option value="sale">فروش</option>
             <option value="rent">اجاره</option>
             <option value="mortgage">رهن کامل</option>
             <option value="daily">اجاره روزانه</option>
             <option value="preSale">پیش‌فروش</option>
-          </select>
+          </SelectInput>
           <button className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">اعمال</button>
           <Link href="/admin/properties" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">پاک‌سازی</Link>
         </form>

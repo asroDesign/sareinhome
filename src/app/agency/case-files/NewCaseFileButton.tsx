@@ -5,6 +5,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
+import { SelectInput, TextInput } from "@/components/forms";
 
 export default function NewCaseFileButton() {
   const router = useRouter();
@@ -55,26 +56,26 @@ export default function NewCaseFileButton() {
                 <div className="space-y-3">
                   <label className="block">
                     <span className="mb-1 block text-xs font-bold text-slate-700">عنوان فایل *</span>
-                    <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً: پیشنهادهای آقای احمدی" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                    <TextInput value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً: پیشنهادهای آقای احمدی" className="w-full" />
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="block">
                       <span className="mb-1 block text-xs font-bold text-slate-700">نام مشتری</span>
-                      <input value={clientName} onChange={(e) => setClientName(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                      <TextInput value={clientName} onChange={(e) => setClientName(e.target.value)} className="w-full" />
                     </label>
                     <label className="block">
                       <span className="mb-1 block text-xs font-bold text-slate-700">موبایل مشتری</span>
-                      <input value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+                      <TextInput value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} className="w-full font-num" />
                     </label>
                   </div>
                   <label className="block">
                     <span className="mb-1 block text-xs font-bold text-slate-700">نوع معامله مورد نظر</span>
-                    <select value={dealType} onChange={(e) => setDealType(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                    <SelectInput value={dealType} onChange={(e) => setDealType(e.target.value)} className="w-full">
                       <option value="sale">فروش</option>
                       <option value="rent">اجاره</option>
                       <option value="mortgage">رهن کامل</option>
                       <option value="daily">اجاره روزانه</option>
-                    </select>
+                    </SelectInput>
                   </label>
                   <div>
                     <span className="mb-2 flex items-center gap-1 text-xs font-bold text-slate-700"><Icon name="Palette" size={14} /> تم پرزنتیشن</span>

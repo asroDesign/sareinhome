@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { formatJalali } from "@/lib/jalali";
 import { formatPrice } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
+import { SelectInput } from "@/components/forms";
 
 type PackageOption = { id: number; name: string; durationDays: number; price: number; taxPercent: number; discountPercent: number };
 type Notice = { message: string; invoiceUrl?: string; failedSms?: boolean };
@@ -87,15 +88,15 @@ export default function AgencySubscription({
           <div className="mb-4 flex items-center justify-between"><h2 className="font-bold text-slate-900">صدور صورتحساب پکیج آژانس</h2><button onClick={() => setOpen(false)} className="text-slate-400" aria-label="بستن">×</button></div>
           <div className="space-y-4">
             <label className="block text-xs font-bold text-slate-700">پکیج
-              <select value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal">
+              <SelectInput value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="mt-2 w-full font-normal">
                 {packages.map((pkg) => <option key={pkg.id} value={pkg.id}>{pkg.name} · {formatPrice(pkg.price)} · {pkg.durationDays} روز</option>)}
-              </select>
+              </SelectInput>
             </label>
             {selectedPackage ? <div className="rounded-xl bg-slate-50 p-3 text-xs"><div className="flex justify-between"><span>قیمت پکیج</span><b>{formatPrice(selectedPackage.price)}</b></div>{selectedPackage.discountPercent > 0 ? <div className="mt-2 flex justify-between"><span>تخفیف ({selectedPackage.discountPercent}٪)</span><b className="text-emerald-700">− {formatPrice(selectedPackage.price - amount)}</b></div> : null}<div className="mt-2 flex justify-between"><span>مالیات ({selectedPackage.taxPercent}٪)</span><b>{formatPrice(Math.round(amount * selectedPackage.taxPercent / 100))}</b></div><div className="mt-2 flex justify-between border-t border-slate-200 pt-2 font-bold"><span>مبلغ صورتحساب</span><b className="text-emerald-700">{formatPrice(total)}</b></div></div> : null}
             <fieldset className="grid gap-2 sm:grid-cols-2">
               <legend className="mb-2 text-xs font-bold text-slate-700">روش دریافت مبلغ</legend>
               {(["online", "cash"] as const).map((method) => <label key={method} className={`cursor-pointer rounded-xl border p-3 text-xs ${paymentMethod === method ? "border-indigo-500 bg-indigo-50 text-indigo-900" : "border-slate-200 text-slate-700"}`}>
-                <input type="radio" name={`payment-${id}`} checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="ml-2 accent-indigo-600" />
+                <input type="radio" name={`payment-${id}`} checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="radio radio-primary" />
                 {method === "online" ? "آنلاین با زرین‌پال" : "نقدی؛ صدور فاکتور و پیامک به مدیر آژانس"}
               </label>)}
             </fieldset>

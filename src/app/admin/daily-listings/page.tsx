@@ -8,6 +8,7 @@ import { formatPrice, toFa } from "@/lib/format";
 import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import PropertyRowActions from "../properties/PropertyRowActions";
 import { propertyHref } from "@/lib/property-url";
+import { SelectInput, TextInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "اقامتگاه‌های اجاره روزانه", robots: { index: false } };
@@ -60,17 +61,17 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
 
       <Card>
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <select name="status" defaultValue={sp.status ?? ""} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="flex-1" />
+          <SelectInput name="status" defaultValue={sp.status ?? ""}>
             <option value="">همه وضعیت‌ها</option>
             <option value="published">منتشر شده</option>
             <option value="pending">در انتظار</option>
             <option value="archived">آرشیو</option>
-          </select>
-          <select name="city" defaultValue={sp.city ?? ""} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+          </SelectInput>
+          <SelectInput name="city" defaultValue={sp.city ?? ""}>
             <option value="">همه شهرها</option>
             {allCities.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
-          </select>
+          </SelectInput>
           <button className="flex items-center gap-1 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">
             <Icon name="SearchNormal1" size={14} color="white" />
             اعمال

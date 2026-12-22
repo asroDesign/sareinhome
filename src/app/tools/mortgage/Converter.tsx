@@ -24,7 +24,7 @@ export default function Converter() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">رهن (تومان)</span>
-            <CurrencyInput value={mortgage} onValueChange={setMortgage} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={mortgage} onValueChange={setMortgage} className="w-full outline-none" />
           </label>
           <div className="grid place-items-center rounded-xl bg-emerald-50 p-4 text-center text-emerald-800">
             <div className="text-xs">اجاره ماهانه معادل</div>
@@ -39,7 +39,7 @@ export default function Converter() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">اجاره ماهانه (تومان)</span>
-            <CurrencyInput value={rent} onValueChange={setRent} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={rent} onValueChange={setRent} className="w-full outline-none" />
           </label>
           <div className="grid place-items-center rounded-xl bg-emerald-50 p-4 text-center text-emerald-800">
             <div className="text-xs">رهن معادل</div>
@@ -55,15 +55,15 @@ export default function Converter() {
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">رهن فعلی</span>
-            <CurrencyInput value={transferMortgage} onValueChange={setTransferMortgage} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={transferMortgage} onValueChange={setTransferMortgage} className="w-full outline-none" />
           </label>
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">اجاره فعلی</span>
-            <CurrencyInput value={transferRent} onValueChange={setTransferRent} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={transferRent} onValueChange={setTransferRent} className="w-full outline-none" />
           </label>
           <label className="block">
             <span className="mb-2 block text-xs font-bold text-slate-700">مبلغ جابجایی از رهن</span>
-            <CurrencyInput value={amount} onValueChange={setAmount} className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            <CurrencyInput value={amount} onValueChange={setAmount} className="w-full outline-none" />
           </label>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">

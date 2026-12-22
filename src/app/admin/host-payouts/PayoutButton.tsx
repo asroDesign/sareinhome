@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
 import { formatPrice } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { TextInput } from "@/components/forms";
 
 export default function PayoutButton({ userId, balance }: { userId: number; balance: number }) {
   const router = useRouter();
@@ -61,13 +62,13 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
 
                 <label className="mb-3 block">
                   <span className="mb-1 block text-xs font-bold text-slate-700">مبلغ تسویه (تومان)</span>
-                  <CurrencyInput value={amount} onValueChange={setAmount} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+                  <CurrencyInput value={amount} onValueChange={setAmount} className="w-full font-num" />
                   <button type="button" onClick={() => setAmount(balance)} className="mt-1 text-[10px] text-emerald-700 hover:underline">پرداخت کل موجودی</button>
                 </label>
 
                 <label className="mb-3 block">
                   <span className="mb-1 block text-xs font-bold text-slate-700">یادداشت</span>
-                  <input value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  <TextInput value={note} onChange={(e) => setNote(e.target.value)} className="w-full" />
                 </label>
 
                 {error ? <div className="mb-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}

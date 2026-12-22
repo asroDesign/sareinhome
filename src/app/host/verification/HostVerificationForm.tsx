@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { hostDocuments, hostProfiles } from "@/db/schema";
+import { TextField, TextareaField } from "@/components/forms";
 
 type Profile = typeof hostProfiles.$inferSelect;
 type Document = Omit<typeof hostDocuments.$inferSelect, "fileData">;
@@ -78,9 +79,9 @@ export default function HostVerificationForm({ profile, documents }: { profile: 
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-bold text-slate-900">نوع پرونده</h2><p className="mt-1 text-xs text-slate-500">شخص حقیقی یا شخص حقوقی</p></div>
         <div className="flex rounded-xl bg-slate-100 p-1"><button type="button" onClick={() => setEntityType("individual")} className={`rounded-lg px-4 py-2 text-xs font-bold ${entityType === "individual" ? "bg-white text-emerald-800 shadow-sm" : "text-slate-500"}`}>شخص حقیقی</button><button type="button" onClick={() => setEntityType("legal")} className={`rounded-lg px-4 py-2 text-xs font-bold ${entityType === "legal" ? "bg-white text-emerald-800 shadow-sm" : "text-slate-500"}`}>شخص حقوقی</button></div>
       </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">{fields.map(([key, label]) => <label key={key} className={key === "address" || key === "signatories" ? "sm:col-span-2" : ""}><span className="mb-1 block text-xs font-semibold text-slate-600">{label}</span>{key === "address" || key === "signatories" ? <textarea value={values[key] ?? ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} rows={3} className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-emerald-500" /> : <input value={values[key] ?? ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />}</label>)}</div>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">{fields.map(([key, label]) => key === "address" || key === "signatories" ? <TextareaField key={key} label={label} className="sm:col-span-2" value={values[key] ?? ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} rows={3} /> : <TextField key={key} label={label} value={values[key] ?? ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />)}</div>
       <div className="mt-6 border-t border-slate-100 pt-5"><h3 className="font-bold text-slate-900">حساب تسویه</h3><p className="mt-1 text-xs text-slate-500">وجه فقط به حساب ثبت‌شده و هم‌نام با صاحب پرونده واریز می‌شود.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3"><Field label="نام صاحب حساب" value={accountHolder} onChange={setAccountHolder} /><Field label="شماره حساب" value={bankAccount} onChange={setBankAccount} /><Field label="شماره شبا" value={iban} onChange={setIban} dir="ltr" /></div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3"><TextField label="نام صاحب حساب" value={accountHolder} onChange={(e) => setAccountHolder(e.target.value)} /><TextField label="شماره حساب" value={bankAccount} onChange={(e) => setBankAccount(e.target.value)} /><TextField label="شماره شبا" value={iban} onChange={(e) => setIban(e.target.value)} dir="ltr" /></div>
       </div>
       <div className="mt-6 border-t border-slate-100 pt-5"><h3 className="font-bold text-slate-900">مدارک پایه</h3><p className="mt-1 text-xs text-slate-500">مدارک دارای ستاره برای ارسال پرونده الزامی هستند. فایل PDF یا تصویر تا ۵ مگابایت.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">{(entityType === "legal" ? ["official_gazette", "signatory_id", "business_license", "bank_letter"] : ["national_card", "birth_certificate", "business_license", "bank_letter"]).map((type) => {
@@ -98,5 +99,5 @@ export default function HostVerificationForm({ profile, documents }: { profile: 
   </div>;
 }
 
-function Field({ label, value, onChange, dir }: { label: string; value: string; onChange: (v: string) => void; dir?: "ltr" }) { return <label><span className="mb-1 block text-xs font-semibold text-slate-600">{label}</span><input dir={dir} value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" /></label>; }
+
 function statusText(status: string) { return ({ incomplete: "تکمیل نشده", submitted: "در انتظار بررسی", verified: "احراز شده", needs_info: "نیازمند اطلاعات تکمیلی", requested: "درخواست تکمیل", pending: "در انتظار بررسی", approved: "تأیید شده", rejected: "نیاز به بارگذاری مجدد" } as Record<string, string>)[status] ?? status; }

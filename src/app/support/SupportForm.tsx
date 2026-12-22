@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
+import { SelectInput, TextInput, TextareaInput } from "@/components/forms";
 
 const CATEGORIES = [
   { v: "technical", l: "فنی" },
@@ -60,17 +61,17 @@ export default function SupportForm() {
     <div className="rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="mb-4 font-bold text-slate-900">ثبت تیکت جدید</h2>
       <div className="grid gap-3 md:grid-cols-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام و نام خانوادگی" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+        <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="نام و نام خانوادگی"  />
+        <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" className="font-num" />
+        <SelectInput value={category} onChange={(e) => setCategory(e.target.value)} >
           {CATEGORIES.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}
-        </select>
-        <select value={priority} onChange={(e) => setPriority(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
+        </SelectInput>
+        <SelectInput value={priority} onChange={(e) => setPriority(e.target.value)} >
           {PRIORITIES.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}
-        </select>
+        </SelectInput>
       </div>
-      <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="موضوع تیکت" className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="شرح مشکل یا درخواست خود را بنویسید..." className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+      <TextInput value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="موضوع تیکت" className="mt-3 w-full" />
+      <TextareaInput value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder="شرح مشکل یا درخواست خود را بنویسید..." className="mt-3 w-full" />
       <button
         disabled={!name || !phone || !subject || !body || loading}
         onClick={submit}

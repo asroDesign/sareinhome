@@ -8,6 +8,7 @@ import { getSiteSettings } from "@/lib/settings";
 import { siteThemeStyle } from "@/lib/site-theme";
 import { getSiteUrl } from "@/lib/site-url";
 import { PWARegister } from "@/components/PWARegister";
+import { themeInitScript } from "@/components/ThemeToggle";
 
 export async function generateViewport(): Promise<Viewport> {
   const settings = await getSiteSettings();
@@ -55,6 +56,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const settings = await getSiteSettings();
   return (
     <html lang="fa" dir="rtl" data-theme="sarein" style={siteThemeStyle(settings.themePrimaryColor)}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+      </head>
       <body className="min-h-screen bg-base-100 text-base-content antialiased">
         <Suspense fallback={null}>
           <RouteProgress />

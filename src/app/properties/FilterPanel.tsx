@@ -6,6 +6,7 @@ import { DEAL_LABELS } from "@/lib/constants";
 import { parseAmount, toFa } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon } from "@/components/Icon";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Opt = { id: number; name: string; slug: string };
 type CityOpt = Opt & { provinceName: string };
@@ -25,39 +26,38 @@ export default function FilterPanel({
       {/* ─── Basic filters ─── */}
       <div>
         <label className="mb-2 flex items-center gap-1 text-xs font-bold text-slate-700"><Icon name="SearchNormal1" size={14} /> جستجو</label>
-        <input
+        <TextInput
           name="q"
           defaultValue={sp.q ?? ""}
           placeholder="کلمه کلیدی، آدرس، منطقه..."
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
-        />
+        className="w-full outline-none" />
       </div>
       <div>
         <label className="mb-2 block text-xs font-bold text-slate-700">نوع معامله</label>
-        <select name="deal" defaultValue={sp.deal ?? ""} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-500">
+        <SelectInput name="deal" defaultValue={sp.deal ?? ""} className="w-full outline-none">
           <option value="">همه</option>
           {Object.entries(DEAL_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
-        </select>
+        </SelectInput>
       </div>
       <div>
         <label className="mb-2 block text-xs font-bold text-slate-700">نوع ملک</label>
-        <select name="categorySlug" defaultValue={sp.categorySlug ?? ""} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-500">
+        <SelectInput name="categorySlug" defaultValue={sp.categorySlug ?? ""} className="w-full outline-none">
           <option value="">همه</option>
           {categories.map((c) => (
             <option key={c.id} value={c.slug}>{c.name}</option>
           ))}
-        </select>
+        </SelectInput>
       </div>
       <div>
         <label className="mb-2 block text-xs font-bold text-slate-700">شهر</label>
-        <select name="citySlug" defaultValue={sp.citySlug ?? ""} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-500">
+        <SelectInput name="citySlug" defaultValue={sp.citySlug ?? ""} className="w-full outline-none">
           <option value="">همه شهرها</option>
           {cities.map((c) => (
             <option key={c.id} value={c.slug}>{c.name} ({c.provinceName})</option>
           ))}
-        </select>
+        </SelectInput>
       </div>
 
       {/* ─── Advanced filters (collapsible) ─── */}
@@ -79,19 +79,19 @@ export default function FilterPanel({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداقل قیمت</label>
-                <CurrencyInput name="minPrice" value={minPrice} onValueChange={setMinPrice} placeholder="تومان" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
+                <CurrencyInput name="minPrice" value={minPrice} onValueChange={setMinPrice} placeholder="تومان" className="w-full font-num" />
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداکثر قیمت</label>
-                <CurrencyInput name="maxPrice" value={maxPrice} onValueChange={setMaxPrice} placeholder="تومان" className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
+                <CurrencyInput name="maxPrice" value={maxPrice} onValueChange={setMaxPrice} placeholder="تومان" className="w-full font-num" />
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداقل متراژ</label>
-                <input name="minArea" defaultValue={sp.minArea ?? ""} className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
+                <TextInput name="minArea" defaultValue={sp.minArea ?? ""} className="w-full font-num" />
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-bold text-slate-700">حداکثر متراژ</label>
-                <input name="maxArea" defaultValue={sp.maxArea ?? ""} className="w-full rounded-lg border border-slate-200 px-2 py-2 text-xs font-num" />
+                <TextInput name="maxArea" defaultValue={sp.maxArea ?? ""} className="w-full font-num" />
               </div>
             </div>
             <div>
@@ -109,11 +109,11 @@ export default function FilterPanel({
             </div>
             <div className="space-y-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
-                <input type="checkbox" name="featuredOnly" value="1" defaultChecked={sp.featuredOnly === "1"} className="h-4 w-4 accent-emerald-600" />
+                <input type="checkbox" name="featuredOnly" value="1" defaultChecked={sp.featuredOnly === "1"} className="checkbox checkbox-primary" />
                 <Icon name="Star1" size={14} /> فقط آگهی‌های ویژه
               </label>
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
-                <input type="checkbox" name="verifiedOnly" value="1" defaultChecked={sp.verifiedOnly === "1"} className="h-4 w-4 accent-emerald-600" />
+                <input type="checkbox" name="verifiedOnly" value="1" defaultChecked={sp.verifiedOnly === "1"} className="checkbox checkbox-primary" />
                 <Icon name="TickCircle" size={14} /> فقط تایید شده‌ها
               </label>
             </div>

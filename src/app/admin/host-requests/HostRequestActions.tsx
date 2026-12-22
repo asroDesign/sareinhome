@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { TextInput } from "@/components/forms";
 
 export default function HostRequestActions({ id, status }: { id: number; status: string }) {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function HostRequestActions({ id, status }: { id: number; status:
     <div className="flex flex-col gap-1">
       {open ? (
         <>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="یادداشت..." className="rounded border border-slate-200 px-2 py-1 text-[10px]" />
+          <TextInput value={note} onChange={(e) => setNote(e.target.value)} placeholder="یادداشت..."  />
           <div className="flex gap-1">
             <button onClick={() => act("approved")} disabled={busy} className="rounded bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">تایید</button>
             <button onClick={() => act("rejected")} disabled={busy} className="rounded bg-rose-600 px-2 py-1 text-[10px] font-bold text-white">رد</button>

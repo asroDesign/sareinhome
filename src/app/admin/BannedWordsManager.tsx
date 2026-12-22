@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Word = { id: number; word: string; scope: string };
 
@@ -63,18 +64,18 @@ export default function BannedWordsManager({ initial }: { initial: Word[] }) {
         {words.length === 0 ? <div className="text-xs text-slate-500">کلمه‌ای ثبت نشده.</div> : null}
       </div>
       <div className="mt-3 flex gap-2">
-        <input
+        <TextInput
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder="افزودن کلمه ممنوعه..."
-          className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+          className="flex-1"
         />
-        <select value={scope} onChange={(e) => setScope(e.target.value as "all" | "chat" | "listing")} className="rounded-lg border border-slate-200 px-2 py-2 text-xs">
+        <SelectInput value={scope} onChange={(e) => setScope(e.target.value as "all" | "chat" | "listing")} >
           <option value="all">همه</option>
           <option value="chat">چت</option>
           <option value="listing">آگهی</option>
-        </select>
+        </SelectInput>
         <button onClick={add} disabled={busy || !input.trim()} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">
           افزودن
         </button>

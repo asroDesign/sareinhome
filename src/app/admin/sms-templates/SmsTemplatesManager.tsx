@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
+import { SelectInput, TextInput, TextareaInput } from "@/components/forms";
 
 type Tpl = {
   id: number; key: string; label: string; provider: string; method: string;
@@ -156,7 +157,7 @@ function TemplateEditor({
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-extrabold text-slate-900">{form.label}</h2>
               <label className="flex cursor-pointer items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px]">
-                <input type="checkbox" checked={form.isActive} onChange={(e) => upd("isActive", e.target.checked)} className="h-3 w-3 accent-emerald-600" />
+                <input type="checkbox" checked={form.isActive} onChange={(e) => upd("isActive", e.target.checked)} className="checkbox checkbox-sm checkbox-primary" />
                 <span className={form.isActive ? "font-bold text-emerald-700" : "text-slate-500"}>{form.isActive ? "فعال" : "غیرفعال"}</span>
               </label>
             </div>
@@ -177,23 +178,23 @@ function TemplateEditor({
         <div className="grid gap-3 md:grid-cols-3">
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-700">ارائه‌دهنده</span>
-            <select value={form.provider} onChange={(e) => upd("provider", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            <SelectInput value={form.provider} onChange={(e) => upd("provider", e.target.value)} className="w-full">
               <option value="sms.ir">SMS.ir</option>
               <option value="kavenegar">Kavenegar</option>
-            </select>
+            </SelectInput>
           </label>
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-700">روش ارسال</span>
-            <select value={form.method} onChange={(e) => upd("method", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            <SelectInput value={form.method} onChange={(e) => upd("method", e.target.value)} className="w-full">
               <option value="pattern">پترن (Pattern / Verify)</option>
               <option value="send">ارسال مستقیم (Send)</option>
-            </select>
+            </SelectInput>
           </label>
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-700">
               کد پترن {form.method === "pattern" ? "(ضروری در حالت لایو)" : "(اختیاری)"}
             </span>
-            <input value={form.patternCode ?? ""} onChange={(e) => upd("patternCode", e.target.value)} placeholder="مثلاً 123456" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+            <TextInput value={form.patternCode ?? ""} onChange={(e) => upd("patternCode", e.target.value)} placeholder="مثلاً 123456" className="w-full font-num" />
           </label>
         </div>
       </div>
@@ -204,12 +205,12 @@ function TemplateEditor({
           <div className="text-sm font-bold text-slate-900">متن پیامک</div>
           <div className="text-[10px] text-slate-500 font-num">{(form.body ?? "").length} / 400</div>
         </div>
-        <textarea
+        <TextareaInput
           value={form.body ?? ""}
           onChange={(e) => upd("body", e.target.value)}
           rows={7}
           placeholder="مثلاً: کد تایید املاک‌یاب: {{code}}"
-          className="w-full rounded-lg border border-slate-200 px-3 py-3 font-mono text-sm leading-7"
+          className="w-full font-mono leading-7"
         />
 
         {/* Variables */}
@@ -217,7 +218,7 @@ function TemplateEditor({
           <div className="mb-2 flex items-center justify-between">
             <div className="text-[11px] font-bold text-slate-700">متغیرهای قابل استفاده</div>
             <div className="flex gap-1">
-              <input value={newVar} onChange={(e) => setNewVar(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addVar())} placeholder="نام متغیر (لاتین)" className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-mono" />
+              <TextInput value={newVar} onChange={(e) => setNewVar(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addVar())} placeholder="نام متغیر (لاتین)" className="font-mono" />
               <button type="button" onClick={addVar} className="rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-bold text-white">+</button>
             </div>
           </div>
@@ -259,7 +260,7 @@ function TemplateEditor({
         <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
           <label className="flex-1 min-w-[200px]">
             <span className="mb-1 block text-[10px] font-bold text-slate-500">شماره تست</span>
-            <input value={testPhone} onChange={(e) => setTestPhone(e.target.value)} placeholder="09xxxxxxxxx" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-num" />
+            <TextInput value={testPhone} onChange={(e) => setTestPhone(e.target.value)} placeholder="09xxxxxxxxx" className="w-full font-num" />
           </label>
           <button onClick={runTest} disabled={testing || !form.isActive} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
             {testing ? <Spinner size={14} /> : <Icon name="Send2" size={14} color="white" variant="Bold" />}

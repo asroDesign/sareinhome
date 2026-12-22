@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { formatPrice, toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
 import { Icon } from "@/components/Icon";
+import { TextInput } from "@/components/forms";
 
 export function PurchaseButton({ packageId, isGold, label = "خرید این پکیج" }: { packageId: number; isGold: boolean; label?: string }) {
   const [open, setOpen] = useState(false);
@@ -116,11 +117,11 @@ export function PurchaseModal({
           <div className="mb-4 grid gap-3 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-[11px] font-bold text-slate-700">نام و نام خانوادگی</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+              <TextInput value={name} onChange={(e) => setName(e.target.value)} className="w-full outline-none" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold text-slate-700">شماره موبایل</label>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09xxxxxxxxx" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-num outline-none focus:border-emerald-500" />
+              <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09xxxxxxxxx" className="w-full font-num outline-none" />
             </div>
           </div>
 
@@ -128,7 +129,7 @@ export function PurchaseModal({
           <div className="mb-4">
             <label className="mb-1 block text-[11px] font-bold text-slate-700">کد تخفیف (اختیاری)</label>
             <div className="flex gap-2">
-              <input
+              <TextInput
                 value={code}
                 onChange={(e) => { setCode(e.target.value.toUpperCase()); setCodeValid(null); }}
                 placeholder="مثلاً WELCOME10"

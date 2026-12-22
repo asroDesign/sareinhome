@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { Field, TextInput } from "@/components/forms";
 
 export type AdminUserFormValue = {
   id: number;
@@ -67,19 +68,15 @@ export default function UserForm({ user }: { user?: AdminUserFormValue }) {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="form-control gap-2">
-                <span className="label-text font-bold">نام و نام خانوادگی <span className="text-error">*</span></span>
-                <input required minLength={2} maxLength={128} value={name} onChange={(event) => setName(event.target.value)} placeholder="مثلاً سارا محمدی" className="input input-bordered w-full bg-base-100" autoComplete="name" />
-              </label>
-              <label className="form-control gap-2">
-                <span className="label-text font-bold">شماره موبایل <span className="text-error">*</span></span>
-                <input required type="tel" dir="ltr" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="09123456789" className="input input-bordered w-full bg-base-100 text-left font-mono" autoComplete="tel" />
-                <span className="text-[11px] leading-5 text-base-content/50">ورود کاربر با کد یک‌بارمصرف این شماره انجام می‌شود.</span>
-              </label>
-              <label className="form-control gap-2 sm:col-span-2">
-                <span className="label-text font-bold">نشانی ایمیل <span className="font-normal text-base-content/45">(اختیاری)</span></span>
-                <input type="email" maxLength={160} dir="ltr" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" className="input input-bordered w-full bg-base-100 text-left" autoComplete="email" />
-              </label>
+              <Field label="نام و نام خانوادگی *">
+                <TextInput required minLength={2} maxLength={128} value={name} onChange={(event) => setName(event.target.value)} placeholder="مثلاً سارا محمدی" autoComplete="name" />
+              </Field>
+              <Field label="شماره موبایل *" hint="ورود کاربر با کد یک‌بارمصرف این شماره انجام می‌شود.">
+                <TextInput required type="tel" dir="ltr" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="09123456789" className="text-left font-mono" autoComplete="tel" />
+              </Field>
+              <Field label="نشانی ایمیل (اختیاری)" className="sm:col-span-2">
+                <TextInput type="email" maxLength={160} dir="ltr" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" className="text-left" autoComplete="email" />
+              </Field>
             </div>
           </div>
         </section>

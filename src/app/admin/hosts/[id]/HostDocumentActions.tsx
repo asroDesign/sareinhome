@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { TextInput } from "@/components/forms";
 
 export default function HostDocumentActions({ id }: { id: number }) {
   const router = useRouter(); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
@@ -15,5 +16,5 @@ export default function HostDocumentActions({ id }: { id: number }) {
     } catch (error) { alert(error instanceof Error ? error.message : "خطا در بررسی مدرک."); }
     finally { setBusy(false); }
   };
-  return <div className="flex flex-wrap items-center gap-2"><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="یادداشت بررسی (برای رد الزامی)" className="min-w-52 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs" /><button disabled={busy} onClick={() => review("approve")} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">تأیید</button><button disabled={busy} onClick={() => review("reject")} className="rounded-lg bg-rose-700 px-3 py-2 text-xs font-bold text-white">رد و درخواست مجدد</button></div>;
+  return <div className="flex flex-wrap items-center gap-2"><TextInput value={note} onChange={(e) => setNote(e.target.value)} placeholder="یادداشت بررسی (برای رد الزامی)" className="flex-1" /><button disabled={busy} onClick={() => review("approve")} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">تأیید</button><button disabled={busy} onClick={() => review("reject")} className="rounded-lg bg-rose-700 px-3 py-2 text-xs font-bold text-white">رد و درخواست مجدد</button></div>;
 }

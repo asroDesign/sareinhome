@@ -2,6 +2,7 @@
 
 import { CalendarDays } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SelectInput, TextInput } from "@/components/forms";
 import {
   JALALI_MONTHS, JALALI_WEEKDAYS_SHORT,
   gregorianToJalali, jalaliMonthLength, jalaliToGregorian, jalaliToISODate,
@@ -54,13 +55,13 @@ export function JalaliDatePicker({ value, onChange, placeholder = "تاریخ", 
         aria-haspopup="dialog"
         onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         onClick={() => { if (!open && jSelected) { setViewY(jSelected.jy); setViewM(jSelected.jm); } setOpen(!open); }}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm ${jSelected ? "text-slate-800" : "text-slate-400"} hover:border-emerald-400`}
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 text-sm ${jSelected ? "text-base-content" : "text-base-content/50"} hover:border-primary/50`}
       >
         <span className="flex items-center gap-2"><CalendarDays size={18} aria-hidden="true" />{label}</span>
-        <svg className="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" /></svg>
+        <svg className="h-4 w-4 text-base-content/50" viewBox="0 0 20 20" fill="currentColor"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" /></svg>
       </button>
       {open ? (
-        <div role="dialog" aria-label="انتخاب تاریخ شمسی" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }} className="absolute z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+        <div role="dialog" aria-label="انتخاب تاریخ شمسی" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }} className="absolute z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-base-300 bg-base-100 p-3 shadow-2xl">
           <MonthGrid
             viewY={viewY} viewM={viewM} onNav={(y, m) => { setViewY(y); setViewM(m); }}
             selectedISO={value} minISO={min} maxISO={max}
@@ -117,18 +118,18 @@ export function JalaliRangePicker({
         aria-haspopup="dialog"
         onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         onClick={() => { if (!open && jFrom) { setViewY(jFrom.jy); setViewM(jFrom.jm); } setOpen(!open); }}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 hover:border-emerald-400"
+        className="flex w-full items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 text-sm text-base-content/80 hover:border-primary/50"
       >
         <span className="flex items-center gap-2"><CalendarDays size={18} aria-hidden="true" />{label}</span>
       </button>
       {open ? (
-        <div role="dialog" aria-label="انتخاب تاریخ شمسی" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }} className="absolute z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+        <div role="dialog" aria-label="انتخاب تاریخ شمسی" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }} className="absolute z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-base-300 bg-base-100 p-3 shadow-2xl">
           <MonthGrid
             viewY={viewY} viewM={viewM} onNav={(y, m) => { setViewY(y); setViewM(m); }}
             selectedISO={from} rangeFromISO={from} rangeToISO={to}
             onPick={pick}
           />
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-base-content/55">
             <span>{from ? `از: ${jFmt(from)}` : "ورود را انتخاب کنید"}</span>
             <span>{to ? `تا: ${jFmt(to)}` : "خروج را انتخاب کنید"}</span>
           </div>
@@ -187,25 +188,25 @@ function MonthGrid({
     <div>
       {/* Header */}
       <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label="ماه بعد" onClick={next} className="grid h-7 w-7 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">‹</button>
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-          <select aria-label="ماه شمسی" value={viewM} onChange={(e) => onNav(viewY, Number(e.target.value))} className="rounded border-0 bg-transparent px-1 outline-none focus:bg-slate-50">
+        <button type="button" aria-label="ماه بعد" onClick={next} className="grid h-7 w-7 place-items-center rounded-lg text-base-content/55 hover:bg-base-200">‹</button>
+        <div className="flex items-center gap-2 text-sm font-bold text-base-content">
+          <SelectInput aria-label="ماه شمسی" size="xs" value={viewM} onChange={(e) => onNav(viewY, Number(e.target.value))} className="w-auto border-0 bg-transparent">
             {JALALI_MONTHS.map((m, i) => (
               <option key={i} value={i + 1}>{m}</option>
             ))}
-          </select>
-          <input
-            type="number" aria-label="سال شمسی" min={1200} max={1600}
+          </SelectInput>
+          <TextInput
+            type="number" aria-label="سال شمسی" size="xs" min={1200} max={1600}
             value={viewY}
             onChange={(e) => onNav(Math.min(1600, Math.max(1200, Number(e.target.value) || viewY)), viewM)}
-            className="w-16 rounded border-0 bg-transparent text-center outline-none focus:bg-slate-50 font-num"
+            className="w-16 border-0 bg-transparent text-center font-num"
           />
         </div>
-        <button type="button" aria-label="ماه قبل" onClick={prev} className="grid h-7 w-7 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">›</button>
+        <button type="button" aria-label="ماه قبل" onClick={prev} className="grid h-7 w-7 place-items-center rounded-lg text-base-content/55 hover:bg-base-200">›</button>
       </div>
 
       {/* Weekday header */}
-      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-base-content/50">
         {JALALI_WEEKDAYS_SHORT.map((w) => <div key={w}>{w}</div>)}
       </div>
 
@@ -232,14 +233,14 @@ function MonthGrid({
               onClick={() => onPick(c.iso)}
               className={[
                 "h-10 rounded-xl text-center text-xs font-num transition",
-                disabled ? "cursor-not-allowed text-slate-300" : "hover:bg-emerald-50",
+                disabled ? "cursor-not-allowed text-base-content/35" : "hover:bg-success/10",
                 isSelected || isRangeStart || isRangeEnd
-                  ? "bg-emerald-600 font-bold text-white hover:bg-emerald-700"
+                  ? "bg-primary font-bold text-primary-content hover:bg-primary/90"
                   : isInRange
-                    ? "bg-emerald-100 text-emerald-800"
+                    ? "bg-success/15 text-success"
                     : isToday
-                      ? "ring-1 ring-emerald-500 text-emerald-700"
-                      : "text-slate-700",
+                      ? "ring-1 ring-success text-success"
+                      : "text-base-content/80",
               ].join(" ")}
             >
               {toFa(c.jd)}
@@ -249,7 +250,7 @@ function MonthGrid({
       </div>
 
       <div className="mt-2 flex justify-center">
-        <button type="button" onClick={goToday} className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-200">امروز</button>
+        <button type="button" onClick={goToday} className="rounded-full bg-base-200 px-3 py-1 text-[11px] font-bold text-base-content/60 hover:bg-base-300">امروز</button>
       </div>
     </div>
   );

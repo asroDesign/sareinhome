@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/Loading";
 import { toFa } from "@/lib/format";
 import { Icon } from "@/components/Icon";
+import { TextInput } from "@/components/forms";
 
 type Step = "phone" | "otp";
 
@@ -110,20 +111,20 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
       {step === "phone" ? (
         <>
           <label className="block">
-            <span className="mb-2 block text-xs font-bold text-slate-700">شماره موبایل</span>
+            <span className="mb-2 block text-xs font-bold text-base-content/80">شماره موبایل</span>
             <div className="input input-bordered flex h-auto w-full items-center gap-2 bg-base-100 px-3 py-2 focus-within:outline-primary">
               <span className="text-sm text-base-content/60">+۹۸</span>
-              <input
+              <TextInput
                 inputMode="tel"
                 dir="ltr"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && phone && requestOtp()}
                 placeholder="09xxxxxxxxx"
-                className="w-full border-0 bg-transparent text-lg font-num outline-none placeholder:text-base-content/30"
+                className="w-full border-0 bg-transparent text-lg font-num outline-none"
               />
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">با ادامه، شرایط و قوانین را می‌پذیرم.</p>
+            <p className="mt-2 text-[11px] text-base-content/50">با ادامه، شرایط و قوانین را می‌پذیرم.</p>
           </label>
           {error ? <Alert kind="error">{error}</Alert> : null}
           <button
@@ -150,7 +151,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
           </div>
 
           <label className="block">
-            <span className="mb-2 block text-xs font-bold text-slate-700">کد یکبار مصرف (OTP)</span>
+            <span className="mb-2 block text-xs font-bold text-base-content/80">کد یکبار مصرف (OTP)</span>
             <input
               ref={otpRef}
               inputMode="numeric"
@@ -179,13 +180,13 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
           </button>
 
           <div className="flex items-center justify-between text-xs">
-            <button onClick={() => { setStep("phone"); setCode(""); setError(null); setNotice(null); }} className="text-slate-500 hover:text-emerald-700">
+            <button onClick={() => { setStep("phone"); setCode(""); setError(null); setNotice(null); }} className="text-base-content/55 hover:text-primary">
               <Icon name="ArrowLeft2" size={14} className="ml-1 inline-block align-middle" /> تغییر شماره
             </button>
             {countdown > 0 ? (
-              <span className="text-slate-400 font-num">ارسال مجدد در {toFa(countdown)} ثانیه</span>
+              <span className="text-base-content/50 font-num">ارسال مجدد در {toFa(countdown)} ثانیه</span>
             ) : (
-              <button onClick={() => requestOtp(true)} disabled={busy} className="font-bold text-emerald-700 hover:underline">
+              <button onClick={() => requestOtp(true)} disabled={busy} className="font-bold text-primary hover:underline">
                 ارسال مجدد کد
               </button>
             )}

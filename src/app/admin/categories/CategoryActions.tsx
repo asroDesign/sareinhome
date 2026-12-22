@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MediaUploadField } from "@/components/MediaUploadField";
 import { Icon, type IconProps, resolveIconName } from "@/components/Icon";
+import { SelectInput, TextInput } from "@/components/forms";
 
 type Initial = { name: string; slug: string; dealType: string; icon: string; coverImage: string };
 
@@ -46,10 +47,10 @@ export default function CategoryActions({ id, initial }: { id: number; initial: 
   if (edit) {
     return (
       <div className="min-w-64 space-y-2">
-        <label className="flex items-center gap-1"><Icon name={resolveIconName(form.icon, "House2")} size={16} className="text-primary" /><select aria-label="آیکن دسته" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value as IconProps["name"] })} className="select select-bordered select-xs w-28"><option value="House2">خانه</option><option value="Buildings2">آپارتمان</option><option value="Building2">ساختمان</option><option value="LandPlot">زمین</option><option value="BedDouble">اقامتگاه</option></select></label>
-        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input input-bordered input-xs w-24" aria-label="نام دسته" />
-        <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="input input-bordered input-xs w-28" dir="ltr" aria-label="نامک دسته" />
-        <select value={form.dealType} onChange={(e) => setForm({ ...form, dealType: e.target.value })} className="select select-bordered select-xs"><option value="sale">فروش</option><option value="rent">اجاره</option><option value="mortgage">رهن کامل</option><option value="daily">روزانه</option><option value="preSale">پیش‌فروش</option></select>
+        <label className="flex items-center gap-1"><Icon name={resolveIconName(form.icon, "House2")} size={16} className="text-primary" /><SelectInput aria-label="آیکن دسته" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value as IconProps["name"] })} className="select-bordered select-xs w-28"><option value="House2">خانه</option><option value="Buildings2">آپارتمان</option><option value="Building2">ساختمان</option><option value="LandPlot">زمین</option><option value="BedDouble">اقامتگاه</option></SelectInput></label>
+        <TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-bordered input-xs w-24" aria-label="نام دسته" />
+        <TextInput value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="input-bordered input-xs w-28" dir="ltr" aria-label="نامک دسته" />
+        <SelectInput value={form.dealType} onChange={(e) => setForm({ ...form, dealType: e.target.value })} className="select-bordered select-xs"><option value="sale">فروش</option><option value="rent">اجاره</option><option value="mortgage">رهن کامل</option><option value="daily">روزانه</option><option value="preSale">پیش‌فروش</option></SelectInput>
         <MediaUploadField label="تصویر دسته‌بندی" purpose="category" value={form.coverImage} onChange={(v) => setForm({ ...form, coverImage: typeof v === "string" ? v : "" })} />
         <div className="flex gap-1"><button onClick={save} disabled={busy} className="btn btn-primary btn-xs">ذخیره</button><button onClick={() => setEdit(false)} className="btn btn-ghost btn-xs">لغو</button></div>
       </div>

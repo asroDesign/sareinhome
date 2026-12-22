@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
+import { TextInput } from "@/components/forms";
 
 /** Favorite button — toggles favorite state via API. */
 export function FavoriteToggle({ propertyId }: { propertyId: number }) {
@@ -171,8 +172,8 @@ export function AddToCaseFileButton({ propertyId }: { propertyId: number }) {
 
                     <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/40 p-3">
                       <div className="mb-2 text-[11px] font-bold text-emerald-900">ایجاد فایل جدید</div>
-                      <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="عنوان فایل (مثلاً: پیشنهاد آقای احمدی)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                      <input value={newClient} onChange={(e) => setNewClient(e.target.value)} placeholder="نام مشتری (اختیاری)" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                      <TextInput value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="عنوان فایل (مثلاً: پیشنهاد آقای احمدی)" className="w-full" />
+                      <TextInput value={newClient} onChange={(e) => setNewClient(e.target.value)} placeholder="نام مشتری (اختیاری)" className="mt-2 w-full" />
                       <button onClick={createAndAdd} disabled={busy || !newTitle.trim()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">
                         {busy ? <Spinner size={12} /> : <Icon name="Add" size={14} color="white" />}
                         ایجاد و افزودن این ملک

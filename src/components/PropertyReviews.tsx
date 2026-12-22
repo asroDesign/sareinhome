@@ -5,6 +5,7 @@ import { formatJalali } from "@/lib/jalali";
 import { toFa } from "@/lib/format";
 import { Spinner } from "@/components/Loading";
 import { Icon } from "@/components/Icon";
+import { TextareaInput } from "@/components/forms";
 
 type Review = {
   id: number; authorName: string; rating: number; comment: string;
@@ -113,12 +114,12 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
                 <span className="mr-2 text-xs font-bold text-slate-500 font-num">{toFa(rating)}/۵</span>
               </div>
             </div>
-            <textarea
+            <TextareaInput
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               rows={3}
               placeholder="از تجربه اقامتتان بگویید — پاکیزگی، رفتار میزبان، امکانات و ..."
-              className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-emerald-500"
+              className="w-full outline-none"
             />
             {error ? <div className="mt-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}
             <div className="mt-3 flex justify-end gap-2">

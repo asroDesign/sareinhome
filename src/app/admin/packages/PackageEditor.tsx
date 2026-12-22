@@ -5,6 +5,7 @@ import { useState } from "react";
 import { formatPrice, toFa } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon } from "@/components/Icon";
+import { TextField, TextareaField } from "@/components/forms";
 
 type Pkg = {
   id?: number;
@@ -122,7 +123,7 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {toggleFields.map(([k, l]) => (
             <label key={k as string} className="flex cursor-pointer items-center gap-2 text-xs">
-              <input type="checkbox" checked={form[k] as boolean} onChange={(e) => upd(k, e.target.checked as never)} className="h-4 w-4 accent-emerald-600" />
+              <input type="checkbox" checked={form[k] as boolean} onChange={(e) => upd(k, e.target.checked as never)} className="checkbox checkbox-primary" />
               {l}
             </label>
           ))}
@@ -152,32 +153,22 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
 }
 
 function Field({ label, v, on, mono, textarea }: { label: string; v: string; on: (s: string) => void; mono?: boolean; textarea?: boolean }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-[10px] font-bold text-slate-500">{label}</span>
-      {textarea ? (
-        <textarea value={v} onChange={(e) => on(e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-      ) : (
-        <input value={v} onChange={(e) => on(e.target.value)} className={`w-full rounded-lg border border-slate-200 px-3 py-2 text-xs ${mono ? "font-mono" : ""}`} />
-      )}
-    </label>
-  );
+  return textarea
+    ? <TextareaField label={label} value={v} onChange={(e) => on(e.target.value)} rows={2} />
+    : <TextField label={label} value={v} onChange={(e) => on(e.target.value)} inputClassName={mono ? "font-mono" : undefined} />;
 }
+
 function NumField({ label, v, on, currency = false }: { label: string; v: number; on: (n: number) => void; currency?: boolean }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-[10px] font-bold text-slate-500">{label}</span>
-      {currency
-        ? <CurrencyInput value={v} onValueChange={on} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-num" />
-        : <input type="number" value={v || ""} onChange={(e) => on(Number(e.target.value) || 0)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-num" />}
-    </label>
-  );
+  return currency
+    ? <Field label={label} v={String(v)} on={(s) => on(Number(s) || 0)} />
+    : <Field label={label} v={String(v || "")} on={(s) => on(Number(s) || 0)} />;
 }
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-slate-50 p-2 text-center">
-      <div className="text-[10px] text-slate-500">{label}</div>
-      <div className="font-bold text-slate-800 font-num">{value}</div>
+    <div className="rounded-lg bg-base-200 p-2 text-center">
+      <div className="text-[10px] text-base-content/55">{label}</div>
+      <div className="font-bold text-base-content font-num">{value}</div>
     </div>
   );
 }
