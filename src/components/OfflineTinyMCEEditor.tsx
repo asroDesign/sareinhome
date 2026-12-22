@@ -95,6 +95,8 @@ export function OfflineTinyMCEEditor({ value, onChange, purpose, label, packageI
             @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-Medium.woff2') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
             @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-SemiBold.woff2') format('woff2'); font-style: normal; font-weight: 600; font-display: swap; }
             @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-Bold.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
+            @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-ExtraBold.woff2') format('woff2'); font-style: normal; font-weight: 800; font-display: swap; }
+            @font-face { font-family: Vazirmatn; src: url('/fonts/Vazirmatn-Black.woff2') format('woff2'); font-style: normal; font-weight: 900; font-display: swap; }
             body { direction: rtl; text-align: right; font-family: Vazirmatn, Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.9; }
             img { max-width: 100%; height: auto; }
             .aparat-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; }
