@@ -36,17 +36,17 @@ export default async function HostBookingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="Calendar1" size={26} color="#d97706" variant="Bold" />
           رزروهای دریافتی
         </h1>
-        <p className="mt-1 text-sm text-slate-500">{toFa(rows.length)} رزرو ثبت شده روی اقامتگاه‌های شما</p>
+        <p className="mt-1 text-sm text-base-content/60">{toFa(rows.length)} رزرو ثبت شده روی اقامتگاه‌های شما</p>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+        <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
           <Icon name="Calendar1" size={56} color="#cbd5e1" />
-          <div className="mt-4 font-bold text-slate-800">هنوز رزروی دریافت نکرده‌اید</div>
+          <div className="mt-4 font-bold text-base-content">هنوز رزروی دریافت نکرده‌اید</div>
         </div>
       ) : (
         <HostBookingsClient rows={rows.map(({ b, propTitle, propSlug, propCover, cancellation }): HostBookingRow => ({

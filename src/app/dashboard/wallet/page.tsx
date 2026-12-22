@@ -11,11 +11,11 @@ export default async function WalletPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="Wallet2" size={26} color="#059669" variant="Bold" />
           کیف پول من
         </h1>
-        <p className="mt-1 text-sm text-slate-500">موجودی اعتبار و تاریخچه بازپرداخت‌ها</p>
+        <p className="mt-1 text-sm text-base-content/60">موجودی اعتبار و تاریخچه بازپرداخت‌ها</p>
       </div>
       <div className="max-w-md">
         <HostWallet userId={user.id} />

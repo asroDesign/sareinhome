@@ -38,8 +38,8 @@ export default async function MapPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <div className="mb-4">
-        <h1 className="text-2xl font-extrabold text-slate-900">نقشه املاک</h1>
-        <p className="mt-1 text-sm text-slate-500">مشاهده تمام آگهی‌ها روی نقشه — با کلیک روی هر پین جزئیات را ببینید.</p>
+        <h1 className="text-2xl font-extrabold text-base-content">نقشه املاک</h1>
+        <p className="mt-1 text-sm text-base-content/60">مشاهده تمام آگهی‌ها روی نقشه — با کلیک روی هر پین جزئیات را ببینید.</p>
       </div>
       <MapView points={points} />
     </div>

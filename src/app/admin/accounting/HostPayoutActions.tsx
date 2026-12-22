@@ -25,7 +25,7 @@ export default function HostPayoutActions({ id }: { id: number }) {
     finally { setBusy(false); }
   };
   return <div className="flex gap-1">
-    <button onClick={() => decide("paid")} disabled={busy} className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[10px] font-bold text-white disabled:opacity-50">ثبت واریز</button>
-    <button onClick={() => decide("rejected")} disabled={busy} className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-[10px] font-bold text-rose-700 disabled:opacity-50">رد درخواست</button>
+    <button onClick={() => decide("paid")} disabled={busy} className="rounded-lg bg-success px-2.5 py-1.5 text-[10px] font-bold text-white disabled:opacity-50">ثبت واریز</button>
+    <button onClick={() => decide("rejected")} disabled={busy} className="rounded-lg border border-error/30 px-2.5 py-1.5 text-[10px] font-bold text-error disabled:opacity-50">رد درخواست</button>
   </div>;
 }

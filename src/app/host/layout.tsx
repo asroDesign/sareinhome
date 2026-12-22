@@ -18,8 +18,8 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
       <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10 text-center">
         <div>
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-warning/15 text-warning"><Icon name="House2" size={30} /></div>
-          <h1 className="mt-4 text-xl font-extrabold text-slate-900">پنل میزبانی هنوز فعال نیست</h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <h1 className="mt-4 text-xl font-extrabold text-base-content">پنل میزبانی هنوز فعال نیست</h1>
+          <p className="mt-2 text-sm text-base-content/60">
             برای دسترسی به پنل میزبان اجاره روزانه، ابتدا درخواست خود را ارسال کنید.
             پس از تایید مدیر، پنل برای شما فعال می‌شود.
           </p>
@@ -45,7 +45,7 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
     <PanelShell
       user={user}
       title="پنل میزبان"
-      accent="from-amber-500 to-orange-600"
+      accent="from-warning to-accent"
       links={[
         { href: "/host", label: "پیشخوان", icon: "Home2" },
         { href: "/host/verification", label: "احراز هویت و حساب تسویه", icon: "Warning2" },

@@ -15,12 +15,12 @@ export default async function AdminHostsPage() {
   return <div className="space-y-5">
     <PageHeader title="پرونده میزبانان" subtitle={`${toFa(hosts.length)} میزبان · احراز هویت، حساب تسویه و شرایط همکاری`} />
     {!hosts.length ? <EmptyState title="میزبانی ثبت نشده است" /> : <Card><Table head={<tr><TH>میزبان</TH><TH>نوع پرونده</TH><TH>وضعیت احراز</TH><TH>حساب تسویه</TH><TH>فعالیت</TH><TH>عضویت</TH><TH>جزئیات</TH></tr>}>
-      {hosts.map(({ user: host, profile }) => <tr key={host.id} className="hover:bg-slate-50"><TD><b>{host.name}</b><div dir="ltr" className="mt-1 text-[11px] text-slate-500">{host.phone}</div></TD>
+      {hosts.map(({ user: host, profile }) => <tr key={host.id} className="hover:bg-base-200/60"><TD><b>{host.name}</b><div dir="ltr" className="mt-1 text-[11px] text-base-content/60">{host.phone}</div></TD>
         <TD>{profile?.entityType === "legal" ? "حقوقی" : "حقیقی"}</TD>
         <TD><Badge color={profile?.identityStatus === "verified" ? "green" : profile?.identityStatus === "submitted" ? "indigo" : profile?.identityStatus === "needs_info" ? "amber" : "slate"}>{kycLabel(profile?.identityStatus ?? "incomplete")}</Badge></TD>
-        <TD>{profile?.iban ? <span dir="ltr">{maskIban(profile.iban)}</span> : <span className="text-slate-400">ثبت نشده</span>}</TD>
+        <TD>{profile?.iban ? <span dir="ltr">{maskIban(profile.iban)}</span> : <span className="text-base-content/50">ثبت نشده</span>}</TD>
         <TD>{profile?.activityBlocked ? <Badge color="rose">متوقف</Badge> : <Badge color="green">فعال</Badge>}</TD>
-        <TD className="text-slate-500">{formatJalali(host.createdAt, { withTime: true })}</TD><TD><Link href={`/admin/hosts/${host.id}`} className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white">مشاهده پرونده</Link></TD>
+        <TD className="text-base-content/60">{formatJalali(host.createdAt, { withTime: true })}</TD><TD><Link href={`/admin/hosts/${host.id}`} className="rounded-lg bg-neutral px-3 py-2 text-xs font-bold text-white">مشاهده پرونده</Link></TD>
       </tr>)}
     </Table></Card>}
   </div>;

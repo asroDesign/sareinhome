@@ -64,17 +64,17 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
   const avgRating = list.length > 0 ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6">
+    <div className="rounded-2xl border border-base-300 bg-base-100 p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-amber-700"><Icon name="Star1" size={16} /></span>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-base-content">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-warning/10 text-warning"><Icon name="Star1" size={16} /></span>
           نظرات مسافران ({toFa(list.length)})
         </h2>
         {list.length > 0 ? (
           <div className="flex items-center gap-2 text-sm">
-            <span aria-label={`میانگین امتیاز ${toFa(avgRating.toFixed(1))} از ۵`} className="flex text-amber-500">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={14} variant={i < Math.round(avgRating) ? "Bold" : "Linear"} />)}</span>
-            <span className="font-num font-bold text-slate-800">{toFa(avgRating.toFixed(1))}</span>
-            <span className="text-xs text-slate-500">از ۵</span>
+            <span aria-label={`میانگین امتیاز ${toFa(avgRating.toFixed(1))} از ۵`} className="flex text-warning">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={14} variant={i < Math.round(avgRating) ? "Bold" : "Linear"} />)}</span>
+            <span className="font-num font-bold text-base-content">{toFa(avgRating.toFixed(1))}</span>
+            <span className="text-xs text-base-content/60">از ۵</span>
           </div>
         ) : null}
       </div>
@@ -82,23 +82,23 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
       {/* Add review section */}
       {canReview && !done ? (
         !showForm ? (
-          <div className="mb-4 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+          <div className="mb-4 flex items-center justify-between rounded-2xl border border-success/30 bg-success/10 p-4">
             <div>
-              <div className="text-sm font-bold text-emerald-900">شما در این اقامتگاه رزرو داشته‌اید</div>
-              <div className="mt-1 text-xs text-emerald-700">تجربه خود را با دیگر مسافران به اشتراک بگذارید</div>
+              <div className="text-sm font-bold text-success">شما در این اقامتگاه رزرو داشته‌اید</div>
+              <div className="mt-1 text-xs text-success">تجربه خود را با دیگر مسافران به اشتراک بگذارید</div>
             </div>
-            <button onClick={() => setShowForm(true)} className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700">
+            <button onClick={() => setShowForm(true)} className="rounded-lg bg-success px-4 py-2 text-xs font-bold text-white hover:bg-success">
               ثبت نظر
             </button>
           </div>
         ) : (
-          <div className="mb-4 rounded-2xl border border-emerald-300 bg-white p-4 shadow-sm">
+          <div className="mb-4 rounded-2xl border border-success/30 bg-base-100 p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <div className="text-sm font-bold text-slate-900">ثبت نظر جدید</div>
-              <button onClick={() => setShowForm(false)} aria-label="بستن فرم نظر" className="btn btn-ghost btn-square btn-xs text-slate-400 hover:text-slate-600"><Icon name="CloseSquare" size={15} /></button>
+              <div className="text-sm font-bold text-base-content">ثبت نظر جدید</div>
+              <button onClick={() => setShowForm(false)} aria-label="بستن فرم نظر" className="btn btn-ghost btn-square btn-xs text-base-content/50 hover:text-base-content/70"><Icon name="CloseSquare" size={15} /></button>
             </div>
             <div className="mb-3">
-              <div className="mb-2 text-xs font-bold text-slate-700">امتیاز شما</div>
+              <div className="mb-2 text-xs font-bold text-base-content">امتیاز شما</div>
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
@@ -106,12 +106,12 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
                     type="button"
                     onClick={() => setRating(n)}
                     aria-label={`${toFa(n)} از ۵`}
-                    className={`transition ${n <= rating ? "text-amber-500" : "text-slate-200"}`}
+                    className={`transition ${n <= rating ? "text-warning" : "text-base-content/60"}`}
                   >
                     <Icon name="Star1" size={27} variant={n <= rating ? "Bold" : "Linear"} />
                   </button>
                 ))}
-                <span className="mr-2 text-xs font-bold text-slate-500 font-num">{toFa(rating)}/۵</span>
+                <span className="mr-2 text-xs font-bold text-base-content/60 font-num">{toFa(rating)}/۵</span>
               </div>
             </div>
             <TextareaInput
@@ -121,10 +121,10 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
               placeholder="از تجربه اقامتتان بگویید — پاکیزگی، رفتار میزبان، امکانات و ..."
               className="w-full outline-none"
             />
-            {error ? <div className="mt-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}
+            {error ? <div className="mt-2 rounded-lg bg-error/10 p-2 text-xs text-error">{error}</div> : null}
             <div className="mt-3 flex justify-end gap-2">
-              <button onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">لغو</button>
-              <button onClick={submit} disabled={busy || comment.trim().length < 10} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-40">
+              <button onClick={() => setShowForm(false)} className="rounded-lg border border-base-300 px-4 py-2 text-xs font-semibold text-base-content/70">لغو</button>
+              <button onClick={submit} disabled={busy || comment.trim().length < 10} className="flex items-center gap-2 rounded-lg bg-success px-4 py-2 text-xs font-bold text-white disabled:opacity-40">
                 {busy ? <Spinner size={12} /> : null}
                 ثبت نظر
               </button>
@@ -134,7 +134,7 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
       ) : null}
 
       {done ? (
-        <div className="mb-4 rounded-2xl bg-emerald-50 p-3 text-center text-sm text-emerald-800">
+        <div className="mb-4 rounded-2xl bg-success/10 p-3 text-center text-sm text-success">
           نظر شما با موفقیت ثبت شد. متشکریم!
         </div>
       ) : null}
@@ -143,7 +143,7 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
       {loading ? (
         <div className="grid place-items-center py-8"><Spinner /></div>
       ) : list.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-dashed border-base-300 p-6 text-center text-sm text-base-content/60">
           {canReview
             ? "هنوز نظری ثبت نشده — اولین نفر باشید!"
             : "هنوز نظری ثبت نشده. فقط مسافرانی که در این اقامتگاه رزرو داشته‌اند می‌توانند نظر ثبت کنند."}
@@ -151,32 +151,32 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
       ) : (
         <div className="space-y-3">
           {list.map((r) => (
-            <div key={r.id} className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4">
+            <div key={r.id} className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-bold text-white">
+                  <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-success to-secondary text-xs font-bold text-white">
                     {r.authorName[0]}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2 font-bold text-slate-900">
+                    <div className="flex items-center gap-2 font-bold text-base-content">
                       {r.authorName}
                       {r.isVerified ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700"><Icon name="TickCircle" size={11} /> مسافر تایید شده</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[9px] font-bold text-success"><Icon name="TickCircle" size={11} /> مسافر تایید شده</span>
                       ) : null}
                     </div>
-                    <div className="text-[10px] text-slate-400">{formatJalali(r.createdAt)}</div>
+                    <div className="text-[10px] text-base-content/50">{formatJalali(r.createdAt)}</div>
                   </div>
                 </div>
-                <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-amber-500">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={13} variant={i < r.rating ? "Bold" : "Linear"} />)}</div>
+                <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-warning">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={13} variant={i < r.rating ? "Bold" : "Linear"} />)}</div>
               </div>
-              <p className="mt-3 text-sm leading-7 text-slate-700">{r.comment}</p>
+              <p className="mt-3 text-sm leading-7 text-base-content">{r.comment}</p>
             </div>
           ))}
         </div>
       )}
 
       {!canReview && !loading ? (
-        <div className="mt-4 rounded-lg bg-amber-50 p-3 text-center text-[11px] text-amber-800">
+        <div className="mt-4 rounded-lg bg-warning/10 p-3 text-center text-[11px] text-warning">
           برای ثبت نظر، ابتدا باید در این اقامتگاه رزرو داشته و اقامت شما به پایان رسیده باشد.
           {currentUserName ? "" : " (ابتدا وارد حساب کاربری شوید)"}
         </div>

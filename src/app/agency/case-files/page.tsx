@@ -20,10 +20,10 @@ export default async function CaseFilesListPage() {
 
   if (!agency) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+      <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
         <Icon name="Buildings2" size={56} color="#cbd5e1" />
-        <div className="mt-4 font-bold text-slate-800">آژانس شما ثبت نشده است</div>
-        <p className="mt-1 text-xs text-slate-500">لطفاً با پشتیبانی تماس بگیرید</p>
+        <div className="mt-4 font-bold text-base-content">آژانس شما ثبت نشده است</div>
+        <p className="mt-1 text-xs text-base-content/60">لطفاً با پشتیبانی تماس بگیرید</p>
       </div>
     );
   }
@@ -43,23 +43,23 @@ export default async function CaseFilesListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
             <Icon name="Folder2" size={26} color="#059669" variant="Bold" />
             فایل‌های مشتری
           </h1>
-          <p className="mt-1 text-sm text-slate-500">مجموعه املاک انتخابی برای پرزنت به هر مشتری • {toFa(rows.length)} فایل</p>
+          <p className="mt-1 text-sm text-base-content/60">مجموعه املاک انتخابی برای پرزنت به هر مشتری • {toFa(rows.length)} فایل</p>
         </div>
         <NewCaseFileButton />
       </div>
 
-      <div className="rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50 to-teal-50 p-4">
+      <div className="rounded-2xl border border-success/30 bg-gradient-to-l from-success to-secondary p-4">
         <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-base-100">
             <Icon name="Bookmark2" size={20} color="#059669" variant="Bold" />
           </div>
-          <div className="flex-1 text-xs text-emerald-900">
+          <div className="flex-1 text-xs text-success">
             <div className="flex items-center gap-2 font-bold"><Icon name="Bookmark2" size={15} /> راهنما — فایل مشتری چیست؟</div>
-            <p className="mt-1 leading-6 text-emerald-800">
+            <p className="mt-1 leading-6 text-success">
               برای هر مشتری، مجموعه‌ای از املاک منتخب را در یک «فایل» جمع کنید و لینک اختصاصی آن را برای مشتری ارسال کنید.
               مشتری می‌تواند به هر ملک واکنش (پسندید / نپسندید / علاقه‌مند) و یادداشت اضافه کند —
               شما همه بازخوردها را در همین پنل می‌بینید.
@@ -69,15 +69,15 @@ export default async function CaseFilesListPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+        <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
           <Icon name="Folder2" size={56} color="#cbd5e1" />
-          <div className="mt-4 font-bold text-slate-800">هنوز فایلی نساخته‌اید</div>
-          <p className="mt-1 text-xs text-slate-500">اولین فایل مشتری خود را ایجاد کنید</p>
+          <div className="mt-4 font-bold text-base-content">هنوز فایلی نساخته‌اید</div>
+          <p className="mt-1 text-xs text-base-content/60">اولین فایل مشتری خود را ایجاد کنید</p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {rows.map((f) => (
-            <div key={f.id} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:shadow-lg">
+            <div key={f.id} className="group overflow-hidden rounded-2xl border border-base-300 bg-base-100 transition hover:shadow-lg">
               <div className={`h-24 bg-gradient-to-br ${themeToGradient(f.theme)} p-4 text-white`}>
                 <div className="flex items-start justify-between">
                   <Icon name="Folder2" size={28} color="white" variant="Bold" />
@@ -89,31 +89,31 @@ export default async function CaseFilesListPage() {
                 {f.clientName ? (
                   <div className="flex items-center gap-2 text-xs">
                     <Icon name="User" size={14} color="#64748b" />
-                    <span className="font-bold text-slate-700">{f.clientName}</span>
-                    {f.clientPhone ? <span className="text-slate-500 font-num">{f.clientPhone}</span> : null}
+                    <span className="font-bold text-base-content">{f.clientName}</span>
+                    {f.clientPhone ? <span className="text-base-content/60 font-num">{f.clientPhone}</span> : null}
                   </div>
                 ) : (
-                  <div className="text-xs text-slate-400">بدون مشتری مشخص</div>
+                  <div className="text-xs text-base-content/50">بدون مشتری مشخص</div>
                 )}
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
-                  <div className="rounded-lg bg-slate-50 p-2">
-                    <div className="text-slate-500">املاک</div>
-                    <div className="font-bold text-slate-800 font-num">{toFa(f.itemsCount)}</div>
+                  <div className="rounded-lg bg-base-200/60 p-2">
+                    <div className="text-base-content/60">املاک</div>
+                    <div className="font-bold text-base-content font-num">{toFa(f.itemsCount)}</div>
                   </div>
-                  <div className="rounded-lg bg-slate-50 p-2">
-                    <div className="text-slate-500">بازدید</div>
-                    <div className="font-bold text-emerald-700 font-num">{toFa(f.viewsCount)}</div>
+                  <div className="rounded-lg bg-base-200/60 p-2">
+                    <div className="text-base-content/60">بازدید</div>
+                    <div className="font-bold text-success font-num">{toFa(f.viewsCount)}</div>
                   </div>
-                  <div className="rounded-lg bg-slate-50 p-2">
-                    <div className="text-slate-500">تاریخ</div>
-                    <div className="font-bold text-slate-700 text-[9px]">{formatJalali(f.createdAt)}</div>
+                  <div className="rounded-lg bg-base-200/60 p-2">
+                    <div className="text-base-content/60">تاریخ</div>
+                    <div className="font-bold text-base-content text-[9px]">{formatJalali(f.createdAt)}</div>
                   </div>
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <Link href={`/agency/case-files/${f.id}`} className="flex-1 rounded-lg bg-emerald-600 py-2 text-center text-xs font-bold text-white hover:bg-emerald-700">
+                  <Link href={`/agency/case-files/${f.id}`} className="flex-1 rounded-lg bg-success py-2 text-center text-xs font-bold text-white hover:bg-success">
                     ویرایش
                   </Link>
-                  <Link href={`/f/${f.shareToken}`} target="_blank" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" title="مشاهده به‌عنوان مشتری">
+                  <Link href={`/f/${f.shareToken}`} target="_blank" className="rounded-lg border border-base-300 px-3 py-2 text-xs font-bold text-base-content hover:bg-base-200/60" title="مشاهده به‌عنوان مشتری">
                     <Icon name="Eye" size={14} color="#64748b" />
                   </Link>
                 </div>
@@ -128,11 +128,11 @@ export default async function CaseFilesListPage() {
 
 function themeToGradient(t: string) {
   const map: Record<string, string> = {
-    emerald: "from-emerald-500 to-teal-600",
-    indigo: "from-indigo-500 to-purple-600",
-    amber: "from-amber-500 to-orange-600",
-    rose: "from-rose-500 to-pink-600",
-    slate: "from-slate-700 to-slate-900",
+    emerald: "from-success to-secondary",
+    indigo: "from-info to-primary",
+    amber: "from-warning to-accent",
+    rose: "from-error to-warning",
+    slate: "bg-neutral bg-neutral",
   };
   return map[t] ?? map.emerald;
 }

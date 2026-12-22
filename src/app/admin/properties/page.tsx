@@ -88,8 +88,8 @@ export default async function PropertiesAdminPage({
             <option value="daily">اجاره روزانه</option>
             <option value="preSale">پیش‌فروش</option>
           </SelectInput>
-          <button className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">اعمال</button>
-          <Link href="/admin/properties" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">پاک‌سازی</Link>
+          <button className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">اعمال</button>
+          <Link href="/admin/properties" className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold text-base-content/70">پاک‌سازی</Link>
         </form>
       </Card>
 
@@ -113,10 +113,10 @@ export default async function PropertiesAdminPage({
           }
         >
           {list.map((p) => (
-            <tr key={p.id} className="hover:bg-slate-50">
-              <TD className="font-num text-slate-500">{toFa(p.id)}</TD>
+            <tr key={p.id} className="hover:bg-base-200/60">
+              <TD className="font-num text-base-content/60">{toFa(p.id)}</TD>
               <TD>
-                <Link href={propertyHref(p.slug)} className="line-clamp-1 max-w-[240px] font-bold text-slate-800 hover:text-emerald-700">
+                <Link href={propertyHref(p.slug)} className="line-clamp-1 max-w-[240px] font-bold text-base-content hover:text-success">
                   {p.title}
                 </Link>
                 <div className="mt-1 flex gap-1">
@@ -124,12 +124,12 @@ export default async function PropertiesAdminPage({
                   {p.isVerified ? <Badge color="green"><Icon name="TickCircle" size={12} /> تایید</Badge> : null}
                 </div>
               </TD>
-              <TD className="text-slate-600">{p.categoryName}</TD>
-              <TD className="text-slate-600">{p.cityName ?? "—"}</TD>
-              <TD className="text-slate-600">{p.agencyName ?? "شخصی"}</TD>
-              <TD className="font-bold text-emerald-700 font-num">{formatPrice(p.price)}</TD>
+              <TD className="text-base-content/70">{p.categoryName}</TD>
+              <TD className="text-base-content/70">{p.cityName ?? "—"}</TD>
+              <TD className="text-base-content/70">{p.agencyName ?? "شخصی"}</TD>
+              <TD className="font-bold text-success font-num">{formatPrice(p.price)}</TD>
               <TD className="min-w-[7.5rem] whitespace-nowrap">{statusBadge(p.status)}</TD>
-              <TD className="font-num text-slate-500">{toFa(p.views)}</TD>
+              <TD className="font-num text-base-content/60">{toFa(p.views)}</TD>
               <TD>
                 <PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} />
               </TD>
@@ -150,7 +150,7 @@ export default async function PropertiesAdminPage({
               <Link
                 key={n}
                 href={`/admin/properties?${params.toString()}`}
-                className={`grid h-9 min-w-9 place-items-center rounded-lg px-3 text-sm font-semibold ${n === page ? "bg-emerald-600 text-white" : "border border-slate-200 bg-white text-slate-700"}`}
+                className={`grid h-9 min-w-9 place-items-center rounded-lg px-3 text-sm font-semibold ${n === page ? "bg-success text-white" : "border border-base-300 bg-base-100 text-base-content"}`}
               >
                 {toFa(n)}
               </Link>

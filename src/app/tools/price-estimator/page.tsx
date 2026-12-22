@@ -16,8 +16,8 @@ export default async function Page() {
   const options = list.map((n) => ({ id: n.id, name: n.name, avgPrice: n.avgPrice ?? 50_000_000 }));
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900"><Icon name="Calculator" size={24} className="text-primary" /> محاسبه‌گر قیمت ملک</h1>
-      <p className="mt-2 text-sm text-slate-500">با تنظیم مشخصات ملک، قیمت تقریبی را در لحظه ببینید.</p>
+      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="Calculator" size={24} className="text-primary" /> محاسبه‌گر قیمت ملک</h1>
+      <p className="mt-2 text-sm text-base-content/60">با تنظیم مشخصات ملک، قیمت تقریبی را در لحظه ببینید.</p>
       <PriceEstimator options={options} />
     </div>
   );

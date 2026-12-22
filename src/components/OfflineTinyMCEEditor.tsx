@@ -167,12 +167,12 @@ export function OfflineTinyMCEEditor({ value, onChange, purpose, label, packageI
     if (editor && editor.getContent() !== value) editor.setContent(value);
   }, [value]);
 
-  return <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" dir="rtl">
-    <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-      <div><h3 className="text-sm font-bold text-slate-800">{label}</h3><p className="mt-1 text-[10px] text-slate-500">ویرایشگر آفلاین TinyMCE · بارگذاری تصویر و جاسازی آپارات</p></div>
-      {loading ? <span className="text-xs text-slate-500">در حال آماده‌سازی…</span> : null}
+  return <div className="overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm" dir="rtl">
+    <div className="flex items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
+      <div><h3 className="text-sm font-bold text-base-content">{label}</h3><p className="mt-1 text-[10px] text-base-content/60">ویرایشگر آفلاین TinyMCE · بارگذاری تصویر و جاسازی آپارات</p></div>
+      {loading ? <span className="text-xs text-base-content/60">در حال آماده‌سازی…</span> : null}
     </div>
     <TextareaInput ref={textarea} id={id} defaultValue={value} aria-label={label} />
-    {error ? <p role="alert" className="border-t border-rose-100 bg-rose-50 px-4 py-2 text-xs text-rose-700">{error}</p> : null}
+    {error ? <p role="alert" className="border-t border-error/30 bg-error/10 px-4 py-2 text-xs text-error">{error}</p> : null}
   </div>;
 }

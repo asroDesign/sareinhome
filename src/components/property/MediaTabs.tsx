@@ -26,14 +26,14 @@ export function MediaTabs({
   const [tab, setTab] = useState(tabs[0].key);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="flex flex-wrap gap-1 border-b border-slate-100 p-2">
+    <div className="overflow-hidden rounded-2xl border border-base-300 bg-base-100">
+      <div className="flex flex-wrap gap-1 border-b border-base-300 p-2">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`rounded-lg px-3 py-2 text-xs font-bold ${
-              tab === t.key ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"
+              tab === t.key ? "bg-success text-white" : "text-base-content/70 hover:bg-base-200/60"
             }`}
           >
             {t.label}{t.count !== undefined ? ` (${toFa(t.count)})` : ""}
@@ -66,19 +66,19 @@ export function MediaTabs({
           <img src={floorPlanUrl} alt="نقشه ساختمان" className="w-full rounded-lg object-contain" />
         )}
         {tab === "3d" && threeDModelUrl && (
-          <div className="grid place-items-center rounded-lg bg-slate-900 p-8 text-white">
+          <div className="grid place-items-center rounded-lg bg-neutral p-8 text-white">
             <div className="text-4xl"><Icon name="Box1" size={32} /></div>
             <div className="mt-2 text-sm font-bold">مدل سه‌بعدی</div>
-            <a href={threeDModelUrl} target="_blank" rel="noopener noreferrer" className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold hover:bg-emerald-700">
+            <a href={threeDModelUrl} target="_blank" rel="noopener noreferrer" className="mt-3 rounded-lg bg-success px-4 py-2 text-xs font-bold hover:bg-success">
               مشاهده مدل ←
             </a>
           </div>
         )}
         {tab === "brochure" && brochureUrl && (
-          <div className="grid place-items-center rounded-lg bg-slate-50 p-8 text-slate-700">
+          <div className="grid place-items-center rounded-lg bg-base-200/60 p-8 text-base-content">
             <div className="text-4xl"><Icon name="DocumentText" size={32} /></div>
             <div className="mt-2 text-sm font-bold">بروشور PDF</div>
-            <a href={brochureUrl} target="_blank" rel="noopener noreferrer" className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">
+            <a href={brochureUrl} target="_blank" rel="noopener noreferrer" className="mt-3 rounded-lg bg-success px-4 py-2 text-xs font-bold text-white">
               دانلود بروشور ←
             </a>
           </div>

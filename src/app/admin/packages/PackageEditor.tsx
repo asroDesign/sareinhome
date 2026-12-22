@@ -86,8 +86,8 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
           ))}
         </div>
         <div className="flex gap-2 pt-2">
-          <button onClick={() => setExpanded(true)} className="flex-1 rounded-lg border border-slate-200 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">ویرایش</button>
-          <button onClick={del} disabled={busy} className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50">حذف</button>
+          <button onClick={() => setExpanded(true)} className="flex-1 rounded-lg border border-base-300 py-1.5 text-xs font-bold text-base-content hover:bg-base-200/60">ویرایش</button>
+          <button onClick={del} disabled={busy} className="rounded-lg border border-error/30 px-3 py-1.5 text-xs font-bold text-error hover:bg-error/10">حذف</button>
         </div>
       </div>
     );
@@ -118,8 +118,8 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
         <NumField label="حداکثر بازدید" v={form.maxViews ?? 0} on={(v) => upd("maxViews", v || null)} />
       </div>
 
-      <div className="rounded-lg bg-slate-50 p-3">
-        <div className="mb-2 text-[11px] font-bold text-slate-500">امکانات فعال</div>
+      <div className="rounded-lg bg-base-200/60 p-3">
+        <div className="mb-2 text-[11px] font-bold text-base-content/60">امکانات فعال</div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {toggleFields.map(([k, l]) => (
             <label key={k as string} className="flex cursor-pointer items-center gap-2 text-xs">
@@ -130,21 +130,21 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
         </div>
       </div>
 
-      <div className="rounded-xl bg-emerald-50 p-3 text-center">
-        <div className="text-[10px] text-emerald-700">مبلغ نهایی پس از تخفیف {toFa(form.discountPercent)}٪ + مالیات {toFa(form.taxPercent)}٪</div>
-        <div className="mt-1 text-lg font-extrabold text-emerald-700 font-num">
+      <div className="rounded-xl bg-success/10 p-3 text-center">
+        <div className="text-[10px] text-success">مبلغ نهایی پس از تخفیف {toFa(form.discountPercent)}٪ + مالیات {toFa(form.taxPercent)}٪</div>
+        <div className="mt-1 text-lg font-extrabold text-success font-num">
           {form.price === 0 ? "رایگان" : formatPrice(Math.round(form.price * (1 - form.discountPercent / 100) * (1 + form.taxPercent / 100)))}
         </div>
       </div>
 
       <div className="flex gap-2">
-        <button onClick={save} disabled={busy || !form.name || !form.slug} className="flex-1 rounded-lg bg-emerald-600 py-2 text-sm font-bold text-white disabled:opacity-40">
+        <button onClick={save} disabled={busy || !form.name || !form.slug} className="flex-1 rounded-lg bg-success py-2 text-sm font-bold text-white disabled:opacity-40">
           {mode === "create" ? "+ افزودن پکیج" : "ذخیره تغییرات"}
         </button>
         {mode === "edit" ? (
           <>
-            <button onClick={() => setExpanded(false)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold">لغو</button>
-            <button onClick={del} className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-bold text-rose-600">حذف</button>
+            <button onClick={() => setExpanded(false)} className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold">لغو</button>
+            <button onClick={del} className="rounded-lg border border-error/30 px-4 py-2 text-sm font-bold text-error">حذف</button>
           </>
         ) : null}
       </div>

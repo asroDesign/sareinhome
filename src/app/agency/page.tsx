@@ -20,7 +20,7 @@ export default async function AgencyHomePage() {
 
   if (!agency) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-base-300 bg-white px-6 py-12 text-center shadow-sm sm:px-10">
+      <div className="mx-auto max-w-xl rounded-3xl border border-base-300 bg-base-100 px-6 py-12 text-center shadow-sm sm:px-10">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-info/10 text-xl font-black text-info">آ</div>
         <div className="mt-5 text-lg font-extrabold text-base-content">آژانس شما هنوز ثبت نشده است</div>
         <p className="mt-2 text-sm leading-6 text-base-content/55">برای راه‌اندازی پنل آژانس، با پشتیبانی تماس بگیرید تا اطلاعات حساب بررسی شود.</p>
@@ -63,7 +63,7 @@ export default async function AgencyHomePage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {isSubActive ? <span className="badge badge-success badge-lg">اشتراک فعال{agency.subscriptionExpiresAt ? ` تا ${formatJalali(agency.subscriptionExpiresAt)}` : ""}</span> : <Link href="/packages" className="btn btn-warning btn-sm">مشاهده و خرید اشتراک</Link>}
-            <Link href="/agency/case-files" className="btn btn-sm bg-white text-neutral hover:bg-base-200">ثبت فایل مشتری +</Link>
+            <Link href="/agency/case-files" className="btn btn-sm bg-base-100 text-neutral hover:bg-base-200">ثبت فایل مشتری +</Link>
           </div>
         </div>
       </section>
@@ -75,12 +75,12 @@ export default async function AgencyHomePage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-base-300 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-base-200 pb-3"><div><h2 className="font-extrabold text-base-content">آخرین فایل‌های مشتری</h2><p className="mt-1 text-[10px] text-base-content/45">فعالیت اخیر پرونده‌ها</p></div><Link href="/agency/case-files" className="text-xs font-bold text-info hover:underline">همه فایل‌ها ←</Link></div>
           {recentCases.length === 0 ? <div className="rounded-xl bg-base-200/60 px-4 py-7 text-center text-xs text-base-content/55">فایلی ثبت نشده است.</div> : <div className="space-y-2">{recentCases.map((c) => <Link key={c.id} href={`/agency/case-files/${c.id}`} className="flex items-center justify-between gap-4 rounded-xl border border-base-200 p-3 transition hover:border-info/40 hover:bg-info/5"><div className="min-w-0"><div className="truncate text-xs font-bold text-base-content">{c.title}</div>{c.clientName ? <div className="mt-1 text-[10px] text-base-content/55">متقاضی: {c.clientName}</div> : null}</div><div className="shrink-0 text-left text-[10px] text-base-content/45"><div>{toFa(c.viewsCount)} بازدید</div><div className="mt-1">{formatJalali(c.createdAt)}</div></div></Link>)}</div>}
         </section>
 
-        <section className="rounded-2xl border border-base-300 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-base-200 pb-3"><div><h2 className="font-extrabold text-base-content">آخرین آگهی‌های آژانس</h2><p className="mt-1 text-[10px] text-base-content/45">وضعیت فایل‌های ملکی</p></div><Link href="/agency/listings" className="text-xs font-bold text-info hover:underline">همه آگهی‌ها ←</Link></div>
           {recentProps.length === 0 ? <div className="rounded-xl bg-base-200/60 px-4 py-7 text-center text-xs text-base-content/55">آگهی‌ای ثبت نشده است.</div> : <div className="space-y-2">{recentProps.map((p) => <div key={p.id} className="flex items-center gap-3 rounded-xl border border-base-200 p-2.5"><div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-base-200">{p.cover ? (
             // eslint-disable-next-line @next/next/no-img-element

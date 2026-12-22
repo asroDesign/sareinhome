@@ -34,29 +34,29 @@ export default async function HostInquiriesListPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="MessageQuestion" size={26} color="#d97706" variant="Bold" />
           استعلام‌های ورودی
         </h1>
-        <p className="mt-1 text-sm text-slate-500">{toFa(rows.length)} درخواست از مسافران در شهرهای اقامتگاه‌های شما</p>
+        <p className="mt-1 text-sm text-base-content/60">{toFa(rows.length)} درخواست از مسافران در شهرهای اقامتگاه‌های شما</p>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+        <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
           <Icon name="MessageQuestion" size={56} color="#cbd5e1" />
-          <div className="mt-4 font-bold text-slate-800">استعلامی برای شهرهای شما موجود نیست</div>
+          <div className="mt-4 font-bold text-base-content">استعلامی برای شهرهای شما موجود نیست</div>
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {rows.map(({ i, cityName }) => (
-            <Link key={i.id} href={`/host/inquiries/${i.id}`} className="block rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-amber-300 hover:shadow-sm">
+            <Link key={i.id} href={`/host/inquiries/${i.id}`} className="block rounded-2xl border border-base-300 bg-base-100 p-4 transition hover:border-warning/30 hover:shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="text-[10px] text-slate-500">#{toFa(i.id)}</div>
-                  <div className="mt-1 font-bold text-slate-800">{i.requesterName}</div>
-                  <div className="text-[11px] text-slate-500 font-num">{i.requesterPhone}</div>
+                  <div className="text-[10px] text-base-content/60">#{toFa(i.id)}</div>
+                  <div className="mt-1 font-bold text-base-content">{i.requesterName}</div>
+                  <div className="text-[11px] text-base-content/60 font-num">{i.requesterPhone}</div>
                 </div>
-                <span className="rounded-md bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700">{cityName}</span>
+                <span className="rounded-md bg-warning/10 px-2 py-1 text-[10px] font-bold text-warning">{cityName}</span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
                 <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-1 text-base-content/70 font-num"><Icon name="Calendar1" size={13} /> {formatJalali(i.checkIn)} → {formatJalali(i.checkOut)}</span>

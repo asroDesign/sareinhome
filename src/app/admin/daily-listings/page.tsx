@@ -53,10 +53,10 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
       <PageHeader title="اقامتگاه‌های اجاره روزانه" icon="House2" subtitle={`${toFa(stats?.total ?? 0)} اقامتگاه • ${toFa(stats?.hosts ?? 0)} میزبان فعال`} action={{ href: "/admin/daily-listings/new", label: "افزودن اقامتگاه" }} />
 
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard i="Home2" l="کل اقامتگاه‌ها" v={toFa(stats?.total ?? 0)} color="from-emerald-500 to-teal-600" />
-        <StatCard i="TickCircle" l="منتشر شده" v={toFa(stats?.published ?? 0)} color="from-cyan-500 to-blue-600" />
-        <StatCard i="Clock" l="در انتظار تایید" v={toFa(stats?.pending ?? 0)} color="from-amber-500 to-orange-600" />
-        <StatCard i="People" l="میزبان‌های فعال" v={toFa(stats?.hosts ?? 0)} color="from-rose-500 to-pink-600" />
+        <StatCard i="Home2" l="کل اقامتگاه‌ها" v={toFa(stats?.total ?? 0)} color="from-success to-secondary" />
+        <StatCard i="TickCircle" l="منتشر شده" v={toFa(stats?.published ?? 0)} color="from-info to-primary" />
+        <StatCard i="Clock" l="در انتظار تایید" v={toFa(stats?.pending ?? 0)} color="from-warning to-accent" />
+        <StatCard i="People" l="میزبان‌های فعال" v={toFa(stats?.hosts ?? 0)} color="from-error to-warning" />
       </div>
 
       <Card>
@@ -72,11 +72,11 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
             <option value="">همه شهرها</option>
             {allCities.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
           </SelectInput>
-          <button className="flex items-center gap-1 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">
+          <button className="flex items-center gap-1 rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">
             <Icon name="SearchNormal1" size={14} color="white" />
             اعمال
           </button>
-          <Link href="/admin/daily-listings" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">پاک‌سازی</Link>
+          <Link href="/admin/daily-listings" className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold text-base-content/70">پاک‌سازی</Link>
         </form>
       </Card>
 
@@ -88,43 +88,43 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
             head={<tr><TH>#</TH><TH>اقامتگاه</TH><TH>شهر</TH><TH>میزبان</TH><TH>قیمت شب</TH><TH>ظرفیت</TH><TH>کمیسیون</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
           >
             {list.map(({ p, catName, cityName, agencyName, hostName, hostPhone }) => (
-              <tr key={p.id} className="hover:bg-slate-50">
-                <TD className="font-num text-slate-500">{toFa(p.id)}</TD>
+              <tr key={p.id} className="hover:bg-base-200/60">
+                <TD className="font-num text-base-content/60">{toFa(p.id)}</TD>
                 <TD>
                   <div className="flex items-center gap-2">
-                    <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-slate-100">
+                    <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-base-200">
                       {p.coverImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={p.coverImage} alt="" className="h-full w-full object-cover" />
                       ) : null}
                     </div>
                     <div>
-                      <Link href={propertyHref(p.slug)} target="_blank" className="line-clamp-1 max-w-[200px] font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link>
-                      <div className="text-[10px] text-slate-500">{catName}</div>
+                      <Link href={propertyHref(p.slug)} target="_blank" className="line-clamp-1 max-w-[200px] font-bold text-base-content hover:text-success">{p.title}</Link>
+                      <div className="text-[10px] text-base-content/60">{catName}</div>
                     </div>
                   </div>
                 </TD>
-                <TD className="text-slate-600">{cityName ?? "—"}</TD>
+                <TD className="text-base-content/70">{cityName ?? "—"}</TD>
                 <TD>
                   {agencyName ? (
                     <div>
-                      <div className="font-bold text-indigo-700">{agencyName}</div>
-                      <div className="text-[10px] text-slate-500">آژانس</div>
+                      <div className="font-bold text-info">{agencyName}</div>
+                      <div className="text-[10px] text-base-content/60">آژانس</div>
                     </div>
                   ) : hostName ? (
                     <div>
-                      <div className="font-bold text-slate-800">{hostName}</div>
-                      <div className="text-[10px] text-slate-500 font-num">{hostPhone}</div>
+                      <div className="font-bold text-base-content">{hostName}</div>
+                      <div className="text-[10px] text-base-content/60 font-num">{hostPhone}</div>
                     </div>
                   ) : "—"}
                 </TD>
-                <TD className="font-bold text-emerald-700 font-num">{formatPrice(p.dailyPrice)}</TD>
+                <TD className="font-bold text-success font-num">{formatPrice(p.dailyPrice)}</TD>
                 <TD className="text-xs font-num">
-                  {p.maxGuests ? <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(p.maxGuests)}</div> : <div className="text-slate-400">—</div>}
+                  {p.maxGuests ? <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(p.maxGuests)}</div> : <div className="text-base-content/50">—</div>}
                   {p.maxCars ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(p.maxCars)}</div> : null}
                 </TD>
                 <TD className="font-bold font-num">
-                  <span className="rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-700">{toFa(p.bookingCommissionRate ?? 10)}٪</span>
+                  <span className="rounded-md bg-warning/10 px-2 py-1 text-[10px] text-warning">{toFa(p.bookingCommissionRate ?? 10)}٪</span>
                 </TD>
                 <TD>{statusBadge(p.status)}</TD>
                 <TD><PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} /></TD>

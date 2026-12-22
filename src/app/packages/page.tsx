@@ -39,11 +39,11 @@ export default async function PackagesPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       {/* Hero */}
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+        <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-bold text-success">
           <Icon name="Gift" size={14} /> پکیج‌های شفاف و اقتصادی
         </div>
-        <h1 className="mt-4 text-3xl font-extrabold text-slate-900 md:text-4xl">پکیج خود را انتخاب کنید</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-8 text-slate-500">
+        <h1 className="mt-4 text-3xl font-extrabold text-base-content md:text-4xl">پکیج خود را انتخاب کنید</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-8 text-base-content/60">
           سه پکیج اقتصادی، طلایی و آژانس با امکانات متنوع — همه با ضمانت بازگشت وجه ۷ روزه و پرداخت امن زرین‌پال.
         </p>
       </div>
@@ -58,38 +58,38 @@ export default async function PackagesPage() {
               key={p.id}
               className={`card-hover relative flex flex-col overflow-hidden rounded-3xl transition ${
                 isGold
-                  ? "border-2 border-emerald-500 bg-white shadow-2xl ring-8 ring-emerald-500/10"
-                  : "border border-slate-200 bg-white shadow-sm"
+                  ? "border-2 border-success/50 bg-base-100 shadow-2xl ring-8 ring-success/40"
+                  : "border border-base-300 bg-base-100 shadow-sm"
               }`}
             >
               {isGold ? (
-                <div className="absolute -top-0 right-0 left-0 bg-gradient-to-l from-emerald-500 to-teal-600 py-1.5 text-center text-[11px] font-extrabold text-white">
+                <div className="absolute -top-0 right-0 left-0 bg-gradient-to-l from-success to-secondary py-1.5 text-center text-[11px] font-extrabold text-white">
                   <span className="inline-flex items-center justify-center gap-1"><Icon name="Star1" size={13} /> پیشنهاد ویژه املاک‌یاب</span>
                 </div>
               ) : null}
 
               <div className={`p-6 ${isGold ? "pt-10" : ""}`}>
                 <div className="mb-1 text-primary"><Icon name={idx === 0 ? "Gift" : idx === 1 ? "Star1" : "Crown1"} size={34} /></div>
-                <div className="text-xl font-extrabold text-slate-900">{p.name}</div>
-                <p className="mt-1 text-xs leading-6 text-slate-500">{p.description}</p>
+                <div className="text-xl font-extrabold text-base-content">{p.name}</div>
+                <p className="mt-1 text-xs leading-6 text-base-content/60">{p.description}</p>
 
                 <div className="my-6 text-center">
                   {p.discountPercent > 0 ? (
                     <div className="mb-1 flex items-center justify-center gap-2">
-                      <span className="text-xs text-slate-400 line-through font-num">{formatPrice(p.price)}</span>
-                      <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{toFa(p.discountPercent)}٪ تخفیف</span>
+                      <span className="text-xs text-base-content/50 line-through font-num">{formatPrice(p.price)}</span>
+                      <span className="rounded-full bg-error px-2 py-0.5 text-[10px] font-bold text-white">{toFa(p.discountPercent)}٪ تخفیف</span>
                     </div>
                   ) : null}
-                  <div className={`text-3xl font-extrabold font-num ${isGold ? "text-emerald-700" : "text-slate-900"}`}>
+                  <div className={`text-3xl font-extrabold font-num ${isGold ? "text-success" : "text-base-content"}`}>
                     {p.price === 0 ? "رایگان" : formatPrice(finalPrice)}
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500">
+                  <div className="mt-1 text-[11px] text-base-content/60">
                     {p.price === 0 ? "بدون هزینه" : `به مدت ${toFa(p.durationDays)} روز`}
                   </div>
                 </div>
 
                 {/* Highlights (top 4) */}
-                <ul className="space-y-2 border-t border-slate-100 pt-4 text-xs">
+                <ul className="space-y-2 border-t border-base-300 pt-4 text-xs">
                   <Highlight text={`تا ${toFa(p.maxListings)} آگهی فعال`} />
                   <Highlight text={`${toFa(p.maxImages)} تصویر برای هر آگهی`} />
                   {p.maxVideos > 0 ? <Highlight text={`${toFa(p.maxVideos)} ویدیو`} /> : null}
@@ -107,33 +107,33 @@ export default async function PackagesPage() {
 
       {/* Comparison table */}
       <div className="mt-14">
-        <h2 className="mb-1 text-xl font-extrabold text-slate-900">مقایسه دقیق پکیج‌ها</h2>
-        <p className="mb-4 text-sm text-slate-500">تمام امکانات هر پکیج در یک نگاه</p>
-        <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
+        <h2 className="mb-1 text-xl font-extrabold text-base-content">مقایسه دقیق پکیج‌ها</h2>
+        <p className="mb-4 text-sm text-base-content/60">تمام امکانات هر پکیج در یک نگاه</p>
+        <div className="overflow-x-auto rounded-3xl border border-base-300 bg-base-100">
           <table className="w-full text-right text-xs">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50">
-                <th className="p-4 text-slate-600">امکانات</th>
+              <tr className="border-b border-base-300 bg-base-200/60">
+                <th className="p-4 text-base-content/70">امکانات</th>
                 {list.map((p) => (
-                  <th key={p.id} className={`p-4 text-center ${p.slug === "gold" ? "bg-emerald-50 text-emerald-800" : "text-slate-700"}`}>
+                  <th key={p.id} className={`p-4 text-center ${p.slug === "gold" ? "bg-success/10 text-success" : "text-base-content"}`}>
                     <div className="font-extrabold">{p.name}</div>
                     <div className="mt-1 text-[10px] font-num opacity-70">{p.price === 0 ? "رایگان" : formatPrice(Math.round(p.price * (1 - p.discountPercent / 100)))}</div>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-base-200">
               {featureRows.map((f) => (
-                <tr key={String(f.key)} className="hover:bg-slate-50/50">
-                  <td className="p-3 font-bold text-slate-700"><span className="inline-flex items-center gap-2"><Icon name={f.icon} size={14} className="text-primary" />{f.label}</span></td>
+                <tr key={String(f.key)} className="hover:bg-base-200/60">
+                  <td className="p-3 font-bold text-base-content"><span className="inline-flex items-center gap-2"><Icon name={f.icon} size={14} className="text-primary" />{f.label}</span></td>
                   {list.map((p) => {
                     const v = (p as unknown as Record<string, unknown>)[f.key as string];
                     return (
-                      <td key={p.id} className={`p-3 text-center ${p.slug === "gold" ? "bg-emerald-50/40" : ""}`}>
+                      <td key={p.id} className={`p-3 text-center ${p.slug === "gold" ? "bg-success/10" : ""}`}>
                         {f.kind === "bool" ? (
-                          v ? <span className="text-emerald-600">✓</span> : <span className="text-slate-300">—</span>
+                          v ? <span className="text-success">✓</span> : <span className="text-base-content/60">—</span>
                         ) : (
-                          <span className="font-num font-bold text-slate-700">{toFa(String(v ?? 0))}</span>
+                          <span className="font-num font-bold text-base-content">{toFa(String(v ?? 0))}</span>
                         )}
                       </td>
                     );
@@ -153,13 +153,13 @@ export default async function PackagesPage() {
       </div>
 
       {/* CTA */}
-      <div className="mt-10 rounded-3xl bg-gradient-to-l from-slate-900 to-slate-800 p-8 text-white md:p-12">
+      <div className="mt-10 rounded-3xl bg-gradient-to-l bg-neutral bg-neutral p-8 text-white md:p-12">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <div className="text-2xl font-extrabold">آژانس هستید؟</div>
             <p className="mt-2 max-w-md text-sm text-white/75">پکیج آژانس با پروفایل اختصاصی، اسلایدر صفحه اول، تور مجازی و پشتیبانی ۲۴ ساعته را از دست ندهید.</p>
           </div>
-          <Link href="/support" className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 hover:bg-slate-100">
+          <Link href="/support" className="rounded-xl bg-base-100 px-6 py-3 text-sm font-bold text-base-content hover:bg-base-200">
             مشاوره رایگان <Icon name="Call" size={15} />
           </Link>
         </div>
@@ -170,8 +170,8 @@ export default async function PackagesPage() {
 
 function Highlight({ text }: { text: string }) {
   return (
-    <li className="flex items-center gap-2 text-slate-700">
-      <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Icon name="TickCircle" size={13} /></span>
+    <li className="flex items-center gap-2 text-base-content">
+      <span className="grid h-4 w-4 place-items-center rounded-full bg-success/10 text-success"><Icon name="TickCircle" size={13} /></span>
       {text}
     </li>
   );
@@ -179,10 +179,10 @@ function Highlight({ text }: { text: string }) {
 
 function FaqCard({ icon, title, text }: { icon: IconProps["name"]; title: string; text: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
+    <div className="rounded-2xl border border-base-300 bg-base-100 p-5 text-center">
       <div className="text-primary"><Icon name={icon} size={28} /></div>
-      <div className="mt-2 font-bold text-slate-900">{title}</div>
-      <p className="mt-1 text-xs leading-6 text-slate-500">{text}</p>
+      <div className="mt-2 font-bold text-base-content">{title}</div>
+      <p className="mt-1 text-xs leading-6 text-base-content/60">{text}</p>
     </div>
   );
 }

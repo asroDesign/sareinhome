@@ -25,7 +25,7 @@ export default async function DiscountsAdminPage() {
       <PageHeader title="کدهای تخفیف" icon="TicketDiscount" subtitle={`${toFa(list.length)} کد ثبت شده`} />
 
       <Card>
-        <div className="mb-3 font-bold text-slate-900">افزودن کد تخفیف جدید</div>
+        <div className="mb-3 font-bold text-base-content">افزودن کد تخفیف جدید</div>
         <DiscountForm packages={pkgs} />
       </Card>
 
@@ -34,15 +34,15 @@ export default async function DiscountsAdminPage() {
           head={<tr><TH>#</TH><TH>کد</TH><TH>نوع</TH><TH>مقدار</TH><TH>استفاده</TH><TH>حداقل خرید</TH><TH>سقف تخفیف</TH><TH>پکیج</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
         >
           {list.map(({ d, pkgName }) => (
-            <tr key={d.id} className="hover:bg-slate-50">
-              <TD className="font-num text-slate-500">{toFa(d.id)}</TD>
-              <TD className="font-mono font-bold text-emerald-700">{d.code}</TD>
+            <tr key={d.id} className="hover:bg-base-200/60">
+              <TD className="font-num text-base-content/60">{toFa(d.id)}</TD>
+              <TD className="font-mono font-bold text-success">{d.code}</TD>
               <TD>{d.kind === "percent" ? "درصدی" : "مبلغ ثابت"}</TD>
               <TD className="font-bold font-num">{toFa(d.amount)}{d.kind === "percent" ? "٪" : " ت"}</TD>
               <TD className="font-num">{toFa(d.usedCount)}{d.usageLimit ? ` / ${toFa(d.usageLimit)}` : ""}</TD>
-              <TD className="font-num text-slate-600">{d.minPurchase ? formatPrice(d.minPurchase) : "—"}</TD>
-              <TD className="font-num text-slate-600">{d.maxDiscount ? formatPrice(d.maxDiscount) : "—"}</TD>
-              <TD className="text-slate-600">{pkgName ?? "همه"}</TD>
+              <TD className="font-num text-base-content/70">{d.minPurchase ? formatPrice(d.minPurchase) : "—"}</TD>
+              <TD className="font-num text-base-content/70">{d.maxDiscount ? formatPrice(d.maxDiscount) : "—"}</TD>
+              <TD className="text-base-content/70">{pkgName ?? "همه"}</TD>
               <TD>{d.isActive ? <Badge color="green">فعال</Badge> : <Badge color="slate">غیرفعال</Badge>}</TD>
               <TD><DiscountActions id={d.id} isActive={d.isActive} /></TD>
             </tr>

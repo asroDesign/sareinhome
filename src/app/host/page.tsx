@@ -87,7 +87,7 @@ export default async function HostHome() {
             <p className="mt-2 max-w-xl text-sm leading-7 text-neutral-content/70">اقامتگاه‌ها، رزروهای تازه و وضعیت درآمدتان را مدیریت کنید.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/submit" className="btn btn-sm bg-white text-neutral hover:bg-base-200">ثبت اقامتگاه +</Link>
+            <Link href="/submit" className="btn btn-sm bg-base-100 text-neutral hover:bg-base-200">ثبت اقامتگاه +</Link>
             <Link href="/host/calendar" className="btn btn-ghost btn-sm border border-white/20 bg-white/5 text-white hover:bg-white/10">تقویم قیمت‌گذاری</Link>
           </div>
         </div>
@@ -124,7 +124,7 @@ export default async function HostHome() {
             ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                 {myProps.map((p) => (
-                  <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className="group flex gap-3 overflow-hidden rounded-2xl border border-base-300 bg-white p-2.5 transition hover:border-primary/40 hover:shadow-md">
+                  <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className="group flex gap-3 overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-2.5 transition hover:border-primary/40 hover:shadow-md">
                     <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-base-200">
                       {p.cover ? (
                         // eslint-disable-next-line @next/next/no-img-element

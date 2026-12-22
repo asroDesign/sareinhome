@@ -48,33 +48,33 @@ export default async function LocationsAdminPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <div className="mb-3 font-bold text-slate-900">استان‌ها ({toFa(provs.length)})</div>
+          <div className="mb-3 font-bold text-base-content">استان‌ها ({toFa(provs.length)})</div>
           <Table
             head={<tr><TH>#</TH><TH>نام</TH><TH>شهرها</TH><TH>آگهی‌ها</TH></tr>}
           >
             {provs.map((p) => (
-              <tr key={p.id} className="hover:bg-slate-50">
+              <tr key={p.id} className="hover:bg-base-200/60">
                 <TD className="font-num">{toFa(p.id)}</TD>
-                <TD className="font-bold text-slate-800">{p.name}</TD>
-                <TD className="font-num text-slate-600">{toFa(p.citiesCount)}</TD>
-                <TD className="font-num text-emerald-700">{toFa(p.propsCount)}</TD>
+                <TD className="font-bold text-base-content">{p.name}</TD>
+                <TD className="font-num text-base-content/70">{toFa(p.citiesCount)}</TD>
+                <TD className="font-num text-success">{toFa(p.propsCount)}</TD>
               </tr>
             ))}
           </Table>
         </Card>
 
         <Card>
-          <div className="mb-3 font-bold text-slate-900">شهرها ({toFa(cts.length)})</div>
+          <div className="mb-3 font-bold text-base-content">شهرها ({toFa(cts.length)})</div>
           <div className="max-h-[500px] overflow-y-auto">
             <Table
               head={<tr><TH>نام</TH><TH>استان</TH><TH>مناطق</TH><TH>آگهی‌ها</TH></tr>}
             >
               {cts.map((c) => (
                 <tr key={c.id}>
-                  <TD className="font-bold text-slate-800">{c.name}</TD>
-                  <TD className="text-slate-600">{c.provinceName}</TD>
-                  <TD className="font-num text-slate-600">{toFa(c.neighs)}</TD>
-                  <TD className="font-num text-emerald-700">{toFa(c.propsCount)}</TD>
+                  <TD className="font-bold text-base-content">{c.name}</TD>
+                  <TD className="text-base-content/70">{c.provinceName}</TD>
+                  <TD className="font-num text-base-content/70">{toFa(c.neighs)}</TD>
+                  <TD className="font-num text-success">{toFa(c.propsCount)}</TD>
                 </tr>
               ))}
             </Table>
@@ -83,16 +83,16 @@ export default async function LocationsAdminPage() {
       </div>
 
       <Card>
-        <div className="mb-3 font-bold text-slate-900">محله‌ها ({toFa(neighs.length)}) — قیمت‌گذاری منطقه‌ای</div>
+        <div className="mb-3 font-bold text-base-content">محله‌ها ({toFa(neighs.length)}) — قیمت‌گذاری منطقه‌ای</div>
         <div className="max-h-[500px] overflow-y-auto">
           <Table
             head={<tr><TH>نام محله</TH><TH>شهر</TH><TH>میانگین قیمت هر متر</TH></tr>}
           >
             {neighs.map((n) => (
-              <tr key={n.id} className="hover:bg-slate-50">
-                <TD className="font-bold text-slate-800">{n.name}</TD>
-                <TD className="text-slate-600">{n.cityName}</TD>
-                <TD className="font-bold text-emerald-700 font-num">{formatPrice(n.avgPrice)}</TD>
+              <tr key={n.id} className="hover:bg-base-200/60">
+                <TD className="font-bold text-base-content">{n.name}</TD>
+                <TD className="text-base-content/70">{n.cityName}</TD>
+                <TD className="font-bold text-success font-num">{formatPrice(n.avgPrice)}</TD>
               </tr>
             ))}
           </Table>

@@ -32,7 +32,7 @@ export default async function NewPropertyAdminPage() {
     <div className="space-y-6">
       <PageHeader title="افزودن آگهی جدید" subtitle="همان فرم چندمرحله‌ای ثبت آگهی در سایت، با انتخاب مالک و وضعیت انتشار مدیریتی." />
       {!categoryRows.length || !cityRows.length ? (
-        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div role="alert" className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
           برای ثبت آگهی، ابتدا دسته‌بندی و شهر را در پنل مدیریت تعریف کنید.
         </div>
       ) : null}

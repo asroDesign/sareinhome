@@ -54,60 +54,60 @@ export default async function SeoAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="SearchNormal1" size={26} color="#059669" variant="Bold" />
           سئو و آنالیز
         </h1>
-        <p className="mt-1 text-sm text-slate-500">وضعیت سئو، محتوا و فایل‌های ساختاری سایت</p>
+        <p className="mt-1 text-sm text-base-content/60">وضعیت سئو، محتوا و فایل‌های ساختاری سایت</p>
       </div>
 
       {/* Content stats */}
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat icon="House2" label="آگهی منتشر شده" value={toFa(c.published)} sub={`از ${toFa(c.properties)} کل`} color="from-emerald-500 to-teal-600" />
-        <Stat icon="DocumentText" label="مقاله منتشر شده" value={toFa(c.blogPublished)} sub={`از ${toFa(c.blog)} کل`} color="from-indigo-500 to-purple-600" />
-        <Stat icon="Buildings2" label="آژانس ثبت شده" value={toFa(c.agencies)} color="from-amber-500 to-orange-600" />
-        <Stat icon="Map1" label="شهرهای پوشش داده شده" value={toFa(c.cities)} color="from-cyan-500 to-blue-600" />
+        <Stat icon="House2" label="آگهی منتشر شده" value={toFa(c.published)} sub={`از ${toFa(c.properties)} کل`} color="from-success to-secondary" />
+        <Stat icon="DocumentText" label="مقاله منتشر شده" value={toFa(c.blogPublished)} sub={`از ${toFa(c.blog)} کل`} color="from-info to-primary" />
+        <Stat icon="Buildings2" label="آژانس ثبت شده" value={toFa(c.agencies)} color="from-warning to-accent" />
+        <Stat icon="Map1" label="شهرهای پوشش داده شده" value={toFa(c.cities)} color="from-info to-primary" />
       </div>
 
       {/* Sitemap & tools */}
       <div className="grid gap-4 md:grid-cols-2">
-        <ToolCard icon="Global" title="Sitemap.xml" desc="فهرست همه صفحات برای موتورهای جستجو" href="/sitemap.xml" color="text-emerald-700" />
-        <ToolCard icon="Ranking" title="Robots.txt" desc="دستورالعمل خزیدن برای Googlebot و دیگر ربات‌ها" href="/robots.txt" color="text-indigo-700" />
-        <ToolCard icon="Brodcast" title="Blog RSS Feed" desc="فید RSS مقالات بلاگ برای اشتراک‌گذاری" href="/blog/rss.xml" color="text-amber-700" />
-        <ToolCard icon="ChartSquare" title="Search Console" desc="اتصال به Google Search Console (به‌زودی)" href="#" color="text-slate-500" disabled />
+        <ToolCard icon="Global" title="Sitemap.xml" desc="فهرست همه صفحات برای موتورهای جستجو" href="/sitemap.xml" color="text-success" />
+        <ToolCard icon="Ranking" title="Robots.txt" desc="دستورالعمل خزیدن برای Googlebot و دیگر ربات‌ها" href="/robots.txt" color="text-info" />
+        <ToolCard icon="Brodcast" title="Blog RSS Feed" desc="فید RSS مقالات بلاگ برای اشتراک‌گذاری" href="/blog/rss.xml" color="text-warning" />
+        <ToolCard icon="ChartSquare" title="Search Console" desc="اتصال به Google Search Console (به‌زودی)" href="#" color="text-base-content/60" disabled />
       </div>
 
       {/* Missing meta warning */}
       {(m.propsMissingMeta > 0 || m.blogMissingMeta > 0) ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <div className="flex items-center gap-2 font-bold text-amber-900">
+        <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4">
+          <div className="flex items-center gap-2 font-bold text-warning">
             <Icon name="Warning2" size={16} color="#d97706" variant="Bold" />
             نیازمند بهبود Meta
           </div>
-          <div className="mt-2 text-xs text-amber-800">
+          <div className="mt-2 text-xs text-warning">
             {m.propsMissingMeta > 0 ? <div>• {toFa(m.propsMissingMeta)} آگهی بدون Meta Title یا Description</div> : null}
             {m.blogMissingMeta > 0 ? <div>• {toFa(m.blogMissingMeta)} مقاله بلاگ بدون Meta Title یا Description</div> : null}
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
+        <div className="rounded-2xl border border-success/30 bg-success/10 p-4 text-xs text-success">
           <span className="inline-flex items-center gap-2"><Icon name="TickCircle" size={16} /> تمام محتواهای منتشر شده دارای Meta کامل هستند</span>
         </div>
       )}
 
       {/* Top content */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+        <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
             <Icon name="Chart" size={18} color="#059669" variant="Bold" />
             پربازدیدترین آگهی‌ها
           </h2>
           <div className="space-y-1">
             {topViewed.map((p, idx) => (
-              <Link key={p.id} href={propertyHref(p.slug)} target="_blank" className="flex items-center justify-between rounded-lg p-2 text-xs hover:bg-slate-50">
+              <Link key={p.id} href={propertyHref(p.slug)} target="_blank" className="flex items-center justify-between rounded-lg p-2 text-xs hover:bg-base-200/60">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800 font-num">{toFa(idx + 1)}</span>
-                  <span className="line-clamp-1 max-w-[240px] font-bold text-slate-800">{p.title}</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-success/10 text-[10px] font-bold text-success font-num">{toFa(idx + 1)}</span>
+                  <span className="line-clamp-1 max-w-[240px] font-bold text-base-content">{p.title}</span>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-0.5 text-[10px] font-bold text-base-content/70 font-num"><Icon name="Eye" size={12} /> {toFa(p.views)}</span>
               </Link>
@@ -115,41 +115,41 @@ export default async function SeoAdminPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+        <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
             <Icon name="DocumentText" size={18} color="#6366f1" variant="Bold" />
             پربازدیدترین مقالات بلاگ
           </h2>
           <div className="space-y-1">
             {topBlog.map((p, idx) => (
-              <Link key={p.id} href={`/blog/${p.slug}`} target="_blank" className="flex items-center justify-between rounded-lg p-2 text-xs hover:bg-slate-50">
+              <Link key={p.id} href={`/blog/${p.slug}`} target="_blank" className="flex items-center justify-between rounded-lg p-2 text-xs hover:bg-base-200/60">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-800 font-num">{toFa(idx + 1)}</span>
-                  <span className="line-clamp-1 max-w-[240px] font-bold text-slate-800">{p.title}</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-info/10 text-[10px] font-bold text-info font-num">{toFa(idx + 1)}</span>
+                  <span className="line-clamp-1 max-w-[240px] font-bold text-base-content">{p.title}</span>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-md bg-base-200 px-2 py-0.5 text-[10px] font-bold text-base-content/70 font-num"><Icon name="Eye" size={12} /> {toFa(p.views)}</span>
               </Link>
             ))}
-            {topBlog.length === 0 ? <div className="p-3 text-center text-xs text-slate-500">مقاله‌ای هنوز منتشر نشده</div> : null}
+            {topBlog.length === 0 ? <div className="p-3 text-center text-xs text-base-content/60">مقاله‌ای هنوز منتشر نشده</div> : null}
           </div>
         </div>
       </div>
 
       {/* Meta preview */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+      <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
           <Icon name="Global" size={18} color="#059669" variant="Bold" />
           پیش‌نمایش سایت در گوگل
         </h2>
-        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-          <div className="text-[13px] text-blue-700 hover:underline cursor-pointer">املاک‌یاب | سامانه جامع آگهی املاک ایران</div>
-          <div className="text-[11px] text-emerald-700 font-mono">{SITE_URL}</div>
-          <div className="mt-1 text-[11px] text-slate-600 leading-6 line-clamp-2">
+        <div className="rounded-xl border border-base-300 bg-base-200/60 p-4">
+          <div className="text-[13px] text-info hover:underline cursor-pointer">املاک‌یاب | سامانه جامع آگهی املاک ایران</div>
+          <div className="text-[11px] text-success font-mono">{SITE_URL}</div>
+          <div className="mt-1 text-[11px] text-base-content/70 leading-6 line-clamp-2">
             بزرگترین مرجع آگهی خرید، فروش، رهن، اجاره و رزرو روزانه املاک با جستجوی هوشمند و نقشه.
           </div>
         </div>
-        <div className="mt-3 text-xs text-slate-500">
-          برای تغییر این متن‌ها به <Link href="/admin/settings" className="font-bold text-emerald-700 hover:underline">تنظیمات عمومی سایت</Link> بروید.
+        <div className="mt-3 text-xs text-base-content/60">
+          برای تغییر این متن‌ها به <Link href="/admin/settings" className="font-bold text-success hover:underline">تنظیمات عمومی سایت</Link> بروید.
         </div>
       </div>
     </div>
@@ -171,13 +171,13 @@ function Stat({ icon, label, value, sub, color }: { icon: Parameters<typeof Icon
 
 function ToolCard({ icon, title, desc, href, color, disabled }: { icon: Parameters<typeof Icon>[0]["name"]; title: string; desc: string; href: string; color: string; disabled?: boolean }) {
   return (
-    <Link href={href} target={disabled ? undefined : "_blank"} className={`flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:shadow-sm ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
-      <div className={`grid h-11 w-11 place-items-center rounded-xl bg-slate-50 ${color}`}>
+    <Link href={href} target={disabled ? undefined : "_blank"} className={`flex items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 transition hover:border-success/30 hover:shadow-sm ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
+      <div className={`grid h-11 w-11 place-items-center rounded-xl bg-base-200/60 ${color}`}>
         <Icon name={icon} size={22} color="currentColor" variant="Bold" />
       </div>
       <div className="flex-1">
-        <div className="text-sm font-bold text-slate-900">{title}</div>
-        <div className="text-[11px] text-slate-500">{desc}</div>
+        <div className="text-sm font-bold text-base-content">{title}</div>
+        <div className="text-[11px] text-base-content/60">{desc}</div>
       </div>
       <Icon name="ArrowLeft2" size={16} color="#94a3b8" />
     </Link>

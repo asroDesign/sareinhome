@@ -29,9 +29,9 @@ export default async function OrdersAdminPage() {
       <PageHeader title="سفارشات و پرداخت‌ها" subtitle="پرداخت آنلاین، صورتحساب نقدی و تمدید پکیج آژانس‌ها" />
 
       <div className="grid gap-3 md:grid-cols-3">
-        <Stat label="پرداخت شده" value={toFa(totals?.paid ?? 0)} color="from-emerald-500 to-teal-600" />
-        <Stat label="در انتظار پرداخت" value={toFa(totals?.pending ?? 0)} color="from-amber-500 to-orange-600" />
-        <Stat label="مجموع درآمد" value={formatPrice(totals?.revenue ?? 0)} color="from-indigo-500 to-purple-600" />
+        <Stat label="پرداخت شده" value={toFa(totals?.paid ?? 0)} color="from-success to-secondary" />
+        <Stat label="در انتظار پرداخت" value={toFa(totals?.pending ?? 0)} color="from-warning to-accent" />
+        <Stat label="مجموع درآمد" value={formatPrice(totals?.revenue ?? 0)} color="from-info to-primary" />
       </div>
 
       {list.length === 0 ? <EmptyState title="هنوز سفارشی ثبت نشده" icon="Card" /> : (
@@ -41,16 +41,16 @@ export default async function OrdersAdminPage() {
           >
             {list.map(({ o, pkgName, code, agencyName }) => (
               <tr key={o.id}>
-                <TD className="font-num text-slate-500">{toFa(o.id)}</TD>
-                <TD className="font-bold text-slate-800">{pkgName ?? "—"}</TD>
-                <TD className="text-slate-700">{agencyName ?? "—"}</TD>
-                <TD className="text-xs text-slate-600">{o.gateway === "cash" ? "نقدی" : o.gateway === "zarinpal" ? "زرین‌پال" : o.gateway}</TD>
-                <TD className="font-num text-slate-600">{formatPrice(o.amount)}</TD>
-                <TD className="font-num text-rose-600">- {formatPrice(o.discountAmount)}</TD>
-                <TD className="font-mono text-[11px] text-slate-500">{code ?? "—"}</TD>
-                <TD className="font-num text-slate-600">{formatPrice(o.tax)}</TD>
-                <TD className="font-bold text-emerald-700 font-num">{formatPrice(o.finalAmount)}</TD>
-                <TD className="font-mono text-[10px] text-slate-500">{o.gatewayRefId ?? o.gatewayAuthority?.slice(0, 20) ?? "—"}</TD>
+                <TD className="font-num text-base-content/60">{toFa(o.id)}</TD>
+                <TD className="font-bold text-base-content">{pkgName ?? "—"}</TD>
+                <TD className="text-base-content">{agencyName ?? "—"}</TD>
+                <TD className="text-xs text-base-content/70">{o.gateway === "cash" ? "نقدی" : o.gateway === "zarinpal" ? "زرین‌پال" : o.gateway}</TD>
+                <TD className="font-num text-base-content/70">{formatPrice(o.amount)}</TD>
+                <TD className="font-num text-error">- {formatPrice(o.discountAmount)}</TD>
+                <TD className="font-mono text-[11px] text-base-content/60">{code ?? "—"}</TD>
+                <TD className="font-num text-base-content/70">{formatPrice(o.tax)}</TD>
+                <TD className="font-bold text-success font-num">{formatPrice(o.finalAmount)}</TD>
+                <TD className="font-mono text-[10px] text-base-content/60">{o.gatewayRefId ?? o.gatewayAuthority?.slice(0, 20) ?? "—"}</TD>
                 <TD>{o.status === "paid" ? <Badge color="green">پرداخت شده</Badge> : o.status === "pending" ? <Badge color="amber">در انتظار</Badge> : <Badge color="rose">ناموفق</Badge>}</TD>
                 <TD>{o.gateway === "cash" && o.status === "pending" && o.agencyId ? <CashReceiptButton id={o.id} /> : "—"}</TD>
               </tr>

@@ -156,7 +156,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
   return (
     <div className="space-y-3">
       {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-base-300 bg-base-100 p-3">
         <TextInput
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -177,24 +177,24 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
             <option key={c} value={c}>{c}</option>
           ))}
         </SelectInput>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+        <span className="rounded-full bg-success/10 px-3 py-1 text-[11px] font-bold text-success">
           {toFa(filteredPoints.length)} آگهی
         </span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <div className="relative">
-          <div ref={mapRef} className="h-[75vh] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100" />
+          <div ref={mapRef} className="h-[75vh] w-full overflow-hidden rounded-2xl border border-base-300 bg-base-200" />
           {!ready ? (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center text-slate-500">در حال بارگذاری نقشه...</div>
+            <div className="pointer-events-none absolute inset-0 grid place-items-center text-base-content/60">در حال بارگذاری نقشه...</div>
           ) : null}
         </div>
-        <aside className="max-h-[75vh] space-y-2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3">
-          <div className="sticky top-0 -mx-3 -mt-3 border-b border-slate-100 bg-white px-3 py-2 text-xs font-bold text-slate-700">
+        <aside className="max-h-[75vh] space-y-2 overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-3">
+          <div className="sticky top-0 -mx-3 -mt-3 border-b border-base-300 bg-base-100 px-3 py-2 text-xs font-bold text-base-content">
             آخرین آگهی‌ها ({toFa(filteredPoints.length)})
           </div>
           {filteredPoints.length === 0 ? (
-            <div className="grid place-items-center py-8 text-center text-xs text-slate-400">
+            <div className="grid place-items-center py-8 text-center text-xs text-base-content/50">
               <div>
                 <div className="text-base-content/35"><Icon name="SearchNormal1" size={32} /></div>
                 <div className="mt-2">آگهی‌ای با این فیلترها یافت نشد</div>
@@ -208,20 +208,20 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
               setSelected(p);
               mapInstance.current?.setView([p.lat, p.lng], 14);
             }}
-            className="flex w-full items-center gap-3 rounded-xl p-2 text-right hover:bg-slate-50"
+            className="flex w-full items-center gap-3 rounded-xl p-2 text-right hover:bg-base-200/60"
           >
-            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-base-200">
               {p.coverImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.coverImage} alt="" className="h-full w-full object-cover" />
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="line-clamp-1 text-xs font-bold text-slate-900">{p.title}</div>
-              <div className="mt-0.5 text-[10px] text-slate-500">
+              <div className="line-clamp-1 text-xs font-bold text-base-content">{p.title}</div>
+              <div className="mt-0.5 text-[10px] text-base-content/60">
                 {p.neighborhoodName}، {p.cityName}
               </div>
-              <div className="mt-1 text-[11px] font-bold text-emerald-700 font-num">{priceOf(p)}</div>
+              <div className="mt-1 text-[11px] font-bold text-success font-num">{priceOf(p)}</div>
             </div>
           </button>
         ))}
@@ -237,10 +237,10 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
               onClick={() => setSelected(null)}
             >
               <div
-                className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="w-full max-w-md overflow-hidden rounded-2xl bg-base-100 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="relative aspect-video bg-slate-100">
+                <div className="relative aspect-video bg-base-200">
                   {selected.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={selected.coverImage} alt={selected.title} className="h-full w-full object-cover" />
@@ -253,26 +253,26 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
                   </button>
                 </div>
                 <div className="p-5">
-                  <div className="text-xs text-slate-500">{selected.categoryName}</div>
-                  <h3 className="mt-1 text-lg font-bold text-slate-900">{selected.title}</h3>
-                  <div className="mt-2 text-xs text-slate-500">
+                  <div className="text-xs text-base-content/60">{selected.categoryName}</div>
+                  <h3 className="mt-1 text-lg font-bold text-base-content">{selected.title}</h3>
+                  <div className="mt-2 text-xs text-base-content/60">
                     <Icon name="MapPin" size={13} className="ml-1 inline-block align-middle" /> {selected.neighborhoodName}، {selected.cityName}
                   </div>
-                  <div className="mt-3 flex gap-4 text-xs text-slate-600">
+                  <div className="mt-3 flex gap-4 text-xs text-base-content/70">
                     <span className="inline-flex items-center gap-1"><Icon name="Ruler" size={13} /> {formatArea(selected.area)}</span>
                     {selected.rooms ? <span className="inline-flex items-center gap-1"><Icon name="BedDouble" size={13} /> {toFa(selected.rooms)} خواب</span> : null}
                   </div>
-                  <div className="mt-4 text-lg font-extrabold text-emerald-700 font-num">{priceOf(selected)}</div>
+                  <div className="mt-4 text-lg font-extrabold text-success font-num">{priceOf(selected)}</div>
                   <div className="mt-4 flex gap-2">
                     <Link
                       href={propertyHref(selected.slug)}
-                      className="flex-1 rounded-lg bg-emerald-600 py-2.5 text-center text-sm font-bold text-white hover:bg-emerald-700"
+                      className="flex-1 rounded-lg bg-success py-2.5 text-center text-sm font-bold text-white hover:bg-success"
                     >
                       مشاهده آگهی کامل
                     </Link>
                     <button
                       onClick={() => setSelected(null)}
-                      className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold"
+                      className="rounded-lg border border-base-300 px-4 py-2.5 text-sm font-semibold"
                     >
                       بستن
                     </button>

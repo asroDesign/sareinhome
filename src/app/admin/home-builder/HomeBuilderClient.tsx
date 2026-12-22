@@ -18,17 +18,17 @@ type Block = {
 };
 
 const KIND_META: Record<string, { label: string; color: string; description: string }> = {
-  hero: { label: "بنر اصلی (Hero)", color: "from-emerald-500 to-teal-600", description: "عنوان بزرگ + کادر جستجو + آمار" },
-  "category-grid": { label: "شبکه دسته‌بندی‌ها", color: "from-indigo-500 to-purple-600", description: "نمایش کاشی‌های دسته‌ها" },
-  "featured-list": { label: "آگهی‌های ویژه", color: "from-amber-500 to-orange-600", description: "کاروسل آگهی‌های ویژه" },
-  "latest-list": { label: "جدیدترین آگهی‌ها", color: "from-cyan-500 to-blue-600", description: "لیست آخرین آگهی‌های ثبت شده" },
-  cta: { label: "کارت‌های CTA", color: "from-rose-500 to-pink-600", description: "سه کارت اکشن (نقشه، تخمین قیمت و ...)" },
-  why: { label: "چرا ما (Why)", color: "from-fuchsia-500 to-pink-600", description: "معرفی مزیت‌های سامانه" },
-  blog: { label: "آخرین مقالات بلاگ", color: "from-slate-700 to-slate-900", description: "کارت مقالات جدید بلاگ" },
-  faq: { label: "سوالات متداول", color: "from-teal-500 to-emerald-600", description: "لیست FAQ در قالب آکاردئون" },
-  html: { label: "HTML سفارشی", color: "from-slate-500 to-slate-700", description: "یک بلاک HTML آزاد" },
-  banner: { label: "بنر تبلیغاتی", color: "from-purple-500 to-pink-500", description: "بنر تصویری با CTA" },
-  stats: { label: "آمار و ارقام", color: "from-emerald-600 to-green-700", description: "کارت‌های عددی (تعداد آگهی و ...)" },
+  hero: { label: "بنر اصلی (Hero)", color: "from-success to-secondary", description: "عنوان بزرگ + کادر جستجو + آمار" },
+  "category-grid": { label: "شبکه دسته‌بندی‌ها", color: "from-info to-primary", description: "نمایش کاشی‌های دسته‌ها" },
+  "featured-list": { label: "آگهی‌های ویژه", color: "from-accent to-warning", description: "کاروسل آگهی‌های ویژه" },
+  "latest-list": { label: "جدیدترین آگهی‌ها", color: "from-info to-primary", description: "لیست آخرین آگهی‌های ثبت شده" },
+  cta: { label: "کارت‌های CTA", color: "from-error to-warning", description: "سه کارت اکشن (نقشه، تخمین قیمت و ...)" },
+  why: { label: "چرا ما (Why)", color: "from-error to-warning", description: "معرفی مزیت‌های سامانه" },
+  blog: { label: "آخرین مقالات بلاگ", color: "bg-neutral bg-neutral", description: "کارت مقالات جدید بلاگ" },
+  faq: { label: "سوالات متداول", color: "from-secondary to-success", description: "لیست FAQ در قالب آکاردئون" },
+  html: { label: "HTML سفارشی", color: "bg-neutral bg-neutral", description: "یک بلاک HTML آزاد" },
+  banner: { label: "بنر تبلیغاتی", color: "from-info to-error", description: "بنر تصویری با CTA" },
+  stats: { label: "آمار و ارقام", color: "from-success to-secondary", description: "کارت‌های عددی (تعداد آگهی و ...)" },
 };
 
 const ALL_KINDS = Object.keys(KIND_META);
@@ -91,8 +91,8 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
   return (
     <div className="space-y-4">
       {/* Add block form */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-        <div className="mb-2 flex items-center gap-2 text-sm font-bold text-emerald-900">
+      <div className="rounded-2xl border border-success/30 bg-success/10 p-4">
+        <div className="mb-2 flex items-center gap-2 text-sm font-bold text-success">
           <Icon name="AddSquare" size={16} color="#059669" variant="Bold" />
           افزودن بلاک جدید
         </div>
@@ -102,7 +102,7 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
               <option key={k} value={k}>{KIND_META[k].label}</option>
             ))}
           </SelectInput>
-          <button onClick={addBlock} disabled={busy === "add"} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
+          <button onClick={addBlock} disabled={busy === "add"} className="flex items-center gap-2 rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
             {busy === "add" ? <Spinner size={14} /> : <Icon name="Add" size={14} color="white" />}
             افزودن
           </button>
@@ -111,9 +111,9 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
 
       {/* Blocks list */}
       {sorted.map((b, idx) => {
-        const meta = KIND_META[b.kind] ?? { label: b.kind, color: "from-slate-500 to-slate-700", description: "" };
+        const meta = KIND_META[b.kind] ?? { label: b.kind, color: "bg-neutral bg-neutral", description: "" };
         return (
-          <div key={b.id} className={`overflow-hidden rounded-2xl border ${b.isActive ? "border-slate-200 bg-white" : "border-dashed border-slate-300 bg-slate-50 opacity-60"}`}>
+          <div key={b.id} className={`overflow-hidden rounded-2xl border ${b.isActive ? "border-base-300 bg-base-100" : "border-dashed border-base-300 bg-base-200/60 opacity-60"}`}>
             <div className={`bg-gradient-to-l ${meta.color} px-4 py-3 text-white`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -130,10 +130,10 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
                   <button onClick={() => move(b.id, 1)} disabled={busy !== null || idx === sorted.length - 1} className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-30" title="پایین">
                     <Icon name="ArrowDown2" size={14} color="white" />
                   </button>
-                  <button onClick={() => patch(b.id, { isActive: !b.isActive })} disabled={busy === b.id} className={`grid h-8 w-8 place-items-center rounded-lg ${b.isActive ? "bg-white/25" : "bg-rose-500"} hover:bg-white/35`} title={b.isActive ? "غیرفعال" : "فعال"}>
+                  <button onClick={() => patch(b.id, { isActive: !b.isActive })} disabled={busy === b.id} className={`grid h-8 w-8 place-items-center rounded-lg ${b.isActive ? "bg-white/25" : "bg-error"} hover:bg-white/35`} title={b.isActive ? "غیرفعال" : "فعال"}>
                     <Icon name={b.isActive ? "Eye" : "EyeSlash"} size={14} color="white" />
                   </button>
-                  <button onClick={() => remove(b.id)} disabled={busy === b.id} className="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/60 hover:bg-rose-600" title="حذف">
+                  <button onClick={() => remove(b.id)} disabled={busy === b.id} className="grid h-8 w-8 place-items-center rounded-lg bg-error/60 hover:bg-error" title="حذف">
                     <Icon name="Trash" size={14} color="white" />
                   </button>
                 </div>
@@ -141,11 +141,11 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
             </div>
             <div className="grid gap-3 p-4 md:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-[11px] font-bold text-slate-700">عنوان</span>
+                <span className="mb-1 block text-[11px] font-bold text-base-content">عنوان</span>
                 <TextInput value={b.title} onChange={(e) => setBlocks(blocks.map((x) => x.id === b.id ? { ...x, title: e.target.value } : x))} onBlur={(e) => patch(b.id, { title: e.target.value })} className="w-full" />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[11px] font-bold text-slate-700">توضیحات</span>
+                <span className="mb-1 block text-[11px] font-bold text-base-content">توضیحات</span>
                 <TextInput value={b.subtitle} onChange={(e) => setBlocks(blocks.map((x) => x.id === b.id ? { ...x, subtitle: e.target.value } : x))} onBlur={(e) => patch(b.id, { subtitle: e.target.value })} className="w-full" />
               </label>
             </div>
@@ -153,9 +153,9 @@ export default function HomeBuilderClient({ initialBlocks }: { initialBlocks: Bl
         );
       })}
       {sorted.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
           <Icon name="Element3" size={56} color="#cbd5e1" />
-          <div className="mt-4 font-bold text-slate-800">هنوز بلاکی اضافه نکرده‌اید</div>
+          <div className="mt-4 font-bold text-base-content">هنوز بلاکی اضافه نکرده‌اید</div>
         </div>
       ) : null}
     </div>

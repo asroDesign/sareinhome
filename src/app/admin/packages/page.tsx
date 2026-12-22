@@ -15,21 +15,21 @@ export default async function PackagesAdminPage() {
       <PageHeader title="مدیریت پکیج‌های آگهی" icon="Box1" subtitle="تعریف مدت اعتبار، امکانات و قیمت هر پکیج" />
 
       <Card>
-        <div className="mb-3 font-bold text-slate-900">افزودن پکیج جدید</div>
+        <div className="mb-3 font-bold text-base-content">افزودن پکیج جدید</div>
         <PackageEditor mode="create" />
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         {list.map((p) => (
-          <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div key={p.id} className="rounded-2xl border border-base-300 bg-base-100 p-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <div className="text-lg font-extrabold text-slate-900">{p.name}</div>
-                <div className="mt-1 text-[11px] text-slate-500 font-mono">{p.slug}</div>
+                <div className="text-lg font-extrabold text-base-content">{p.name}</div>
+                <div className="mt-1 text-[11px] text-base-content/60 font-mono">{p.slug}</div>
               </div>
               <div className="text-left">
-                <div className="text-xl font-extrabold text-emerald-700 font-num">{p.price === 0 ? "رایگان" : formatPrice(p.price)}</div>
-                <div className="text-[10px] text-slate-500">{toFa(p.durationDays)} روز اعتبار</div>
+                <div className="text-xl font-extrabold text-success font-num">{p.price === 0 ? "رایگان" : formatPrice(p.price)}</div>
+                <div className="text-[10px] text-base-content/60">{toFa(p.durationDays)} روز اعتبار</div>
               </div>
             </div>
             <PackageEditor mode="edit" pkg={p} />

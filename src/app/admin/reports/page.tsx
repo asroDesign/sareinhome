@@ -25,17 +25,17 @@ export default async function ReportsAdminPage() {
             head={<tr><TH>#</TH><TH>ملک</TH><TH>دلیل</TH><TH>توضیحات</TH><TH>وضعیت</TH><TH>تاریخ</TH><TH>عملیات</TH></tr>}
           >
             {list.map(({ r, propTitle, propSlug }) => (
-              <tr key={r.id} className="hover:bg-slate-50">
-                <TD className="font-num text-slate-500">{toFa(r.id)}</TD>
+              <tr key={r.id} className="hover:bg-base-200/60">
+                <TD className="font-num text-base-content/60">{toFa(r.id)}</TD>
                 <TD>
                   {propSlug ? (
-                    <Link href={propertyHref(propSlug)} className="line-clamp-1 max-w-[240px] font-bold text-slate-800 hover:text-emerald-700">{propTitle}</Link>
+                    <Link href={propertyHref(propSlug)} className="line-clamp-1 max-w-[240px] font-bold text-base-content hover:text-success">{propTitle}</Link>
                   ) : "—"}
                 </TD>
-                <TD className="font-bold text-rose-700">{r.reason}</TD>
-                <TD className="text-slate-600">{r.description ?? "—"}</TD>
+                <TD className="font-bold text-error">{r.reason}</TD>
+                <TD className="text-base-content/70">{r.description ?? "—"}</TD>
                 <TD>{r.status === "open" ? <Badge color="rose">باز</Badge> : <Badge color="green">بررسی شد</Badge>}</TD>
-                <TD className="text-[11px] text-slate-500 font-num">{new Date(r.createdAt).toLocaleDateString("fa-IR")}</TD>
+                <TD className="text-[11px] text-base-content/60 font-num">{new Date(r.createdAt).toLocaleDateString("fa-IR")}</TD>
                 <TD><ReportActions id={r.id} status={r.status} propertyId={r.propertyId} /></TD>
               </tr>
             ))}

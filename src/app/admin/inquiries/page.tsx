@@ -28,22 +28,22 @@ export default async function InquiriesAdminPage() {
             head={<tr><TH>#</TH><TH>درخواست‌دهنده</TH><TH>شهر</TH><TH>تاریخ</TH><TH>نفرات</TH><TH>بودجه</TH><TH>ارسال شده به</TH><TH>پاسخ‌ها</TH><TH>وضعیت</TH></tr>}
           >
             {list.map(({ i, cityName, responseCount }) => (
-              <tr key={i.id} className="hover:bg-slate-50">
-                <TD className="font-num text-slate-500">{toFa(i.id)}</TD>
+              <tr key={i.id} className="hover:bg-base-200/60">
+                <TD className="font-num text-base-content/60">{toFa(i.id)}</TD>
                 <TD>
-                  <Link href={`/admin/inquiries-monitor?id=${i.id}`} className="font-bold text-slate-800 hover:text-indigo-700">{i.requesterName}</Link>
-                  <div className="text-[10px] text-slate-500 font-num">{i.requesterPhone}</div>
+                  <Link href={`/admin/inquiries-monitor?id=${i.id}`} className="font-bold text-base-content hover:text-info">{i.requesterName}</Link>
+                  <div className="text-[10px] text-base-content/60 font-num">{i.requesterPhone}</div>
                 </TD>
-                <TD className="text-slate-600">{cityName ?? "—"}</TD>
-                <TD className="text-[11px] text-slate-600 font-num">
+                <TD className="text-base-content/70">{cityName ?? "—"}</TD>
+                <TD className="text-[11px] text-base-content/70 font-num">
                   {new Date(i.checkIn).toLocaleDateString("fa-IR")}<br />
                   {new Date(i.checkOut).toLocaleDateString("fa-IR")}
                 </TD>
-                <TD className="font-num text-slate-700">{toFa(i.guests)}</TD>
-                <TD className="font-num text-emerald-700">{i.budget ? formatPrice(i.budget) : "—"}</TD>
-                <TD className="font-num text-indigo-700">{toFa(i.notifiedCount)} میزبان</TD>
-                <TD className="font-num font-bold text-emerald-700">{toFa(responseCount)}</TD>
-                <TD><Link href={`/admin/inquiries-monitor?id=${i.id}`} className="inline-flex items-center gap-1">{i.status === "open" ? <Badge color="amber">باز</Badge> : <Badge color="green">{i.status}</Badge>} <span className="text-[10px] text-indigo-600">مانیتور ←</span></Link></TD>
+                <TD className="font-num text-base-content">{toFa(i.guests)}</TD>
+                <TD className="font-num text-success">{i.budget ? formatPrice(i.budget) : "—"}</TD>
+                <TD className="font-num text-info">{toFa(i.notifiedCount)} میزبان</TD>
+                <TD className="font-num font-bold text-success">{toFa(responseCount)}</TD>
+                <TD><Link href={`/admin/inquiries-monitor?id=${i.id}`} className="inline-flex items-center gap-1">{i.status === "open" ? <Badge color="amber">باز</Badge> : <Badge color="green">{i.status}</Badge>} <span className="text-[10px] text-info">مانیتور ←</span></Link></TD>
               </tr>
             ))}
           </Table>

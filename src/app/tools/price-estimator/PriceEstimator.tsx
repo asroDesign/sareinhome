@@ -34,7 +34,7 @@ export default function PriceEstimator({ options }: { options: NeighborhoodOptio
   }, [neighborhoodId, area, rooms, age, floor, hasElevator, hasParking, hasStorage, documentType, direction, options]);
 
   return (
-    <div className="mt-6 grid gap-6 rounded-2xl border border-slate-200 bg-white p-6 md:grid-cols-[1fr_320px]">
+    <div className="mt-6 grid gap-6 rounded-2xl border border-base-300 bg-base-100 p-6 md:grid-cols-[1fr_320px]">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field label="محله">
           <SelectInput value={neighborhoodId} onChange={(e) => setNeighborhoodId(Number(e.target.value))} className="w-full">
@@ -44,16 +44,16 @@ export default function PriceEstimator({ options }: { options: NeighborhoodOptio
           </SelectInput>
         </Field>
         <Field label={`متراژ (${toFa(area)} متر)`}>
-          <input type="range" min={30} max={500} value={area} onChange={(e) => setArea(Number(e.target.value))} className="w-full accent-emerald-600" />
+          <input type="range" min={30} max={500} value={area} onChange={(e) => setArea(Number(e.target.value))} className="w-full accent-success" />
         </Field>
         <Field label={`تعداد خواب (${toFa(rooms)})`}>
-          <input type="range" min={0} max={6} value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className="w-full accent-emerald-600" />
+          <input type="range" min={0} max={6} value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className="w-full accent-success" />
         </Field>
         <Field label={`سن بنا (${toFa(age)} سال)`}>
-          <input type="range" min={0} max={40} value={age} onChange={(e) => setAge(Number(e.target.value))} className="w-full accent-emerald-600" />
+          <input type="range" min={0} max={40} value={age} onChange={(e) => setAge(Number(e.target.value))} className="w-full accent-success" />
         </Field>
         <Field label={`طبقه (${toFa(floor)})`}>
-          <input type="range" min={0} max={20} value={floor} onChange={(e) => setFloor(Number(e.target.value))} className="w-full accent-emerald-600" />
+          <input type="range" min={0} max={20} value={floor} onChange={(e) => setFloor(Number(e.target.value))} className="w-full accent-success" />
         </Field>
         <Field label="نوع سند">
           <SelectInput value={documentType} onChange={(e) => setDocumentType(e.target.value)} className="w-full">
@@ -77,7 +77,7 @@ export default function PriceEstimator({ options }: { options: NeighborhoodOptio
         </div>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white">
+      <div className="rounded-2xl bg-gradient-to-br from-success to-secondary p-6 text-white">
         <div className="text-xs opacity-80">قیمت تخمینی هر متر</div>
         <div className="mt-1 text-lg font-bold font-num">{formatPrice(estimate.perMeter)}</div>
         <div className="mt-6 text-xs opacity-80">قیمت کل تخمینی</div>

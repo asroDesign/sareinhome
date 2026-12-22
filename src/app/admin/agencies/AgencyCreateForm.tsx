@@ -81,7 +81,7 @@ export default function AgencyCreateForm({ cities, owners, initialAgency }: { ci
       </div>
 
       {error && <div role="alert" className="alert alert-error text-sm">{error}</div>}
-      <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap gap-2 border-t border-base-300 pt-4">
         <button type="submit" disabled={busy || cities.length === 0} className="btn btn-primary">{busy ? (initialAgency ? "در حال ذخیره…" : "در حال ثبت…") : (initialAgency ? "ذخیره تغییرات" : "ثبت آژانس")}</button>
         <button type="button" onClick={() => router.back()} className="btn btn-outline">انصراف</button>
       </div>

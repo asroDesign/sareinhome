@@ -90,21 +90,21 @@ export function PushToggle() {
   }
 
   return (
-    <div className={`rounded-2xl border p-4 ${enabled ? "border-emerald-200 bg-emerald-50" : "border-slate-200 bg-white"}`}>
+    <div className={`rounded-2xl border p-4 ${enabled ? "border-success/30 bg-success/10" : "border-base-300 bg-base-100"}`}>
       <div className="flex items-center gap-3">
-        <div className={`grid h-11 w-11 place-items-center rounded-xl ${enabled ? "bg-emerald-500" : "bg-slate-100"}`}>
+        <div className={`grid h-11 w-11 place-items-center rounded-xl ${enabled ? "bg-success" : "bg-base-200"}`}>
           <Icon name={enabled ? "Notification" : "NotificationBing"} size={22} color={enabled ? "white" : "#64748b"} variant="Bold" />
         </div>
         <div className="flex-1">
-          <div className="text-sm font-bold text-slate-900">اعلان‌های فوری (Push Notifications)</div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
+          <div className="text-sm font-bold text-base-content">اعلان‌های فوری (Push Notifications)</div>
+          <div className="mt-0.5 text-[11px] text-base-content/60">
             {enabled ? "شما اعلان‌های زنده رزرو، پیام و استعلام را دریافت می‌کنید" : "برای دریافت لحظه‌ای رزروها و استعلام‌ها فعال کنید"}
           </div>
         </div>
         <button
           onClick={enabled ? unsubscribe : subscribe}
           disabled={busy || !vapidEnabled}
-          className={`flex items-center gap-1 rounded-lg px-4 py-2 text-xs font-bold text-white disabled:opacity-40 ${enabled ? "bg-rose-500 hover:bg-rose-600" : "bg-emerald-600 hover:bg-emerald-700"}`}
+          className={`btn btn-sm gap-1 ${enabled ? "btn-error" : "btn-success"}`}
         >
           {busy ? <Spinner size={12} /> : null}
           {enabled ? "غیرفعال" : "فعال‌سازی"}
@@ -114,8 +114,8 @@ export function PushToggle() {
       {!vapidEnabled ? (
         <div className="alert alert-warning mt-2 py-2 text-[10px]">
           <Icon name="Lightbulb" size={15} /> برای فعال‌سازی، کلیدهای VAPID را در متغیرهای محیطی سرور تنظیم کنید:
-          <code className="mr-1 rounded bg-white px-1 font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> و
-          <code className="mr-1 rounded bg-white px-1 font-mono">VAPID_PRIVATE_KEY</code>
+          <code className="mr-1 rounded bg-base-100 px-1 font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> و
+          <code className="mr-1 rounded bg-base-100 px-1 font-mono">VAPID_PRIVATE_KEY</code>
         </div>
       ) : null}
     </div>

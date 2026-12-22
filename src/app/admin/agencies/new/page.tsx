@@ -19,7 +19,7 @@ export default async function NewAgencyAdminPage() {
     <div className="space-y-6">
       <PageHeader title="افزودن آژانس جدید" subtitle="اطلاعات پایه و حساب مدیر آژانس را ثبت کنید." />
       <Card>
-        {cityRows.length === 0 && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">ابتدا شهرها را در بخش موقعیت‌ها ثبت کنید.</p>}
+        {cityRows.length === 0 && <p className="mb-4 rounded-xl bg-warning/10 p-3 text-sm text-warning">ابتدا شهرها را در بخش موقعیت‌ها ثبت کنید.</p>}
         <AgencyCreateForm cities={cityRows.map((city) => ({ ...city, provinceName: city.provinceName ?? "" }))} owners={owners} />
       </Card>
     </div>

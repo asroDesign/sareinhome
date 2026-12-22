@@ -76,18 +76,18 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
 
       {/* KPI cards */}
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard i="Calendar1" l="کل رزروها" v={toFa(s.total)} color="from-emerald-500 to-teal-600" />
-        <StatCard i="Play" l="در حال اقامت" v={toFa(s.ongoing)} color="from-cyan-500 to-blue-600" />
-        <StatCard i="Clock" l="رزروهای پیش‌رو" v={toFa(s.upcoming)} color="from-amber-500 to-orange-600" />
-        <StatCard i="CloseCircle" l="لغو شده" v={toFa(s.cancelled)} color="from-rose-500 to-pink-600" />
+        <StatCard i="Calendar1" l="کل رزروها" v={toFa(s.total)} color="from-success to-secondary" />
+        <StatCard i="Play" l="در حال اقامت" v={toFa(s.ongoing)} color="from-info to-primary" />
+        <StatCard i="Clock" l="رزروهای پیش‌رو" v={toFa(s.upcoming)} color="from-warning to-accent" />
+        <StatCard i="CloseCircle" l="لغو شده" v={toFa(s.cancelled)} color="from-error to-warning" />
       </div>
 
       {/* Financial */}
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard i="MoneyRecive" l="مجموع درآمد رزروها" v={formatPrice(s.revenue)} color="from-emerald-600 to-green-700" />
-        <StatCard i="Chart" l="کمیسیون سیستم" v={formatPrice(s.commission)} color="from-fuchsia-500 to-pink-600" />
-        <StatCard i="Wallet2" l="سهم میزبان‌ها" v={formatPrice(s.hostShare)} color="from-indigo-500 to-purple-600" />
-        <StatCard i="Moon" l="مجموع شب‌ها" v={toFa(s.nights)} color="from-slate-700 to-slate-900" />
+        <StatCard i="MoneyRecive" l="مجموع درآمد رزروها" v={formatPrice(s.revenue)} color="from-success to-secondary" />
+        <StatCard i="Chart" l="کمیسیون سیستم" v={formatPrice(s.commission)} color="from-error to-warning" />
+        <StatCard i="Wallet2" l="سهم میزبان‌ها" v={formatPrice(s.hostShare)} color="from-info to-primary" />
+        <StatCard i="Moon" l="مجموع شب‌ها" v={toFa(s.nights)} color="bg-neutral bg-neutral" />
       </div>
 
       {/* Filters */}
@@ -103,8 +103,8 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
           </SelectInput>
           <JalaliDateField name="from" defaultValue={sp.from ?? ""} label="از تاریخ" />
           <JalaliDateField name="to" defaultValue={sp.to ?? ""} label="تا تاریخ" />
-          <button className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">اعمال</button>
-          <Link href="/admin/bookings" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">پاک‌سازی</Link>
+          <button className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">اعمال</button>
+          <Link href="/admin/bookings" className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold text-base-content/70">پاک‌سازی</Link>
         </form>
       </Card>
 
@@ -115,49 +115,49 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
               head={<tr><TH>#</TH><TH>اقامتگاه</TH><TH>مهمان</TH><TH>میزبان</TH><TH>تاریخ</TH><TH>ظرفیت</TH><TH>مبلغ کل</TH><TH>کمیسیون</TH><TH>سهم میزبان</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
             >
               {list.map(({ b, propTitle, propSlug, propCover, hostName, hostPhone, cancellation }) => (
-                <tr key={b.id} className="hover:bg-slate-50">
-                  <TD className="font-num text-slate-500 font-bold">#{toFa(b.id)}</TD>
+                <tr key={b.id} className="hover:bg-base-200/60">
+                  <TD className="font-num text-base-content/60 font-bold">#{toFa(b.id)}</TD>
                   <TD>
                     <div className="flex items-center gap-2">
-                      <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-slate-100">
+                      <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-base-200">
                         {propCover ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={propCover} alt="" className="h-full w-full object-cover" />
                         ) : null}
                       </div>
                       {propSlug ? (
-                        <Link href={propertyHref(propSlug)} target="_blank" className="line-clamp-1 max-w-[160px] text-xs font-bold text-slate-800 hover:text-emerald-700">{propTitle}</Link>
-                      ) : <span className="text-slate-500">—</span>}
+                        <Link href={propertyHref(propSlug)} target="_blank" className="line-clamp-1 max-w-[160px] text-xs font-bold text-base-content hover:text-success">{propTitle}</Link>
+                      ) : <span className="text-base-content/60">—</span>}
                     </div>
                   </TD>
                   <TD>
-                    <div className="font-bold text-slate-800">{b.guestName}</div>
-                    <div className="text-[10px] text-slate-500 font-num">{b.guestPhone}</div>
+                    <div className="font-bold text-base-content">{b.guestName}</div>
+                    <div className="text-[10px] text-base-content/60 font-num">{b.guestPhone}</div>
                   </TD>
                   <TD>
                     {hostName ? (
                       <>
-                        <div className="text-slate-700">{hostName}</div>
-                        <div className="text-[10px] text-slate-500 font-num">{hostPhone}</div>
+                        <div className="text-base-content">{hostName}</div>
+                        <div className="text-[10px] text-base-content/60 font-num">{hostPhone}</div>
                       </>
-                    ) : <span className="text-slate-400 text-xs">—</span>}
+                    ) : <span className="text-base-content/50 text-xs">—</span>}
                   </TD>
-                  <TD className="text-[10px] text-slate-600 font-num">
+                  <TD className="text-[10px] text-base-content/70 font-num">
                     <div>ورود: {formatJalali(b.checkIn)}</div>
                     <div>خروج: {formatJalali(b.checkOut)}</div>
-                    <div className="mt-0.5 flex items-center gap-1 text-emerald-700 font-bold"><Icon name="Moon" size={14} /> {toFa(b.nights)} شب</div>
+                    <div className="mt-0.5 flex items-center gap-1 text-success font-bold"><Icon name="Moon" size={14} /> {toFa(b.nights)} شب</div>
                   </TD>
                   <TD className="text-xs font-num">
                     <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(b.guestCount)}</div>
                     {b.carCount > 0 ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(b.carCount)}</div> : null}
                   </TD>
-                  <TD className="font-bold text-slate-800 font-num">{formatPrice(b.total)}</TD>
+                  <TD className="font-bold text-base-content font-num">{formatPrice(b.total)}</TD>
                   <TD className="font-num">
-                    <div className="font-bold text-rose-600">{formatPrice(b.commission)}</div>
-                    <div className="text-[10px] text-slate-500">{toFa(b.commissionRate)}٪</div>
+                    <div className="font-bold text-error">{formatPrice(b.commission)}</div>
+                    <div className="text-[10px] text-base-content/60">{toFa(b.commissionRate)}٪</div>
                   </TD>
-                  <TD className="font-bold text-emerald-700 font-num">{formatPrice(b.hostShare)}</TD>
-                  <TD>{statusBadge(b.status)}{b.cancellationReason ? <div className="mt-1 max-w-48 text-[10px] text-slate-500">علت لغو: {b.cancellationReason}</div> : null}{b.refundAmount > 0 ? <div className="mt-1 text-[10px] font-bold text-emerald-700">بازگشت: {formatPrice(b.refundAmount)}</div> : null}</TD>
+                  <TD className="font-bold text-success font-num">{formatPrice(b.hostShare)}</TD>
+                  <TD>{statusBadge(b.status)}{b.cancellationReason ? <div className="mt-1 max-w-48 text-[10px] text-base-content/60">علت لغو: {b.cancellationReason}</div> : null}{b.refundAmount > 0 ? <div className="mt-1 text-[10px] font-bold text-success">بازگشت: {formatPrice(b.refundAmount)}</div> : null}</TD>
                   <TD><BookingActions id={b.id} status={b.status} cancellation={cancellation ? { id: cancellation.id, status: cancellation.status, reason: cancellation.reason } : null} /></TD>
                 </tr>
               ))}

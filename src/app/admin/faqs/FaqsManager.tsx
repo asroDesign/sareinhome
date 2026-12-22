@@ -50,23 +50,23 @@ export default function FaqsManager({ initial }: { initial: Faq[] }) {
   return (
     <div className="space-y-4">
       {/* Add new */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-        <div className="mb-2 flex items-center gap-2 text-sm font-bold text-emerald-900">
+      <div className="rounded-2xl border border-success/30 bg-success/10 p-4">
+        <div className="mb-2 flex items-center gap-2 text-sm font-bold text-success">
           <Icon name="AddSquare" size={16} color="#059669" variant="Bold" />
           افزودن سوال جدید
         </div>
         <TextInput value={newQ} onChange={(e) => setNewQ(e.target.value)} placeholder="سوال (مثلاً: چطور آگهی ثبت کنم؟)" className="mb-2 w-full" />
         <TextareaInput value={newA} onChange={(e) => setNewA(e.target.value)} rows={3} placeholder="پاسخ کامل به این سوال..." className="mb-2 w-full" />
-        <button onClick={add} disabled={busy === "new" || !newQ || !newA} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
+        <button onClick={add} disabled={busy === "new" || !newQ || !newA} className="flex items-center gap-2 rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
           {busy === "new" ? <Spinner size={14} /> : <Icon name="Add" size={14} color="white" />}
           افزودن
         </button>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
           <Icon name="MessageQuestion" size={56} color="#cbd5e1" />
-          <div className="mt-4 font-bold text-slate-800">هنوز سوالی ثبت نشده</div>
+          <div className="mt-4 font-bold text-base-content">هنوز سوالی ثبت نشده</div>
         </div>
       ) : rows.map((r, idx) => <FaqRow key={r.id} row={r} idx={idx} busy={busy === r.id} onSave={(p) => save(r.id, p)} onRemove={() => remove(r.id)} />)}
     </div>
@@ -79,14 +79,14 @@ function FaqRow({ row, idx, busy, onSave, onRemove }: { row: Faq; idx: number; b
   const dirty = q !== row.question || a !== row.answer;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+    <div className="rounded-2xl border border-base-300 bg-base-100 p-4">
       <div className="mb-2 flex items-center justify-between">
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 font-num">#{toFa(idx + 1)}</span>
+        <span className="rounded-full bg-base-200 px-2 py-0.5 text-[10px] font-bold text-base-content/70 font-num">#{toFa(idx + 1)}</span>
         <div className="flex gap-1">
           {dirty ? (
-            <button onClick={() => onSave({ question: q, answer: a })} disabled={busy} className="rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">ذخیره</button>
+            <button onClick={() => onSave({ question: q, answer: a })} disabled={busy} className="rounded-md bg-success px-2 py-1 text-[10px] font-bold text-white">ذخیره</button>
           ) : null}
-          <button onClick={onRemove} disabled={busy} className="grid h-6 w-6 place-items-center rounded-md border border-rose-200 text-rose-600 hover:bg-rose-50">
+          <button onClick={onRemove} disabled={busy} className="grid h-6 w-6 place-items-center rounded-md border border-error/30 text-error hover:bg-error/10">
             <Icon name="Trash" size={12} color="#e11d48" />
           </button>
         </div>

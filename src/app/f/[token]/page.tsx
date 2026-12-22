@@ -42,7 +42,7 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
   const theme = themeStyles(cf.theme);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-base-200/60">
       {/* Hero */}
       <section className={`bg-gradient-to-br ${theme.gradient} px-4 py-12 text-white md:py-16`}>
         <div className="mx-auto max-w-4xl">
@@ -80,14 +80,14 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
       {/* Items */}
       <div className="mx-auto max-w-4xl px-4 py-8">
         {items.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+          <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
             <Icon name="House2" size={56} color="#cbd5e1" />
-            <div className="mt-4 font-bold text-slate-800">هنوز ملکی به این فایل اضافه نشده</div>
+            <div className="mt-4 font-bold text-base-content">هنوز ملکی به این فایل اضافه نشده</div>
           </div>
         ) : (
           <div className="space-y-4">
             {items.map((it, idx) => (
-              <div key={it.i.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <div key={it.i.id} className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
                 <div className="md:flex">
                   {it.p.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -99,12 +99,12 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
                         {toFa(idx + 1)}
                       </div>
                       <div className="flex flex-wrap gap-1 text-[10px]">
-                        {it.p.isFeatured ? <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-700"><Icon name="Star1" size={12} /> ویژه</span> : null}
-                        {it.p.isVerified ? <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700"><Icon name="TickCircle" size={12} /> تایید</span> : null}
+                        {it.p.isFeatured ? <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-2 py-0.5 font-bold text-warning"><Icon name="Star1" size={12} /> ویژه</span> : null}
+                        {it.p.isVerified ? <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-0.5 font-bold text-success"><Icon name="TickCircle" size={12} /> تایید</span> : null}
                       </div>
                     </div>
-                    <h3 className="text-lg font-extrabold leading-relaxed text-slate-900">{it.p.title}</h3>
-                    {it.cityName ? <div className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Icon name="MapPin" size={13} /> {it.cityName}</div> : null}
+                    <h3 className="text-lg font-extrabold leading-relaxed text-base-content">{it.p.title}</h3>
+                    {it.cityName ? <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60"><Icon name="MapPin" size={13} /> {it.cityName}</div> : null}
 
                     <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
                       <MiniStat label="متراژ" value={formatArea(it.p.area)} />
@@ -135,16 +135,16 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
           </div>
         )}
 
-        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-center">
-          <div className="text-sm font-bold text-slate-800">مشاور شما در دسترس است</div>
-          <p className="mt-1 text-xs text-slate-500">هر سوالی داشتید، از طریق راه‌های زیر با ما در تماس باشید.</p>
+        <div className="mt-10 rounded-2xl border border-base-300 bg-base-100 p-6 text-center">
+          <div className="text-sm font-bold text-base-content">مشاور شما در دسترس است</div>
+          <p className="mt-1 text-xs text-base-content/60">هر سوالی داشتید، از طریق راه‌های زیر با ما در تماس باشید.</p>
           {agency ? (
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <a href={`tel:${agency.phone}`} className={`flex items-center gap-2 rounded-xl ${theme.button} px-5 py-2.5 text-sm font-bold text-white`}>
                 <Icon name="Call" size={16} color="white" variant="Bold" />
                 {agency.phone}
               </a>
-              <Link href={`/agencies/${agency.slug}`} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
+              <Link href={`/agencies/${agency.slug}`} className="rounded-xl border border-base-300 bg-base-100 px-5 py-2.5 text-sm font-bold text-base-content hover:bg-base-200/60">
                 صفحه آژانس
               </Link>
             </div>
@@ -157,20 +157,20 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-slate-50 p-2">
-      <div className="text-[10px] text-slate-500">{label}</div>
-      <div className="font-bold text-slate-700 font-num">{value}</div>
+    <div className="rounded-lg bg-base-200/60 p-2">
+      <div className="text-[10px] text-base-content/60">{label}</div>
+      <div className="font-bold text-base-content font-num">{value}</div>
     </div>
   );
 }
 
 function themeStyles(t: string) {
   const map: Record<string, { gradient: string; badge: string; button: string; priceBox: string; priceText: string }> = {
-    emerald: { gradient: "from-emerald-600 to-teal-700", badge: "bg-emerald-600", button: "bg-emerald-600 hover:bg-emerald-700", priceBox: "bg-emerald-50", priceText: "text-emerald-700" },
-    indigo: { gradient: "from-indigo-600 to-purple-700", badge: "bg-indigo-600", button: "bg-indigo-600 hover:bg-indigo-700", priceBox: "bg-indigo-50", priceText: "text-indigo-700" },
-    amber: { gradient: "from-amber-500 to-orange-600", badge: "bg-amber-600", button: "bg-amber-600 hover:bg-amber-700", priceBox: "bg-amber-50", priceText: "text-amber-700" },
-    rose: { gradient: "from-rose-500 to-pink-600", badge: "bg-rose-600", button: "bg-rose-600 hover:bg-rose-700", priceBox: "bg-rose-50", priceText: "text-rose-700" },
-    slate: { gradient: "from-slate-800 to-slate-950", badge: "bg-slate-800", button: "bg-slate-800 hover:bg-slate-900", priceBox: "bg-slate-100", priceText: "text-slate-800" },
+    emerald: { gradient: "from-success to-secondary", badge: "bg-success", button: "bg-success hover:bg-success", priceBox: "bg-success/10", priceText: "text-success" },
+    indigo: { gradient: "from-info to-primary", badge: "bg-info", button: "bg-info hover:bg-info", priceBox: "bg-info/10", priceText: "text-info" },
+    amber: { gradient: "from-warning to-accent", badge: "bg-warning", button: "bg-warning hover:bg-warning", priceBox: "bg-warning/10", priceText: "text-warning" },
+    rose: { gradient: "from-error to-warning", badge: "bg-error", button: "bg-error hover:bg-error", priceBox: "bg-error/10", priceText: "text-error" },
+    slate: { gradient: "bg-neutral bg-neutral", badge: "bg-neutral", button: "bg-neutral hover:bg-neutral", priceBox: "bg-base-200", priceText: "text-base-content" },
   };
   return map[t] ?? map.emerald;
 }

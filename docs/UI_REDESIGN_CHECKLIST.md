@@ -1,0 +1,341 @@
+# چک‌لیست بازطراحی UI/UX — SareinHome
+
+معیار تیک‌زدن هر آیتم: استایل فقط از کامپوننت‌های مشترک (`@/components/ui`، `@/components/forms`، `AppShell`) و توکن‌های معنایی DaisyUI (`base-*`/`primary`/`success`/…)؛ بدون رنگ‌های دستی پالت (`slate/emerald/amber/rose/…`)؛ سازگار با حالت روشن و تاریک.
+
+API و lib/db رابط کاربری ندارند؛ پس از تأیید نبود JSX، به‌عنوان `N/A` تیک می‌خورند.
+
+## components (32)
+- [x] `src/components/AppShell.tsx`
+- [x] `src/components/ChatDrawer.tsx`
+- [x] `src/components/CurrencyInput.tsx`
+- [x] `src/components/Icon.tsx`
+- [x] `src/components/JalaliDateField.tsx`
+- [x] `src/components/JalaliDatePicker.tsx`
+- [x] `src/components/Loading.tsx`
+- [x] `src/components/MediaUploadField.tsx`
+- [x] `src/components/OfflineTinyMCEEditor.tsx`
+- [x] `src/components/OptimizedImage.tsx`
+- [x] `src/components/PWARegister.tsx`
+- [x] `src/components/PanelShell.tsx`
+- [x] `src/components/PropertyActions.tsx`
+- [x] `src/components/PropertyCard.tsx`
+- [x] `src/components/PropertyExtras.tsx`
+- [x] `src/components/PropertyGallery.tsx`
+- [x] `src/components/PropertyReviews.tsx`
+- [x] `src/components/PushToggle.tsx`
+- [x] `src/components/RichTextEditor.tsx`
+- [x] `src/components/RouteProgress.tsx`
+- [x] `src/components/SetupNeeded.tsx`
+- [x] `src/components/SiteChrome.tsx`
+- [x] `src/components/ThemeToggle.tsx`
+- [x] `src/components/charts.tsx`
+- [x] `src/components/forms.tsx`
+- [x] `src/components/property/BookingWidget.tsx`
+- [x] `src/components/property/MediaTabs.tsx`
+- [x] `src/components/property/PriceChart.tsx`
+- [x] `src/components/property/ReportButton.tsx`
+- [x] `src/components/property/ShareBar.tsx`
+- [x] `src/components/property/SmartPrice.tsx`
+- [x] `src/components/ui.tsx`
+
+## public (37)
+- [x] `src/app/blog/[slug]/page.tsx`
+- [x] `src/app/blog/page.tsx`
+- [x] `src/app/blog/rss.xml/route.ts`
+- [x] `src/app/daily/page.tsx`
+- [x] `src/app/f/[token]/ClientReaction.tsx`
+- [x] `src/app/f/[token]/page.tsx`
+- [x] `src/app/faq/page.tsx`
+- [x] `src/app/inquiry/InquiryForm.tsx`
+- [x] `src/app/inquiry/page.tsx`
+- [x] `src/app/layout.tsx`
+- [x] `src/app/login/LoginForm.tsx`
+- [x] `src/app/login/page.tsx`
+- [x] `src/app/map/MapView.tsx`
+- [x] `src/app/map/page.tsx`
+- [x] `src/app/not-found.tsx`
+- [x] `src/app/packages/PurchaseButton.tsx`
+- [x] `src/app/packages/page.tsx`
+- [x] `src/app/page.tsx`
+- [x] `src/app/payment/booking-sandbox/SandboxPayment.tsx`
+- [x] `src/app/payment/booking-sandbox/page.tsx`
+- [x] `src/app/payment/success/page.tsx`
+- [x] `src/app/properties/FilterPanel.tsx`
+- [x] `src/app/properties/[slug]/page.tsx`
+- [x] `src/app/properties/loading.tsx`
+- [x] `src/app/properties/page.tsx`
+- [x] `src/app/robots.ts`
+- [x] `src/app/sitemap.ts`
+- [x] `src/app/submit/SubmitForm.tsx`
+- [x] `src/app/submit/page.tsx`
+- [x] `src/app/support/SupportForm.tsx`
+- [x] `src/app/support/page.tsx`
+- [x] `src/app/tools/commission/Calculator.tsx`
+- [x] `src/app/tools/commission/page.tsx`
+- [x] `src/app/tools/mortgage/Converter.tsx`
+- [x] `src/app/tools/mortgage/page.tsx`
+- [x] `src/app/tools/price-estimator/PriceEstimator.tsx`
+- [x] `src/app/tools/price-estimator/page.tsx`
+
+## admin (80)
+- [x] `src/app/admin/AdminShell.tsx`
+- [x] `src/app/admin/BannedWordsManager.tsx`
+- [x] `src/app/admin/_ui.tsx`
+- [x] `src/app/admin/accounting/AccountingManager.tsx`
+- [x] `src/app/admin/accounting/HostPayoutActions.tsx`
+- [x] `src/app/admin/accounting/entries/[id]/EntryActions.tsx`
+- [x] `src/app/admin/accounting/entries/[id]/page.tsx`
+- [x] `src/app/admin/accounting/page.tsx`
+- [x] `src/app/admin/agencies/AgencyActions.tsx`
+- [x] `src/app/admin/agencies/AgencyCreateForm.tsx`
+- [x] `src/app/admin/agencies/AgencySubscription.tsx`
+- [x] `src/app/admin/agencies/[id]/edit/page.tsx`
+- [x] `src/app/admin/agencies/new/page.tsx`
+- [x] `src/app/admin/agencies/page.tsx`
+- [x] `src/app/admin/banned-words/page.tsx`
+- [x] `src/app/admin/blog/BlogCategoryForm.tsx`
+- [x] `src/app/admin/blog/BlogRowActions.tsx`
+- [x] `src/app/admin/blog/[id]/page.tsx`
+- [x] `src/app/admin/blog/new/BlogEditor.tsx`
+- [x] `src/app/admin/blog/new/page.tsx`
+- [x] `src/app/admin/blog/page.tsx`
+- [x] `src/app/admin/bookings/BookingActions.tsx`
+- [x] `src/app/admin/bookings/page.tsx`
+- [x] `src/app/admin/categories/CategoryActions.tsx`
+- [x] `src/app/admin/categories/CategoryForm.tsx`
+- [x] `src/app/admin/categories/page.tsx`
+- [x] `src/app/admin/chat/page.tsx`
+- [x] `src/app/admin/daily-listings/new/page.tsx`
+- [x] `src/app/admin/daily-listings/page.tsx`
+- [x] `src/app/admin/discounts/DiscountActions.tsx`
+- [x] `src/app/admin/discounts/DiscountForm.tsx`
+- [x] `src/app/admin/discounts/page.tsx`
+- [x] `src/app/admin/faqs/FaqsManager.tsx`
+- [x] `src/app/admin/faqs/page.tsx`
+- [x] `src/app/admin/features/FeaturesManager.tsx`
+- [x] `src/app/admin/features/page.tsx`
+- [x] `src/app/admin/home-builder/HomeBuilderClient.tsx`
+- [x] `src/app/admin/home-builder/page.tsx`
+- [x] `src/app/admin/host-payouts/PayoutButton.tsx`
+- [x] `src/app/admin/host-payouts/page.tsx`
+- [x] `src/app/admin/host-requests/HostRequestActions.tsx`
+- [x] `src/app/admin/host-requests/page.tsx`
+- [x] `src/app/admin/hosts/[id]/HostAdminControls.tsx`
+- [x] `src/app/admin/hosts/[id]/HostDocRequestForm.tsx`
+- [x] `src/app/admin/hosts/[id]/HostDocumentActions.tsx`
+- [x] `src/app/admin/hosts/[id]/page.tsx`
+- [x] `src/app/admin/hosts/page.tsx`
+- [x] `src/app/admin/inquiries-monitor/InquiriesMonitorClient.tsx`
+- [x] `src/app/admin/inquiries-monitor/page.tsx`
+- [x] `src/app/admin/inquiries/page.tsx`
+- [x] `src/app/admin/layout.tsx`
+- [x] `src/app/admin/loading.tsx`
+- [x] `src/app/admin/locations/LocationsClient.tsx`
+- [x] `src/app/admin/locations/page.tsx`
+- [x] `src/app/admin/orders/CashReceiptButton.tsx`
+- [x] `src/app/admin/orders/page.tsx`
+- [x] `src/app/admin/packages/PackageEditor.tsx`
+- [x] `src/app/admin/packages/page.tsx`
+- [x] `src/app/admin/page.tsx`
+- [x] `src/app/admin/properties/PropertyRowActions.tsx`
+- [x] `src/app/admin/properties/[id]/edit/page.tsx`
+- [x] `src/app/admin/properties/new/page.tsx`
+- [x] `src/app/admin/properties/page.tsx`
+- [x] `src/app/admin/reports/ReportActions.tsx`
+- [x] `src/app/admin/reports/page.tsx`
+- [x] `src/app/admin/seo/page.tsx`
+- [x] `src/app/admin/settings/SettingsForm.tsx`
+- [x] `src/app/admin/settings/page.tsx`
+- [x] `src/app/admin/sms-templates/SmsTemplatesManager.tsx`
+- [x] `src/app/admin/sms-templates/page.tsx`
+- [x] `src/app/admin/sms/page.tsx`
+- [x] `src/app/admin/tickets/TicketReply.tsx`
+- [x] `src/app/admin/tickets/page.tsx`
+- [x] `src/app/admin/users/UserActions.tsx`
+- [x] `src/app/admin/users/UserForm.tsx`
+- [x] `src/app/admin/users/UserPageHeader.tsx`
+- [x] `src/app/admin/users/[id]/edit/page.tsx`
+- [x] `src/app/admin/users/new/page.tsx`
+- [x] `src/app/admin/users/page.tsx`
+- [x] `src/app/admin/wallet/page.tsx`
+
+## user-dashboard (13)
+- [x] `src/app/dashboard/bookings/MyBookingsClient.tsx`
+- [x] `src/app/dashboard/bookings/page.tsx`
+- [x] `src/app/dashboard/chats/page.tsx`
+- [x] `src/app/dashboard/favorites/page.tsx`
+- [x] `src/app/dashboard/inquiries/page.tsx`
+- [x] `src/app/dashboard/layout.tsx`
+- [x] `src/app/dashboard/listings/page.tsx`
+- [x] `src/app/dashboard/loading.tsx`
+- [x] `src/app/dashboard/page.tsx`
+- [x] `src/app/dashboard/settings/ProfileForm.tsx`
+- [x] `src/app/dashboard/settings/page.tsx`
+- [x] `src/app/dashboard/tickets/page.tsx`
+- [x] `src/app/dashboard/wallet/page.tsx`
+
+## host (20)
+- [x] `src/app/host/HostAccessGuard.tsx`
+- [x] `src/app/host/HostWallet.tsx`
+- [x] `src/app/host/bookings/HostBookingsClient.tsx`
+- [x] `src/app/host/bookings/page.tsx`
+- [x] `src/app/host/calendar/HostCalendarClient.tsx`
+- [x] `src/app/host/calendar/page.tsx`
+- [x] `src/app/host/inquiries/[id]/InquiryResponseForm.tsx`
+- [x] `src/app/host/inquiries/[id]/page.tsx`
+- [x] `src/app/host/inquiries/page.tsx`
+- [x] `src/app/host/layout.tsx`
+- [x] `src/app/host/listings/page.tsx`
+- [x] `src/app/host/loading.tsx`
+- [x] `src/app/host/page.tsx`
+- [x] `src/app/host/request/HostRequestForm.tsx`
+- [x] `src/app/host/request/page.tsx`
+- [x] `src/app/host/verification/HostVerificationForm.tsx`
+- [x] `src/app/host/verification/page.tsx`
+- [x] `src/app/host/wallet/HostPayoutRequestForm.tsx`
+- [x] `src/app/host/wallet/PayoutRequestCancelButton.tsx`
+- [x] `src/app/host/wallet/page.tsx`
+
+## agency (15)
+- [x] `src/app/agencies/[slug]/AgencyTicketButton.tsx`
+- [x] `src/app/agencies/[slug]/page.tsx`
+- [x] `src/app/agencies/page.tsx`
+- [x] `src/app/agency/case-files/NewCaseFileButton.tsx`
+- [x] `src/app/agency/case-files/[id]/CaseFileEditor.tsx`
+- [x] `src/app/agency/case-files/[id]/page.tsx`
+- [x] `src/app/agency/case-files/page.tsx`
+- [x] `src/app/agency/chats/page.tsx`
+- [x] `src/app/agency/invoices/[id]/page.tsx`
+- [x] `src/app/agency/layout.tsx`
+- [x] `src/app/agency/listings/page.tsx`
+- [x] `src/app/agency/page.tsx`
+- [x] `src/app/agency/profile/page.tsx`
+- [x] `src/app/agency/subscription/page.tsx`
+- [x] `src/app/agency/tickets/page.tsx`
+
+## api (no UI) (93)
+- [x] `src/app/api/admin/accounting/accounts/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/accounting/entries/[id]/reverse/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/accounting/entries/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/accounting/export/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/accounting/period/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/agencies/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/agencies/[id]/subscription/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/agencies/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/banned-words/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/blog/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/blog/categories/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/blog/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/booking-cancellations/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/bookings/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/categories/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/categories/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/discounts/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/discounts/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/faqs/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/faqs/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/features/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/features/link/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/features/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/home-blocks/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/home-blocks/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/host-documents/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/host-payouts/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/host-requests/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/hosts/[id]/documents/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/hosts/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/inquiries-monitor/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/locations/cities/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/locations/neighborhoods/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/locations/provinces/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/logo/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/orders/[id]/cash-receipt/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/packages/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/packages/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/properties/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/properties/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/property-price/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/reports/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/settings/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/sms-templates/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/sms-templates/test/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/tickets/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/users/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/admin/users/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/auth/logout/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/auth/me/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/auth/request-otp/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/auth/verify-otp/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/bookings/[id]/cancel/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/bookings/quote/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/bookings/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/case-files/[id]/items/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/case-files/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/case-files/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/case-files/share/[token]/reaction/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/categories/[id]/features/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/chat/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/favorites/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/health/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host-requests/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/booking-cancellations/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/bookings/[id]/admit/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/bookings/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/calendar/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/inquiry-responses/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/payouts/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/payouts/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/verification/documents/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/verification/documents/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/host/verification/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/inquiries/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/inquiries/stream/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/media/[id]/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/media/upload/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/payment/agency-subscription/callback/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/payment/booking/callback/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/payment/booking/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/payment/booking/sandbox-confirm/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/payment/zarinpal/quote/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/payment/zarinpal/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/profile/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/properties/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/push/subscribe/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/push/vapid/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/reports/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/reviews/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/site-logo/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/tickets/route.ts` — N/A (بدون UI)
+- [x] `src/app/api/wallet/route.ts` — N/A (بدون UI)
+
+## lib/db (29)
+- [x] `src/db/index.ts` — N/A (بدون UI)
+- [x] `src/db/schema.ts` — N/A (بدون UI)
+- [x] `src/lib/accounting.ts` — N/A (بدون UI)
+- [x] `src/lib/agency-subscription-payment.ts` — N/A (بدون UI)
+- [x] `src/lib/auth.ts` — N/A (بدون UI)
+- [x] `src/lib/blog-input.ts` — N/A (بدون UI)
+- [x] `src/lib/booking-payment.ts` — N/A (بدون UI)
+- [x] `src/lib/constants.ts` — N/A (بدون UI)
+- [x] `src/lib/demo.ts` — N/A (بدون UI)
+- [x] `src/lib/extraSeed.ts` — N/A (بدون UI)
+- [x] `src/lib/finance-validation.ts` — N/A (بدون UI)
+- [x] `src/lib/format.ts` — N/A (بدون UI)
+- [x] `src/lib/host-access.ts` — N/A (بدون UI)
+- [x] `src/lib/hostAnalytics.ts` — N/A (بدون UI)
+- [x] `src/lib/inquiry-matching.ts` — N/A (بدون UI)
+- [x] `src/lib/iranLocations.ts` — N/A (بدون UI)
+- [x] `src/lib/jalali.ts` — N/A (بدون UI)
+- [x] `src/lib/notifications.ts` — N/A (بدون UI)
+- [x] `src/lib/property-url.ts` — N/A (بدون UI)
+- [x] `src/lib/queries.ts` — N/A (بدون UI)
+- [x] `src/lib/rich-content.ts` — N/A (بدون UI)
+- [x] `src/lib/rich-html.ts` — N/A (بدون UI)
+- [x] `src/lib/seed.ts` — N/A (بدون UI)
+- [x] `src/lib/series.ts` — N/A (بدون UI)
+- [x] `src/lib/settings.ts` — N/A (بدون UI)
+- [x] `src/lib/site-origin.ts` — N/A (بدون UI)
+- [x] `src/lib/site-theme.ts` — N/A (بدون UI)
+- [x] `src/lib/site-url.ts` — N/A (بدون UI)
+- [x] `src/lib/sms.ts` — N/A (بدون UI)
+

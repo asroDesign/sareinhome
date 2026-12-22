@@ -25,17 +25,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-content">
               <Icon name="Home2" size={20} variant="Bold" />
             </span>
-            <span className="text-lg font-extrabold text-slate-900">املاک‌یاب</span>
+            <span className="text-lg font-extrabold text-base-content">املاک‌یاب</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">ورود به حساب</h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-base-content">ورود به حساب</h1>
+          <p className="mt-2 text-sm text-base-content/60">
             برای ورود یا ثبت‌نام، شماره موبایل خود را وارد کنید. کد یکبار مصرف ارسال می‌شود.
           </p>
           <LoginForm nextUrl={sp.next} />
         </div>
 
         {/* Right: illustration */}
-        <div className="relative hidden overflow-hidden bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 p-10 text-white md:block">
+        <div className="relative hidden overflow-hidden bg-gradient-to-br from-success via-secondary to-info p-10 text-white md:block">
           <div className="absolute inset-0 opacity-10">
             <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
               <defs>

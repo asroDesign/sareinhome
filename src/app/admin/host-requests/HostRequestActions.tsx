@@ -27,7 +27,7 @@ export default function HostRequestActions({ id, status }: { id: number; status:
   };
 
   if (status !== "pending") {
-    return <span className="text-[10px] text-slate-400">پاسخ داده شد</span>;
+    return <span className="text-[10px] text-base-content/50">پاسخ داده شد</span>;
   }
 
   return (
@@ -36,13 +36,13 @@ export default function HostRequestActions({ id, status }: { id: number; status:
         <>
           <TextInput value={note} onChange={(e) => setNote(e.target.value)} placeholder="یادداشت..."  />
           <div className="flex gap-1">
-            <button onClick={() => act("approved")} disabled={busy} className="rounded bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">تایید</button>
-            <button onClick={() => act("rejected")} disabled={busy} className="rounded bg-rose-600 px-2 py-1 text-[10px] font-bold text-white">رد</button>
-            <button onClick={() => setOpen(false)} className="rounded border border-slate-200 px-2 py-1 text-[10px]">لغو</button>
+            <button onClick={() => act("approved")} disabled={busy} className="rounded bg-success px-2 py-1 text-[10px] font-bold text-white">تایید</button>
+            <button onClick={() => act("rejected")} disabled={busy} className="rounded bg-error px-2 py-1 text-[10px] font-bold text-white">رد</button>
+            <button onClick={() => setOpen(false)} className="rounded border border-base-300 px-2 py-1 text-[10px]">لغو</button>
           </div>
         </>
       ) : (
-        <button onClick={() => setOpen(true)} className="rounded-md border border-slate-200 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-50">
+        <button onClick={() => setOpen(true)} className="rounded-md border border-base-300 px-2 py-1 text-[10px] font-bold text-base-content hover:bg-base-200/60">
           بررسی
         </button>
       )}

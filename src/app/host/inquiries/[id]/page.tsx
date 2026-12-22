@@ -56,11 +56,11 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/host" className="text-xs text-slate-500 hover:text-emerald-700">← بازگشت</Link>
+        <Link href="/host" className="text-xs text-base-content/60 hover:text-success">← بازگشت</Link>
         <h1 className="mt-2 flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="MessageQuestion" size={23} className="text-primary" /> پاسخ به استعلام رزرو</h1>
       </div>
 
-      <div className="grid gap-3 rounded-3xl bg-gradient-to-l from-indigo-500 to-purple-600 p-6 text-white md:grid-cols-4">
+      <div className="grid gap-3 rounded-3xl bg-gradient-to-l from-info to-primary p-6 text-white md:grid-cols-4">
         <div>
           <div className="text-xs opacity-80">درخواست‌دهنده</div>
           <div className="mt-1 font-bold">{inq.i.requesterName}</div>
@@ -87,29 +87,29 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
       </div>
 
       <div>
-        <h2 className="mb-3 font-bold text-slate-900">اقامتگاه‌های شما در این شهر</h2>
+        <h2 className="mb-3 font-bold text-base-content">اقامتگاه‌های شما در این شهر</h2>
         {myProps.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
             <Icon name="SearchNormal1" size={34} className="mx-auto text-base-content/35" />
-            <div className="mt-3 font-bold text-slate-700">شما اقامتگاهی در این شهر ندارید</div>
-            <div className="mt-1 text-xs text-slate-500">فقط برای درخواست‌های در شهر اقامتگاه‌های خود می‌توانید پاسخ دهید.</div>
+            <div className="mt-3 font-bold text-base-content">شما اقامتگاهی در این شهر ندارید</div>
+            <div className="mt-1 text-xs text-base-content/60">فقط برای درخواست‌های در شهر اقامتگاه‌های خود می‌توانید پاسخ دهید.</div>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {myProps.map((p) => (
-              <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div key={p.id} className="rounded-2xl border border-base-300 bg-base-100 p-4">
                 <div className="flex items-center gap-3">
                   {p.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.cover} alt="" className="h-16 w-20 rounded-lg object-cover" />
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <div className="line-clamp-2 text-sm font-bold text-slate-800">{p.title}</div>
-                    <div className="mt-1 text-xs font-num text-emerald-700">{formatPrice(p.dailyPrice)}/شب</div>
+                    <div className="line-clamp-2 text-sm font-bold text-base-content">{p.title}</div>
+                    <div className="mt-1 text-xs font-num text-success">{formatPrice(p.dailyPrice)}/شب</div>
                   </div>
                 </div>
                 {respondedPropIds.has(p.id) ? (
-                  <div className="mt-3 rounded-lg bg-emerald-50 p-2 text-center text-xs font-bold text-emerald-700">
+                  <div className="mt-3 rounded-lg bg-success/10 p-2 text-center text-xs font-bold text-success">
                     <Icon name="TickCircle" size={15} /> برای این اقامتگاه پاسخ داده‌اید
                   </div>
                 ) : (

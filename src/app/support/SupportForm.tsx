@@ -46,11 +46,11 @@ export default function SupportForm() {
 
   if (done) {
     return (
-      <div className="grid place-items-center rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
+      <div className="grid place-items-center rounded-2xl border border-success/30 bg-success/10 p-8 text-center">
         <div className="text-success"><Icon name="TickCircle" size={42} /></div>
-        <div className="mt-3 font-bold text-emerald-800">تیکت شما ثبت شد</div>
-        <div className="mt-1 text-xs text-emerald-700">شماره پیگیری: #{done.id}</div>
-        <button onClick={() => { setDone(null); setSubject(""); setBody(""); }} className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">
+        <div className="mt-3 font-bold text-success">تیکت شما ثبت شد</div>
+        <div className="mt-1 text-xs text-success">شماره پیگیری: #{done.id}</div>
+        <button onClick={() => { setDone(null); setSubject(""); setBody(""); }} className="mt-4 rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">
           ثبت تیکت جدید
         </button>
       </div>
@@ -58,8 +58,8 @@ export default function SupportForm() {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="mb-4 font-bold text-slate-900">ثبت تیکت جدید</h2>
+    <div className="rounded-2xl border border-base-300 bg-base-100 p-6">
+      <h2 className="mb-4 font-bold text-base-content">ثبت تیکت جدید</h2>
       <div className="grid gap-3 md:grid-cols-2">
         <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="نام و نام خانوادگی"  />
         <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" className="font-num" />
@@ -75,7 +75,7 @@ export default function SupportForm() {
       <button
         disabled={!name || !phone || !subject || !body || loading}
         onClick={submit}
-        className="mt-3 w-full rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-2.5 text-sm font-bold text-white disabled:opacity-40 hover:shadow-md"
+        className="mt-3 w-full rounded-xl bg-gradient-to-l from-success to-secondary py-2.5 text-sm font-bold text-white disabled:opacity-40 hover:shadow-md"
       >
         {loading ? "در حال ارسال..." : <><Icon name="Ticket" size={16} /> ثبت تیکت</>}
       </button>

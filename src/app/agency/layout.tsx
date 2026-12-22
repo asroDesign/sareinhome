@@ -14,8 +14,8 @@ export default async function AgencyLayout({ children }: { children: ReactNode }
       <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10 text-center">
         <div>
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-primary/10 text-primary"><Icon name="Buildings2" size={30} /></div>
-          <h1 className="mt-4 text-xl font-extrabold text-slate-900">پنل آژانس در دسترس نیست</h1>
-          <p className="mt-2 text-sm text-slate-500">
+          <h1 className="mt-4 text-xl font-extrabold text-base-content">پنل آژانس در دسترس نیست</h1>
+          <p className="mt-2 text-sm text-base-content/60">
             برای دسترسی به پنل آژانس، حساب شما باید نقش «آژانس» داشته باشد.
             لطفاً با پشتیبانی تماس بگیرید تا حساب شما ارتقا داده شود.
           </p>
@@ -32,7 +32,7 @@ export default async function AgencyLayout({ children }: { children: ReactNode }
     <PanelShell
       user={user}
       title="پنل آژانس"
-      accent="from-indigo-500 to-purple-600"
+      accent="from-info to-primary"
       links={[
         { href: "/agency", label: "پیشخوان", icon: "Home2" },
         { href: "/agency/listings", label: "آگهی‌های آژانس", icon: "House2" },

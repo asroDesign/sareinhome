@@ -27,7 +27,7 @@ export default async function DashboardHome() {
             <h1 className="mt-3 text-2xl font-black text-white sm:text-3xl">خوش آمدید، {user.name}</h1>
             <p className="mt-2 max-w-xl text-sm leading-7 text-neutral-content/70">آگهی‌ها و فعالیت‌های حساب خود را از اینجا دنبال کنید.</p>
           </div>
-          <Link href="/submit" className="btn btn-sm bg-white text-neutral hover:bg-base-200">ثبت آگهی جدید +</Link>
+          <Link href="/submit" className="btn btn-sm bg-base-100 text-neutral hover:bg-base-200">ثبت آگهی جدید +</Link>
         </div>
       </section>
 

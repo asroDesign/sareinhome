@@ -33,17 +33,17 @@ export default function InquiryResponseForm({
   };
 
   return (
-    <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
+    <div className="mt-3 space-y-2 rounded-xl bg-base-200/60 p-3">
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-slate-700">پیشنهاد قیمت هر شب (تومان)</span>
+        <span className="mb-1 block text-[11px] font-bold text-base-content">پیشنهاد قیمت هر شب (تومان)</span>
         <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full font-num" />
-        <div className="mt-1 text-[10px] text-slate-400">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
+        <div className="mt-1 text-[10px] text-base-content/50">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-slate-700">پیام برای مسافر</span>
+        <span className="mb-1 block text-[11px] font-bold text-base-content">پیام برای مسافر</span>
         <TextareaInput value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="مثلاً: اقامتگاه آماده پذیرایی است، ساعت ورود ۱۴..." className="w-full" />
       </label>
-      <button onClick={submit} disabled={busy || offerPrice <= 0} className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">
+      <button onClick={submit} disabled={busy || offerPrice <= 0} className="flex w-full items-center justify-center gap-2 rounded-lg bg-success py-2 text-xs font-bold text-white disabled:opacity-40">
         {busy ? <Spinner size={12} /> : null}
         <Icon name="TickCircle" size={16} /> اعلام آمادگی و ارسال پیشنهاد
       </button>

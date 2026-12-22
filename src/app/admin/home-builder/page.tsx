@@ -15,15 +15,15 @@ export default async function HomeBuilderPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="Element3" size={26} color="#059669" variant="Bold" />
           صفحه‌ساز خانه
         </h1>
-        <p className="mt-1 text-sm text-slate-500">مدیریت بلاک‌های صفحه اصلی سایت — {toFa(blocks.length)} بلاک</p>
+        <p className="mt-1 text-sm text-base-content/60">مدیریت بلاک‌های صفحه اصلی سایت — {toFa(blocks.length)} بلاک</p>
       </div>
 
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
-        <Icon name="Lightbulb" size={16} className="mt-0.5 shrink-0 text-amber-600" /> هر بلاک را می‌توانید فعال/غیرفعال، جابجا، یا ویرایش کنید. نتیجه بلافاصله در صفحه اصلی نمایش داده می‌شود.
+      <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-xs text-warning">
+        <Icon name="Lightbulb" size={16} className="mt-0.5 shrink-0 text-warning" /> هر بلاک را می‌توانید فعال/غیرفعال، جابجا، یا ویرایش کنید. نتیجه بلافاصله در صفحه اصلی نمایش داده می‌شود.
       </div>
 
       <HomeBuilderClient

@@ -33,13 +33,13 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${PAD + chartH} L ${PAD} ${PAD + chartH} Z`;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6">
+    <div className="rounded-2xl border border-base-300 bg-base-100 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-lg font-bold text-slate-900">نمودار قیمت منطقه</div>
-          <div className="text-xs text-slate-500">میانگین قیمت هر متر مربع در {toFa(sorted.length)} ماه گذشته</div>
+          <div className="text-lg font-bold text-base-content">نمودار قیمت منطقه</div>
+          <div className="text-xs text-base-content/60">میانگین قیمت هر متر مربع در {toFa(sorted.length)} ماه گذشته</div>
         </div>
-        <div className={`rounded-full px-3 py-1 text-[11px] font-bold ${trend >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
+        <div className={`rounded-full px-3 py-1 text-[11px] font-bold ${trend >= 0 ? "bg-success/10 text-success" : "bg-error/10 text-error"}`}>
           {trend >= 0 ? "↑" : "↓"} {toFa(Math.abs(trend))}٪ نسبت به ماه قبل
         </div>
       </div>
@@ -48,8 +48,8 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
         <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[500px] w-full" style={{ height: 220 }}>
           <defs>
             <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--color-success)" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="var(--color-success)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {/* Y-axis gridlines */}
@@ -57,7 +57,7 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
             const y = PAD + chartH * frac;
             return (
               <g key={i}>
-                <line x1={PAD} y1={y} x2={W - PAD} y2={y} stroke="#f1f5f9" strokeWidth="1" />
+                <line x1={PAD} y1={y} x2={W - PAD} y2={y} stroke="var(--color-base-200)" strokeWidth="1" />
               </g>
             );
           })}
@@ -78,17 +78,17 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
             if (i % Math.ceil(points.length / 6) !== 0 && i !== points.length - 1) return null;
             const label = formatJalaliMonthKey(p.monthKey).split(" ")[0];
             return (
-              <text key={i} x={p.x} y={H - 6} textAnchor="middle" fontSize="9" fill="#64748b" fontFamily="inherit">{label}</text>
+              <text key={i} x={p.x} y={H - 6} textAnchor="middle" fontSize="9" fill="var(--color-base-content)" opacity="0.6" fontFamily="inherit">{label}</text>
             );
           })}
         </svg>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 text-center text-xs md:grid-cols-4">
-        <Stat label="ماه جاری" value={formatPrice(currentAvg)} color="text-emerald-700" />
-        <Stat label="میانگین ۱۲ ماه" value={formatPrice(totalAvg)} color="text-slate-700" />
-        <Stat label="کمترین" value={formatPrice(overallMin)} color="text-rose-600" />
-        <Stat label="بیشترین" value={formatPrice(overallMax)} color="text-indigo-600" />
+        <Stat label="ماه جاری" value={formatPrice(currentAvg)} color="text-success" />
+        <Stat label="میانگین ۱۲ ماه" value={formatPrice(totalAvg)} color="text-base-content" />
+        <Stat label="کمترین" value={formatPrice(overallMin)} color="text-error" />
+        <Stat label="بیشترین" value={formatPrice(overallMax)} color="text-info" />
       </div>
     </div>
   );
@@ -96,8 +96,8 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
 
 function Stat({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <div className="rounded-lg bg-slate-50 p-3">
-      <div className="text-[10px] text-slate-500">{label}</div>
+    <div className="rounded-lg bg-base-200/60 p-3">
+      <div className="text-[10px] text-base-content/60">{label}</div>
       <div className={`mt-1 text-sm font-bold ${color} font-num`}>{value}</div>
     </div>
   );

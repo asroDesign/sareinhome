@@ -28,10 +28,10 @@ export default async function WalletAdminPage() {
       <PageHeader title="کیف پول و تسویه" icon="Wallet2" subtitle="تراکنش‌های همه کاربران و میزبانان" />
 
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat label="مجموع شارژ" value={formatPrice(totals?.deposit ?? 0)} color="from-emerald-500 to-teal-600" />
-        <Stat label="مجموع تسویه" value={formatPrice(totals?.withdraw ?? 0)} color="from-rose-500 to-pink-600" />
-        <Stat label="درآمد رزرو" value={formatPrice(totals?.booking ?? 0)} color="from-amber-500 to-orange-600" />
-        <Stat label="مجموع موجودی کاربران" value={formatPrice(totals?.totalBalance ?? 0)} color="from-indigo-500 to-purple-600" />
+        <Stat label="مجموع شارژ" value={formatPrice(totals?.deposit ?? 0)} color="from-success to-secondary" />
+        <Stat label="مجموع تسویه" value={formatPrice(totals?.withdraw ?? 0)} color="from-error to-warning" />
+        <Stat label="درآمد رزرو" value={formatPrice(totals?.booking ?? 0)} color="from-warning to-accent" />
+        <Stat label="مجموع موجودی کاربران" value={formatPrice(totals?.totalBalance ?? 0)} color="from-info to-primary" />
       </div>
 
       {txs.length === 0 ? <EmptyState title="هنوز تراکنشی ثبت نشده" icon="Wallet2" /> : (
@@ -43,15 +43,15 @@ export default async function WalletAdminPage() {
               <tr key={t.id}>
                 <TD className="font-num">{toFa(t.id)}</TD>
                 <TD>
-                  <div className="font-bold text-slate-800">{userName ?? "—"}</div>
-                  <div className="text-[10px] text-slate-500 font-num">{userPhone}</div>
+                  <div className="font-bold text-base-content">{userName ?? "—"}</div>
+                  <div className="text-[10px] text-base-content/60 font-num">{userPhone}</div>
                 </TD>
                 <TD>{kindLabel(t.kind)}</TD>
-                <TD className={`font-bold font-num ${t.kind === "withdraw" ? "text-rose-600" : "text-emerald-700"}`}>
+                <TD className={`font-bold font-num ${t.kind === "withdraw" ? "text-error" : "text-success"}`}>
                   {t.kind === "withdraw" ? "-" : "+"}{formatPrice(t.amount)}
                 </TD>
-                <TD className="font-num text-slate-600">{formatPrice(t.balanceAfter)}</TD>
-                <TD className="text-[11px] text-slate-500">{t.description}</TD>
+                <TD className="font-num text-base-content/70">{formatPrice(t.balanceAfter)}</TD>
+                <TD className="text-[11px] text-base-content/60">{t.description}</TD>
               </tr>
             ))}
           </Table>

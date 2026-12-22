@@ -11,11 +11,11 @@ export default async function AccountSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="Setting2" size={26} color="#059669" variant="Bold" />
           تنظیمات حساب
         </h1>
-        <p className="mt-1 text-sm text-slate-500">ویرایش اطلاعات پروفایل شما</p>
+        <p className="mt-1 text-sm text-base-content/60">ویرایش اطلاعات پروفایل شما</p>
       </div>
       <ProfileForm
         initial={{ name: user.name, email: "", bio: "", avatarUrl: user.avatarUrl ?? "" }}

@@ -78,9 +78,9 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
             <TextInput value={form.siteTagline} onChange={(e) => upd("siteTagline", e.target.value)} className="input-bordered input-sm w-full" />
           </Field>
           <Field label="بارگذاری لوگوی سایت" className="md:col-span-2">
-            <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="تصویر لوگو" disabled={uploading} onChange={e => uploadLogo(e.target.files?.[0])} className="w-full rounded-xl border border-dashed border-emerald-300 bg-emerald-50 p-4 text-sm" />
-            <p className="mt-2 text-xs text-slate-500">PNG، JPEG یا WebP؛ حداکثر ۵۱۲ کیلوبایت. لوگو پس از بارگذاری ذخیره می‌شود.</p>
-            {uploading && <p role="status">در حال بارگذاری…</p>}{uploadError && <p role="alert" className="text-rose-700">{uploadError}</p>}
+            <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="تصویر لوگو" disabled={uploading} onChange={e => uploadLogo(e.target.files?.[0])} className="w-full rounded-xl border border-dashed border-success/30 bg-success/10 p-4 text-sm" />
+            <p className="mt-2 text-xs text-base-content/60">PNG، JPEG یا WebP؛ حداکثر ۵۱۲ کیلوبایت. لوگو پس از بارگذاری ذخیره می‌شود.</p>
+            {uploading && <p role="status">در حال بارگذاری…</p>}{uploadError && <p role="alert" className="text-error">{uploadError}</p>}
             {form.siteLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={form.siteLogoUrl} alt="لوگو" className="mt-2 h-16 w-16 rounded-xl object-cover" />

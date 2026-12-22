@@ -22,11 +22,11 @@ export default async function BlogAdminPage() {
       <PageHeader title="مدیریت بلاگ" icon="DocumentText" subtitle={`${toFa(posts.length)} مقاله در ${toFa(cats.length)} دسته`} action={{ href: "/admin/blog/new", label: "مقاله جدید" }} />
 
       <Card>
-        <div className="mb-3 font-bold text-slate-900">دسته‌بندی‌های بلاگ</div>
+        <div className="mb-3 font-bold text-base-content">دسته‌بندی‌های بلاگ</div>
         <BlogCategoryForm />
         <div className="mt-4 flex flex-wrap gap-2">
           {cats.map((c) => (
-            <span key={c.id} className="inline-flex items-center gap-2 rounded-full bg-emerald-50 py-1 pl-3 pr-1 text-xs font-bold text-emerald-700">
+            <span key={c.id} className="inline-flex items-center gap-2 rounded-full bg-success/10 py-1 pl-3 pr-1 text-xs font-bold text-success">
               {c.coverImage ? <OptimizedImage src={c.coverImage} alt="" width={28} height={28} sizes="28px" className="h-7 w-7 rounded-full object-cover" /> : null}{c.name}
             </span>
           ))}
@@ -39,19 +39,19 @@ export default async function BlogAdminPage() {
             head={<tr><TH>#</TH><TH>عنوان</TH><TH>دسته</TH><TH>نویسنده</TH><TH>وضعیت</TH><TH>بازدید</TH><TH>عملیات</TH></tr>}
           >
             {posts.map(({ p, catName }) => (
-              <tr key={p.id} className="hover:bg-slate-50">
-                <TD className="font-num text-slate-500">{toFa(p.id)}</TD>
+              <tr key={p.id} className="hover:bg-base-200/60">
+                <TD className="font-num text-base-content/60">{toFa(p.id)}</TD>
                 <TD>
-                  <Link href={`/blog/${p.slug}`} target="_blank" className="line-clamp-1 max-w-[300px] font-bold text-slate-800 hover:text-emerald-700">{p.title}</Link>
+                  <Link href={`/blog/${p.slug}`} target="_blank" className="line-clamp-1 max-w-[300px] font-bold text-base-content hover:text-success">{p.title}</Link>
                   <div className="mt-1 flex gap-1">
                     {p.isFeatured ? <Badge color="amber"><Icon name="Star1" size={12} /> برجسته</Badge> : null}
                     <Badge color="slate"><Icon name="Clock" size={12} /> {toFa(p.readingMinutes)} د</Badge>
                   </div>
                 </TD>
-                <TD className="text-slate-600">{catName ?? "—"}</TD>
-                <TD className="text-slate-600">{p.authorName}</TD>
+                <TD className="text-base-content/70">{catName ?? "—"}</TD>
+                <TD className="text-base-content/70">{p.authorName}</TD>
                 <TD>{p.isPublished ? <Badge color="green">منتشر شده</Badge> : <Badge color="slate">پیش‌نویس</Badge>}</TD>
-                <TD className="font-num text-slate-500">{toFa(p.viewsCount)}</TD>
+                <TD className="font-num text-base-content/60">{toFa(p.viewsCount)}</TD>
                 <TD><BlogRowActions id={p.id} isPublished={p.isPublished} isFeatured={p.isFeatured} slug={p.slug} /></TD>
               </tr>
             ))}

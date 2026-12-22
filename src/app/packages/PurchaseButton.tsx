@@ -15,8 +15,8 @@ export function PurchaseButton({ packageId, isGold, label = "خرید این پ�
         onClick={() => setOpen(true)}
         className={`mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition ${
           isGold
-            ? "bg-gradient-to-l from-emerald-600 to-teal-600 text-white shadow-md hover:shadow-lg"
-            : "border-2 border-slate-200 bg-white text-slate-800 hover:border-emerald-500 hover:bg-emerald-50"
+            ? "bg-gradient-to-l from-success to-secondary text-white shadow-md hover:shadow-lg"
+            : "border-2 border-base-300 bg-base-100 text-base-content hover:border-success/50 hover:bg-success/10"
         }`}
       >
         {label}
@@ -95,16 +95,16 @@ export function PurchaseModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 grid place-items-center bg-slate-900/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 grid place-items-center bg-neutral/70 p-4 backdrop-blur-sm"
       style={{ zIndex: 100000 }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-3xl bg-base-100 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-l from-emerald-600 to-teal-600 p-5 text-white">
+        <div className="flex items-center justify-between bg-gradient-to-l from-success to-secondary p-5 text-white">
           <div>
             <div className="text-xs opacity-80">خرید پکیج</div>
             <div className="text-lg font-extrabold">{quote?.pkgName ?? "..."}</div>
@@ -116,73 +116,73 @@ export function PurchaseModal({
           {/* Contact info */}
           <div className="mb-4 grid gap-3 md:grid-cols-2">
             <div>
-              <label className="mb-1 block text-[11px] font-bold text-slate-700">نام و نام خانوادگی</label>
+              <label className="mb-1 block text-[11px] font-bold text-base-content">نام و نام خانوادگی</label>
               <TextInput value={name} onChange={(e) => setName(e.target.value)} className="w-full outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-bold text-slate-700">شماره موبایل</label>
+              <label className="mb-1 block text-[11px] font-bold text-base-content">شماره موبایل</label>
               <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09xxxxxxxxx" className="w-full font-num outline-none" />
             </div>
           </div>
 
           {/* Discount code */}
           <div className="mb-4">
-            <label className="mb-1 block text-[11px] font-bold text-slate-700">کد تخفیف (اختیاری)</label>
+            <label className="mb-1 block text-[11px] font-bold text-base-content">کد تخفیف (اختیاری)</label>
             <div className="flex gap-2">
               <TextInput
                 value={code}
                 onChange={(e) => { setCode(e.target.value.toUpperCase()); setCodeValid(null); }}
                 placeholder="مثلاً WELCOME10"
                 className={`flex-1 rounded-xl border px-3 py-2.5 text-sm font-mono outline-none ${
-                  codeValid === true ? "border-emerald-500 bg-emerald-50" : codeValid === false ? "border-rose-500 bg-rose-50" : "border-slate-200"
+                  codeValid === true ? "border-success/50 bg-success/10" : codeValid === false ? "border-error/50 bg-error/10" : "border-base-300"
                 }`}
               />
               <button
                 onClick={applyCode}
                 disabled={checking || !code}
-                className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
+                className="rounded-xl bg-neutral px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
               >
                 {checking ? <Spinner size={14} /> : "اعمال"}
               </button>
             </div>
-            {codeError ? <div className="mt-1 text-[11px] text-rose-600">{codeError}</div> : null}
-            {codeValid ? <div className="mt-1 text-[11px] text-emerald-600">✓ کد با موفقیت اعمال شد</div> : null}
-            <div className="mt-1 text-[10px] text-slate-400">کدهای نمونه: WELCOME10 • FIRST20 • GOLD500K</div>
+            {codeError ? <div className="mt-1 text-[11px] text-error">{codeError}</div> : null}
+            {codeValid ? <div className="mt-1 text-[11px] text-success">✓ کد با موفقیت اعمال شد</div> : null}
+            <div className="mt-1 text-[10px] text-base-content/50">کدهای نمونه: WELCOME10 • FIRST20 • GOLD500K</div>
           </div>
 
           {/* Invoice preview */}
           {quote ? (
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <div className="mb-3 flex items-center gap-1 text-[11px] font-bold text-slate-500"><Icon name="DocumentText" size={13} /> خلاصه فاکتور</div>
+            <div className="rounded-2xl bg-base-200/60 p-4">
+              <div className="mb-3 flex items-center gap-1 text-[11px] font-bold text-base-content/60"><Icon name="DocumentText" size={13} /> خلاصه فاکتور</div>
               <div className="space-y-2 text-xs">
                 <Row label="قیمت پکیج" value={formatPrice(quote.pkgPrice)} />
-                {quote.discount > 0 ? <Row label="تخفیف" value={`- ${formatPrice(quote.discount)}`} color="text-rose-600" /> : null}
+                {quote.discount > 0 ? <Row label="تخفیف" value={`- ${formatPrice(quote.discount)}`} color="text-error" /> : null}
                 <Row label="مالیات" value={formatPrice(quote.tax)} />
-                <div className="border-t border-slate-200 pt-2">
+                <div className="border-t border-base-300 pt-2">
                   <Row label="مبلغ قابل پرداخت" value={formatPrice(quote.amount)} big />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="grid h-24 place-items-center rounded-2xl bg-slate-50">
+            <div className="grid h-24 place-items-center rounded-2xl bg-base-200/60">
               <Spinner size={24} />
             </div>
           )}
 
-          {error ? <div className="mt-3 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}
+          {error ? <div className="mt-3 rounded-lg bg-error/10 p-2 text-xs text-error">{error}</div> : null}
 
           {/* CTA */}
           <button
             onClick={pay}
             disabled={loading || !name || !phone || !quote}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg disabled:opacity-40"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-success to-secondary py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg disabled:opacity-40"
           >
             {loading ? <Spinner size={16} /> : <Icon name="Lock1" size={15} />}
             {loading ? "در حال انتقال به درگاه..." : "پرداخت با زرین‌پال"}
           </button>
 
           {/* Trust badges */}
-          <div className="mt-3 flex items-center justify-center gap-4 text-[10px] text-slate-400">
+          <div className="mt-3 flex items-center justify-center gap-4 text-[10px] text-base-content/50">
             <span className="flex items-center gap-1"><Icon name="Lock1" size={12} /> اتصال امن SSL</span>
             <span>•</span>
             <span className="flex items-center gap-1"><Icon name="Wallet2" size={12} /> ضمانت بازگشت</span>
@@ -199,8 +199,8 @@ export function PurchaseModal({
 function Row({ label, value, color, big }: { label: string; value: string; color?: string; big?: boolean }) {
   return (
     <div className="flex items-center justify-between">
-      <span className={`${big ? "text-sm font-bold text-slate-800" : "text-slate-600"}`}>{label}</span>
-      <span className={`font-num ${color ?? (big ? "text-lg font-extrabold text-emerald-700" : "font-bold text-slate-800")}`}>{value}</span>
+      <span className={`${big ? "text-sm font-bold text-base-content" : "text-base-content/70"}`}>{label}</span>
+      <span className={`font-num ${color ?? (big ? "text-lg font-extrabold text-success" : "font-bold text-base-content")}`}>{value}</span>
     </div>
   );
 }

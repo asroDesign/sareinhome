@@ -24,7 +24,7 @@ export default function SmsTemplatesManager({ initial }: { initial: Tpl[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
       {/* Sidebar list */}
-      <div className="max-h-[75vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2">
+      <div className="max-h-[75vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-2">
         {rows.map((t) => {
           const isActive = t.id === activeId;
           return (
@@ -32,17 +32,17 @@ export default function SmsTemplatesManager({ initial }: { initial: Tpl[] }) {
               key={t.id}
               onClick={() => { setActiveId(t.id); setTestResult(null); }}
               className={`mb-1 flex w-full items-start gap-2 rounded-xl p-3 text-right transition ${
-                isActive ? "bg-emerald-50 ring-2 ring-emerald-500" : "hover:bg-slate-50"
+                isActive ? "bg-success/10 ring-2 ring-success/40" : "hover:bg-base-200/60"
               }`}
             >
-              <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg ${isActive ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>
+              <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg ${isActive ? "bg-success text-white" : "bg-base-200 text-base-content/70"}`}>
                 <Icon name={t.isActive ? "Sms" : "SmsNotification"} size={14} color="currentColor" variant={isActive ? "Bold" : "Linear"} />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="line-clamp-1 text-xs font-bold text-slate-800">{t.label}</div>
+                <div className="line-clamp-1 text-xs font-bold text-base-content">{t.label}</div>
                 <div className="mt-0.5 flex items-center gap-1">
-                  <code className="rounded bg-white px-1 text-[9px] font-mono text-slate-500">{t.key}</code>
-                  {!t.isActive ? <span className="rounded bg-slate-100 px-1 text-[9px] text-slate-500">غیرفعال</span> : null}
+                  <code className="rounded bg-base-100 px-1 text-[9px] font-mono text-base-content/60">{t.key}</code>
+                  {!t.isActive ? <span className="rounded bg-base-200 px-1 text-[9px] text-base-content/60">غیرفعال</span> : null}
                 </div>
               </div>
             </button>
@@ -64,7 +64,7 @@ export default function SmsTemplatesManager({ initial }: { initial: Tpl[] }) {
           setTestResult={setTestResult}
         />
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
           هیچ قالبی موجود نیست
         </div>
       )}
@@ -151,47 +151,47 @@ function TemplateEditor({
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-extrabold text-slate-900">{form.label}</h2>
-              <label className="flex cursor-pointer items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px]">
+              <h2 className="text-lg font-extrabold text-base-content">{form.label}</h2>
+              <label className="flex cursor-pointer items-center gap-1 rounded-full bg-base-200 px-3 py-1 text-[11px]">
                 <input type="checkbox" checked={form.isActive} onChange={(e) => upd("isActive", e.target.checked)} className="checkbox checkbox-sm checkbox-primary" />
-                <span className={form.isActive ? "font-bold text-emerald-700" : "text-slate-500"}>{form.isActive ? "فعال" : "غیرفعال"}</span>
+                <span className={form.isActive ? "font-bold text-success" : "text-base-content/60"}>{form.isActive ? "فعال" : "غیرفعال"}</span>
               </label>
             </div>
-            <code className="mt-1 inline-block rounded bg-slate-50 px-2 py-0.5 text-[10px] font-mono text-slate-600">{form.key}</code>
+            <code className="mt-1 inline-block rounded bg-base-200/60 px-2 py-0.5 text-[10px] font-mono text-base-content/70">{form.key}</code>
           </div>
-          <button onClick={save} disabled={busy} className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
+          <button onClick={save} disabled={busy} className="flex items-center gap-2 rounded-xl bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
             {busy ? <Spinner size={14} /> : <Icon name="TickCircle" size={16} color="white" variant="Bold" />}
             ذخیره
           </button>
         </div>
-        {form.description ? <p className="text-xs leading-6 text-slate-500">{form.description}</p> : null}
+        {form.description ? <p className="text-xs leading-6 text-base-content/60">{form.description}</p> : null}
         {saved ? <div className="alert alert-success mt-2 py-2 text-xs"><Icon name="TickCircle" size={14} /> تغییرات ذخیره شد</div> : null}
       </div>
 
       {/* Provider & method */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="mb-3 text-sm font-bold text-slate-900">تنظیمات ارائه‌دهنده</div>
+      <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <div className="mb-3 text-sm font-bold text-base-content">تنظیمات ارائه‌دهنده</div>
         <div className="grid gap-3 md:grid-cols-3">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold text-slate-700">ارائه‌دهنده</span>
+            <span className="mb-1 block text-[11px] font-bold text-base-content">ارائه‌دهنده</span>
             <SelectInput value={form.provider} onChange={(e) => upd("provider", e.target.value)} className="w-full">
               <option value="sms.ir">SMS.ir</option>
               <option value="kavenegar">Kavenegar</option>
             </SelectInput>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold text-slate-700">روش ارسال</span>
+            <span className="mb-1 block text-[11px] font-bold text-base-content">روش ارسال</span>
             <SelectInput value={form.method} onChange={(e) => upd("method", e.target.value)} className="w-full">
               <option value="pattern">پترن (Pattern / Verify)</option>
               <option value="send">ارسال مستقیم (Send)</option>
             </SelectInput>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold text-slate-700">
+            <span className="mb-1 block text-[11px] font-bold text-base-content">
               کد پترن {form.method === "pattern" ? "(ضروری در حالت لایو)" : "(اختیاری)"}
             </span>
             <TextInput value={form.patternCode ?? ""} onChange={(e) => upd("patternCode", e.target.value)} placeholder="مثلاً 123456" className="w-full font-num" />
@@ -200,10 +200,10 @@ function TemplateEditor({
       </div>
 
       {/* Body */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
         <div className="mb-3 flex items-center justify-between">
-          <div className="text-sm font-bold text-slate-900">متن پیامک</div>
-          <div className="text-[10px] text-slate-500 font-num">{(form.body ?? "").length} / 400</div>
+          <div className="text-sm font-bold text-base-content">متن پیامک</div>
+          <div className="text-[10px] text-base-content/60 font-num">{(form.body ?? "").length} / 400</div>
         </div>
         <TextareaInput
           value={form.body ?? ""}
@@ -216,10 +216,10 @@ function TemplateEditor({
         {/* Variables */}
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
-            <div className="text-[11px] font-bold text-slate-700">متغیرهای قابل استفاده</div>
+            <div className="text-[11px] font-bold text-base-content">متغیرهای قابل استفاده</div>
             <div className="flex gap-1">
               <TextInput value={newVar} onChange={(e) => setNewVar(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addVar())} placeholder="نام متغیر (لاتین)" className="font-mono" />
-              <button type="button" onClick={addVar} className="rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-bold text-white">+</button>
+              <button type="button" onClick={addVar} className="rounded-lg bg-neutral px-2 py-1 text-[10px] font-bold text-white">+</button>
             </div>
           </div>
           <div className="flex flex-wrap gap-1">
@@ -234,7 +234,7 @@ function TemplateEditor({
             <div className="alert alert-warning mt-2 py-2 text-[10px]">
               <Icon name="Lightbulb" size={14} /> در متن این متغیرها استفاده شده ولی در لیست بالا نیستند:{" "}
               {detectedVars.filter((v) => !form.variables.includes(v)).map((v) => (
-                <button key={v} onClick={() => upd("variables", [...form.variables, v])} className="mx-0.5 rounded bg-amber-200 px-1 font-mono text-amber-900">
+                <button key={v} onClick={() => upd("variables", [...form.variables, v])} className="mx-0.5 rounded bg-warning/15 px-1 font-mono text-warning">
                   {`{{${v}}}`}
                 </button>
               ))}
@@ -244,25 +244,25 @@ function TemplateEditor({
       </div>
 
       {/* Preview + Test */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+      <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
           <Icon name="Eye" size={16} color="#059669" />
           پیش‌نمایش
         </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-          <div className="mb-2 flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+        <div className="rounded-2xl border border-success/30 bg-success/10 p-4">
+          <div className="mb-2 flex items-center gap-1 text-[10px] font-bold text-success">
             <Icon name="Sms" size={12} color="#059669" />
             متن نهایی با نمونه داده‌ها
           </div>
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-7 text-slate-800">{rendered}</pre>
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-7 text-base-content">{rendered}</pre>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
+        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-xl bg-base-200/60 p-3">
           <label className="flex-1 min-w-[200px]">
-            <span className="mb-1 block text-[10px] font-bold text-slate-500">شماره تست</span>
+            <span className="mb-1 block text-[10px] font-bold text-base-content/60">شماره تست</span>
             <TextInput value={testPhone} onChange={(e) => setTestPhone(e.target.value)} placeholder="09xxxxxxxxx" className="w-full font-num" />
           </label>
-          <button onClick={runTest} disabled={testing || !form.isActive} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
+          <button onClick={runTest} disabled={testing || !form.isActive} className="flex items-center gap-2 rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">
             {testing ? <Spinner size={14} /> : <Icon name="Send2" size={14} color="white" variant="Bold" />}
             ارسال تست
           </button>

@@ -21,5 +21,5 @@ export default function CashReceiptButton({ id }: { id: number }) {
     }
   };
 
-  return <button onClick={receive} disabled={busy} className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[10px] font-bold text-white disabled:opacity-50">{busy ? "در حال ثبت…" : "ثبت دریافت نقدی"}</button>;
+  return <button onClick={receive} disabled={busy} className="rounded-lg bg-success px-2.5 py-1.5 text-[10px] font-bold text-white disabled:opacity-50">{busy ? "در حال ثبت…" : "ثبت دریافت نقدی"}</button>;
 }

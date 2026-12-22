@@ -64,7 +64,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Hero */}
-      <section className="border-b border-slate-200 bg-gradient-to-bl from-slate-900 via-slate-800 to-slate-900 py-14 text-white">
+      <section className="border-b border-base-300 bg-gradient-to-bl bg-neutral bg-neutral bg-neutral py-14 text-white">
         <div className="mx-auto max-w-5xl px-4 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium backdrop-blur">
             <Icon name="DocumentText" size={14} /> بلاگ املاک‌یاب
@@ -73,7 +73,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-8 text-white/75">
             مقالات کاربردی برای خریداران، فروشندگان، سرمایه‌گذاران و علاقه‌مندان به بازار مسکن ایران.
           </p>
-          <form action="/blog" method="get" className="mx-auto mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-2 shadow-lg">
+          <form action="/blog" method="get" className="mx-auto mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-base-100 p-2 shadow-lg">
             <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در مقالات..." className="flex-1 border-0 bg-transparent outline-none" />
             <button aria-label="جستجو" className="btn btn-primary btn-sm"><Icon name="SearchNormal1" size={17} /></button>
           </form>
@@ -83,11 +83,11 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
       <div className="mx-auto max-w-7xl px-4 py-10">
         {/* Categories */}
         <div className="mb-8 flex flex-wrap gap-2">
-          <Link href="/blog" className={`rounded-full px-4 py-2 text-xs font-bold transition ${!sp.cat ? "bg-emerald-600 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+          <Link href="/blog" className={`rounded-full px-4 py-2 text-xs font-bold transition ${!sp.cat ? "bg-success text-white" : "border border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"}`}>
             همه ({toFa(cats.reduce((s, c) => s + c.count, 0))})
           </Link>
           {cats.map((c) => (
-            <Link key={c.id} href={`/blog?cat=${c.slug}`} className={`rounded-full px-4 py-2 text-xs font-bold transition ${sp.cat === c.slug ? "bg-emerald-600 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+            <Link key={c.id} href={`/blog?cat=${c.slug}`} className={`rounded-full px-4 py-2 text-xs font-bold transition ${sp.cat === c.slug ? "bg-success text-white" : "border border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"}`}>
               {c.coverImage ? <OptimizedImage src={c.coverImage} alt="" width={24} height={24} sizes="24px" className="ml-1 inline-block h-6 w-6 rounded-full object-cover align-middle" /> : null}{c.name} ({toFa(c.count)})
             </Link>
           ))}
@@ -97,14 +97,14 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
         {!sp.cat && !sp.q && featured.length > 0 ? (
           <div className="mb-10 grid gap-4 md:grid-cols-2">
             {featured.map((p) => (
-              <Link key={p.id} href={`/blog/${p.slug}`} className="card-hover group relative overflow-hidden rounded-3xl bg-slate-900 text-white">
+              <Link key={p.id} href={`/blog/${p.slug}`} className="card-hover group relative overflow-hidden rounded-3xl bg-neutral text-white">
                 {p.coverImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.coverImage} alt={p.title} className="absolute inset-0 h-full w-full object-cover opacity-60 transition group-hover:scale-105 group-hover:opacity-80" />
                 ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
                 <div className="relative z-10 flex min-h-[280px] flex-col justify-end p-6">
-                  <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider"><Icon name="Star1" size={12} /> برجسته</div>
+                  <div className="inline-flex items-center gap-1 rounded-full bg-success px-3 py-1 text-[10px] font-bold uppercase tracking-wider"><Icon name="Star1" size={12} /> برجسته</div>
                   <h3 className="mt-3 text-xl font-extrabold leading-relaxed md:text-2xl">{p.title}</h3>
                   <p className="mt-2 line-clamp-2 text-xs text-white/85">{p.excerpt}</p>
                   <div className="mt-4 flex items-center gap-3 text-[11px] text-white/70">
@@ -122,31 +122,31 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
 
         {/* Posts grid */}
         {all.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
             <div className="text-base-content/35"><Icon name="Inbox" size={42} /></div>
-            <div className="mt-3 font-bold text-slate-800">مقاله‌ای یافت نشد.</div>
+            <div className="mt-3 font-bold text-base-content">مقاله‌ای یافت نشد.</div>
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {all.map((p) => (
-              <Link key={p.id} href={`/blog/${p.slug}`} className="card-hover group overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <Link key={p.id} href={`/blog/${p.slug}`} className="card-hover group overflow-hidden rounded-2xl border border-base-300 bg-base-100">
                 {p.coverImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.coverImage} alt={p.title} className="aspect-video w-full object-cover transition group-hover:scale-105" />
                 ) : (
-                  <div className="grid aspect-video place-items-center bg-slate-100 text-slate-300"><Icon name="DocumentText" size={38} /></div>
+                  <div className="grid aspect-video place-items-center bg-base-200 text-base-content/60"><Icon name="DocumentText" size={38} /></div>
                 )}
                 <div className="p-5">
                   {p.tags && p.tags.length > 0 ? (
                     <div className="mb-2 flex flex-wrap gap-1">
                       {p.tags.slice(0, 2).map((t) => (
-                        <span key={t} className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">#{t}</span>
+                        <span key={t} className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success">#{t}</span>
                       ))}
                     </div>
                   ) : null}
-                  <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-7 text-slate-900 group-hover:text-emerald-700">{p.title}</h3>
-                  <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-500">{p.excerpt}</p>
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+                  <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-7 text-base-content group-hover:text-success">{p.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-6 text-base-content/60">{p.excerpt}</p>
+                  <div className="mt-4 flex items-center justify-between border-t border-base-300 pt-3 text-[11px] text-base-content/60">
                     <span className="inline-flex items-center gap-1"><Icon name="User" size={13} /> {p.authorName}</span>
                     <span className="inline-flex items-center gap-1"><Icon name="Clock" size={13} /> {toFa(p.readingMinutes)} دقیقه</span>
                   </div>
@@ -162,7 +162,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
               <Link
                 key={n}
                 href={`/blog?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.cat ? { cat: sp.cat } : {}), page: String(n) })}`}
-                className={`grid h-9 min-w-9 place-items-center rounded-lg px-3 text-sm font-semibold ${n === page ? "bg-emerald-600 text-white" : "border border-slate-200 bg-white text-slate-700"}`}
+                className={`grid h-9 min-w-9 place-items-center rounded-lg px-3 text-sm font-semibold ${n === page ? "bg-success text-white" : "border border-base-300 bg-base-100 text-base-content"}`}
               >
                 {toFa(n)}
               </Link>

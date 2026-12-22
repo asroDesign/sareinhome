@@ -33,8 +33,8 @@ export default async function AgenciesAdminPage() {
           head={<tr><TH>#</TH><TH>آژانس</TH><TH>شهر</TH><TH>تلفن</TH><TH>آگهی‌ها</TH><TH>اشتراک</TH><TH>عملیات</TH></tr>}
         >
           {list.map((a) => (
-            <tr key={a.id} className="hover:bg-slate-50">
-              <TD className="font-num text-slate-500">{toFa(a.id)}</TD>
+            <tr key={a.id} className="hover:bg-base-200/60">
+              <TD className="font-num text-base-content/60">{toFa(a.id)}</TD>
               <TD>
                 <div className="flex items-center gap-2">
                   {a.logo ? (
@@ -44,15 +44,15 @@ export default async function AgenciesAdminPage() {
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-base-200 text-primary"><Icon name="Buildings2" size={16} /></span>
                   )}
                   <div>
-                    <Link href={`/agencies/${a.slug}`} className="font-bold text-slate-800 hover:text-emerald-700">{a.name}</Link>
-                    <div className="text-[10px] text-slate-500 font-mono">{a.slug}</div>
-                    <div className="inline-flex items-center gap-1 text-[10px] text-amber-600"><Icon name="Star1" size={11} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</div>
+                    <Link href={`/agencies/${a.slug}`} className="font-bold text-base-content hover:text-success">{a.name}</Link>
+                    <div className="text-[10px] text-base-content/60 font-mono">{a.slug}</div>
+                    <div className="inline-flex items-center gap-1 text-[10px] text-warning"><Icon name="Star1" size={11} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</div>
                   </div>
                 </div>
               </TD>
-              <TD className="text-slate-600">{a.city}</TD>
-              <TD className="font-mono text-xs text-slate-600">{a.phone}</TD>
-              <TD className="font-num text-emerald-700">{toFa(a.actualCount)}</TD>
+              <TD className="text-base-content/70">{a.city}</TD>
+              <TD className="font-mono text-xs text-base-content/70">{a.phone}</TD>
+              <TD className="font-num text-success">{toFa(a.actualCount)}</TD>
               <TD>
                 <AgencySubscription id={a.id} active={a.subscriptionActive} expiresAt={a.subscriptionExpiresAt} packages={pkgs} />
               </TD>

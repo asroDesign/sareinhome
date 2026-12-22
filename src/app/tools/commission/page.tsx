@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900"><Icon name="Calculator" size={24} className="text-primary" /> محاسبه‌ی کمیسیون املاک</h1>
-      <p className="mt-2 text-sm text-slate-500">فرمول رسمی ۰٫۵٪ (فروش) و ۲۵٪ اجاره ماه اول (اجاره).</p>
+      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="Calculator" size={24} className="text-primary" /> محاسبه‌ی کمیسیون املاک</h1>
+      <p className="mt-2 text-sm text-base-content/60">فرمول رسمی ۰٫۵٪ (فروش) و ۲۵٪ اجاره ماه اول (اجاره).</p>
       <Calculator />
     </div>
   );

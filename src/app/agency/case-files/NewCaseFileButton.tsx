@@ -37,7 +37,7 @@ export default function NewCaseFileButton() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700">
+      <button onClick={() => setOpen(true)} className="flex items-center gap-2 rounded-xl bg-success px-4 py-2 text-sm font-bold text-white hover:bg-success">
         <Icon name="Add" size={16} color="white" />
         فایل جدید
       </button>
@@ -45,9 +45,9 @@ export default function NewCaseFileButton() {
       {open && typeof document !== "undefined"
         ? createPortal(
             <div className="fixed inset-0 grid place-items-center bg-black/70 p-4 backdrop-blur-sm" style={{ zIndex: 100000 }} onClick={() => setOpen(false)}>
-              <div className="w-full max-w-md rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+              <div className="w-full max-w-md rounded-2xl bg-base-100 p-6" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                  <div className="flex items-center gap-2 font-bold text-base-content">
                     <Icon name="Folder2" size={20} color="#059669" variant="Bold" />
                     ایجاد فایل مشتری جدید
                   </div>
@@ -55,21 +55,21 @@ export default function NewCaseFileButton() {
                 </div>
                 <div className="space-y-3">
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-slate-700">عنوان فایل *</span>
+                    <span className="mb-1 block text-xs font-bold text-base-content">عنوان فایل *</span>
                     <TextInput value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً: پیشنهادهای آقای احمدی" className="w-full" />
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="block">
-                      <span className="mb-1 block text-xs font-bold text-slate-700">نام مشتری</span>
+                      <span className="mb-1 block text-xs font-bold text-base-content">نام مشتری</span>
                       <TextInput value={clientName} onChange={(e) => setClientName(e.target.value)} className="w-full" />
                     </label>
                     <label className="block">
-                      <span className="mb-1 block text-xs font-bold text-slate-700">موبایل مشتری</span>
+                      <span className="mb-1 block text-xs font-bold text-base-content">موبایل مشتری</span>
                       <TextInput value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} className="w-full font-num" />
                     </label>
                   </div>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-slate-700">نوع معامله مورد نظر</span>
+                    <span className="mb-1 block text-xs font-bold text-base-content">نوع معامله مورد نظر</span>
                     <SelectInput value={dealType} onChange={(e) => setDealType(e.target.value)} className="w-full">
                       <option value="sale">فروش</option>
                       <option value="rent">اجاره</option>
@@ -78,21 +78,21 @@ export default function NewCaseFileButton() {
                     </SelectInput>
                   </label>
                   <div>
-                    <span className="mb-2 flex items-center gap-1 text-xs font-bold text-slate-700"><Icon name="Palette" size={14} /> تم پرزنتیشن</span>
+                    <span className="mb-2 flex items-center gap-1 text-xs font-bold text-base-content"><Icon name="Palette" size={14} /> تم پرزنتیشن</span>
                     <div className="flex gap-2">
                       {["emerald", "indigo", "amber", "rose", "slate"].map((t) => (
                         <button
                           key={t}
                           type="button"
                           onClick={() => setTheme(t)}
-                          className={`h-9 flex-1 rounded-lg bg-gradient-to-br ${themeColor(t)} ring-offset-2 transition ${theme === t ? "ring-2 ring-slate-900" : ""}`}
+                          className={`h-9 flex-1 rounded-lg bg-gradient-to-br ${themeColor(t)} ring-offset-2 transition ${theme === t ? "ring-2 ring-base-300" : ""}`}
                           aria-label={t}
                         />
                       ))}
                     </div>
                   </div>
-                  {error ? <div className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{error}</div> : null}
-                  <button onClick={submit} disabled={busy || !title.trim()} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white disabled:opacity-40">
+                  {error ? <div className="rounded-lg bg-error/10 p-2 text-xs text-error">{error}</div> : null}
+                  <button onClick={submit} disabled={busy || !title.trim()} className="flex w-full items-center justify-center gap-2 rounded-xl bg-success py-3 text-sm font-bold text-white disabled:opacity-40">
                     {busy ? <Spinner size={16} /> : <Icon name="Add" size={16} color="white" />}
                     ایجاد فایل
                   </button>
@@ -108,11 +108,11 @@ export default function NewCaseFileButton() {
 
 function themeColor(t: string) {
   const m: Record<string, string> = {
-    emerald: "from-emerald-500 to-teal-600",
-    indigo: "from-indigo-500 to-purple-600",
-    amber: "from-amber-500 to-orange-600",
-    rose: "from-rose-500 to-pink-600",
-    slate: "from-slate-700 to-slate-900",
+    emerald: "from-success to-secondary",
+    indigo: "from-info to-primary",
+    amber: "from-warning to-accent",
+    rose: "from-error to-warning",
+    slate: "bg-neutral bg-neutral",
   };
   return m[t] ?? m.emerald;
 }

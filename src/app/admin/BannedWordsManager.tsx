@@ -55,13 +55,13 @@ export default function BannedWordsManager({ initial }: { initial: Word[] }) {
     <div>
       <div className="flex flex-wrap gap-1.5">
         {words.map((w) => (
-          <span key={w.id} className="group flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-700">
-            <span className="text-[9px] font-semibold text-rose-400">[{w.scope}]</span>
+          <span key={w.id} className="group flex items-center gap-1 rounded-full bg-error/10 px-3 py-1 text-[11px] font-bold text-error">
+            <span className="text-[9px] font-semibold text-error">[{w.scope}]</span>
             {w.word}
             <button onClick={() => remove(w.id)} aria-label="حذف واژه" className="btn btn-ghost btn-square btn-xs text-error"><Icon name="CloseSquare" size={14} /></button>
           </span>
         ))}
-        {words.length === 0 ? <div className="text-xs text-slate-500">کلمه‌ای ثبت نشده.</div> : null}
+        {words.length === 0 ? <div className="text-xs text-base-content/60">کلمه‌ای ثبت نشده.</div> : null}
       </div>
       <div className="mt-3 flex gap-2">
         <TextInput
@@ -76,7 +76,7 @@ export default function BannedWordsManager({ initial }: { initial: Word[] }) {
           <option value="chat">چت</option>
           <option value="listing">آگهی</option>
         </SelectInput>
-        <button onClick={add} disabled={busy || !input.trim()} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">
+        <button onClick={add} disabled={busy || !input.trim()} className="rounded-lg bg-error px-3 py-2 text-xs font-bold text-white disabled:opacity-40">
           افزودن
         </button>
       </div>

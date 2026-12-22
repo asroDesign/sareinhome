@@ -277,18 +277,6 @@ body {
   pointer-events: none;
 }
 
-/* ─── Skeleton shimmer ─── */
-@keyframes shimmerAnim {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-}
-.skeleton {
-  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-  background-size: 1000px 100%;
-  animation: shimmerAnim 1.6s linear infinite;
-  border-radius: 8px;
-}
-
 /* ─── Fade-in transitions for pages ─── */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }

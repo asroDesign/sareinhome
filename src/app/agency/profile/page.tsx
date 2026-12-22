@@ -15,20 +15,20 @@ export default async function AgencyProfilePage() {
 
   if (!agency) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+      <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
         <Icon name="Buildings2" size={56} color="#cbd5e1" />
-        <div className="mt-4 font-bold text-slate-800">آژانس شما ثبت نشده است</div>
+        <div className="mt-4 font-bold text-base-content">آژانس شما ثبت نشده است</div>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
         <Icon name="Buildings2" size={26} color="#6366f1" variant="Bold" />
         پروفایل آژانس
       </h1>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="نام آژانس" value={agency.name} />
           <Field label="شهر" value={agency.city ?? "—"} />
@@ -37,7 +37,7 @@ export default async function AgencyProfilePage() {
           <Field label="ساعات کاری" value={agency.workingHours ?? "—"} />
           <Field label="Slug صفحه" value={agency.slug} mono />
         </div>
-        <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
+        <div className="mt-4 flex items-center gap-2 border-t border-base-300 pt-4">
           <Link href={`/agencies/${agency.slug}`} target="_blank" className="btn btn-primary btn-sm">مشاهده صفحه عمومی <Icon name="Global" size={14} /></Link>
           <Link href="/support" className="btn btn-outline btn-sm">ویرایش از طریق پشتیبانی</Link>
         </div>

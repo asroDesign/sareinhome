@@ -23,14 +23,14 @@ export default async function AgencyInvoicePage({ params }: { params: Promise<{ 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <div className="text-xs font-bold text-indigo-700">صورتحساب آژانس</div>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">صورتحساب شماره {toFa(order.id)}</h1>
-        <p className="mt-2 text-sm text-slate-500">این پیوند برای مدیر آژانس صادر شده است و جزئیات پکیج و وضعیت دریافت وجه را نشان می‌دهد.</p>
+        <div className="text-xs font-bold text-info">صورتحساب آژانس</div>
+        <h1 className="mt-2 text-2xl font-extrabold text-base-content">صورتحساب شماره {toFa(order.id)}</h1>
+        <p className="mt-2 text-sm text-base-content/60">این پیوند برای مدیر آژانس صادر شده است و جزئیات پکیج و وضعیت دریافت وجه را نشان می‌دهد.</p>
       </div>
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-          <div><h2 className="font-bold text-slate-900">{agency.name}</h2><p className="mt-1 text-xs text-slate-500">{pkg?.name ?? "پکیج حذف‌شده"}</p></div>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${order.status === "paid" ? "bg-emerald-50 text-emerald-700" : order.status === "pending" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}`}>
+      <section className="rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-base-300 pb-4">
+          <div><h2 className="font-bold text-base-content">{agency.name}</h2><p className="mt-1 text-xs text-base-content/60">{pkg?.name ?? "پکیج حذف‌شده"}</p></div>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${order.status === "paid" ? "bg-success/10 text-success" : order.status === "pending" ? "bg-warning/10 text-warning" : "bg-error/10 text-error"}`}>
             {order.status === "paid" ? "دریافت و ثبت شد" : order.status === "pending" ? "در انتظار دریافت نقدی" : "ناموفق"}
           </span>
         </div>
@@ -42,14 +42,14 @@ export default async function AgencyInvoicePage({ params }: { params: Promise<{ 
           <InvoiceRow label="مالیات" value={formatPrice(order.tax)} />
           <InvoiceRow label="مبلغ قابل پرداخت" value={formatPrice(order.finalAmount)} strong />
         </dl>
-        {order.status === "pending" ? <p className="mt-5 rounded-2xl bg-amber-50 p-4 text-xs leading-6 text-amber-900">روش انتخاب‌شده پرداخت نقدی است. پس از تحویل وجه به مدیریت سایت و ثبت دریافت آن، پکیج آژانس فعال می‌شود.</p> : null}
-        {order.status === "paid" ? <p className="mt-5 rounded-2xl bg-emerald-50 p-4 text-xs leading-6 text-emerald-800">پرداخت ثبت شد. اعتبار اشتراک از بخش اشتراک آژانس قابل مشاهده است.</p> : null}
-        <Link href="/agency/subscription" className="mt-5 inline-flex rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">بازگشت به اشتراک آژانس</Link>
+        {order.status === "pending" ? <p className="mt-5 rounded-2xl bg-warning/10 p-4 text-xs leading-6 text-warning">روش انتخاب‌شده پرداخت نقدی است. پس از تحویل وجه به مدیریت سایت و ثبت دریافت آن، پکیج آژانس فعال می‌شود.</p> : null}
+        {order.status === "paid" ? <p className="mt-5 rounded-2xl bg-success/10 p-4 text-xs leading-6 text-success">پرداخت ثبت شد. اعتبار اشتراک از بخش اشتراک آژانس قابل مشاهده است.</p> : null}
+        <Link href="/agency/subscription" className="mt-5 inline-flex rounded-xl border border-base-300 px-4 py-2.5 text-sm font-bold text-base-content hover:bg-base-200/60">بازگشت به اشتراک آژانس</Link>
       </section>
     </div>
   );
 }
 
 function InvoiceRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return <div className={`flex items-center justify-between gap-4 ${strong ? "border-t border-dashed border-slate-200 pt-3" : ""}`}><dt className="text-slate-500">{label}</dt><dd className={`font-num ${strong ? "text-lg font-extrabold text-emerald-700" : "font-semibold text-slate-800"}`}>{value}</dd></div>;
+  return <div className={`flex items-center justify-between gap-4 ${strong ? "border-t border-dashed border-base-300 pt-3" : ""}`}><dt className="text-base-content/60">{label}</dt><dd className={`font-num ${strong ? "text-lg font-extrabold text-success" : "font-semibold text-base-content"}`}>{value}</dd></div>;
 }

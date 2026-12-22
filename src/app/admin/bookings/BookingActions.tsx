@@ -34,25 +34,25 @@ export default function BookingActions({ id, status, cancellation }: { id: numbe
   return (
     <div className="flex flex-wrap gap-1">
       {cancellation?.status === "pending" ? (
-        <div className="mb-1 w-full rounded-lg border border-amber-200 bg-amber-50 p-2">
-          <div className="text-[10px] font-bold text-amber-800">درخواست کنسلی میزبان</div>
-          <div className="mt-1 line-clamp-2 text-[10px] text-amber-700">{cancellation.reason}</div>
+        <div className="mb-1 w-full rounded-lg border border-warning/30 bg-warning/10 p-2">
+          <div className="text-[10px] font-bold text-warning">درخواست کنسلی میزبان</div>
+          <div className="mt-1 line-clamp-2 text-[10px] text-warning">{cancellation.reason}</div>
           <div className="mt-2 flex gap-1">
-            <button onClick={() => reviewCancellation("approved")} disabled={busy} className="rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">تأیید کنسلی</button>
-            <button onClick={() => reviewCancellation("rejected")} disabled={busy} className="rounded-md bg-white px-2 py-1 text-[10px] font-bold text-rose-700 ring-1 ring-rose-200">رد درخواست</button>
+            <button onClick={() => reviewCancellation("approved")} disabled={busy} className="rounded-md bg-success px-2 py-1 text-[10px] font-bold text-white">تأیید کنسلی</button>
+            <button onClick={() => reviewCancellation("rejected")} disabled={busy} className="rounded-md bg-base-100 px-2 py-1 text-[10px] font-bold text-error ring-1 ring-error/40">رد درخواست</button>
           </div>
         </div>
       ) : null}
       {status === "pending" ? (
-        <button onClick={() => act("confirmed")} disabled={busy} className="rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">تایید</button>
+        <button onClick={() => act("confirmed")} disabled={busy} className="rounded-md bg-success px-2 py-1 text-[10px] font-bold text-white">تایید</button>
       ) : null}
       {status === "confirmed" ? (
-        <button onClick={() => act("completed")} disabled={busy} className="rounded-md bg-indigo-600 px-2 py-1 text-[10px] font-bold text-white">اتمام</button>
+        <button onClick={() => act("completed")} disabled={busy} className="rounded-md bg-info px-2 py-1 text-[10px] font-bold text-white">اتمام</button>
       ) : null}
       {status !== "cancelled" ? (
-        <button onClick={() => act("cancelled")} disabled={busy} className="rounded-md bg-rose-600 px-2 py-1 text-[10px] font-bold text-white">لغو</button>
+        <button onClick={() => act("cancelled")} disabled={busy} className="rounded-md bg-error px-2 py-1 text-[10px] font-bold text-white">لغو</button>
       ) : null}
-      <button className="grid h-6 w-6 place-items-center rounded-md border border-slate-200 text-slate-500">
+      <button className="grid h-6 w-6 place-items-center rounded-md border border-base-300 text-base-content/60">
         <Icon name="More" size={12} color="#64748b" />
       </button>
     </div>

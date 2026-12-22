@@ -81,12 +81,21 @@ export type IconProps = {
   strokeWidth?: number;
 };
 
-const DYNAMIC_BRAND_COLORS = new Set(["#059669", "#047857", "#10b981", "#244a35"]);
+// Legacy hex colors map to theme tokens so icons follow light/dark mode.
+const HEX_TO_TOKEN: Record<string, string> = {
+  "#059669": "var(--color-primary)", "#047857": "var(--color-primary)",
+  "#10b981": "var(--color-primary)", "#244a35": "var(--color-primary)",
+  "#6366f1": "var(--color-info)", "#d97706": "var(--color-warning)",
+  "#f59e0b": "var(--color-warning)", "#eab308": "var(--color-warning)",
+  "#dc2626": "var(--color-error)", "#e11d48": "var(--color-error)",
+  "#64748b": "var(--color-base-content)", "#94a3b8": "var(--color-base-content)",
+  "#cbd5e1": "var(--color-base-300)",
+};
 
 export function Icon({ name, size = 20, color, variant = "Linear", className, strokeWidth }: IconProps) {
   const Comp = iconMap[name];
   const filled = variant === "Bold" || variant === "Bulk";
-  const iconColor = color && DYNAMIC_BRAND_COLORS.has(color.toLowerCase()) ? "var(--color-primary)" : color;
+  const iconColor = color ? (HEX_TO_TOKEN[color.toLowerCase()] ?? color) : color;
   return (
     <Comp
       size={size}

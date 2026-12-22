@@ -32,7 +32,7 @@ export default function BlogCategoryForm() {
     <div className="grid gap-3 md:grid-cols-[1fr_1fr_180px]">
       <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="نام دسته"  />
       <TextInput value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="slug-en" className="font-mono" />
-      <button onClick={submit} disabled={busy || !name || !slug} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">+ افزودن دسته</button>
+      <button onClick={submit} disabled={busy || !name || !slug} className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">+ افزودن دسته</button>
       <div className="md:col-span-3"><MediaUploadField label="تصویر دستهٔ مقاله" purpose="blog-category" value={coverImage} onChange={(v) => setCoverImage(typeof v === "string" ? v : "")} /></div>
     </div>
   );

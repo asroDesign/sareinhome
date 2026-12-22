@@ -24,11 +24,11 @@ export default async function AgencySubscriptionPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
         <Icon name="Crown1" size={26} color="#eab308" variant="Bold" />
         اشتراک آژانس
       </h1>
-      <div className={`rounded-3xl p-8 text-white ${isActive ? "bg-gradient-to-br from-emerald-500 to-teal-600" : "bg-gradient-to-br from-slate-700 to-slate-900"}`}>
+      <div className={`rounded-3xl p-8 text-white ${isActive ? "bg-gradient-to-br from-success to-secondary" : "bg-gradient-to-br bg-neutral bg-neutral"}`}>
         <div className="text-xs opacity-80">وضعیت</div>
         <div className="mt-1 flex items-center gap-2 text-2xl font-extrabold">
           {isActive ? <><Icon name="TickCircle" size={26} color="white" variant="Bold" /> فعال</> : "غیرفعال"}
@@ -38,21 +38,21 @@ export default async function AgencySubscriptionPage() {
         ) : null}
         {currentPackage ? <div className="mt-2 text-sm opacity-90">پکیج فعال: <b>{currentPackage.name}</b></div> : null}
         <div className="mt-6 flex gap-2">
-          <Link href="/packages" className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-900">
+          <Link href="/packages" className="rounded-xl bg-base-100 px-4 py-2 text-xs font-bold text-base-content">
             {isActive ? "تمدید / ارتقا" : "خرید اشتراک"}
           </Link>
           <Link href="/support" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white">پشتیبانی</Link>
         </div>
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-extrabold text-slate-900">صورتحساب‌های آژانس</h2>
+      <section className="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <h2 className="font-extrabold text-base-content">صورتحساب‌های آژانس</h2>
         <div className="mt-4 space-y-2">
-          {invoices.map(({ order, packageName }) => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3">
-            <div><div className="text-sm font-bold text-slate-800">#{toFa(order.id)} · {packageName ?? "پکیج"}</div><div className="mt-1 text-[10px] text-slate-500">{formatJalali(order.createdAt)} · {order.gateway === "cash" ? "نقدی" : "زرین‌پال"}</div></div>
-            <div className="flex items-center gap-3"><span className="font-num text-sm font-bold text-slate-800">{formatPrice(order.finalAmount)}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${order.status === "paid" ? "bg-emerald-50 text-emerald-700" : order.status === "pending" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}`}>{order.status === "paid" ? "تسویه شد" : order.status === "pending" ? "در انتظار پرداخت" : "ناموفق"}</span>{order.gateway === "cash" ? <a href={`/agency/invoices/${order.id}`} className="text-xs font-bold text-indigo-700 hover:underline">مشاهده</a> : null}</div>
+          {invoices.map(({ order, packageName }) => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-base-300 p-3">
+            <div><div className="text-sm font-bold text-base-content">#{toFa(order.id)} · {packageName ?? "پکیج"}</div><div className="mt-1 text-[10px] text-base-content/60">{formatJalali(order.createdAt)} · {order.gateway === "cash" ? "نقدی" : "زرین‌پال"}</div></div>
+            <div className="flex items-center gap-3"><span className="font-num text-sm font-bold text-base-content">{formatPrice(order.finalAmount)}</span><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${order.status === "paid" ? "bg-success/10 text-success" : order.status === "pending" ? "bg-warning/10 text-warning" : "bg-error/10 text-error"}`}>{order.status === "paid" ? "تسویه شد" : order.status === "pending" ? "در انتظار پرداخت" : "ناموفق"}</span>{order.gateway === "cash" ? <a href={`/agency/invoices/${order.id}`} className="text-xs font-bold text-info hover:underline">مشاهده</a> : null}</div>
           </div>)}
-          {invoices.length === 0 ? <p className="text-sm text-slate-500">صورتحسابی ثبت نشده است.</p> : null}
+          {invoices.length === 0 ? <p className="text-sm text-base-content/60">صورتحسابی ثبت نشده است.</p> : null}
         </div>
       </section>
     </div>

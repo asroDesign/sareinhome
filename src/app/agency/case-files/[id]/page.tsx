@@ -41,13 +41,13 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/agency/case-files" className="text-xs text-slate-500 hover:text-emerald-700">← بازگشت به لیست</Link>
-          <h1 className="mt-2 flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+          <Link href="/agency/case-files" className="text-xs text-base-content/60 hover:text-success">← بازگشت به لیست</Link>
+          <h1 className="mt-2 flex items-center gap-2 text-2xl font-extrabold text-base-content">
             <Icon name="Folder2" size={26} color="#059669" variant="Bold" />
             {cf.title}
           </h1>
           {cf.clientName ? (
-            <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+            <div className="mt-1 flex items-center gap-2 text-sm text-base-content/60">
               <Icon name="User" size={14} color="#64748b" />
               <span>{cf.clientName}</span>
               {cf.clientPhone ? <span className="font-num">• {cf.clientPhone}</span> : null}
@@ -55,20 +55,20 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
           ) : null}
         </div>
         <div className="text-left">
-          <div className="text-[10px] text-slate-500">تاریخ ایجاد</div>
-          <div className="text-xs font-bold text-slate-700 font-num">{formatJalali(cf.createdAt)}</div>
+          <div className="text-[10px] text-base-content/60">تاریخ ایجاد</div>
+          <div className="text-xs font-bold text-base-content font-num">{formatJalali(cf.createdAt)}</div>
         </div>
       </div>
 
       {/* Share link banner */}
-      <div className="rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50 to-teal-50 p-4">
+      <div className="rounded-2xl border border-success/30 bg-gradient-to-l from-success to-secondary p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 font-bold text-emerald-900">
+            <div className="flex items-center gap-2 font-bold text-success">
               <Icon name="Send2" size={16} color="#059669" variant="Bold" />
               لینک اشتراک با مشتری
             </div>
-            <p className="mt-1 text-[11px] text-emerald-700">این لینک را برای مشتری خود ارسال کنید. نیاز به ورود نیست.</p>
+            <p className="mt-1 text-[11px] text-success">این لینک را برای مشتری خود ارسال کنید. نیاز به ورود نیست.</p>
           </div>
           <CaseFileEditor.CopyLink shareToken={cf.shareToken} shareUrl={shareUrl} />
         </div>
@@ -76,10 +76,10 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
 
       {/* Stats row */}
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat icon="House2" color="from-emerald-500 to-teal-600" label="تعداد املاک" value={toFa(items.length)} />
-        <Stat icon="Eye" color="from-indigo-500 to-purple-600" label="بازدید مشتری" value={toFa(cf.viewsCount)} />
-        <Stat icon="LikeShapes" color="from-amber-500 to-orange-600" label="پسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "liked" || x.i.clientReaction === "interested").length)} />
-        <Stat icon="Dislike" color="from-rose-500 to-pink-600" label="نپسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "disliked" || x.i.clientReaction === "rejected").length)} />
+        <Stat icon="House2" color="from-success to-secondary" label="تعداد املاک" value={toFa(items.length)} />
+        <Stat icon="Eye" color="from-info to-primary" label="بازدید مشتری" value={toFa(cf.viewsCount)} />
+        <Stat icon="LikeShapes" color="from-warning to-accent" label="پسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "liked" || x.i.clientReaction === "interested").length)} />
+        <Stat icon="Dislike" color="from-error to-warning" label="نپسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "disliked" || x.i.clientReaction === "rejected").length)} />
       </div>
 
       {/* Items editor */}

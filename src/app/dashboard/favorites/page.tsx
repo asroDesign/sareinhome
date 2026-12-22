@@ -34,19 +34,19 @@ export default async function FavoritesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
           <Icon name="Heart" size={26} color="#e11d48" variant="Bold" />
           علاقه‌مندی‌های من
         </h1>
-        <p className="mt-1 text-sm text-slate-500">{toFa(rows.length)} آگهی ذخیره‌شده</p>
+        <p className="mt-1 text-sm text-base-content/60">{toFa(rows.length)} آگهی ذخیره‌شده</p>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-16 text-center">
+        <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
           <Icon name="Heart" size={56} color="#cbd5e1" />
-          <div className="mt-4 font-bold text-slate-800">هنوز آگهی‌ای به علاقه‌مندی اضافه نکرده‌اید</div>
-          <p className="mt-1 text-xs text-slate-500">با کلیک روی آیکون قلب در هر آگهی، آن را ذخیره کنید</p>
-          <Link href="/properties" className="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">مشاهده آگهی‌ها</Link>
+          <div className="mt-4 font-bold text-base-content">هنوز آگهی‌ای به علاقه‌مندی اضافه نکرده‌اید</div>
+          <p className="mt-1 text-xs text-base-content/60">با کلیک روی آیکون قلب در هر آگهی، آن را ذخیره کنید</p>
+          <Link href="/properties" className="mt-4 inline-block rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">مشاهده آگهی‌ها</Link>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

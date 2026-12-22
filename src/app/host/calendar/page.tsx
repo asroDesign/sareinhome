@@ -30,23 +30,23 @@ export default async function HostCalendarPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="Calendar1" size={24} className="text-primary" /> تقویم قیمت‌گذاری اقامتگاه</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-base-content/60">
           قیمت پیش‌فرض هر اقامتگاه ثابت است، اما می‌توانید برای تاریخ‌های خاص (تعطیلات، نوروز و ...) قیمت متفاوت تعریف کنید یا آن روز را بلاک کنید.
         </p>
       </div>
 
       {myProps.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
           <Icon name="House2" size={44} className="mx-auto text-base-content/30" />
-          <div className="mt-4 font-bold text-slate-800">هنوز اقامتگاه ثبت نکرده‌اید</div>
-          <Link href="/submit" className="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">+ ثبت اقامتگاه</Link>
+          <div className="mt-4 font-bold text-base-content">هنوز اقامتگاه ثبت نکرده‌اید</div>
+          <Link href="/submit" className="mt-4 inline-block rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">+ ثبت اقامتگاه</Link>
         </div>
       ) : (
         <>
           {/* Property picker */}
           <div className="flex flex-wrap gap-2">
             {myProps.map((p) => (
-              <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${active === p.id ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+              <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${active === p.id ? "border-success/50 bg-success/10 text-success" : "border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"}`}>
                 {p.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.cover} alt="" className="h-6 w-6 rounded object-cover" />

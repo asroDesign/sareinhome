@@ -32,7 +32,7 @@ export default async function CategoriesAdminPage() {
       <PageHeader title="مدیریت دسته‌بندی‌ها" icon="Category2" subtitle={`${toFa(rows.length)} دسته فعال`} />
 
       <Card>
-        <div className="mb-3 font-bold text-slate-900">افزودن دسته جدید</div>
+        <div className="mb-3 font-bold text-base-content">افزودن دسته جدید</div>
         <CategoryForm />
       </Card>
 
@@ -51,14 +51,14 @@ export default async function CategoriesAdminPage() {
         }
       >
         {rows.map((c) => (
-          <tr key={c.id} className="hover:bg-slate-50">
-            <TD className="font-num text-slate-500">{toFa(c.id)}</TD>
+          <tr key={c.id} className="hover:bg-base-200/60">
+            <TD className="font-num text-base-content/60">{toFa(c.id)}</TD>
             <TD><Icon name={categoryIcon(c.slug)} size={19} className="text-primary" /></TD>
-            <TD className="font-bold text-slate-800">{c.name}</TD>
-            <TD className="font-mono text-[11px] text-slate-500">{c.slug}</TD>
+            <TD className="font-bold text-base-content">{c.name}</TD>
+            <TD className="font-mono text-[11px] text-base-content/60">{c.slug}</TD>
             <TD>{dealBadge(c.dealType)}</TD>
-            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-lg object-cover" /> : <span className="text-xs text-slate-400">—</span>}</TD>
-            <TD className="font-num text-slate-600">{toFa(c.count)}</TD>
+            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-lg object-cover" /> : <span className="text-xs text-base-content/50">—</span>}</TD>
+            <TD className="font-num text-base-content/70">{toFa(c.count)}</TD>
             <TD><CategoryActions id={c.id} initial={{ name: c.name, slug: c.slug, dealType: c.dealType, icon: categoryIcon(c.slug), coverImage: c.coverImage ?? "" }} /></TD>
           </tr>
         ))}
@@ -69,13 +69,13 @@ export default async function CategoriesAdminPage() {
 
 function dealBadge(t: string) {
   const map: Record<string, { c: string; t: string }> = {
-    sale: { c: "bg-emerald-50 text-emerald-700", t: "فروش" },
-    rent: { c: "bg-indigo-50 text-indigo-700", t: "اجاره" },
-    mortgage: { c: "bg-cyan-50 text-cyan-700", t: "رهن کامل" },
-    daily: { c: "bg-amber-50 text-amber-700", t: "روزانه" },
-    preSale: { c: "bg-fuchsia-50 text-fuchsia-700", t: "پیش‌فروش" },
+    sale: { c: "bg-success/10 text-success", t: "فروش" },
+    rent: { c: "bg-info/10 text-info", t: "اجاره" },
+    mortgage: { c: "bg-info/10 text-info", t: "رهن کامل" },
+    daily: { c: "bg-warning/10 text-warning", t: "روزانه" },
+    preSale: { c: "bg-error/10 text-error", t: "پیش‌فروش" },
   };
-  const m = map[t] ?? { c: "bg-slate-100 text-slate-700", t };
+  const m = map[t] ?? { c: "bg-base-200 text-base-content", t };
   return <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${m.c}`}>{m.t}</span>;
 }
 

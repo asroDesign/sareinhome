@@ -41,7 +41,7 @@ export function FavoriteToggle({ propertyId }: { propertyId: number }) {
         onClick={toggle}
         disabled={busy || isFav === null}
         className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs transition ${
-          isFav ? "border-rose-200 bg-rose-50 text-rose-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          isFav ? "border-error/30 bg-error/10 text-error" : "border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"
         }`}
       >
         <span className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export function PrintButton() {
   return (
     <button
       onClick={() => window.print()}
-      className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition hover:bg-slate-50"
+      className="flex w-full items-center justify-between rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-xs text-base-content transition hover:bg-base-200/60"
     >
       <span className="flex items-center gap-2">
         <Icon name="Printer" size={16} color="#64748b" />
@@ -127,7 +127,7 @@ export function AddToCaseFileButton({ propertyId }: { propertyId: number }) {
     <>
       <button
         onClick={() => { setOpen(true); if (files === null) void loadFiles(); }}
-        className="flex w-full items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 transition hover:bg-emerald-100"
+        className="flex w-full items-center justify-between rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-success transition hover:bg-success/10"
       >
         <span className="flex items-center gap-2">
           <Icon name="Folder2" size={16} color="#059669" variant="Bold" />
@@ -138,49 +138,49 @@ export function AddToCaseFileButton({ propertyId }: { propertyId: number }) {
       {open && typeof document !== "undefined"
         ? createPortal(
             <div className="fixed inset-0 grid place-items-center bg-black/70 p-4 backdrop-blur-sm" style={{ zIndex: 100000 }} onClick={() => setOpen(false)}>
-              <div className="w-full max-w-md rounded-2xl bg-white p-5" onClick={(e) => e.stopPropagation()}>
+              <div className="w-full max-w-md rounded-2xl bg-base-100 p-5" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <div className="flex items-center gap-2 text-sm font-bold text-base-content">
                     <Icon name="Folder2" size={18} color="#059669" />
                     افزودن به فایل مشتری
                   </div>
-                  <button onClick={() => setOpen(false)} className="text-slate-400">✕</button>
+                  <button onClick={() => setOpen(false)} className="text-base-content/50">✕</button>
                 </div>
 
                 {needsAuth ? (
-                  <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+                  <div className="rounded-xl bg-warning/10 p-3 text-xs text-warning">
                     این قابلیت فقط برای مشاورهای املاک (آژانس) در دسترس است. لطفاً با حساب آژانس وارد شوید.
                   </div>
                 ) : (
                   <>
                     <div className="mb-3 space-y-1 max-h-52 overflow-y-auto">
                       {busy && files === null ? <div className="grid place-items-center py-6"><Spinner /></div> : null}
-                      {files?.length === 0 ? <div className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">هنوز فایلی نساخته‌اید</div> : null}
+                      {files?.length === 0 ? <div className="rounded-lg bg-base-200/60 p-3 text-center text-xs text-base-content/60">هنوز فایلی نساخته‌اید</div> : null}
                       {files?.map((f) => (
-                        <button key={f.id} onClick={() => addToFile(f.id)} className="flex w-full items-center justify-between rounded-lg border border-slate-100 p-2 text-xs hover:bg-slate-50">
+                        <button key={f.id} onClick={() => addToFile(f.id)} className="flex w-full items-center justify-between rounded-lg border border-base-300 p-2 text-xs hover:bg-base-200/60">
                           <div className="text-right">
-                            <div className="font-bold text-slate-800">{f.title}</div>
-                            {f.clientName ? <div className="text-[10px] text-slate-500">مشتری: {f.clientName}</div> : null}
+                            <div className="font-bold text-base-content">{f.title}</div>
+                            {f.clientName ? <div className="text-[10px] text-base-content/60">مشتری: {f.clientName}</div> : null}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 font-num">{f.itemsCount} ملک</span>
+                            <span className="rounded bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success font-num">{f.itemsCount} ملک</span>
                             <Icon name="Add" size={14} color="#059669" />
                           </div>
                         </button>
                       ))}
                     </div>
 
-                    <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/40 p-3">
-                      <div className="mb-2 text-[11px] font-bold text-emerald-900">ایجاد فایل جدید</div>
+                    <div className="rounded-xl border border-dashed border-success/30 bg-success/10 p-3">
+                      <div className="mb-2 text-[11px] font-bold text-success">ایجاد فایل جدید</div>
                       <TextInput value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="عنوان فایل (مثلاً: پیشنهاد آقای احمدی)" className="w-full" />
                       <TextInput value={newClient} onChange={(e) => setNewClient(e.target.value)} placeholder="نام مشتری (اختیاری)" className="mt-2 w-full" />
-                      <button onClick={createAndAdd} disabled={busy || !newTitle.trim()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">
+                      <button onClick={createAndAdd} disabled={busy || !newTitle.trim()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-success py-2 text-xs font-bold text-white disabled:opacity-40">
                         {busy ? <Spinner size={12} /> : <Icon name="Add" size={14} color="white" />}
                         ایجاد و افزودن این ملک
                       </button>
                     </div>
 
-                    {msg ? <div className="mt-2 rounded-lg bg-slate-50 p-2 text-center text-[11px] text-slate-700">{msg}</div> : null}
+                    {msg ? <div className="mt-2 rounded-lg bg-base-200/60 p-2 text-center text-[11px] text-base-content">{msg}</div> : null}
                   </>
                 )}
               </div>
@@ -196,15 +196,15 @@ function NeedsLoginModal({ onClose, action }: { onClose: () => void; action: str
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 grid place-items-center bg-black/70 p-4 backdrop-blur-sm" style={{ zIndex: 100000 }} onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50">
+      <div className="w-full max-w-sm rounded-2xl bg-base-100 p-6 text-center" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/10">
           <Icon name="Lock1" size={32} color="#059669" />
         </div>
-        <div className="mt-4 text-lg font-extrabold text-slate-900">برای {action} وارد شوید</div>
-        <p className="mt-1 text-xs text-slate-500">با شماره موبایل و کد تایید در چند ثانیه وارد شوید.</p>
+        <div className="mt-4 text-lg font-extrabold text-base-content">برای {action} وارد شوید</div>
+        <p className="mt-1 text-xs text-base-content/60">با شماره موبایل و کد تایید در چند ثانیه وارد شوید.</p>
         <div className="mt-6 flex gap-2">
-          <a href="/login" className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white">ورود</a>
-          <button onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold">لغو</button>
+          <a href="/login" className="flex-1 rounded-xl bg-success py-2.5 text-sm font-bold text-white">ورود</a>
+          <button onClick={onClose} className="rounded-xl border border-base-300 px-4 py-2.5 text-sm font-semibold">لغو</button>
         </div>
       </div>
     </div>,

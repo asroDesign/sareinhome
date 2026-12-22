@@ -29,9 +29,9 @@ export default function TicketReply({ id, status, canClose = true, placeholder =
     <div>
       <TextareaInput value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={placeholder} className="w-full" />
       <div className="mt-2 flex gap-2">
-        <button onClick={() => send(false)} disabled={busy || !text.trim()} className="flex-1 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-40">ارسال پاسخ</button>
+        <button onClick={() => send(false)} disabled={busy || !text.trim()} className="flex-1 rounded-lg bg-success py-2 text-xs font-bold text-white disabled:opacity-40">ارسال پاسخ</button>
         {canClose && status === "open" ? (
-          <button onClick={() => send(true)} disabled={busy} className="rounded-lg border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">بستن تیکت</button>
+          <button onClick={() => send(true)} disabled={busy} className="rounded-lg border border-error/30 px-4 py-2 text-xs font-bold text-error hover:bg-error/10">بستن تیکت</button>
         ) : null}
       </div>
     </div>
