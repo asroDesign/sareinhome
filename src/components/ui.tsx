@@ -98,6 +98,37 @@ export function Panel({
   );
 }
 
+/**
+ * Modernize DashboardCard (adminmart): CardContent padding 30px, card title
+ * h5 (18px / 600), subtitle subtitle2 (14px / 400, secondary), header Stack
+ * with 24px gap. Used for the admin home dashboard.
+ */
+export function DashboardCard({
+  title, subtitle, action, children, className = "", padding = true,
+}: {
+  title?: string;
+  subtitle?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  padding?: boolean;
+}) {
+  return (
+    <section className={`rounded-[7px] border border-base-300 bg-base-100 shadow-[0_2px_4px_rgba(0,0,0,0.08)] ${className}`}>
+      {(title || action) && (
+        <div className="flex items-start justify-between gap-4 px-[30px] pb-6 pt-[30px]">
+          <div className="min-w-0">
+            {title ? <h5 className="text-[18px] font-semibold leading-[1.6] text-base-content">{title}</h5> : null}
+            {subtitle ? <p className="mt-1 text-sm leading-6 text-base-content/60">{subtitle}</p> : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </div>
+      )}
+      <div className={padding ? "px-[30px] pb-[30px]" : ""}>{children}</div>
+    </section>
+  );
+}
+
 /** Backwards-compatible alias used by admin pages. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`card border border-base-300 bg-base-100 p-6 ${className}`}>{children}</div>;

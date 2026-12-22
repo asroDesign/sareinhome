@@ -477,3 +477,32 @@ body { font-size: 0.9375rem; line-height: 1.375; }
 .table td { font-size: 0.875rem; }
 
 }
+
+/* ── DaisyUI 5 control borders ──
+   DaisyUI builds .input/.select/.textarea borders from --input-color and
+   ships its rules inside @layer utilities, which beats @layer components,
+   so the design-layer border never applied. Override the variable here,
+   in @layer utilities after the plugin import. Sneat .form-control uses a
+   22%-mix border; we use a defined gray that stays visible on light and
+   dark surfaces. */
+@layer utilities {
+  .input,
+  .select,
+  .textarea {
+    --input-color: var(--ds-border);
+    --border: 1px;
+  }
+  html[data-theme="sarein-dark"] .input,
+  html[data-theme="sarein-dark"] .select,
+  html[data-theme="sarein-dark"] .textarea {
+    --input-color: oklch(38% 0.015 160);
+  }
+  .input:focus,
+  .input:focus-within,
+  .select:focus,
+  .textarea:focus {
+    --input-color: var(--color-primary);
+    outline: 2px solid color-mix(in oklab, var(--color-primary) 35%, transparent);
+    outline-offset: 0;
+  }
+}

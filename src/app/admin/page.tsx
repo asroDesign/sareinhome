@@ -6,8 +6,8 @@ import { formatNumber, formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import { Icon } from "@/components/Icon";
 import { propertyHref } from "@/lib/property-url";
-import { Panel, StatCard, StatusBadge, TransactionRow, TimelineItem } from "@/components/ui";
-import { RevenueAreaChart, StatusDonut, GrowthRadial, Sparkline, CHART_COLORS } from "@/components/charts";
+import { DashboardCard, Delta, StatusBadge, TransactionRow, TimelineItem } from "@/components/ui";
+import { ActivityBarChart, StatusDonut, GrowthRadial, Sparkline, CHART_COLORS } from "@/components/charts";
 import { fillSeries, type DayBucket } from "@/lib/series";
 import IncomeTabs from "./IncomeTabs";
 
@@ -98,6 +98,7 @@ export default async function AdminDashboardPage() {
     (label, b) => ({ label, value: b.value }),
   );
 
+  const combinedSeries = bookingsSeries.map((b, i) => ({ label: b.label, a: b.value, b: ordersSeries[i]?.value ?? 0 }));
   const revenueGrowth = periodGrowth(revenueData);
   const bookingsGrowth = periodGrowth(bookingsSeries);
 
@@ -119,72 +120,52 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Row 1 — welcome + 2×2 stat tiles (Sneat analytics) */}
-      <div className="grid gap-6 xl:grid-cols-12">
-        <section className="card border border-base-300 bg-base-100 p-6 xl:col-span-4">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="max-w-md">
-              <h2 className="ds-title text-primary">نمای کلی سامانه</h2>
-              <p className="mt-2 ds-body leading-8 text-base-content/70">
-                آگهی‌های منتشرشده، رزروها و استعلام‌های جدید را از همین‌جا مدیریت کنید.
-                در حال حاضر <b className="font-num text-base-content">{toFa(s.published)}</b> آگهی منتشرشده و <b className="font-num text-base-content">{toFa(s.pending)}</b> آگهی در انتظار بررسی دارید.
-              </p>
-              <Link href="/admin/users" className="btn btn-sm btn-outline btn-primary mt-5">مشاهده کاربران</Link>
-            </div>
-            <span className="shrink-0 place-self-start text-primary">
-              <Icon name="Sparkles" size={72} />
-            </span>
-          </div>
-        </section>
-        <div className="grid grid-cols-2 gap-6 xl:col-span-8">
-          <StatCard label="کاربران" value={toFa(formatNumber(s.users))} caption="حساب‌های ثبت‌شده" href="/admin/users" icon="People" tone="info" />
-          <StatCard label="آگهی منتشرشده" value={toFa(formatNumber(s.published))} caption="قابل مشاهده برای کاربران" href="/admin/properties?status=published" icon="House2" tone="success" />
-          <StatCard label="رزروها" value={toFa(formatNumber(s.bookings))} delta={bookingsGrowth ? `${bookingsGrowth > 0 ? "+" : ""}${toFa(bookingsGrowth)}٪` : undefined} deltaUp={bookingsGrowth >= 0} href="/admin/bookings" icon="Calendar1" tone="primary" />
-          <StatCard label="درآمد سفارش‌ها" value={formatPrice(s.revenue)} delta={revenueGrowth ? `${revenueGrowth > 0 ? "+" : ""}${toFa(revenueGrowth)}٪` : undefined} deltaUp={revenueGrowth >= 0} href="/admin/accounting" icon="MoneyRecive" tone="warning" />
-        </div>
+      {/* KPI strip — Modernize-style cards */}
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard title="کاربران" value={toFa(formatNumber(s.users))} caption="حساب‌های ثبت‌شده" href="/admin/users" icon="People" />
+        <KpiCard title="آگهی منتشرشده" value={toFa(formatNumber(s.published))} caption={`${toFa(s.pending)} آگهی در انتظار بررسی`} href="/admin/properties?status=published" icon="House2" />
+        <KpiCard title="رزروها" value={toFa(formatNumber(s.bookings))} caption="کل رزروهای ثبت‌شده" href="/admin/bookings" icon="Calendar1" delta={bookingsGrowth ? `${bookingsGrowth > 0 ? "+" : ""}${toFa(bookingsGrowth)}٪` : undefined} deltaUp={bookingsGrowth >= 0} />
+        <KpiCard title="درآمد سفارش‌ها" value={formatPrice(s.revenue)} caption="سفارش‌های پرداخت‌شده" href="/admin/accounting" icon="MoneyRecive" delta={revenueGrowth ? `${revenueGrowth > 0 ? "+" : ""}${toFa(revenueGrowth)}٪` : undefined} deltaUp={revenueGrowth >= 0} />
       </div>
 
-      {/* Row 2 — total revenue (area + growth radial) + inquiries / pending */}
-      <div className="grid gap-6 xl:grid-cols-12">
-        <Panel title="درآمد ۷ روز اخیر" subtitle="سفارش‌های پرداخت‌شده + رزروها" className="xl:col-span-8">
-          <div className="grid items-center gap-4 md:grid-cols-5">
-            <div className="md:col-span-3">
-              <RevenueAreaChart data={revenueData} name="درآمد" height={300} />
-            </div>
-            <div className="border-t border-base-200 pt-4 md:col-span-2 md:border-r md:border-t-0 md:pt-0 md:pr-5">
-              <GrowthRadial value={revenueGrowth} label="رشد درآمد" subLabel="۳ روز اخیر در برابر ۳ روز اول بازه" />
-              <div className="mt-3 flex items-center justify-center gap-4 ds-small">
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> ۷ روز اخیر</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-info" /> کل درآمد</span>
-              </div>
-              <p className="mt-2 text-center ds-caption text-base-content/65">مجموع: <b className="font-num text-base-content">{formatPrice(s.revenue)}</b></p>
-            </div>
-          </div>
-        </Panel>
-        <div className="flex flex-col gap-6 xl:col-span-4">
-          <StatCard label="استعلام‌های هوشمند" value={toFa(formatNumber(s.inquiries))} caption="کل استعلام‌های ثبت‌شده" href="/admin/inquiries" icon="MessageQuestion" tone="info" />
-          <StatCard label="نیازمند بررسی" value={toFa(formatNumber(s.pending))} caption="آگهی‌های منتظر تأیید" href="/admin/properties?status=pending" icon="Warning2" tone="error" />
-        </div>
-      </div>
-
-      {/* Row 3 — order statistics / income tabs / transactions */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="آمار وضعیت آگهی‌ها" subtitle="توزیع بر اساس وضعیت">
-          <StatusDonut
-            centerLabel="آگهی"
-            data={[
-              { name: "منتشر شده", value: s.published, color: CHART_COLORS.primary },
-              { name: "در انتظار", value: s.pending, color: CHART_COLORS.warning },
-              { name: "آرشیو", value: s.archived, color: CHART_COLORS.neutral },
-              { name: "رد شده", value: s.rejected, color: CHART_COLORS.error },
-            ]}
+      {/* Row 1 — Modernize: SalesOverview (8) + YearlyBreakup / MonthlyEarnings (4) */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <DashboardCard title="نمای کلی فروش" subtitle="رزروها و سفارش‌ها — ۷ روز اخیر" className="lg:col-span-8">
+          <ActivityBarChart
+            data={combinedSeries}
+            aLabel="رزرو"
+            bLabel="سفارش"
+            height={370}
           />
-        </Panel>
-        <Panel title="درآمد و فعالیت" subtitle="۷ روز اخیر">
-          <IncomeTabs income={revenueData} bookings={bookingsSeries} orders={ordersSeries} />
-        </Panel>
-        <Panel title="تراکنش‌های اخیر" subtitle="آخرین رزروها" link={{ href: "/admin/bookings", label: "همه رزروها" }} padding={false}>
-          <div className="divide-y divide-base-200 px-6">
+        </DashboardCard>
+        <div className="flex flex-col gap-6 lg:col-span-4">
+          <DashboardCard title="رشد درآمد" subtitle="۳ روز اخیر در برابر ۳ روز اول بازه">
+            <GrowthRadial value={revenueGrowth} label="رشد درآمد" height={155} />
+            <div className="mt-4 flex items-center justify-center gap-4 text-sm">
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" /> ۷ روز اخیر</span>
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-info" /> کل درآمد</span>
+            </div>
+            <p className="mt-2 text-center text-sm text-base-content/60">مجموع: <b className="font-num text-base-content">{formatPrice(s.revenue)}</b></p>
+          </DashboardCard>
+          <DashboardCard title="درآمد این هفته" subtitle="نسبت به هفته گذشته">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <div className="text-[18px] font-semibold leading-[1.6] font-num text-base-content">{formatPrice(s.revenue)}</div>
+                <p className="mt-1 text-sm text-base-content/60">کمیسیون رزرو: <b className="font-num text-success">{formatPrice(s.commission)}</b></p>
+              </div>
+              <span className="badge badge-warning font-num">۷ روز اخیر</span>
+            </div>
+            <div className="mt-4">
+              <Sparkline data={revenueData} height={60} />
+            </div>
+          </DashboardCard>
+        </div>
+      </div>
+
+      {/* Row 2 — Modernize: RecentTransactions (4) + ProductPerformance (8) */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <DashboardCard title="تراکنش‌های اخیر" subtitle="آخرین رزروهای ثبت‌شده" className="lg:col-span-4" padding={false}>
+          <div className="divide-y divide-base-200 px-[30px] pb-[30px]">
             {recentBookings.length === 0 ? <EmptyRow text="رزروی ثبت نشده." /> : null}
             {recentBookings.map((b) => (
               <TransactionRow
@@ -197,12 +178,26 @@ export default async function AdminDashboardPage() {
               />
             ))}
           </div>
-        </Panel>
+        </DashboardCard>
+        <DashboardCard title="آمار وضعیت آگهی‌ها" subtitle="توزیع آگهی‌ها بر اساس وضعیت" className="lg:col-span-8">
+          <StatusDonut
+            centerLabel="آگهی"
+            data={[
+              { name: "منتشر شده", value: s.published, color: CHART_COLORS.primary },
+              { name: "در انتظار", value: s.pending, color: CHART_COLORS.warning },
+              { name: "آرشیو", value: s.archived, color: CHART_COLORS.neutral },
+              { name: "رد شده", value: s.rejected, color: CHART_COLORS.error },
+            ]}
+          />
+        </DashboardCard>
       </div>
 
-      {/* Row 4 — activity timeline + recent listings */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Panel title="فعالیت اخیر" subtitle="تیکت‌ها، گزارش‌ها و استعلام‌ها" className="lg:col-span-7">
+      {/* Row 3 — income tabs, activity timeline, recent listings */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <DashboardCard title="درآمد و فعالیت" subtitle="۷ روز اخیر">
+          <IncomeTabs income={revenueData} bookings={bookingsSeries} orders={ordersSeries} />
+        </DashboardCard>
+        <DashboardCard title="فعالیت اخیر" subtitle="تیکت‌ها، گزارش‌ها و استعلام‌ها">
           {timeline.length === 0 ? <EmptyRow text="فعالیتی ثبت نشده است." /> : (
             <ul>
               {timeline.map((item) => (
@@ -212,26 +207,26 @@ export default async function AdminDashboardPage() {
               ))}
             </ul>
           )}
-        </Panel>
-        <Panel title="آخرین آگهی‌ها" link={{ href: "/admin/properties", label: "مدیریت آگهی‌ها" }} className="lg:col-span-5" padding={false}>
-          <div className="divide-y divide-base-200 px-6">
+        </DashboardCard>
+        <DashboardCard title="آخرین آگهی‌ها" subtitle="تازه‌ترین آگهی‌های ثبت‌شده" padding={false}>
+          <div className="divide-y divide-base-200 px-[30px] pb-[30px]">
             {recentProps.map((p) => (
-              <Link key={p.id} href={propertyHref(p.slug)} className="flex items-center justify-between gap-3 py-3.5 hover:bg-base-50">
+              <Link key={p.id} href={propertyHref(p.slug)} className="flex items-center justify-between gap-3 py-3.5 hover:bg-base-200/50">
                 <div className="min-w-0 flex-1">
-                  <div className="truncate ds-small font-semibold text-base-content">{p.title}</div>
-                  <div className="mt-1.5 flex items-center gap-2"><StatusBadge status={p.status} /><span className="ds-caption text-base-content/65 font-num">{toFa(p.views)} بازدید</span></div>
+                  <div className="truncate text-sm font-medium text-base-content">{p.title}</div>
+                  <div className="mt-1.5 flex items-center gap-2"><StatusBadge status={p.status} /><span className="text-xs text-base-content/60 font-num">{toFa(p.views)} بازدید</span></div>
                 </div>
-                <div className="ds-small font-bold text-success font-num">{formatPrice(p.price)}</div>
+                <div className="text-sm font-bold text-success font-num">{formatPrice(p.price)}</div>
               </Link>
             ))}
             {recentProps.length === 0 ? <EmptyRow text="آگهی‌ای ثبت نشده است." /> : null}
           </div>
-        </Panel>
+        </DashboardCard>
       </div>
 
-      {/* Row 5 — needs attention + recent payments */}
+      {/* Row 4 — needs attention + recent payments */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="نیازمند رسیدگی" subtitle="مواردی که به اقدام شما نیاز دارند">
+        <DashboardCard title="نیازمند رسیدگی" subtitle="مواردی که به اقدام شما نیاز دارند">
           <div className="grid gap-3 sm:grid-cols-2">
             <ActionAlert href="/admin/tickets" label="تیکت‌های باز" count={s.openTickets} tone="warning" />
             <ActionAlert href="/admin/reports" label="گزارش‌های تخلف" count={s.reports} tone="error" />
@@ -240,9 +235,9 @@ export default async function AdminDashboardPage() {
             <ActionAlert href="/admin/sms" label="پیامک‌ها" count={s.sms} tone="info" />
             <ActionAlert href="/admin/inquiries-monitor" label="مانیتور زنده استعلام" tone="primary" />
           </div>
-        </Panel>
-        <Panel title="آخرین پرداخت‌ها" link={{ href: "/admin/orders", label: "همه پرداخت‌ها" }} padding={false}>
-          <div className="divide-y divide-base-200 px-6">
+        </DashboardCard>
+        <DashboardCard title="آخرین پرداخت‌ها" subtitle="آخرین سفارش‌های ثبت‌شده" padding={false}>
+          <div className="divide-y divide-base-200 px-[30px] pb-[30px]">
             {recentOrders.length === 0 ? <EmptyRow text="سفارشی ثبت نشده." /> : null}
             {recentOrders.map((o) => (
               <TransactionRow
@@ -255,51 +250,60 @@ export default async function AdminDashboardPage() {
               />
             ))}
           </div>
-        </Panel>
+        </DashboardCard>
       </div>
 
-      {/* Row 6 — profile report sparkline */}
-      <Panel title="گزارش عملکرد" subtitle="درآمد تجمیعی سامانه">
-        <div className="grid items-center gap-6 md:grid-cols-3">
-          <div>
-            <span className="badge badge-warning font-num">۷ روز اخیر</span>
-            <div className="mt-3 ds-display font-num text-base-content">{formatPrice(s.revenue)}</div>
-            <p className="mt-1 ds-small text-base-content/60">درآمد سفارش‌های پرداخت‌شده • کمیسیون رزرو: <b className="font-num text-success">{formatPrice(s.commission)}</b></p>
-          </div>
-          <div className="md:col-span-2">
-            <Sparkline data={revenueData} height={80} />
-          </div>
-        </div>
-      </Panel>
+      {/* Row 5 — inquiries */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <KpiCard title="استعلام‌های هوشمند" value={toFa(formatNumber(s.inquiries))} caption="کل استعلام‌های ثبت‌شده" href="/admin/inquiries" icon="MessageQuestion" />
+        <KpiCard title="نیازمند بررسی" value={toFa(formatNumber(s.pending))} caption="آگهی‌های منتظر تأیید" href="/admin/properties?status=pending" icon="Warning2" />
+        <KpiCard title="تیکت‌های باز" value={toFa(formatNumber(s.openTickets))} caption={`${toFa(s.tickets)} تیکت در مجموع`} href="/admin/tickets" icon="Ticket" />
+      </div>
     </div>
   );
 }
 
 function EmptyRow({ text }: { text: string }) {
-  return <div className="py-6 text-center ds-small text-base-content/65">{text}</div>;
+  return <div className="py-6 text-center text-sm text-base-content/60">{text}</div>;
 }
 
-const ALERT_DOTS: Record<string, string> = {
-  warning: "bg-warning",
-  error: "bg-error",
-  accent: "bg-accent",
-  neutral: "bg-base-content/30",
-  info: "bg-info",
-  primary: "bg-primary",
-};
-
-function ActionAlert({ href, label, count, tone }: { href: string; label: string; count?: number; tone: string }) {
+/** Modernize-style KPI card: 18px/600 title, value, caption, icon avatar. */
+function KpiCard({
+  title, value, caption, href, icon, delta, deltaUp = true,
+}: {
+  title: string; value: string; caption?: string; href: string;
+  icon: Parameters<typeof Icon>[0]["name"];
+  delta?: string; deltaUp?: boolean;
+}) {
   return (
-    <Link href={href} className="flex items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 transition hover:border-base-content/25 hover:shadow-sm">
-      <span className="flex items-center gap-2 ds-small font-semibold text-base-content">
-        <span className={`h-2 w-2 shrink-0 rounded-full ${ALERT_DOTS[tone] ?? ALERT_DOTS.neutral}`} aria-hidden="true" />
-        {label}
-      </span>
-      {count !== undefined ? (
-        <b className="ds-display font-num text-base-content">{toFa(count)}</b>
-      ) : (
-        <span className="ds-small font-semibold text-base-content/65">مدیریت ←</span>
-      )}
+    <Link href={href} className="block rounded-[7px] border border-base-300 bg-base-100 p-[30px] shadow-[0_2px_4px_rgba(0,0,0,0.08)] transition hover:shadow-md">
+      <div className="flex items-start justify-between gap-3">
+        <h5 className="text-[18px] font-semibold leading-[1.6] text-base-content">{title}</h5>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name={icon} size={22} /></span>
+      </div>
+      <div className="mt-3 text-[18px] font-semibold leading-[1.6] font-num text-base-content">{value}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {delta ? <Delta value={delta} up={deltaUp} /> : null}
+        {caption ? <span className="text-sm text-base-content/60">{caption}</span> : null}
+      </div>
+    </Link>
+  );
+}
+
+function ActionAlert({
+  href, label, count, tone,
+}: {
+  href: string; label: string; count?: number; tone: "primary" | "warning" | "error" | "accent" | "info" | "neutral";
+}) {
+  const dot: Record<string, string> = {
+    primary: "bg-primary", warning: "bg-warning", error: "bg-error",
+    accent: "bg-accent", info: "bg-info", neutral: "bg-base-content/40",
+  };
+  return (
+    <Link href={href} className="flex items-center gap-3 rounded-[7px] border border-base-300 bg-base-100 p-4 transition hover:border-primary/30 hover:shadow-sm">
+      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot[tone]}`} />
+      <span className="flex-1 text-sm font-medium text-base-content">{label}</span>
+      {typeof count === "number" ? <span className="badge badge-ghost font-num">{toFa(count)}</span> : null}
     </Link>
   );
 }
