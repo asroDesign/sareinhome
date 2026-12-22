@@ -735,7 +735,20 @@ export const blogPosts = pgTable(
   ]
 );
 
-// ─── Home Page Builder Blocks ─────────────────────────────────────
+// ─── Page Builder Documents (Elementor-style, JSON document per slug) ──
+export const pageBuilderDocs = pgTable("page_builder_docs", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 64 }).notNull().unique(), // "home"
+  title: varchar("title", { length: 120 }).notNull().default("صفحه اصلی"),
+  /** Working copy edited in the builder. */
+  draftDoc: jsonb("draft_doc").$type<Record<string, unknown>>().notNull().default({}),
+  /** Last published copy rendered on the public site. */
+  publishedDoc: jsonb("published_doc").$type<Record<string, unknown>>().notNull().default({}),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ─── Home Page Builder Blocks (legacy, superseded by page_builder_docs) ──
 export const homeBlocks = pgTable("home_blocks", {
   id: serial("id").primaryKey(),
   kind: varchar("kind", { length: 32 }).notNull(), // hero | banner | category-grid | featured-list | latest-list | cta | html | stats | why | faq | blog

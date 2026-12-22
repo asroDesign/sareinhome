@@ -8,6 +8,7 @@ import {
   LayoutDashboard, LockKeyhole, LogOut, Map, MapPin, Menu, MessageCircleQuestion,
   MessageSquareText, MessagesSquare, Moon, MoreHorizontal, PanelsTopLeft, Pencil,
   Phone, Play, Printer, Radio, Ruler, Search, Sparkles, Tags, Ticket, Users,
+  AlignRight, Code, GalleryVertical, LayoutGrid, Minus, MousePointer2, Presentation, Square, Type,
   SearchCheck, SearchX, Send, Settings, ShieldAlert, SquarePlus, Sun,
   Star, ThumbsDown, ThumbsUp, Trash2, User, Wallet, WalletCards, XSquare, Inbox, Lightbulb, Palette,
   type LucideIcon,
@@ -38,6 +39,10 @@ const iconMap = {
   SmsNotification: BellRing, Star1: Star, Ticket, TicketDiscount: BadgePercent,
   TickCircle: CheckCircle2, Trash: Trash2, User, Wallet2: Wallet, Car: CarFront,
   Warning2: ShieldAlert, Sun,
+  // Page-builder widget icons
+  Layout: LayoutDashboard, Text: Type, AlignRight, Pointer: MousePointer2,
+  Minus, Square, PresentationChart: Presentation, Gallery: GalleryVertical,
+  Grid9: LayoutGrid, Code, Star, Document: FileText,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

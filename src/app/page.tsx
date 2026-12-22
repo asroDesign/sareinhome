@@ -12,6 +12,11 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getStats, listCategories, listProperties } from "@/lib/queries";
 import { propertyHref } from "@/lib/property-url";
 import { SelectInput, TextInput } from "@/components/forms";
+import { pageBuilderDocs } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { parseDocument } from "@/lib/page-builder/types";
+import { BlockRenderer } from "@/components/page-builder/BlockRenderer";
+import { getHomeData } from "@/lib/page-builder/home-data";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +45,32 @@ function stockPhoto(id: string, width: number) {
 export default async function HomePage() {
   const SITE_URL = await getSiteUrl();
   const settings = await getSiteSettings();
+
+  // Page-builder published document takes precedence; fall back to the
+  // legacy hardcoded layout when no document has been published yet.
+  const published = await loadPublishedHome();
+  if (published) {
+    const structuredData = [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: settings.siteName,
+        url: SITE_URL,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_URL}/properties?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ];
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+        <BlockRenderer doc={published.doc} data={published.data} />
+      </>
+    );
+  }
+
   let homeData: {
     featured: Awaited<ReturnType<typeof listProperties>>;
     latest: Awaited<ReturnType<typeof listProperties>>;
@@ -180,6 +211,17 @@ export default async function HomePage() {
       {faqRows.length > 0 && <section className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[.7fr_1.3fr] lg:px-8 lg:py-20"><div><p className="text-xs font-bold text-primary/70">راهنمای شما</p><h2 className="mt-3 text-2xl font-black text-base-content">پرسش‌های متداول</h2><p className="mt-3 text-sm leading-7 text-base-content/55">پاسخ پرسش‌های رایج درباره جست‌وجو، آگهی و رزرو را بخوانید.</p><Link href="/support" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary">ارتباط با پشتیبانی <Icon name="ArrowLeft2" size={16} /></Link></div><div className="divide-y divide-base-300 border-y border-base-300">{faqRows.map((faq) => <details key={faq.id} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-sm font-bold text-base-content">{faq.question}<span className="text-xl font-normal text-primary/70 transition group-open:rotate-45">+</span></summary><p className="mt-3 text-sm leading-8 text-base-content/70">{faq.answer}</p></details>)}</div></section>}
     </>
   );
+}
+
+/** Load the published page-builder document + its data, or null on any failure. */
+async function loadPublishedHome(): Promise<{ doc: ReturnType<typeof parseDocument>; data: Awaited<ReturnType<typeof getHomeData>> } | null> {
+  try {
+    const [docRow] = await db.select().from(pageBuilderDocs).where(eq(pageBuilderDocs.slug, "home")).limit(1);
+    if (!docRow || !docRow.publishedDoc || Object.keys(docRow.publishedDoc as object).length === 0) return null;
+    return { doc: parseDocument(docRow.publishedDoc), data: await getHomeData() };
+  } catch {
+    return null;
+  }
 }
 
 function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: { href: string; label: string } }) {
