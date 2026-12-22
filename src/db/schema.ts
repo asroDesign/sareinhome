@@ -568,18 +568,32 @@ export const tickets = pgTable("tickets", {
   priority: varchar("priority", { length: 16 }).notNull().default("normal"),
   subject: varchar("subject", { length: 240 }).notNull(),
   body: text("body").notNull(),
-  status: varchar("status", { length: 16 }).notNull().default("open"),
+  status: varchar("status", { length: 16 }).notNull().default("open"), // open | closed
   rating: integer("rating"),
+  /** Staff member the ticket is routed to (admin/host/agency). */
+  assignedTo: integer("assigned_to").references(() => users.id, { onDelete: "set null" }),
+  /** support | sales | daily | finance | technical | agency */
+  department: varchar("department", { length: 32 }).notNull().default("support"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  closedBy: integer("closed_by").references(() => users.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("tickets_assigned_to_idx").on(t.assignedTo),
+  index("tickets_department_idx").on(t.department),
+]);
 
 export const ticketMessages = pgTable("ticket_messages", {
   id: serial("id").primaryKey(),
   ticketId: integer("ticket_id").notNull().references(() => tickets.id),
   sender: varchar("sender", { length: 16 }).notNull(), // user | agency | admin
+  /** Real author when known (staff replies / admin-created tickets). */
+  authorId: integer("author_id").references(() => users.id, { onDelete: "set null" }),
   body: text("body").notNull(),
+  /** Internal staff-only note — never returned to the ticket owner. */
+  isInternal: boolean("is_internal").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("ticket_messages_ticket_idx").on(t.ticketId)]);
 
 // ─── SMS Logs ──────────────────────────────────────────────────────
 export const smsLogs = pgTable("sms_logs", {
@@ -588,9 +602,21 @@ export const smsLogs = pgTable("sms_logs", {
   phone: varchar("phone", { length: 32 }).notNull(),
   body: text("body").notNull(),
   template: varchar("template", { length: 40 }),
-  status: varchar("status", { length: 16 }).notNull().default("queued"),
+  status: varchar("status", { length: 16 }).notNull().default("queued"), // sent | failed | sandbox | skipped | queued
+  /** Provider-side status code (sms.ir `status`, Kavenegar `return.status`) when available. */
+  providerStatus: varchar("provider_status", { length: 32 }),
+  providerMessageId: varchar("provider_message_id", { length: 64 }),
+  httpStatus: integer("http_status"),
+  errorCode: varchar("error_code", { length: 32 }),
+  errorMessage: text("error_message"),
+  /** Truncated raw provider response, for debugging failed sends. */
+  response: text("response"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("sms_logs_provider_idx").on(t.provider),
+  index("sms_logs_status_idx").on(t.status),
+  index("sms_logs_created_idx").on(t.createdAt),
+]);
 
 // ─── Price History (per neighborhood, per month) ───────────────────
 export const priceHistory = pgTable(

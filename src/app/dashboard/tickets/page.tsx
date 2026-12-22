@@ -18,7 +18,9 @@ export default async function MyTicketsPage({ searchParams }: { searchParams: Pr
     .where(eq(tickets.userId, user.id)).orderBy(desc(tickets.createdAt)).limit(100);
   const selectedId = Number((await searchParams).ticket ?? 0);
   const selected = list.find(({ ticket }) => ticket.id === selectedId) ?? null;
-  const messages = selected ? await db.select().from(ticketMessages).where(eq(ticketMessages.ticketId, selected.ticket.id)).orderBy(asc(ticketMessages.createdAt)) : [];
+  const allMessages = selected ? await db.select().from(ticketMessages).where(eq(ticketMessages.ticketId, selected.ticket.id)).orderBy(asc(ticketMessages.createdAt)) : [];
+  // Internal staff notes are never visible to the ticket owner.
+  const messages = allMessages.filter((m) => !m.isInternal);
 
   return (
     <div className="space-y-5">
@@ -43,7 +45,8 @@ export default async function MyTicketsPage({ searchParams }: { searchParams: Pr
                 </div>
               </div>)}
             </div>
-            {selected.ticket.status === "open" ? <div className="mt-5 border-t border-base-300 pt-4"><TicketReply id={selected.ticket.id} status={selected.ticket.status} canClose={false} placeholder="پیام خود را بنویسید…" /></div> : <div className="mt-5 rounded-xl bg-base-200/60 p-3 text-xs text-base-content/60">این تیکت بسته شده است.</div>}
+            <div className="mt-5 border-t border-base-300 pt-4"><TicketReply id={selected.ticket.id} status={selected.ticket.status} canClose={false} placeholder="پیام خود را بنویسید…" /></div>
+            {selected.ticket.status === "closed" ? <p className="mt-2 text-xs text-base-content/60">این تیکت بسته شده است؛ پاسخ شما آن را دوباره باز می‌کند.</p> : null}
           </>}
         </section>
       </div>

@@ -19,7 +19,9 @@ export default async function AgencyTicketsPage({ searchParams }: { searchParams
   const list = await db.select().from(tickets).where(eq(tickets.agencyId, agency.id)).orderBy(desc(tickets.createdAt)).limit(100);
   const activeId = Number((await searchParams).id ?? 0);
   const current = list.find((ticket) => ticket.id === activeId) ?? null;
-  const messages = current ? await db.select().from(ticketMessages).where(and(eq(ticketMessages.ticketId, current.id))).orderBy(asc(ticketMessages.createdAt)) : [];
+  const allMessages = current ? await db.select().from(ticketMessages).where(and(eq(ticketMessages.ticketId, current.id))).orderBy(asc(ticketMessages.createdAt)) : [];
+  // Internal notes: only the agency owner / assigned expert / author may see them.
+  const messages = allMessages.filter((m) => !m.isInternal || m.authorId === user.id || current?.assignedTo === user.id);
 
   return (
     <div className="space-y-5">
@@ -44,7 +46,8 @@ export default async function AgencyTicketsPage({ searchParams }: { searchParams
                 </div>
               </div>)}
             </div>
-            {current.status === "open" ? <div className="mt-5 border-t border-base-300 pt-4"><TicketReply id={current.id} status={current.status} canClose={false} placeholder="پاسخ آژانس را بنویسید…" /></div> : <div className="mt-5 rounded-xl bg-base-200/60 p-3 text-xs text-base-content/60">این تیکت بسته شده است.</div>}
+            <div className="mt-5 border-t border-base-300 pt-4"><TicketReply id={current.id} status={current.status} canClose={false} canInternal placeholder="پاسخ آژانس را بنویسید…" /></div>
+            {current.status === "closed" ? <p className="mt-2 text-xs text-base-content/60">این تیکت بسته شده است؛ پاسخ شما آن را دوباره باز می‌کند.</p> : null}
           </>}
         </section>
       </div>
