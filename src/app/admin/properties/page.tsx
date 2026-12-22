@@ -7,11 +7,14 @@ import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import { propertyHref } from "@/lib/property-url";
 import { Icon } from "@/components/Icon";
 import PropertyRowActions from "./PropertyRowActions";
+import ExpiryBulkRenew from "./ExpiryBulkRenew";
+import { formatJalali } from "@/lib/jalali";
+import { expiryBucket } from "@/lib/property-renewal";
 import { SelectInput, TextInput } from "@/components/forms";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = { q?: string; status?: string; deal?: string; page?: string };
+type SearchParams = { q?: string; status?: string; deal?: string; expiry?: string; page?: string };
 
 export default async function PropertiesAdminPage({
   searchParams,
@@ -27,6 +30,8 @@ export default async function PropertiesAdminPage({
   }
   if (sp.status) wheres.push(eq(properties.status, sp.status));
   if (sp.deal) wheres.push(eq(categories.dealType, sp.deal));
+  if (sp.expiry === "expired") wheres.push(sql`${properties.expiresAt} is not null and ${properties.expiresAt} < now()`!);
+  if (sp.expiry === "soon") wheres.push(sql`${properties.expiresAt} is not null and ${properties.expiresAt} >= now() and ${properties.expiresAt} < now() + interval '7 days'`!);
 
   const list = await db
     .select({
@@ -38,6 +43,7 @@ export default async function PropertiesAdminPage({
       views: properties.views,
       isFeatured: properties.isFeatured,
       isVerified: properties.isVerified,
+      expiresAt: properties.expiresAt,
       createdAt: properties.createdAt,
       categoryName: categories.name,
       dealType: categories.dealType,
@@ -70,6 +76,8 @@ export default async function PropertiesAdminPage({
       />
 
       {/* Filters */}
+      <ExpiryBulkRenew />
+
       <Card>
         <form method="get" className="flex flex-wrap items-center gap-2">
           <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="flex-1" />
@@ -79,6 +87,11 @@ export default async function PropertiesAdminPage({
             <option value="pending">در انتظار</option>
             <option value="rejected">رد شده</option>
             <option value="archived">آرشیو</option>
+          </SelectInput>
+          <SelectInput name="expiry" defaultValue={sp.expiry ?? ""}>
+            <option value="">همه انقضاها</option>
+            <option value="expired">منقضی‌شده</option>
+            <option value="soon">کمتر از ۷ روز مانده</option>
           </SelectInput>
           <SelectInput name="deal" defaultValue={sp.deal ?? ""}>
             <option value="">همه معاملات</option>
@@ -107,6 +120,7 @@ export default async function PropertiesAdminPage({
               <TH>آژانس</TH>
               <TH>قیمت</TH>
               <TH>وضعیت</TH>
+              <TH>انقضا</TH>
               <TH>بازدید</TH>
               <TH>عملیات</TH>
             </tr>
@@ -129,9 +143,10 @@ export default async function PropertiesAdminPage({
               <TD className="text-base-content/70">{p.agencyName ?? "شخصی"}</TD>
               <TD className="font-bold text-success font-num">{formatPrice(p.price)}</TD>
               <TD className="min-w-[7.5rem] whitespace-nowrap">{statusBadge(p.status)}</TD>
+              <TD className="whitespace-nowrap">{expiryBadge(p.expiresAt)}</TD>
               <TD className="font-num text-base-content/60">{toFa(p.views)}</TD>
               <TD>
-                <PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} />
+                <PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} title={p.title} expiresAt={p.expiresAt ? p.expiresAt.toISOString() : null} />
               </TD>
             </tr>
           ))}
@@ -145,6 +160,7 @@ export default async function PropertiesAdminPage({
             if (sp.q) params.set("q", sp.q);
             if (sp.status) params.set("status", sp.status);
             if (sp.deal) params.set("deal", sp.deal);
+            if (sp.expiry) params.set("expiry", sp.expiry);
             params.set("page", String(n));
             return (
               <Link
@@ -172,4 +188,18 @@ function statusBadge(status: string) {
   };
   const m = map[status] ?? { c: "slate" as const, t: status };
   return <Badge color={m.c}>{m.t}</Badge>;
+}
+
+
+function expiryBadge(expiresAt: Date | null) {
+  const bucket = expiryBucket(expiresAt);
+  if (bucket === "none") return <Badge color="slate">بدون انقضا</Badge>;
+  if (bucket === "expired") return <Badge color="rose">منقضی‌شده</Badge>;
+  const daysLeft = Math.ceil((expiresAt!.getTime() - Date.now()) / 86_400_000);
+  return (
+    <span className="inline-flex flex-col gap-0.5">
+      <Badge color={bucket === "soon" ? "amber" : "green"}>{bucket === "soon" ? `${toFa(daysLeft)} روز مانده` : "فعال"}</Badge>
+      <span className="text-[10px] text-base-content/60 font-num">{formatJalali(expiresAt!)}</span>
+    </span>
+  );
 }

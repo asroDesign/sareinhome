@@ -764,6 +764,18 @@ export const pageBuilderDocs = pgTable("page_builder_docs", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ─── Property Renewals (admin-driven, independent of packages) ─────
+export const propertyRenewals = pgTable("property_renewals", {
+  id: serial("id").primaryKey(),
+  propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  adminId: integer("admin_id").references(() => users.id, { onDelete: "set null" }),
+  previousExpiresAt: timestamp("previous_expires_at", { withTimezone: true }),
+  newExpiresAt: timestamp("new_expires_at", { withTimezone: true }).notNull(),
+  days: integer("days"),
+  reason: text("reason"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("property_renewals_property_idx").on(t.propertyId)]);
+
 // ─── Home Page Builder Blocks (legacy, superseded by page_builder_docs) ──
 export const homeBlocks = pgTable("home_blocks", {
   id: serial("id").primaryKey(),

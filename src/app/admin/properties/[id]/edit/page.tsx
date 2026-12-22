@@ -6,6 +6,8 @@ import { getSessionUser } from "@/lib/auth";
 import { listCategories, listCities } from "@/lib/queries";
 import SubmitForm from "@/app/submit/SubmitForm";
 import { PageHeader } from "../../../_ui";
+import ExpiryCard, { RenewalHistory } from "./ExpiryCard";
+import { listPropertyRenewals } from "@/lib/property-renewal";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,7 @@ export default async function EditPropertyAdminPage({ params }: { params: Promis
     db.select().from(packages).where(eq(packages.isActive, true)).orderBy(asc(packages.price)),
   ]);
   const [propertyOwner] = property.userId ? await db.select({ name: users.name, phone: users.phone }).from(users).where(eq(users.id, property.userId)).limit(1) : [];
+  const renewals = await listPropertyRenewals(property.id);
   const images = property.images ?? [];
   const videos = property.videos ?? [];
   const selectedPackage = packageRows.find((item) => item.maxImages >= images.length && item.maxVideos >= videos.length && (!property.virtualTourUrl || item.allowVirtualTour)) ?? packageRows[0];
@@ -35,6 +38,8 @@ export default async function EditPropertyAdminPage({ params }: { params: Promis
   return (
     <div className="space-y-6">
       <PageHeader title={`ویرایش آگهی: ${property.title}`} subtitle="فرم ثبت آگهی سایت با اطلاعات فعلی آگهی پر شده است." />
+      <ExpiryCard id={property.id} title={property.title} expiresAt={property.expiresAt ? property.expiresAt.toISOString() : null} status={property.status} />
+      <RenewalHistory rows={renewals} />
       <SubmitForm
         currentUser={{ id: admin.id, name: admin.name, phone: admin.phone, role: admin.role }}
         isAgencyOnly={false}

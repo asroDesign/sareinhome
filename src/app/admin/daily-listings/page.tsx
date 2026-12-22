@@ -127,7 +127,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                   <span className="rounded-md bg-warning/10 px-2 py-1 text-[10px] text-warning">{toFa(p.bookingCommissionRate ?? 10)}٪</span>
                 </TD>
                 <TD>{statusBadge(p.status)}</TD>
-                <TD><PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} /></TD>
+                <TD><PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} title={p.title} expiresAt={p.expiresAt ? p.expiresAt.toISOString() : null} /></TD>
               </tr>
             ))}
           </Table>
