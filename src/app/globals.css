@@ -382,9 +382,10 @@ body {
 .input-lg, .select-lg, .textarea-lg { min-height: 3rem; height: 3rem; font-size: 1rem; }
 
 /* ── Buttons ── */
+/* Same 42px height as form controls so buttons sit level in filter rows. */
 .btn {
-  min-height: 2.375rem;
-  height: 2.375rem;
+  min-height: 2.625rem;
+  height: 2.625rem;
   border-radius: var(--ds-control-radius);
   font-size: 0.9375rem;
   font-weight: 500;

@@ -55,7 +55,7 @@ export function JalaliDatePicker({ value, onChange, placeholder = "تاریخ", 
         aria-haspopup="dialog"
         onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         onClick={() => { if (!open && jSelected) { setViewY(jSelected.jy); setViewM(jSelected.jm); } setOpen(!open); }}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 text-sm ${jSelected ? "text-base-content" : "text-base-content/50"} hover:border-primary/50`}
+        className={`flex h-[42px] w-full items-center justify-between gap-2 rounded-md border border-base-300 bg-base-100 px-4 text-sm ${jSelected ? "text-base-content" : "text-base-content/50"} hover:border-primary/50`}
       >
         <span className="flex items-center gap-2"><Icon name="Calendar1" size={18} />{label}</span>
         <svg className="h-4 w-4 text-base-content/50" viewBox="0 0 20 20" fill="currentColor"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" /></svg>
@@ -118,7 +118,7 @@ export function JalaliRangePicker({
         aria-haspopup="dialog"
         onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         onClick={() => { if (!open && jFrom) { setViewY(jFrom.jy); setViewM(jFrom.jm); } setOpen(!open); }}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 text-sm text-base-content/80 hover:border-primary/50"
+        className="flex h-[42px] w-full items-center justify-between gap-2 rounded-md border border-base-300 bg-base-100 px-4 text-sm text-base-content/80 hover:border-primary/50"
       >
         <span className="flex items-center gap-2"><Icon name="Calendar1" size={18} />{label}</span>
       </button>

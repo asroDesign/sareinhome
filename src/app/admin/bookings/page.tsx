@@ -93,8 +93,8 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
       {/* Filters */}
       <Card>
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در نام مهمان یا عنوان اقامتگاه..." className="flex-1" />
-          <SelectInput name="status" defaultValue={sp.status ?? ""}>
+          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در نام مهمان یا عنوان اقامتگاه..." className="min-w-0 flex-1" />
+          <SelectInput name="status" defaultValue={sp.status ?? ""} className="min-w-44 shrink-0">
             <option value="">همه وضعیت‌ها</option>
             <option value="confirmed">تایید شده</option>
             <option value="pending">در انتظار</option>
@@ -103,8 +103,8 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
           </SelectInput>
           <JalaliDateField name="from" defaultValue={sp.from ?? ""} label="از تاریخ" />
           <JalaliDateField name="to" defaultValue={sp.to ?? ""} label="تا تاریخ" />
-          <button className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">اعمال</button>
-          <Link href="/admin/bookings" className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold text-base-content/70">پاک‌سازی</Link>
+          <button className="btn btn-primary shrink-0">اعمال</button>
+          <Link href="/admin/bookings" className="btn btn-ghost shrink-0 border border-base-300">پاک‌سازی</Link>
         </form>
       </Card>
 

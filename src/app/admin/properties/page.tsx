@@ -80,20 +80,20 @@ export default async function PropertiesAdminPage({
 
       <Card>
         <form method="get" className="flex flex-wrap items-center gap-2">
-          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="flex-1" />
-          <SelectInput name="status" defaultValue={sp.status ?? ""}>
+          <TextInput name="q" defaultValue={sp.q ?? ""} placeholder="جستجو در عنوان..." className="min-w-0 flex-1" />
+          <SelectInput name="status" defaultValue={sp.status ?? ""} className="min-w-44 shrink-0">
             <option value="">همه وضعیت‌ها</option>
             <option value="published">منتشر شده</option>
             <option value="pending">در انتظار</option>
             <option value="rejected">رد شده</option>
             <option value="archived">آرشیو</option>
           </SelectInput>
-          <SelectInput name="expiry" defaultValue={sp.expiry ?? ""}>
+          <SelectInput name="expiry" defaultValue={sp.expiry ?? ""} className="min-w-44 shrink-0">
             <option value="">همه انقضاها</option>
             <option value="expired">منقضی‌شده</option>
             <option value="soon">کمتر از ۷ روز مانده</option>
           </SelectInput>
-          <SelectInput name="deal" defaultValue={sp.deal ?? ""}>
+          <SelectInput name="deal" defaultValue={sp.deal ?? ""} className="min-w-44 shrink-0">
             <option value="">همه معاملات</option>
             <option value="sale">فروش</option>
             <option value="rent">اجاره</option>
@@ -101,8 +101,8 @@ export default async function PropertiesAdminPage({
             <option value="daily">اجاره روزانه</option>
             <option value="preSale">پیش‌فروش</option>
           </SelectInput>
-          <button className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">اعمال</button>
-          <Link href="/admin/properties" className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold text-base-content/70">پاک‌سازی</Link>
+          <button className="btn btn-primary shrink-0">اعمال</button>
+          <Link href="/admin/properties" className="btn btn-ghost shrink-0 border border-base-300">پاک‌سازی</Link>
         </form>
       </Card>
 

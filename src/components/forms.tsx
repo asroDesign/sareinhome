@@ -23,9 +23,12 @@ const textareaSize: Record<ControlSize, string> = {
   xs: "textarea-xs", sm: "textarea-sm", md: "", lg: "textarea-lg",
 };
 
-/** Full width unless the caller pins a width (e.g. `w-24`, `w-1/2`). */
+/** Full width unless the caller pins a width (e.g. `w-24`, `w-1/2`) or
+ *  sizes the control itself inside a flex row (`flex-1`, `min-w-…`).
+ *  Injecting `w-full` into a flex item makes every select fight for the
+ *  whole row width — the classic broken filter-bar layout. */
 function widthClass(className: string): string {
-  return /\bw-(?!full\b)[^\s]*/.test(className) ? "" : "w-full";
+  return /\bw-(?!full\b)[^\s]*|\bflex-(1|auto|initial|none)\b|\bmin-w-[^\s]*/.test(className) ? "" : "w-full";
 }
 
 export function Field({
@@ -58,7 +61,7 @@ export function TextInput({
     <input
       ref={ref}
       {...rest}
-      className={`input input-bordered ${inputSize[size ?? "md"]} ${invalid ? "input-error" : ""} ${widthClass(className)} ${className}`}
+      className={`input input-bordered min-w-0 ${inputSize[size ?? "md"]} ${invalid ? "input-error" : ""} ${widthClass(className)} ${className}`}
     />
   );
 }
@@ -73,7 +76,7 @@ export function SelectInput({
   return (
     <select
       {...rest}
-      className={`select select-bordered ${selectSize[size ?? "md"]} ${invalid ? "select-error" : ""} ${widthClass(className)} ${className}`}
+      className={`select select-bordered min-w-0 ${selectSize[size ?? "md"]} ${invalid ? "select-error" : ""} ${widthClass(className)} ${className}`}
     >
       {options ? options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>) : children}
     </select>
@@ -87,7 +90,7 @@ export function TextareaInput({
     <textarea
       ref={ref}
       {...rest}
-      className={`textarea textarea-bordered ${textareaSize[size ?? "md"]} ${invalid ? "textarea-error" : ""} ${widthClass(className)} ${className}`}
+      className={`textarea textarea-bordered min-w-0 ${textareaSize[size ?? "md"]} ${invalid ? "textarea-error" : ""} ${widthClass(className)} ${className}`}
     />
   );
 }

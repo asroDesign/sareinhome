@@ -131,7 +131,7 @@ export default function HostCalendarClient({ propertyId, defaultPrice, title }: 
         <div className="mb-3 flex items-center justify-between">
           <button onClick={next} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-base-200">‹</button>
           <div className="flex items-center gap-3 text-sm font-bold text-base-content">
-            <SelectInput value={viewM} onChange={(e) => setViewM(Number(e.target.value))} className="border-0 bg-transparent outline-none">
+            <SelectInput value={viewM} onChange={(e) => setViewM(Number(e.target.value))} className="w-auto shrink-0 border-0 bg-transparent outline-none">
               {JALALI_MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
             </SelectInput>
             <TextInput type="number" value={viewY} onChange={(e) => setViewY(Number(e.target.value) || viewY)} className="w-20 border-0 bg-transparent text-center outline-none font-num" />

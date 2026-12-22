@@ -113,16 +113,26 @@ const HEX_TO_TOKEN: Record<string, string> = {
   "#cbd5e1": "var(--color-base-300)",
 };
 
+/** The official icon scale (xs 14 · sm 16 · md 20 · lg 24 · xl 28 · 2xl 32).
+ *  Off-scale requests (13, 17, 18, 19, 23, 26…) snap to the nearest step so
+ *  every icon sits consistently in its container. Tiny (≤12) and large
+ *  decorative (≥36) sizes pass through untouched. */
+const ICON_SCALE = [14, 16, 20, 24, 28, 32] as const;
+function snapIconSize(size: number | string): number | string {
+  if (typeof size !== "number" || size <= 12 || size >= 36) return size;
+  return ICON_SCALE.reduce((best, step) => (Math.abs(size - step) < Math.abs(size - best) ? step : best), ICON_SCALE[0]);
+}
+
 export function Icon({ name, size = 20, color, className }: IconProps) {
   ensureIcons();
   const iconColor = color ? (HEX_TO_TOKEN[color.toLowerCase()] ?? color) : color;
   return (
     <IconifyIcon
       icon={iconMap[name]}
-      width={size}
-      height={size}
+      width={snapIconSize(size)}
+      height={snapIconSize(size)}
       color={iconColor}
-      className={className}
+      className={`shrink-0 ${className ?? ""}`}
       aria-hidden="true"
     />
   );

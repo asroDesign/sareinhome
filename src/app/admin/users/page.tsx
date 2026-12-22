@@ -66,10 +66,10 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
           </div>
         </div>
         <form method="get" className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_220px_220px_auto_auto] sm:p-5">
-          <label className="input input-bordered flex w-full items-center gap-2 bg-base-100">
-            <Icon name="SearchNormal1" size={16} className="text-base-content/40" />
-            <TextInput name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" />
-          </label>
+          <div className="flex w-full min-w-0 items-center gap-2 rounded-md border border-base-300 bg-base-100 px-4 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20">
+            <Icon name="SearchNormal1" size={16} className="shrink-0 text-base-content/40" />
+            <TextInput name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" className="min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus:shadow-none" />
+          </div>
           <SelectInput name="role" defaultValue={params.role ?? ""} aria-label="فیلتر نقش" className="w-full">
             <option value="">همه نقش‌ها</option><option value="user">کاربر عادی</option><option value="agency">آژانس</option><option value="host">میزبان</option><option value="admin">مدیر سامانه</option>
           </SelectInput>
