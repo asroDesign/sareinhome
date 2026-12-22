@@ -2,7 +2,7 @@ import { db } from "@/db";
 import { users, walletTx } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
-import { Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import { Card, EmptyState, PageHeader, StatCard, TD, TH, Table } from "../_ui";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +28,10 @@ export default async function WalletAdminPage() {
       <PageHeader title="کیف پول و تسویه" icon="Wallet2" subtitle="تراکنش‌های همه کاربران و میزبانان" />
 
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat label="مجموع شارژ" value={formatPrice(totals?.deposit ?? 0)} color="from-success to-secondary" />
-        <Stat label="مجموع تسویه" value={formatPrice(totals?.withdraw ?? 0)} color="from-error to-warning" />
-        <Stat label="درآمد رزرو" value={formatPrice(totals?.booking ?? 0)} color="from-warning to-accent" />
-        <Stat label="مجموع موجودی کاربران" value={formatPrice(totals?.totalBalance ?? 0)} color="from-info to-primary" />
+        <StatCard label="مجموع شارژ" value={formatPrice(totals?.deposit ?? 0)} icon="Wallet2" tone="success" />
+        <StatCard label="مجموع تسویه" value={formatPrice(totals?.withdraw ?? 0)} icon="Send2" />
+        <StatCard label="درآمد رزرو" value={formatPrice(totals?.booking ?? 0)} icon="Calendar1" tone="primary" />
+        <StatCard label="مجموع موجودی کاربران" value={formatPrice(totals?.totalBalance ?? 0)} icon="People" />
       </div>
 
       {txs.length === 0 ? <EmptyState title="هنوز تراکنشی ثبت نشده" icon="Wallet2" /> : (
@@ -69,11 +69,3 @@ function kindLabel(k: string) {
   return map[k] ?? k;
 }
 
-function Stat({ label, value, color }: { label: string; value: string; color: string }) {
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white`}>
-      <div className="text-xs opacity-80">{label}</div>
-      <div className="mt-2 text-lg font-extrabold font-num">{value}</div>
-    </div>
-  );
-}

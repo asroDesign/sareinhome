@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { agencies, blogCategories, blogPosts, categories, cities, properties } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { Icon } from "@/components/Icon";
+import { StatCard } from "../_ui";
 import { toFa } from "@/lib/format";
 import { SITE_URL } from "@/lib/constants";
 import { propertyHref } from "@/lib/property-url";
@@ -63,10 +64,10 @@ export default async function SeoAdminPage() {
 
       {/* Content stats */}
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat icon="House2" label="آگهی منتشر شده" value={toFa(c.published)} sub={`از ${toFa(c.properties)} کل`} color="from-success to-secondary" />
-        <Stat icon="DocumentText" label="مقاله منتشر شده" value={toFa(c.blogPublished)} sub={`از ${toFa(c.blog)} کل`} color="from-info to-primary" />
-        <Stat icon="Buildings2" label="آژانس ثبت شده" value={toFa(c.agencies)} color="from-warning to-accent" />
-        <Stat icon="Map1" label="شهرهای پوشش داده شده" value={toFa(c.cities)} color="from-info to-primary" />
+        <StatCard label="آگهی منتشر شده" value={toFa(c.published)} icon="House2" caption={`از ${toFa(c.properties)} کل`} tone="success" />
+        <StatCard label="مقاله منتشر شده" value={toFa(c.blogPublished)} icon="DocumentText" caption={`از ${toFa(c.blog)} کل`} />
+        <StatCard label="آژانس ثبت شده" value={toFa(c.agencies)} icon="Buildings2" />
+        <StatCard label="شهرهای پوشش داده شده" value={toFa(c.cities)} icon="Map1" />
       </div>
 
       {/* Sitemap & tools */}
@@ -156,18 +157,6 @@ export default async function SeoAdminPage() {
   );
 }
 
-function Stat({ icon, label, value, sub, color }: { icon: Parameters<typeof Icon>[0]["name"]; label: string; value: string; sub?: string; color: string }) {
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white`}>
-      <div className="flex items-center justify-between">
-        <Icon name={icon} size={22} color="white" variant="Bold" />
-        <span className="text-xs opacity-80">{label}</span>
-      </div>
-      <div className="mt-2 text-2xl font-extrabold font-num">{value}</div>
-      {sub ? <div className="text-[10px] opacity-70 font-num">{sub}</div> : null}
-    </div>
-  );
-}
 
 function ToolCard({ icon, title, desc, href, color, disabled }: { icon: Parameters<typeof Icon>[0]["name"]; title: string; desc: string; href: string; color: string; disabled?: boolean }) {
   return (

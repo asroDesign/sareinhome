@@ -7,7 +7,7 @@ import { and, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
 import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
-import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import { Badge, Card, EmptyState, PageHeader, TD, TH, Table, StatCard } from "../_ui";
 import BookingActions from "./BookingActions";
 import { propertyHref } from "@/lib/property-url";
 import { SelectInput, TextInput } from "@/components/forms";
@@ -76,18 +76,18 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
 
       {/* KPI cards */}
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard i="Calendar1" l="کل رزروها" v={toFa(s.total)} color="from-success to-secondary" />
-        <StatCard i="Play" l="در حال اقامت" v={toFa(s.ongoing)} color="from-info to-primary" />
-        <StatCard i="Clock" l="رزروهای پیش‌رو" v={toFa(s.upcoming)} color="from-warning to-accent" />
-        <StatCard i="CloseCircle" l="لغو شده" v={toFa(s.cancelled)} color="from-error to-warning" />
+        <StatCard label="کل رزروها" value={toFa(s.total)} icon="Calendar1" />
+        <StatCard label="در حال اقامت" value={toFa(s.ongoing)} icon="Play" tone="primary" />
+        <StatCard label="رزروهای پیش‌رو" value={toFa(s.upcoming)} icon="Clock" />
+        <StatCard label="لغو شده" value={toFa(s.cancelled)} icon="CloseCircle" tone="error" />
       </div>
 
       {/* Financial */}
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard i="MoneyRecive" l="مجموع درآمد رزروها" v={formatPrice(s.revenue)} color="from-success to-secondary" />
-        <StatCard i="Chart" l="کمیسیون سیستم" v={formatPrice(s.commission)} color="from-error to-warning" />
-        <StatCard i="Wallet2" l="سهم میزبان‌ها" v={formatPrice(s.hostShare)} color="from-info to-primary" />
-        <StatCard i="Moon" l="مجموع شب‌ها" v={toFa(s.nights)} color="bg-neutral bg-neutral" />
+        <StatCard label="مجموع درآمد رزروها" value={formatPrice(s.revenue)} icon="MoneyRecive" tone="success" />
+        <StatCard label="کمیسیون سیستم" value={formatPrice(s.commission)} icon="Chart" />
+        <StatCard label="سهم میزبان‌ها" value={formatPrice(s.hostShare)} icon="Wallet2" />
+        <StatCard label="مجموع شب‌ها" value={toFa(s.nights)} icon="Moon" />
       </div>
 
       {/* Filters */}
@@ -169,17 +169,6 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
   );
 }
 
-function StatCard({ i, l, v, color }: { i: Parameters<typeof Icon>[0]["name"]; l: string; v: string; color: string }) {
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white`}>
-      <div className="flex items-center justify-between">
-        <Icon name={i} size={22} color="white" variant="Bold" />
-        <span className="text-xs opacity-80">{l}</span>
-      </div>
-      <div className="mt-2 text-lg font-extrabold font-num">{v}</div>
-    </div>
-  );
-}
 
 function statusBadge(status: string) {
   const map: Record<string, { c: "green" | "amber" | "rose" | "slate" | "indigo" | "cyan"; t: string }> = {

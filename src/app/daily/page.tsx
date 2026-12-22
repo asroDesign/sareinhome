@@ -46,7 +46,7 @@ export default async function Page() {
           <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="House2" size={24} className="text-primary" /> اجاره روزانه ویلا و اقامتگاه</h1>
           <p className="mt-1 text-sm text-base-content/60">نقشه اقامتگاه‌های فعال + رزرو آنلاین با پرداخت امن.</p>
         </div>
-        <Link href="/inquiry" className="rounded-xl bg-gradient-to-l from-warning to-accent px-4 py-2 text-sm font-bold text-white shadow-sm hover:shadow-md">
+        <Link href="/inquiry" className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-content shadow-sm hover:shadow-md">
           <Icon name="SearchNormal1" size={16} /> استعلام هوشمند رزرو
         </Link>
       </div>

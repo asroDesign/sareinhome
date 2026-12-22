@@ -89,7 +89,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd).replace(/</g, "\\u003c") }} />
 
       {/* ─── Hero cover ───────────────────────────────────────── */}
-      <section className="relative h-[280px] overflow-hidden bg-gradient-to-l from-success to-secondary md:h-[360px]">
+      <section className="relative h-[280px] overflow-hidden bg-neutral md:h-[360px]">
         {a.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={a.coverUrl} alt={a.name} className="absolute inset-0 h-full w-full object-cover opacity-40" />
@@ -147,10 +147,10 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
         {/* ─── Stats row ──────────────────────────────────────── */}
         <div className="mb-6 grid gap-3 md:grid-cols-4">
-          <StatChip icon="House2" label="آگهی‌های فعال" value={toFa(totalListings)} color="from-success to-secondary" />
-          <StatChip icon="Star1" label="امتیاز کاربران" value={`${toFa(a.rating.toFixed(1))}/۵`} color="from-warning to-accent" />
-          <StatChip icon="Messages2" label="تعداد نظرات" value={toFa(a.reviewsCount)} color="from-info to-primary" />
-          <StatChip icon="Clock" label="ساعات کاری" value={a.workingHours ?? "—"} color="from-info to-primary" small />
+          <StatChip icon="House2" label="آگهی‌های فعال" value={toFa(totalListings)} />
+          <StatChip icon="Star1" label="امتیاز کاربران" value={`${toFa(a.rating.toFixed(1))}/۵`} />
+          <StatChip icon="Messages2" label="تعداد نظرات" value={toFa(a.reviewsCount)} />
+          <StatChip icon="Clock" label="ساعات کاری" value={a.workingHours ?? "—"} small />
         </div>
 
         {/* ─── Two-column layout ──────────────────────────────── */}
@@ -214,7 +214,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                     <div key={r.id} className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-success to-secondary text-xs font-bold text-white">{r.authorName[0]}</div>
+                          <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content">{r.authorName[0]}</div>
                           <div className="font-bold text-base-content">{r.authorName}</div>
                         </div>
                         <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-warning">
@@ -300,12 +300,12 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
   );
 }
 
-function StatChip({ icon, label, value, color, small }: { icon: IconProps["name"]; label: string; value: string; color: string; small?: boolean }) {
+function StatChip({ icon, label, value, small }: { icon: IconProps["name"]; label: string; value: string; small?: boolean }) {
   return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white shadow-sm`}>
-      <div className="flex items-center gap-2 text-lg"><Icon name={icon} size={20} /></div>
-      <div className="mt-2 text-xs opacity-85">{label}</div>
-      <div className={`mt-1 font-num font-extrabold ${small ? "text-xs" : "text-lg"}`}>{value}</div>
+    <div className="rounded-lg border border-base-300 bg-base-100 p-4 shadow-sm">
+      <div className="flex items-center gap-2 text-base-content/60"><Icon name={icon} size={20} /></div>
+      <div className="mt-3 ds-caption text-base-content/55">{label}</div>
+      <div className={`mt-1 font-num font-extrabold text-base-content ${small ? "ds-small" : "ds-title"}`}>{value}</div>
     </div>
   );
 }

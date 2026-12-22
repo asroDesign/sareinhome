@@ -154,7 +154,7 @@ export function PropertyReviews({ propertyId, canReview, currentUserName }: {
             <div key={r.id} className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-success to-secondary text-xs font-bold text-white">
+                  <div className="grid h-9 w-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content">
                     {r.authorName[0]}
                   </div>
                   <div>

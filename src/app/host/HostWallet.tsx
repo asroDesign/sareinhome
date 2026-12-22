@@ -21,7 +21,7 @@ export default function HostWallet({ userId }: { userId: number }) {
   return (
     <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
       <div className="mb-3 font-bold text-base-content">اعتبار کیف پول</div>
-      <div className="rounded-xl bg-gradient-to-br from-success to-secondary p-4 text-white">
+      <div className="rounded-lg bg-neutral p-4 text-neutral-content">
         <div className="text-xs opacity-80">موجودی</div>
         <div className="mt-1 text-lg font-extrabold font-num">{busy ? "…" : formatPrice(balance)}</div>
       </div>

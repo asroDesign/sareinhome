@@ -8,6 +8,7 @@ import { getSessionUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { toFa, formatPrice } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
+import { StatCard } from "@/components/ui";
 import CaseFileEditor from "./CaseFileEditor";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +62,7 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
       </div>
 
       {/* Share link banner */}
-      <div className="rounded-2xl border border-success/30 bg-gradient-to-l from-success to-secondary p-4">
+      <div className="rounded-lg border border-base-300 bg-base-100 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 font-bold text-success">
@@ -76,10 +77,10 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
 
       {/* Stats row */}
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat icon="House2" color="from-success to-secondary" label="تعداد املاک" value={toFa(items.length)} />
-        <Stat icon="Eye" color="from-info to-primary" label="بازدید مشتری" value={toFa(cf.viewsCount)} />
-        <Stat icon="LikeShapes" color="from-warning to-accent" label="پسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "liked" || x.i.clientReaction === "interested").length)} />
-        <Stat icon="Dislike" color="from-error to-warning" label="نپسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "disliked" || x.i.clientReaction === "rejected").length)} />
+        <StatCard label="تعداد املاک" value={toFa(items.length)} icon="House2" />
+        <StatCard label="بازدید مشتری" value={toFa(cf.viewsCount)} icon="Eye" />
+        <StatCard label="پسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "liked" || x.i.clientReaction === "interested").length)} icon="LikeShapes" tone="success" />
+        <StatCard label="نپسندیده" value={toFa(items.filter((x) => x.i.clientReaction === "disliked" || x.i.clientReaction === "rejected").length)} icon="Dislike" tone="error" />
       </div>
 
       {/* Items editor */}
@@ -104,16 +105,3 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
   );
 }
 
-function Stat({ icon, color, label, value }: { icon: Parameters<typeof Icon>[0]["name"]; color: string; label: string; value: string }) {
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white`}>
-      <div className="flex items-center justify-between">
-        <Icon name={icon} size={22} color="white" variant="Bold" />
-        <span className="text-xs opacity-80">{label}</span>
-      </div>
-      <div className="mt-2 text-2xl font-extrabold font-num">{value}</div>
-    </div>
-  );
-}
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _touch = formatPrice;

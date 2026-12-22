@@ -234,7 +234,7 @@ export function QuickAction({ href, icon, title, hint, tone = "primary" }: { hre
 
 /** Sneat transactions list row: tinted icon tile + title/subtitle + amount. */
 export function TransactionRow({
-  icon, tone = "primary", title, subtitle, amount, amountUp,
+  icon, tone = "neutral", title, subtitle, amount, amountUp,
 }: {
   icon: IconProps["name"];
   tone?: Tone;

@@ -22,7 +22,7 @@ export default async function SmsTemplatesPage() {
         <p className="mt-1 text-sm text-base-content/60">{toFa(rows.length)} قالب — تعریف پیامک برای رخدادهای مختلف (رزرو، استعلام، تسویه و ...)</p>
       </div>
 
-      <div className="rounded-2xl border border-success/30 bg-gradient-to-l from-success to-secondary p-4">
+      <div className="rounded-lg border border-base-300 bg-base-100 p-4">
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-base-100">
             <Icon name="InfoCircle" size={20} color="#059669" variant="Bold" />

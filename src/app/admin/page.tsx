@@ -124,7 +124,7 @@ export default async function AdminDashboardPage() {
         <section className="card border border-base-300 bg-base-100 p-6 xl:col-span-8 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-md">
-              <h2 className="ds-title text-primary">تبریک! سامانه فعال است 🎉</h2>
+              <h2 className="ds-title text-base-content">نمای کلی سامانه</h2>
               <p className="mt-2 ds-body leading-8 text-base-content/70">
                 آگهی‌های منتشرشده، رزروها و استعلام‌های جدید را از همین‌جا مدیریت کنید.
                 در حال حاضر <b className="font-num text-base-content">{toFa(s.published)}</b> آگهی منتشرشده و <b className="font-num text-base-content">{toFa(s.pending)}</b> آگهی در انتظار بررسی دارید.
@@ -279,23 +279,26 @@ function EmptyRow({ text }: { text: string }) {
   return <div className="py-6 text-center ds-small text-base-content/55">{text}</div>;
 }
 
-const ALERT_TONES: Record<string, string> = {
-  warning: "border-warning/40 bg-warning/10 text-warning",
-  error: "border-error/40 bg-error/10 text-error",
-  accent: "border-accent/40 bg-accent/10 text-accent",
-  neutral: "border-base-300 bg-base-100 text-base-content",
-  info: "border-info/40 bg-info/10 text-info",
-  primary: "border-primary/40 bg-primary/10 text-primary",
+const ALERT_DOTS: Record<string, string> = {
+  warning: "bg-warning",
+  error: "bg-error",
+  accent: "bg-accent",
+  neutral: "bg-base-content/30",
+  info: "bg-info",
+  primary: "bg-primary",
 };
 
 function ActionAlert({ href, label, count, tone }: { href: string; label: string; count?: number; tone: string }) {
   return (
-    <Link href={href} className={`flex items-center justify-between gap-3 rounded-lg border p-4 transition hover:shadow-sm ${ALERT_TONES[tone]}`}>
-      <span className="ds-small font-semibold">{label}</span>
+    <Link href={href} className="flex items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 transition hover:border-base-content/25 hover:shadow-sm">
+      <span className="flex items-center gap-2 ds-small font-semibold text-base-content">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${ALERT_DOTS[tone] ?? ALERT_DOTS.neutral}`} aria-hidden="true" />
+        {label}
+      </span>
       {count !== undefined ? (
-        <b className="ds-display font-num">{toFa(count)}</b>
+        <b className="ds-display font-num text-base-content">{toFa(count)}</b>
       ) : (
-        <span className="ds-small font-semibold">مدیریت ←</span>
+        <span className="ds-small font-semibold text-base-content/50">مدیریت ←</span>
       )}
     </Link>
   );

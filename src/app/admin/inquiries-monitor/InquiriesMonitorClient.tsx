@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
+import { StatCard } from "@/components/ui";
 
 type Inquiry = {
   i: {
@@ -85,12 +86,12 @@ export default function InquiriesMonitorClient() {
     <>
       {/* KPI cards */}
       <div className="grid gap-3 md:grid-cols-6">
-        <KPI i="MessageQuestion" l="کل استعلام‌ها" v={toFa(s.total)} c="from-success to-secondary" />
-        <KPI i="Activity" l="در جریان (باز)" v={toFa(s.open)} c="from-error to-warning" pulse />
-        <KPI i="Clock" l="منقضی‌شده" v={toFa(s.expired)} c="from-neutral to-neutral" />
-        <KPI i="Send2" l="پاسخ‌های میزبان" v={toFa(s.totalResponses)} c="from-info to-primary" />
-        <KPI i="Notification" l="اعلان به میزبان‌ها" v={toFa(s.totalNotified)} c="from-warning to-accent" />
-        <KPI i="Sms" l="پیامک‌های استعلام" v={toFa(s.smsTotal)} c="from-info to-primary" />
+        <StatCard label="کل استعلام‌ها" value={toFa(s.total)} icon="MessageQuestion" />
+        <StatCard label="در جریان (باز)" value={toFa(s.open)} icon="Activity" tone="primary" />
+        <StatCard label="منقضی‌شده" value={toFa(s.expired)} icon="Clock" />
+        <StatCard label="پاسخ‌های میزبان" value={toFa(s.totalResponses)} icon="Send2" />
+        <StatCard label="اعلان به میزبان‌ها" value={toFa(s.totalNotified)} icon="Notification" />
+        <StatCard label="پیامک‌های استعلام" value={toFa(s.smsTotal)} icon="Sms" />
       </div>
 
       {lastUpdate ? (
@@ -216,7 +217,7 @@ export default function InquiriesMonitorClient() {
                       <div key={r.r.id} className="rounded-xl border border-base-300 bg-base-200/60 p-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-success to-secondary text-[10px] font-bold text-white">
+                            <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-content">
                               {r.r.hostName[0]}
                             </div>
                             <div>
@@ -258,18 +259,6 @@ export default function InquiriesMonitorClient() {
   );
 }
 
-function KPI({ i, l, v, c, pulse }: { i: Parameters<typeof Icon>[0]["name"]; l: string; v: string; c: string; pulse?: boolean }) {
-  return (
-    <div className={`relative rounded-2xl bg-gradient-to-br ${c} p-4 text-white`}>
-      {pulse ? <span className="absolute top-3 left-3 grid h-3 w-3 place-items-center"><span className="absolute h-3 w-3 animate-ping rounded-full bg-white/60"></span><span className="h-2 w-2 rounded-full bg-base-100"></span></span> : null}
-      <div className="flex items-center justify-between">
-        <Icon name={i} size={20} color="white" variant="Bold" />
-        <span className="text-xs opacity-80">{l}</span>
-      </div>
-      <div className="mt-2 text-xl font-extrabold font-num">{v}</div>
-    </div>
-  );
-}
 
 function InfoCell({ label, value }: { label: string; value: string }) {
   return (

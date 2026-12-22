@@ -5,7 +5,7 @@ import { agencies, categories, cities, properties, users } from "@/db/schema";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
-import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import { Badge, Card, EmptyState, PageHeader, TD, TH, Table, StatCard } from "../_ui";
 import PropertyRowActions from "../properties/PropertyRowActions";
 import { propertyHref } from "@/lib/property-url";
 import { SelectInput, TextInput } from "@/components/forms";
@@ -53,10 +53,10 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
       <PageHeader title="اقامتگاه‌های اجاره روزانه" icon="House2" subtitle={`${toFa(stats?.total ?? 0)} اقامتگاه • ${toFa(stats?.hosts ?? 0)} میزبان فعال`} action={{ href: "/admin/daily-listings/new", label: "افزودن اقامتگاه" }} />
 
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard i="Home2" l="کل اقامتگاه‌ها" v={toFa(stats?.total ?? 0)} color="from-success to-secondary" />
-        <StatCard i="TickCircle" l="منتشر شده" v={toFa(stats?.published ?? 0)} color="from-info to-primary" />
-        <StatCard i="Clock" l="در انتظار تایید" v={toFa(stats?.pending ?? 0)} color="from-warning to-accent" />
-        <StatCard i="People" l="میزبان‌های فعال" v={toFa(stats?.hosts ?? 0)} color="from-error to-warning" />
+        <StatCard label="کل اقامتگاه‌ها" value={toFa(stats?.total ?? 0)} icon="Home2" />
+        <StatCard label="منتشر شده" value={toFa(stats?.published ?? 0)} icon="TickCircle" tone="success" />
+        <StatCard label="در انتظار تایید" value={toFa(stats?.pending ?? 0)} icon="Clock" tone="warning" />
+        <StatCard label="میزبان‌های فعال" value={toFa(stats?.hosts ?? 0)} icon="People" />
       </div>
 
       <Card>
@@ -137,17 +137,6 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
   );
 }
 
-function StatCard({ i, l, v, color }: { i: Parameters<typeof Icon>[0]["name"]; l: string; v: string; color: string }) {
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white`}>
-      <div className="flex items-center justify-between">
-        <Icon name={i} size={22} color="white" variant="Bold" />
-        <span className="text-xs opacity-80">{l}</span>
-      </div>
-      <div className="mt-2 text-2xl font-extrabold font-num">{v}</div>
-    </div>
-  );
-}
 
 function statusBadge(status: string) {
   const map: Record<string, { c: "green" | "amber" | "rose" | "slate"; t: string }> = {

@@ -126,7 +126,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {p.coverImage ? (
 
           <OptimizedImage src={p.coverImage} alt={p.coverAlt || p.title} width={1600} height={650} sizes="100vw" preload className="h-[380px] w-full object-cover opacity-60" />
-        ) : <div className="h-[280px] bg-gradient-to-br from-success to-secondary"></div>}
+        ) : <div className="h-[280px] bg-neutral"></div>}
         <div className="absolute inset-0 bg-gradient-to-t bg-neutral bg-neutral/60 to-transparent"></div>
         <div className="absolute inset-0 flex flex-col justify-end">
           <div className="mx-auto w-full max-w-4xl px-4 pb-10">

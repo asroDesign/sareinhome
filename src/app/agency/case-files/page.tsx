@@ -52,7 +52,7 @@ export default async function CaseFilesListPage() {
         <NewCaseFileButton />
       </div>
 
-      <div className="rounded-2xl border border-success/30 bg-gradient-to-l from-success to-secondary p-4">
+      <div className="rounded-lg border border-base-300 bg-base-100 p-4">
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-base-100">
             <Icon name="Bookmark2" size={20} color="#059669" variant="Bold" />

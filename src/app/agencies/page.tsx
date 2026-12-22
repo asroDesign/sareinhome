@@ -28,7 +28,7 @@ export default async function AgenciesPage() {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {list.map((a) => (
           <Link key={a.id} href={`/agencies/${a.slug}`} className="card-hover overflow-hidden rounded-2xl border border-base-300 bg-base-100">
-            <div className="relative h-32 bg-gradient-to-l from-success to-secondary">
+            <div className="relative h-32 bg-neutral">
               {a.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={a.coverUrl} alt={a.name} className="h-full w-full object-cover" />

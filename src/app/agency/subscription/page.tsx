@@ -28,7 +28,7 @@ export default async function AgencySubscriptionPage() {
         <Icon name="Crown1" size={26} color="#eab308" variant="Bold" />
         اشتراک آژانس
       </h1>
-      <div className={`rounded-3xl p-8 text-white ${isActive ? "bg-gradient-to-br from-success to-secondary" : "bg-gradient-to-br bg-neutral bg-neutral"}`}>
+      <div className={`rounded-3xl p-8 text-white ${isActive ? "bg-neutral" : "bg-neutral"}`}>
         <div className="text-xs opacity-80">وضعیت</div>
         <div className="mt-1 flex items-center gap-2 text-2xl font-extrabold">
           {isActive ? <><Icon name="TickCircle" size={26} color="white" variant="Bold" /> فعال</> : "غیرفعال"}

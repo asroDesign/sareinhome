@@ -2,7 +2,7 @@ import { db } from "@/db";
 import { agencies, discountCodes, orders, packages } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { formatPrice, toFa } from "@/lib/format";
-import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import { Badge, Card, EmptyState, PageHeader, StatCard, TD, TH, Table } from "../_ui";
 import CashReceiptButton from "./CashReceiptButton";
 
 export const dynamic = "force-dynamic";
@@ -29,9 +29,9 @@ export default async function OrdersAdminPage() {
       <PageHeader title="سفارشات و پرداخت‌ها" subtitle="پرداخت آنلاین، صورتحساب نقدی و تمدید پکیج آژانس‌ها" />
 
       <div className="grid gap-3 md:grid-cols-3">
-        <Stat label="پرداخت شده" value={toFa(totals?.paid ?? 0)} color="from-success to-secondary" />
-        <Stat label="در انتظار پرداخت" value={toFa(totals?.pending ?? 0)} color="from-warning to-accent" />
-        <Stat label="مجموع درآمد" value={formatPrice(totals?.revenue ?? 0)} color="from-info to-primary" />
+        <StatCard label="پرداخت شده" value={toFa(totals?.paid ?? 0)} icon="Card" tone="success" />
+        <StatCard label="در انتظار پرداخت" value={toFa(totals?.pending ?? 0)} icon="Clock" tone="warning" />
+        <StatCard label="مجموع درآمد" value={formatPrice(totals?.revenue ?? 0)} icon="MoneyRecive" tone="primary" />
       </div>
 
       {list.length === 0 ? <EmptyState title="هنوز سفارشی ثبت نشده" icon="Card" /> : (
@@ -62,11 +62,3 @@ export default async function OrdersAdminPage() {
   );
 }
 
-function Stat({ label, value, color }: { label: string; value: string; color: string }) {
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${color} p-4 text-white`}>
-      <div className="text-xs opacity-80">{label}</div>
-      <div className="mt-2 text-xl font-extrabold font-num">{value}</div>
-    </div>
-  );
-}

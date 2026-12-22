@@ -317,6 +317,8 @@ body {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+@layer components {
+
 /* ════════════════════════════════════════════════════════════════════
    Sneat / Modernize design system (admin + forms)
    Visual scale, measured from the reference demos:
@@ -405,3 +407,5 @@ body {
 /* ── Tables ── */
 .table th { font-size: 0.8125rem; font-weight: 600; }
 .table td { font-size: 0.875rem; }
+
+}
