@@ -114,10 +114,43 @@ export function RadioField({
     <label className="label cursor-pointer justify-start gap-3">
       <input type="radio" className={`radio radio-primary ${props.className ?? ""}`} {...props} />
       <span>
-        <span className="label-text font-bold">{label}</span>
+        <span className="label-text">{label}</span>
         {hint ? <span className="label-text-alt block text-base-content/50">{hint}</span> : null}
       </span>
     </label>
+  );
+}
+
+/** Sneat switch (toggle) with label to the side. */
+export function SwitchField({
+  label, hint, error, ...props
+}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }) {
+  return (
+    <label className="label cursor-pointer justify-start gap-3 !p-0">
+      <input type="checkbox" className={`toggle toggle-primary ${props.className ?? ""}`} {...props} />
+      <span>
+        <span className="label-text">{label}</span>
+        {hint ? <span className="label-text-alt block text-base-content/50">{hint}</span> : null}
+        {error ? <span className="label-text-alt block font-bold text-error">{error}</span> : null}
+      </span>
+    </label>
+  );
+}
+
+/** Sneat file input with label above and hint below. */
+export function FileField({
+  label, hint, error, className = "", ...props
+}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }) {
+  return (
+    <fieldset className={`fieldset ${className}`}>
+      <legend className="fieldset-legend mb-1.5">{label}</legend>
+      <input type="file" className="file-input file-input-bordered file-input-primary w-full !h-[42px] !rounded-md" {...props} />
+      {error ? (
+        <p role="alert" className="label-text-alt font-bold text-error">{error}</p>
+      ) : hint ? (
+        <p className="label-text-alt text-base-content/50">{hint}</p>
+      ) : null}
+    </fieldset>
   );
 }
 

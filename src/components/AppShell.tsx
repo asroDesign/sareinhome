@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Unified panel shell (Modernize-style): fixed dark sidebar on the right
- * (RTL), grouped navigation with an active pill, sticky topbar with the
- * user menu, and a slide-over drawer on mobile. Admin, user, host and
+ * Unified panel shell (Sneat-style): fixed light sidebar on the right
+ * (RTL), grouped navigation with a tinted active pill, sticky topbar with
+ * the user menu, and a slide-over drawer on mobile. Admin, user, host and
  * agency panels all render through this component.
  */
 import Link from "next/link";

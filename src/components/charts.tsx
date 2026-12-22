@@ -8,18 +8,20 @@
 import { useId } from "react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend,
-  Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Pie, PieChart, PolarAngleAxis, RadialBar, RadialBarChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { formatNumber, formatPrice, toFa } from "@/lib/format";
 
+/** Sneat chart palette (from the reference dashboards). */
 export const CHART_COLORS = {
-  primary: "#2e7d5b",
-  info: "#4a7dd6",
-  accent: "#d9a441",
-  warning: "#e9a23b",
-  error: "#d9534f",
-  secondary: "#6b8f71",
-  neutral: "#94a3b8",
+  primary: "#696cff",
+  info: "#03c3ec",
+  accent: "#ff9f43",
+  warning: "#ffab00",
+  error: "#ff3e6c",
+  success: "#71dd37",
+  secondary: "#8592a3",
+  neutral: "#a3aed0",
 };
 
 export type SeriesPoint = { label: string; value: number; second?: number };
@@ -130,6 +132,59 @@ export function StatusDonut({
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Sneat "Growth" radial gauge: arc with the percentage in the centre. */
+export function GrowthRadial({
+  value, label = "رشد", subLabel, height = 190,
+}: {
+  value: number; // 0–100
+  label?: string;
+  subLabel?: string;
+  height?: number;
+}) {
+  const clamped = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div dir="ltr" className="relative w-full">
+      <ResponsiveContainer width="100%" height={height}>
+        <RadialBarChart cx="50%" cy="50%" innerRadius="72%" outerRadius="100%" startAngle={90} endAngle={-270} data={[{ name: label, value: clamped, fill: CHART_COLORS.primary }]}>
+          <PolarAngleAxis type="number" dataKey="value" domain={[0, 100]} angleAxisId={0} tick={false} />
+          <RadialBar dataKey="value" angleAxisId={0} cornerRadius={8} background={{ fill: "var(--color-base-200)" }} />
+        </RadialBarChart>
+      </ResponsiveContainer>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <span className="ds-display font-num text-base-content">{toFa(clamped)}٪</span>
+        <span className="ds-small text-base-content/60">{label}</span>
+        {subLabel ? <span className="mt-1 ds-caption text-base-content/50">{subLabel}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+/** Sneat profile-report sparkline: borderless area chart, no axes. */
+export function Sparkline({
+  data, height = 90, color = "#ffab00",
+}: {
+  data: SeriesPoint[];
+  height?: number;
+  color?: string;
+}) {
+  const gid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <div dir="ltr" className="w-full">
+      <ResponsiveContainer width="100%" height={height}>
+        <AreaChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id={`spark-${gid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2.5} fill={`url(#spark-${gid})`} dot={false} activeDot={{ r: 4 }} />
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   );
 }
