@@ -108,7 +108,7 @@ export async function submitHostOffer(args: {
   }
   const [dup] = await db.select().from(inquiryResponses)
     .where(and(eq(inquiryResponses.inquiryId, inquiryId), eq(inquiryResponses.propertyId, propertyId))).limit(1);
-  if (dup) return { ok: false, status: 409, error: "قبلاً برای این استعلام پاسخ داده‌اید." };
+  if (dup) return { ok: false, status: 409, error: "برای این اقامتگاه قبلاً پیشنهاد ثبت کرده‌اید." };
 
   const expiresAt = new Date(Date.now() + clampOfferValidity(args.validMinutes) * 60 * 1000);
   const [row] = await db.insert(inquiryResponses).values({

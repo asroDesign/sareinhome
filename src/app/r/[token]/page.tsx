@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { cities, inquiries, inquiryInvites, properties } from "@/db/schema";
-import { eq, inArray } from "drizzle-orm";
+import { cities, inquiries, inquiryInvites, inquiryResponses, properties } from "@/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 import { findAvailableInquiryMatches } from "@/lib/inquiry-matching";
 import { isInquiryAccepting } from "@/lib/inquiry";
 import { formatJalali } from "@/lib/jalali";
@@ -36,7 +36,15 @@ export default async function InquiryInvitePage({ params }: { params: Promise<{ 
     coverImage: propRows.find((r) => r.id === m.propertyId)?.coverImage ?? null,
   }));
 
-  const state = invite.status !== "pending" ? invite.status : accepting ? "open" : "expired";
+  // Properties this host has already offered for this inquiry (one offer per property).
+  const respondedRows = await db.select({ propertyId: inquiryResponses.propertyId })
+    .from(inquiryResponses).innerJoin(properties, eq(inquiryResponses.propertyId, properties.id))
+    .where(and(eq(inquiryResponses.inquiryId, invite.inquiryId), eq(properties.userId, invite.hostId)));
+  const respondedPropertyIds = [...new Set(respondedRows.map((r) => r.propertyId))];
+
+  // "accepted" only means at least one offer was submitted; the host may still
+  // offer for other properties until the window closes.
+  const state = invite.status === "rejected" ? "rejected" : accepting ? "open" : "expired";
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 py-10">
@@ -58,12 +66,10 @@ export default async function InquiryInvitePage({ params }: { params: Promise<{ 
         <div className="p-6">
           {state === "open" ? (
             details.length ? (
-              <InquiryInviteForm token={token} properties={details} expiresAt={inq.i.expiresAt.toISOString()} />
+              <InquiryInviteForm token={token} properties={details} respondedPropertyIds={respondedPropertyIds} expiresAt={inq.i.expiresAt.toISOString()} />
             ) : (
               <p className="rounded-xl bg-warning/10 p-4 text-sm leading-7 text-warning">در حال حاضر اقامتگاه فعالی برای این بازه و ظرفیت در دسترس شما نیست.</p>
             )
-          ) : state === "accepted" ? (
-            <p className="rounded-xl bg-success/10 p-4 text-sm font-bold leading-7 text-success">پیشنهاد شما ثبت شده است. مسافر پس از مشاهده پیشنهاد، رزرو را نهایی می‌کند.</p>
           ) : state === "rejected" ? (
             <p className="rounded-xl bg-error/10 p-4 text-sm font-bold leading-7 text-error">این درخواست رد شده است.</p>
           ) : (

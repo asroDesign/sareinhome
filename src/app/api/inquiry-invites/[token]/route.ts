@@ -6,7 +6,11 @@ import { isInquiryAccepting, rejectInvite, submitHostOffer } from "@/lib/inquiry
 
 export const dynamic = "force-dynamic";
 
-/** Public short-link endpoint for hosts (no login required). */
+/**
+ * Public short-link endpoint for hosts (no login required).
+ * A host with several listings may submit one offer per property; the invite
+ * stays open until the host rejects it or the 20-minute window expires.
+ */
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const [invite] = await db.select().from(inquiryInvites).where(eq(inquiryInvites.token, token)).limit(1);
@@ -18,7 +22,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (!data || (data.action !== "accept" && data.action !== "reject")) {
     return NextResponse.json({ ok: false, error: "عملیات نامعتبر است." }, { status: 400 });
   }
-  if (invite.status !== "pending") {
+  if (invite.status === "rejected" || invite.status === "expired") {
     return NextResponse.json({ ok: false, error: "این درخواست قبلاً پاسخ داده شده است." }, { status: 409 });
   }
   const [inq] = await db.select().from(inquiries).where(eq(inquiries.id, invite.inquiryId)).limit(1);
@@ -28,6 +32,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   }
 
   if (data.action === "reject") {
+    // Rejecting is only possible before the host has offered for any property.
+    if (invite.status !== "pending") {
+      return NextResponse.json({ ok: false, error: "شما برای این استعلام پیشنهاد ثبت کرده‌اید و دیگر نمی‌توانید آن را رد کنید." }, { status: 409 });
+    }
     const result = await rejectInvite(invite.id);
     if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: result.status });
     return NextResponse.json({ ok: true, action: "rejected" });
