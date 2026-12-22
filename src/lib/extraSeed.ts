@@ -405,7 +405,7 @@ const DEFAULT_SMS_TEMPLATES: Array<{
     body: "{{hostName}} عزیز\nتسویه حساب شما به مبلغ {{amount}} تومان انجام شد.\nموجودی جدید کیف پول: {{balance}} تومان" },
   { key: "inquiry_new_for_host", label: "استعلام رزرو جدید (به میزبان)", variables: ["hostName","cityName","checkIn","checkOut","guests","inquiryUrl"],
     description: "استعلام هوشمند جدید در منطقه میزبان — درخواست پیشنهاد قیمت",
-    body: "{{hostName}} عزیز\nمسافری برای شهر {{cityName}} از {{checkIn}} تا {{checkOut}} ({{guests}} نفر) درخواست رزرو داده.\nبرای پیشنهاد قیمت: {{inquiryUrl}}" },
+    body: "{{hostName}} عزیز\nمسافری برای شهر {{cityName}} از {{checkIn}} تا {{checkOut}} ({{guests}} نفر) درخواست رزرو داده.\nبرای پیشنهاد قیمت (بدون ورود به پنل، فقط ۲۰ دقیقه معتبر است): {{inquiryUrl}}" },
   { key: "inquiry_response_for_guest", label: "پاسخ استعلام (به مهمان)", variables: ["guestName","hostName","offerPrice"],
     description: "به کاربر اطلاع می‌دهد که یک میزبان به استعلامش پاسخ داد",
     body: "{{guestName}} عزیز\nمیزبان «{{hostName}}» به استعلام شما پاسخ داد.\nپیشنهاد قیمت: {{offerPrice}} تومان/شب" },

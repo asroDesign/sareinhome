@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { and, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { bookingPricing, bookings, categories, hostProfiles, properties, users } from "@/db/schema";
+import { bookingPricing, bookings, categories, hostProfiles, inquiries, inquiryResponses, properties, users } from "@/db/schema";
+import { expireStaleResponses, isResponseBookable } from "@/lib/inquiry";
 import { getSessionUser, normalizePhone } from "@/lib/auth";
 import { sendTemplateSms } from "@/lib/sms";
 import { notify } from "@/lib/notifications";
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
   const data = (await req.json().catch(() => null)) as {
     propertyId?: number; guestName?: string; guestPhone?: string;
     checkIn?: string; checkOut?: string; guestCount?: number; carCount?: number;
+    inquiryResponseId?: number;
   } | null;
   const guestPhone = normalizePhone(String(data?.guestPhone ?? ""));
   const guestName = String(data?.guestName ?? "").trim().slice(0, 120);
@@ -65,7 +67,28 @@ export async function POST(req: Request) {
   const calendar = await db.select().from(bookingPricing).where(and(eq(bookingPricing.propertyId, prop.id), inArray(bookingPricing.date, dates)));
   if (calendar.some((day) => day.isBlocked)) return NextResponse.json({ ok: false, error: "یک یا چند روز انتخابی توسط میزبان مسدود است." }, { status: 409 });
   const byDate = new Map(calendar.map((day) => [day.date, day]));
-  const total = dates.reduce((sum, date) => sum + (byDate.get(date)?.price ?? prop.dailyPrice!), 0);
+
+  // Booking through a host inquiry offer: only while the host-set validity
+  // window is open, for the exact dates/guests of the inquiry, at offer price.
+  let offer: typeof inquiryResponses.$inferSelect | null = null;
+  if (typeof data.inquiryResponseId === "number" && Number.isSafeInteger(data.inquiryResponseId)) {
+    await expireStaleResponses();
+    const [response] = await db.select().from(inquiryResponses).where(eq(inquiryResponses.id, data.inquiryResponseId)).limit(1);
+    const [inq] = response ? await db.select().from(inquiries).where(eq(inquiries.id, response.inquiryId)).limit(1) : [];
+    if (!response || response.propertyId !== prop.id || !inq || normalizePhone(inq.requesterPhone) !== normalizePhone(user.phone)) {
+      return NextResponse.json({ ok: false, error: "پیشنهاد میزبان برای این رزرو معتبر نیست." }, { status: 404 });
+    }
+    if (!isResponseBookable(response)) {
+      return NextResponse.json({ ok: false, error: "مهلت استفاده از پیشنهاد میزبان پایان یافته است؛ لطفاً استعلام جدید ثبت کنید." }, { status: 410 });
+    }
+    if (inq.checkIn.toISOString().slice(0, 10) !== data.checkIn || inq.checkOut.toISOString().slice(0, 10) !== data.checkOut ||
+        Number(data.guestCount ?? 1) > inq.guests) {
+      return NextResponse.json({ ok: false, error: "پیشنهاد میزبان فقط برای تاریخ و ظرفیت استعلام معتبر است." }, { status: 409 });
+    }
+    offer = response;
+  }
+
+  const total = offer ? offer.offerPrice * nights : dates.reduce((sum, date) => sum + (byDate.get(date)?.price ?? prop.dailyPrice!), 0);
 
   const now = new Date();
   const conflicts = await db.select({ id: bookings.id }).from(bookings).where(and(
@@ -78,18 +101,23 @@ export async function POST(req: Request) {
   const commissionRate = hostProfile.commissionRate ?? prop.bookingCommissionRate ?? 10;
   const commission = Math.round(total * commissionRate / 100);
   const hostShare = total - commission;
-  const requiresApproval = calendar.some((day) => day.requiresApproval);
-  const commissionOnlyTotal = dates.reduce((sum, date) => sum + (byDate.get(date)?.commissionOnly ? byDate.get(date)!.price : 0), 0);
+  // A host offer is itself the host's approval for those dates.
+  const requiresApproval = offer ? false : calendar.some((day) => day.requiresApproval);
+  const commissionOnlyTotal = offer ? 0 : dates.reduce((sum, date) => sum + (byDate.get(date)?.commissionOnly ? byDate.get(date)!.price : 0), 0);
   const remainingAtProperty = Math.round(commissionOnlyTotal * (100 - commissionRate) / 100);
   const amountDueNow = total - remainingAtProperty;
 
   const [booking] = await db.insert(bookings).values({
     propertyId: prop.id, hostId: prop.userId, guestName, guestPhone,
     checkIn: inD, checkOut: outD, guestCount: Math.max(1, Number(data.guestCount ?? 1)),
-    carCount: Math.max(0, Number(data.carCount ?? 0)), nights, pricePerNight: prop.dailyPrice,
+    carCount: Math.max(0, Number(data.carCount ?? 0)), nights, pricePerNight: offer ? offer.offerPrice : prop.dailyPrice,
     total, commissionRate, commission, hostShare, status: requiresApproval ? "pending" : "confirmed",
     paymentStatus: "unpaid", paymentMethod: "gateway", amountDueNow, remainingAtProperty,
   }).returning();
+
+  if (offer) {
+    await db.update(inquiryResponses).set({ status: "accepted" }).where(eq(inquiryResponses.id, offer.id));
+  }
 
   if (prop.userId) {
     const [host] = await db.select().from(users).where(eq(users.id, prop.userId)).limit(1);

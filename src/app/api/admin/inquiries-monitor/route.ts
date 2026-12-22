@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { cities, inquiries, inquiryResponses, properties, smsLogs } from "@/db/schema";
+import { cities, inquiries, inquiryResponses, properties } from "@/db/schema";
 import { desc, eq, inArray, sql } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { expireStaleInquiries, expireStaleResponses, inquiryRemainingMs, isInquiryAccepting } from "@/lib/inquiry";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const admin = await getSessionUser();
   if (!admin || admin.role !== "admin") return NextResponse.json({ ok: false }, { status: 403 });
+
+  await expireStaleInquiries();
+  await expireStaleResponses();
 
   const list = await db
     .select({
@@ -22,7 +26,6 @@ export async function GET() {
     .orderBy(sql`case when ${inquiries.status} = 'open' then 0 else 1 end`, desc(inquiries.createdAt))
     .limit(100);
 
-  // Fetch responses grouped by inquiry
   const ids = list.map((r) => r.i.id);
   const responses = ids.length ? await db
     .select({
@@ -34,24 +37,31 @@ export async function GET() {
     .orderBy(desc(inquiryResponses.createdAt))
     : [];
 
-  // SMS count per inquiry (based on inquiry SMS template)
   const [smsCount] = await db.execute<{ total: number }>(sql`
-    select count(*)::int as total from sms_logs where template = 'inquiry_new'
+    select count(*)::int as total from sms_logs where template = 'inquiry_new_for_host'
   `).then((r) => r.rows);
 
-  const [stats] = await db.execute<{ open: number; total: number; totalResponses: number; totalNotified: number }>(sql`
+  const [stats] = await db.execute<{ open: number; expired: number; total: number; totalResponses: number; totalNotified: number }>(sql`
     select
       (select count(*)::int from inquiries where status = 'open') as open,
+      (select count(*)::int from inquiries where status = 'expired') as expired,
       (select count(*)::int from inquiries) as total,
       (select count(*)::int from inquiry_responses) as "totalResponses",
       coalesce((select sum(notified_count)::int from inquiries), 0) as "totalNotified"
   `).then((r) => r.rows);
 
-  void smsLogs; // silence unused-import in TS
+  const now = Date.now();
   return NextResponse.json({
     ok: true,
-    inquiries: list,
-    responses,
+    inquiries: list.map((row) => ({
+      ...row,
+      remainingMs: inquiryRemainingMs(row.i),
+      isOpen: isInquiryAccepting(row.i),
+    })),
+    responses: responses.map((row) => ({
+      ...row,
+      remainingMs: row.r.expiresAt ? Math.max(0, row.r.expiresAt.getTime() - now) : null,
+    })),
     stats: { ...stats, smsTotal: smsCount?.total ?? 0 },
     generatedAt: new Date().toISOString(),
   });

@@ -2,10 +2,20 @@
 import { Icon } from "@/components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toFa, formatPrice } from "@/lib/format";
+import { formatJalali } from "@/lib/jalali";
 import { JalaliRangePicker } from "@/components/JalaliDatePicker";
 import { TextInput } from "@/components/forms";
+export type InquiryOffer = {
+  id: number;
+  offerPrice: number;
+  expiresAt: string | null;
+  checkIn: string; // YYYY-MM-DD
+  checkOut: string; // YYYY-MM-DD
+  guests: number;
+};
+
 export function BookingWidget({
-  propertyId, pricePerNight, options,
+  propertyId, pricePerNight, options, offer = null,
 }: {
   propertyId: number;
   pricePerNight: number;
@@ -15,9 +25,10 @@ export function BookingWidget({
     maxGuests: number | null;
     maxCars: number | null;
   };
+  offer?: InquiryOffer | null;
 }) {
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
+  const [checkIn, setCheckIn] = useState(offer?.checkIn ?? "");
+  const [checkOut, setCheckOut] = useState(offer?.checkOut ?? "");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -25,7 +36,7 @@ export function BookingWidget({
   const [otpSent, setOtpSent] = useState(false);
   const [verifiedPhone, setVerifiedPhone] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
-  const [guests, setGuests] = useState(2);
+  const [guests, setGuests] = useState(offer?.guests ?? 2);
   const [cars, setCars] = useState(1);
   const [waitingBookingId, setWaitingBookingId] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -39,6 +50,14 @@ export function BookingWidget({
   const nights = checkIn && checkOut ? Math.max(1, Math.round((+new Date(checkOut) - +new Date(checkIn)) / 86400000)) : 0;
 
   useEffect(() => {
+    // Offer mode: the price is fixed by the host's offer — no calendar quote.
+    if (offer) {
+      const timer = window.setTimeout(() => {
+        setQuoteLoading(false); setQuoteError("");
+        setQuote(nights < 1 ? null : { total: offer.offerPrice * nights, amountDueNow: offer.offerPrice * nights, nights, requiresApproval: false, checkIn, checkOut });
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
     if (!checkIn || !checkOut || nights < 1) {
       const timer = window.setTimeout(() => { setQuote(null); setQuoteError(""); setQuoteLoading(false); }, 0);
       return () => window.clearTimeout(timer);
@@ -57,7 +76,7 @@ export function BookingWidget({
       } finally { if (!controller.signal.aborted) setQuoteLoading(false); }
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [propertyId, checkIn, checkOut, nights]);
+  }, [propertyId, checkIn, checkOut, nights, offer]);
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include", cache: "no-store" }).then((response) => response.json()).then((data) => {
@@ -154,6 +173,7 @@ export function BookingWidget({
           propertyId, guestName: name, guestPhone: phone, checkIn, checkOut,
           guestCount: options.askGuestCount ? guests : 1,
           carCount: options.askCarCount ? cars : 0,
+          ...(offer ? { inquiryResponseId: offer.id } : {}),
         }),
       });
       const d = await res.json();
@@ -192,15 +212,27 @@ export function BookingWidget({
     <div className="overflow-hidden rounded-[1.75rem] border border-base-300 bg-base-100 shadow-xl shadow-neutral">
       <div className="bg-neutral px-5 py-5 text-white">
         <div className="flex items-center justify-between gap-3">
-          <div><div className="text-xs font-medium text-base-content/60">شروع قیمت برای هر شب</div><div className="mt-1 text-2xl font-black font-num">{formatPrice(pricePerNight)}</div></div>
+          <div><div className="text-xs font-medium text-base-content/60">{offer ? "قیمت پیشنهادی میزبان برای هر شب" : "شروع قیمت برای هر شب"}</div><div className="mt-1 text-2xl font-black font-num">{formatPrice(offer ? offer.offerPrice : pricePerNight)}</div></div>
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-success"><Icon name="Calendar1" size={23} /></div>
         </div>
-        <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] text-base-content/60"><span className="h-2 w-2 rounded-full bg-success" />تاریخ سفر را انتخاب کنید تا هزینه محاسبه شود</div>
+        <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] text-base-content/60"><span className="h-2 w-2 rounded-full bg-success" />{offer ? "این پیشنهاد فقط برای تاریخ‌های استعلام شما معتبر است." : "تاریخ سفر را انتخاب کنید تا هزینه محاسبه شود"}</div>
       </div>
+      {offer ? (
+        <div className="mx-5 mt-4 flex items-center justify-between rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-xs font-bold text-success">
+          <span>پیشنهاد میزبان تا پایان مهلت اعتبار:</span>
+          <span className="font-num"><OfferValidityLabel expiresAt={offer.expiresAt} /></span>
+        </div>
+      ) : null}
       <div className="space-y-5 p-5">
         <div>
           <div className="mb-2 text-xs font-extrabold text-base-content">۱. انتخاب تاریخ سفر</div>
-          <JalaliRangePicker from={checkIn} to={checkOut} onChange={(f, t) => { setCheckIn(f); setCheckOut(t); }} />
+          {offer ? (
+            <div className="rounded-2xl border border-dashed border-success/40 bg-success/5 p-4 text-sm font-bold text-base-content">
+              {formatJalaliLabel(offer.checkIn)} تا {formatJalaliLabel(offer.checkOut)} — <span className="text-xs text-base-content/60">تاریخ‌های استعلام (تغییرناپذیر)</span>
+            </div>
+          ) : (
+            <JalaliRangePicker from={checkIn} to={checkOut} onChange={(f, t) => { setCheckIn(f); setCheckOut(t); }} />
+          )}
         </div>
 
       {options.askGuestCount ? (
@@ -287,4 +319,28 @@ export function BookingWidget({
       </div>
     </div>
   );
+}
+
+function OfferValidityLabel({ expiresAt }: { expiresAt: string | null }) {
+  const [label, setLabel] = useState(expiresAt ? "…" : "بدون محدودیت زمانی");
+  useEffect(() => {
+    if (!expiresAt) return;
+    const tick = () => {
+      const ms = new Date(expiresAt).getTime() - Date.now();
+      if (ms <= 0) { setLabel("منقضی شده"); return; }
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      setLabel(h > 0 ? `${toFa(h)}:${toFa(String(m).padStart(2, "0"))}:${toFa(String(s).padStart(2, "0"))}` : `${toFa(m)}:${toFa(String(s).padStart(2, "0"))}`);
+    };
+    tick();
+    const t = window.setInterval(tick, 1000);
+    return () => window.clearInterval(t);
+  }, [expiresAt]);
+  return <>{label}</>;
+}
+
+function formatJalaliLabel(isoDate: string): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  return Number.isFinite(+d) ? formatJalali(d) : isoDate;
 }

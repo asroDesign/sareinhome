@@ -19,8 +19,9 @@ import { PropertyReviews } from "@/components/PropertyReviews";
 import { PropertyGallery } from "@/components/PropertyGallery";
 import { AddToCaseFileButton, FavoriteToggle, PrintButton } from "@/components/PropertyActions";
 import { Icon, type IconName } from "@/components/Icon";
-import { bookings, priceHistory } from "@/db/schema";
+import { bookings, inquiries, inquiryResponses, priceHistory } from "@/db/schema";
 import { and, asc, inArray, lte } from "drizzle-orm";
+import { expireStaleResponses, isResponseBookable } from "@/lib/inquiry";
 import { getSessionUser } from "@/lib/auth";
 import { renderStoredRichContent, richTextToPlainText } from "@/lib/rich-html";
 
@@ -50,14 +51,32 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function PropertyPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function PropertyPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ inquiryResponse?: string }> }) {
   const SITE_URL = await getSiteUrl();
   const { slug } = await params;
+  const sp = await searchParams;
   const currentUser = await getSessionUser();
   const row = await getPropertyBySlug(slug, currentUser?.id ?? null, currentUser?.role === "admin");
   if (!row) notFound();
 
   const p = row.property;
+
+  // Host inquiry offer (only while its validity window is open).
+  let inquiryOffer: { id: number; offerPrice: number; expiresAt: string | null; checkIn: string; checkOut: string; guests: number } | null = null;
+  const offerId = Number(sp.inquiryResponse ?? 0);
+  if (Number.isSafeInteger(offerId) && offerId > 0) {
+    await expireStaleResponses();
+    const [resp] = await db.select().from(inquiryResponses).where(eq(inquiryResponses.id, offerId)).limit(1);
+    const [inq] = resp ? await db.select().from(inquiries).where(eq(inquiries.id, resp.inquiryId)).limit(1) : [];
+    if (resp && inq && resp.propertyId === p.id && isResponseBookable(resp) && currentUser && currentUser.phone === inq.requesterPhone) {
+      inquiryOffer = {
+        id: resp.id, offerPrice: resp.offerPrice,
+        expiresAt: resp.expiresAt ? resp.expiresAt.toISOString() : null,
+        checkIn: inq.checkIn.toISOString().slice(0, 10), checkOut: inq.checkOut.toISOString().slice(0, 10),
+        guests: inq.guests,
+      };
+    }
+  }
   const cat = row.category;
   const isPreview = row.isPreview;
 
@@ -243,7 +262,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ slug:
               {!isPreview ? <ShareBar url={`${SITE_URL}${propertyHref(p.slug)}`} title={p.title} /> : null}
             </main>
             <aside className="space-y-4 lg:sticky lg:top-24">
-              {isPreview ? <div className="rounded-3xl border border-warning/30 bg-warning/10 p-5 text-sm font-semibold leading-7 text-warning">رزرو این اقامتگاه پس از انتشار آگهی فعال می‌شود.</div> : <BookingWidget propertyId={p.id} pricePerNight={p.dailyPrice ?? 0} options={{ askGuestCount: p.askGuestCount ?? true, askCarCount: p.askCarCount ?? false, maxGuests: p.maxGuests, maxCars: p.maxCars }} />}
+              {isPreview ? <div className="rounded-3xl border border-warning/30 bg-warning/10 p-5 text-sm font-semibold leading-7 text-warning">رزرو این اقامتگاه پس از انتشار آگهی فعال می‌شود.</div> : <BookingWidget propertyId={p.id} pricePerNight={p.dailyPrice ?? 0} options={{ askGuestCount: p.askGuestCount ?? true, askCarCount: p.askCarCount ?? false, maxGuests: p.maxGuests, maxCars: p.maxCars }} offer={inquiryOffer} />}
               {!isPreview ? <section className="rounded-3xl border border-base-300 bg-base-100 p-5"><h2 className="text-sm font-extrabold text-base-content">درباره میزبان</h2><p className="mt-2 text-sm leading-7 text-base-content/60">برای هماهنگی بیشتر، پیش از سفر با میزبان گفتگو کنید.</p><div className="mt-3"><ChatDrawer propertyId={p.id} propertyTitle={p.title} /></div><div className="mt-2"><ReportButton propertyId={p.id} /></div></section> : null}
             </aside>
           </div>

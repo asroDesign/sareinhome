@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { cities, inquiries, inquiryResponses } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth";
+import { expireStaleInquiries } from "@/lib/inquiry";
 import { Icon } from "@/components/Icon";
 import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
@@ -62,6 +63,9 @@ export default async function MyInquiriesPage() {
                 <div className="text-left">
                   <div className="text-xs text-base-content/60">پاسخ‌های دریافتی</div>
                   <div className="text-2xl font-extrabold text-success font-num">{toFa(responseCount)}</div>
+                  <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${i.status === "open" ? "bg-error/10 text-error" : "bg-base-200 text-base-content/60"}`}>
+                    {i.status === "open" ? "در جریان دریافت پاسخ" : i.status === "expired" ? "مهلت پاسخ پایان یافته" : "بسته"}
+                  </span>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 border-t border-base-300 pt-3 text-[11px]">

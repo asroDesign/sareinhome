@@ -11,9 +11,27 @@ import { Field, SelectInput, TextInput } from "@/components/forms";
 
 type City = { id: number; name: string; provinceName: string };
 type Response = {
-  resp: { id: number; propertyId: number; offerPrice: number; message: string | null; status: string };
+  resp: { id: number; propertyId: number; offerPrice: number; message: string | null; status: string; expiresAt: string | null; createdAt: string };
   prop: { id: number; slug: string; title: string; coverImage: string | null; area: number | null; rooms: number | null; dailyPrice: number | null } | null;
 };
+
+function useCountdown(targetIso: string | null): string {
+  const [label, setLabel] = useState("");
+  useEffect(() => {
+    if (!targetIso) return;
+    const tick = () => {
+      const ms = new Date(targetIso).getTime() - Date.now();
+      if (ms <= 0) { setLabel("پایان یافته"); return; }
+      const m = Math.floor(ms / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      setLabel(`${toFa(m)}:${toFa(String(s).padStart(2, "0"))}`);
+    };
+    tick();
+    const t = window.setInterval(tick, 1000);
+    return () => window.clearInterval(t);
+  }, [targetIso]);
+  return label;
+}
 
 export default function InquiryForm({ cities }: { cities: City[] }) {
   const [name, setName] = useState("");
@@ -32,6 +50,8 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [inquiryId, setInquiryId] = useState<number | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [windowClosed, setWindowClosed] = useState(false);
   const [notified, setNotified] = useState(0);
   const [availableListings, setAvailableListings] = useState(0);
   const [smsMode, setSmsMode] = useState<"sandbox" | "provider">("sandbox");
@@ -58,15 +78,22 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
     if (!inquiryId || !polling) return;
     const stream = new EventSource(`/api/inquiries/stream?id=${inquiryId}`);
     const onResponses = (event: MessageEvent<string>) => {
-      try { setResponses(JSON.parse(event.data).responses ?? []); setError(""); }
+      try {
+        const d = JSON.parse(event.data);
+        setResponses(d.responses ?? []);
+        if (d.status === "expired" || d.remainingMs <= 0) setWindowClosed(true);
+        setError("");
+      }
       catch { setError("دریافت پاسخ‌ها ناموفق بود."); }
     };
+    const onExpired = () => { setWindowClosed(true); setPolling(false); stream.close(); };
     const onError = () => setError("اتصال بلادرنگ قطع شد؛ برای تلاش دوباره روی به‌روزرسانی بزنید.");
     stream.addEventListener("responses", onResponses as EventListener);
+    stream.addEventListener("expired", onExpired as EventListener);
     stream.addEventListener("stream-error", onError as EventListener);
     stream.addEventListener("end", () => { stream.close(); setPolling(false); });
     stream.onerror = onError;
-    const timeout = window.setTimeout(() => { stream.close(); setPolling(false); }, 10 * 60 * 1000);
+    const timeout = window.setTimeout(() => { stream.close(); setPolling(false); }, 20 * 60 * 1000);
     return () => { stream.close(); window.clearTimeout(timeout); };
   }, [inquiryId, polling]);
 
@@ -103,7 +130,8 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
       });
       const d = await r.json();
       if (!r.ok || !d.ok) throw new Error(d.error ?? "ثبت استعلام ناموفق بود.");
-      setInquiryId(d.id); setNotified(d.notified); setAvailableListings(d.availableListings ?? 0);
+      setInquiryId(d.id); setExpiresAt(d.expiresAt ?? null); setWindowClosed(false);
+      setNotified(d.notified); setAvailableListings(d.availableListings ?? 0);
       setSmsMode(d.smsMode); setSmsLogged(d.smsLogged ?? 0); setNotificationsCreated(d.notificationsCreated ?? 0); setPolling(true);
     } catch (e) { setError(e instanceof Error ? e.message : "ثبت استعلام ناموفق بود."); }
     finally { setLoading(false); }
@@ -124,10 +152,21 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
         </div>
       </section>
 
+      {windowClosed ? (
+        <section className="rounded-3xl border border-warning/30 bg-warning/10 p-5 text-sm font-bold leading-7 text-warning">
+          مهلت ۲۰ دقیقه‌ای دریافت پاسخ پایان یافته است. پیشنهادهای ثبت‌شده تا پایان زمان تعیین‌شده توسط میزبان همچنان قابل رزرو هستند.
+        </section>
+      ) : (
+        <section className="flex items-center justify-between rounded-3xl border border-warning/30 bg-warning/10 px-5 py-3 text-sm font-bold text-warning">
+          <span>مهلت دریافت پاسخ میزبان‌ها:</span>
+          <span className="font-num"><InquiryCountdownLabel expiresAt={expiresAt} /></span>
+        </section>
+      )}
+
       <section className="rounded-3xl border border-base-300 bg-base-100 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h3 className="font-extrabold text-base-content">پیشنهادهای میزبان‌ها</h3><p className="mt-1 text-xs text-base-content/60">{polling ? "اتصال بلادرنگ فعال است؛ پاسخ تازه بلافاصله نمایش داده می‌شود." : "برای بررسی پاسخ‌های جدید، دوباره به‌روزرسانی کنید."}</p></div>
-          <div className="flex gap-2"><button type="button" onClick={() => { setPolling(true); }} className="rounded-xl border border-base-300 px-4 py-2 text-xs font-bold text-base-content hover:bg-base-200/60">به‌روزرسانی پاسخ‌ها</button><Link href="/daily" className="rounded-xl bg-success px-4 py-2 text-xs font-bold text-white">دیدن اقامتگاه‌ها</Link></div>
+          <div><h3 className="font-extrabold text-base-content">پیشنهادهای میزبان‌ها</h3><p className="mt-1 text-xs text-base-content/60">{windowClosed ? "پاسخ جدیدی ثبت نمی‌شود." : polling ? "اتصال بلادرنگ فعال است؛ پاسخ تازه بلافاصله نمایش داده می‌شود." : "برای بررسی پاسخ‌های جدید، دوباره به‌روزرسانی کنید."}</p></div>
+          <div className="flex gap-2">{!windowClosed ? <button type="button" onClick={() => { setPolling(true); }} className="rounded-xl border border-base-300 px-4 py-2 text-xs font-bold text-base-content hover:bg-base-200/60">به‌روزرسانی پاسخ‌ها</button> : null}<Link href="/daily" className="rounded-xl bg-success px-4 py-2 text-xs font-bold text-white">دیدن اقامتگاه‌ها</Link></div>
         </div>
         {responses.length === 0 ? <div className="mt-5 rounded-2xl border border-dashed border-base-300 bg-base-200/60 px-5 py-10 text-center"><div className="font-bold text-base-content">هنوز پیشنهادی ثبت نشده</div><p className="mt-1 text-xs text-base-content/60">با دریافت پیشنهاد، قیمت و مشخصات اقامتگاه در همین صفحه نمایش داده می‌شود.</p></div> : (
           <div className="mt-5 grid gap-3">{responses.map((item) => <article key={item.resp.id} className="flex flex-col gap-4 rounded-2xl border border-base-300 p-3 sm:flex-row sm:items-center">
@@ -138,7 +177,11 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
               </>
             ) : <div className="grid h-40 w-full place-items-center rounded-xl bg-base-200 text-sm text-base-content/50 sm:h-24 sm:w-32">تصویر اقامتگاه</div>}
             <div className="min-w-0 flex-1"><h4 className="truncate text-sm font-extrabold text-base-content">{item.prop?.title ?? "اقامتگاه"}</h4><p className="mt-1 text-xs leading-6 text-base-content/60">{item.resp.message || "پیشنهاد میزبان برای تاریخ انتخابی شما"}</p><div className="mt-2 text-xs text-base-content/60">{item.prop?.area ? `${toFa(item.prop.area)} متر` : ""}{item.prop?.rooms ? ` · ${toFa(item.prop.rooms)} اتاق` : ""}</div></div>
-            <div className="flex items-center justify-between gap-3 sm:block sm:text-left"><div className="text-sm font-black text-success font-num">{formatPrice(item.resp.offerPrice)} <span className="text-[10px] font-semibold">/ شب</span></div>{item.prop && <Link href={propertyHref(item.prop.slug)} className="mt-2 inline-flex rounded-xl bg-success px-4 py-2 text-xs font-bold text-white">مشاهده و رزرو</Link>}</div>
+            <div className="flex items-center justify-between gap-3 sm:block sm:text-left">
+              <div className="text-sm font-black text-success font-num">{formatPrice(item.resp.offerPrice)} <span className="text-[10px] font-semibold">/ شب</span></div>
+              {item.resp.expiresAt ? <div className="mt-1 text-[10px] text-base-content/60">اعتبار پیشنهاد: <span className="font-num"><OfferCountdownLabel expiresAt={item.resp.expiresAt} status={item.resp.status} /></span></div> : null}
+              {item.prop ? <ReserveAction item={item} /> : null}
+            </div>
           </article>)}</div>
         )}
       </section>
@@ -176,6 +219,32 @@ function SectionTitle({ number, title }: { number: string; title: string }) {
   return <div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-success/10 text-xs font-black text-success">{toFa(number)}</span><h3 className="text-sm font-extrabold text-base-content">{title}</h3></div>;
 }
 
+
+function ReserveAction({ item }: { item: Response }) {
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (!item.resp.expiresAt) return;
+    const check = () => setExpired(new Date(item.resp.expiresAt!).getTime() <= Date.now());
+    check();
+    const t = window.setInterval(check, 5000);
+    return () => window.clearInterval(t);
+  }, [item.resp.expiresAt]);
+  if (item.resp.status === "accepted") return <span className="mt-2 inline-flex rounded-xl bg-base-200 px-4 py-2 text-xs font-bold text-base-content/60">رزرو انجام شده</span>;
+  if (item.resp.status !== "offered" || expired) return <span className="mt-2 inline-flex rounded-xl bg-base-200 px-4 py-2 text-xs font-bold text-base-content/60">پیشنهاد منقضی شده</span>;
+  return <Link href={`${propertyHref(item.prop!.slug)}?inquiryResponse=${item.resp.id}`} className="mt-2 inline-flex rounded-xl bg-success px-4 py-2 text-xs font-bold text-white">مشاهده و رزرو</Link>;
+}
+
+function InquiryCountdownLabel({ expiresAt }: { expiresAt: string | null }) {
+  const label = useCountdown(expiresAt);
+  return <>{label || "…"}</>;
+}
+
+function OfferCountdownLabel({ expiresAt, status }: { expiresAt: string; status: string }) {
+  const label = useCountdown(status === "offered" ? expiresAt : null);
+  if (status === "accepted") return <>رزرو شده</>;
+  if (status !== "offered") return <>منقضی شده</>;
+  return <>{label || "…"}</>;
+}
 
 function DeliveryStat({ label, value }: { label: string; value: string }) {
   return <div className="rounded-xl bg-base-200 p-4"><div className="text-[11px] text-base-content/55">{label}</div><div className="mt-1 text-sm font-extrabold text-base-content">{value}</div></div>;

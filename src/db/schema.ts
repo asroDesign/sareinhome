@@ -532,6 +532,7 @@ export const bookingCancellationRequests = pgTable(
 // ─── Inquiries (Smart Inquiry) ─────────────────────────────────────
 export const inquiries = pgTable("inquiries", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
   requesterName: varchar("requester_name", { length: 120 }).notNull(),
   requesterPhone: varchar("requester_phone", { length: 32 }).notNull(),
   cityId: integer("city_id").references(() => cities.id),
@@ -540,7 +541,9 @@ export const inquiries = pgTable("inquiries", {
   guests: integer("guests").notNull().default(1),
   budget: bigint("budget", { mode: "number" }),
   needs: text("needs"),
-  status: varchar("status", { length: 16 }).notNull().default("open"),
+  status: varchar("status", { length: 16 }).notNull().default("open"), // open | expired | completed
+  /** Hosts may only respond while now < expiresAt (createdAt + 20 minutes). */
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull().defaultNow(),
   notifiedCount: integer("notified_count").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -553,9 +556,22 @@ export const inquiryResponses = pgTable("inquiry_responses", {
   hostPhone: varchar("host_phone", { length: 32 }).notNull(),
   offerPrice: bigint("offer_price", { mode: "number" }).notNull(),
   message: text("message"),
-  status: varchar("status", { length: 16 }).notNull().default("offered"),
+  status: varchar("status", { length: 16 }).notNull().default("offered"), // offered | accepted | rejected | expired
+  /** Host-set validity window: the guest may book at this price only until this instant. */
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("inquiry_responses_inquiry_idx").on(t.inquiryId)]);
+
+/** Short, token-based invite sent to a host by SMS — no login required. */
+export const inquiryInvites = pgTable("inquiry_invites", {
+  id: serial("id").primaryKey(),
+  token: varchar("token", { length: 24 }).notNull().unique(),
+  inquiryId: integer("inquiry_id").notNull().references(() => inquiries.id, { onDelete: "cascade" }),
+  hostId: integer("host_id").notNull().references(() => users.id),
+  status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | accepted | rejected | expired
+  respondedAt: timestamp("responded_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("inquiry_invites_unique").on(t.inquiryId, t.hostId)]);
 
 // ─── Support Tickets ───────────────────────────────────────────────
 export const tickets = pgTable("tickets", {

@@ -9,6 +9,8 @@ import { formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import InquiryResponseForm from "./InquiryResponseForm";
 import { findAvailableInquiryMatches } from "@/lib/inquiry-matching";
+import { INQUIRY_WINDOW_MINUTES, expireStaleInquiries, isInquiryAccepting } from "@/lib/inquiry";
+import InquiryCountdown from "./InquiryCountdown";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
   const user = await getSessionUser();
   if (!user?.isVerified) notFound();
   const { id } = await params;
+  await expireStaleInquiries();
   const [inq] = await db
     .select({ i: inquiries, cityName: cities.name })
     .from(inquiries)
@@ -23,6 +26,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
     .where(eq(inquiries.id, Number(id)))
     .limit(1);
   if (!inq) notFound();
+  const accepting = isInquiryAccepting(inq.i);
 
   const matches = inq?.i.cityId ? await findAvailableInquiryMatches({
     cityId: inq.i.cityId, checkIn: inq.i.checkIn, checkOut: inq.i.checkOut, guests: inq.i.guests,
@@ -86,6 +90,14 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
         ) : null}
       </div>
 
+      {accepting ? (
+        <InquiryCountdown expiresAt={inq.i.expiresAt.toISOString()} windowMinutes={INQUIRY_WINDOW_MINUTES} />
+      ) : (
+        <div className="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm font-bold leading-7 text-warning">
+          مهلت {INQUIRY_WINDOW_MINUTES} دقیقه‌ای پاسخ به این استعلام پایان یافته است. پیشنهاد جدید ثبت نمی‌شود.
+        </div>
+      )}
+
       <div>
         <h2 className="mb-3 font-bold text-base-content">اقامتگاه‌های شما در این شهر</h2>
         {myProps.length === 0 ? (
@@ -112,6 +124,8 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
                   <div className="mt-3 rounded-lg bg-success/10 p-2 text-center text-xs font-bold text-success">
                     <Icon name="TickCircle" size={15} /> برای این اقامتگاه پاسخ داده‌اید
                   </div>
+                ) : !accepting ? (
+                  <div className="mt-3 rounded-lg bg-warning/10 p-2 text-center text-xs font-bold text-warning">مهلت پاسخ پایان یافته است</div>
                 ) : (
                   <InquiryResponseForm
                     inquiryId={inq.i.id}
