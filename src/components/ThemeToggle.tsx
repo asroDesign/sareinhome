@@ -7,9 +7,6 @@
  */
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
-import { themeInitScript } from "@/lib/theme-init";
-
-export { themeInitScript };
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const [dark, setDark] = useState(
