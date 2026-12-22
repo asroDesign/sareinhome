@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { pageBuilderDocs } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { DEFAULT_HOME_DOC, parseDocument, type PageDocument } from "@/lib/page-builder/types";
+import { sanitizePageDocument } from "@/lib/page-builder/doc";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export async function PUT(req: Request) {
   }
   const row = await ensureHomeDoc();
   await db.update(pageBuilderDocs)
-    .set({ draftDoc: body.draft as unknown as Record<string, unknown>, updatedAt: new Date() })
+    .set({ draftDoc: sanitizePageDocument(body.draft) as unknown as Record<string, unknown>, updatedAt: new Date() })
     .where(eq(pageBuilderDocs.id, row.id));
   return NextResponse.json({ ok: true });
 }

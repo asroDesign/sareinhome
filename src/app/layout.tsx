@@ -8,7 +8,7 @@ import { getSiteSettings } from "@/lib/settings";
 import { siteThemeStyle } from "@/lib/site-theme";
 import { getSiteUrl } from "@/lib/site-url";
 import { PWARegister } from "@/components/PWARegister";
-import { themeInitScript } from "@/components/ThemeToggle";
+import { themeInitScript } from "@/lib/theme-init";
 
 export async function generateViewport(): Promise<Viewport> {
   const settings = await getSiteSettings();

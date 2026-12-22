@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/format";
 import { propertyHref } from "@/lib/property-url";
 import type { HomeData } from "@/lib/page-builder/home-data";
 import type { PageDocument, SectionNode, WidgetNode, WidgetStyle } from "@/lib/page-builder/types";
+import { sanitizeCustomHtml } from "@/lib/rich-html";
 
 const stockPhoto = (id: string, width: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=78`;
 const categoryPhotos = [
@@ -204,7 +205,7 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
         </div>
       );
     case "html":
-      return <div style={css} dangerouslySetInnerHTML={{ __html: String(p.html ?? "") }} />;
+      return <div style={css} dangerouslySetInnerHTML={{ __html: sanitizeCustomHtml(String(p.html ?? "")) }} />;
     case "categoryGrid": {
       const featuredIds = new Set(data.featured.items.map((x) => x.id));
       void featuredIds;

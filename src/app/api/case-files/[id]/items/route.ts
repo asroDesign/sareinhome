@@ -51,8 +51,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const url = new URL(req.url);
   const itemId = Number(url.searchParams.get("itemId") ?? 0);
   if (!itemId) return NextResponse.json({ ok: false }, { status: 400 });
-  const patch = await req.json();
-  const [row] = await db.update(caseFileItems).set(patch).where(and(eq(caseFileItems.id, itemId), eq(caseFileItems.caseFileId, Number(id)))).returning();
+  const data = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const patch: Record<string, unknown> = {};
+  if (typeof data?.agentNote === "string") patch.agentNote = data.agentNote.trim().slice(0, 2000) || null;
+  if (typeof data?.sortOrder === "number" && Number.isSafeInteger(data.sortOrder) && data.sortOrder >= 0) patch.sortOrder = data.sortOrder;
+  if (!Object.keys(patch).length) return NextResponse.json({ ok: false }, { status: 400 });
+  const [row] = await db.update(caseFileItems).set(patch as typeof caseFileItems.$inferInsert).where(and(eq(caseFileItems.id, itemId), eq(caseFileItems.caseFileId, Number(id)))).returning();
+  if (!row) return NextResponse.json({ ok: false }, { status: 404 });
   return NextResponse.json({ ok: true, item: row });
 }
 

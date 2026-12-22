@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { properties } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 // PATCH { id, suggestedPrice, suggestedPricePerMeter, manualOverride }
 export async function PATCH(req: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ ok: false, error: "دسترسی مجاز نیست" }, { status: 403 });
+
   const data = (await req.json().catch(() => null)) as {
     id?: number;
     suggestedPrice?: number | null;

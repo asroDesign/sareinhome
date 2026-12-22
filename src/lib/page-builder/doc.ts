@@ -1,5 +1,25 @@
 import { createSection, createWidget, uid, type PageDocument, type SectionNode, type WidgetNode } from "./types";
 import { WIDGET_MAP } from "./catalog";
+import { sanitizeCustomHtml } from "@/lib/rich-html";
+
+/**
+ * Sanitize every custom-HTML widget in a document before persisting it, so
+ * raw HTML stored in the draft/published doc can never become stored XSS.
+ * Returns a new document; the input is left untouched.
+ */
+export function sanitizePageDocument(doc: PageDocument): PageDocument {
+  const next = structuredClone(doc);
+  for (const section of next.sections) {
+    for (const column of section.columns) {
+      for (const widget of column) {
+        if (widget.type === "html" && typeof widget.props.html === "string") {
+          widget.props.html = sanitizeCustomHtml(widget.props.html);
+        }
+      }
+    }
+  }
+  return next;
+}
 
 /** Locate a widget by id across all sections/columns. Returns live references. */
 export function locateWidget(doc: PageDocument, id: string): { section: SectionNode; colIndex: number; index: number; widget: WidgetNode } | null {

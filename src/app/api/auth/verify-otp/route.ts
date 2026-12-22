@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { otpCodes, users } from "@/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { createSession, isValidIranianMobile, normalizePhone } from "@/lib/auth";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 

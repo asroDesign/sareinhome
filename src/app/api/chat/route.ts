@@ -6,6 +6,8 @@ import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import { filterText, getBannedWords } from "@/lib/extraSeed";
 import { sendTemplateSms } from "@/lib/sms";
 import { notify } from "@/lib/notifications";
+import { getSessionUser, isValidIranianMobile, normalizePhone } from "@/lib/auth";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,13 @@ export async function GET(req: Request) {
   if (conversationId) {
     const conv = await db.select().from(chatConversations).where(eq(chatConversations.id, Number(conversationId))).limit(1);
     if (!conv[0]) return NextResponse.json({ ok: false, error: "گفتگو پیدا نشد" }, { status: 404 });
+    // Conversation ids are sequential, so reading by id alone would leak other
+    // guests' chats. Require knowledge of the guest phone or a verified session.
+    const session = await getSessionUser();
+    const phoneMatches = !!guestPhone && normalizePhone(guestPhone) === normalizePhone(conv[0].guestPhone);
+    if (!session?.isVerified && !phoneMatches) {
+      return NextResponse.json({ ok: false, error: "برای مشاهده گفتگو، شماره موبایل لازم است" }, { status: 403 });
+    }
     const msgs = await db
       .select()
       .from(chatMessages)
@@ -47,6 +56,9 @@ export async function GET(req: Request) {
 
 // POST /api/chat  { propertyId, guestName, guestPhone, body, sender }
 export async function POST(req: Request) {
+  if (!checkRateLimit(`chat:${clientIp(req)}`, 30, 60 * 1000)) {
+    return NextResponse.json({ ok: false, error: "پیام‌های زیادی ارسال شد. کمی صبر کنید." }, { status: 429 });
+  }
   const data = (await req.json().catch(() => null)) as {
     propertyId?: number;
     conversationId?: number;
@@ -58,13 +70,30 @@ export async function POST(req: Request) {
   if (!data || !data.body || !data.body.trim()) {
     return NextResponse.json({ ok: false, error: "پیام خالی است" }, { status: 400 });
   }
+  const sender = data.sender === "owner" ? "owner" : "guest";
+  // Owner replies require a verified session belonging to the property owner (or an admin).
+  if (sender === "owner") {
+    const session = await getSessionUser();
+    if (!session?.isVerified) return NextResponse.json({ ok: false, error: "برای پاسخ به گفتگو وارد حساب شوید." }, { status: 401 });
+    const prop = data.propertyId
+      ? (await db.select({ userId: properties.userId }).from(properties).where(eq(properties.id, data.propertyId)).limit(1))[0]
+      : undefined;
+    if (session.role !== "admin" && (!prop || prop.userId !== session.id)) {
+      return NextResponse.json({ ok: false, error: "فقط مالک ملک می‌تواند به‌عنوان کارشناس پاسخ دهد." }, { status: 403 });
+    }
+  }
 
   let convId = data.conversationId ?? 0;
   let conv;
   if (convId) {
     [conv] = await db.select().from(chatConversations).where(eq(chatConversations.id, convId)).limit(1);
+    if (!conv) return NextResponse.json({ ok: false, error: "گفتگو نامعتبر" }, { status: 400 });
+    // Guests must prove they own this conversation by phone; owners use their session.
+    if (sender === "guest" && (!data.guestPhone || normalizePhone(data.guestPhone) !== normalizePhone(conv.guestPhone))) {
+      return NextResponse.json({ ok: false, error: "شماره موبایل با این گفتگو مطابقت ندارد." }, { status: 403 });
+    }
   } else {
-    if (!data.propertyId || !data.guestPhone || !data.guestName) {
+    if (!data.propertyId || !data.guestPhone || !data.guestName || !isValidIranianMobile(data.guestPhone)) {
       return NextResponse.json({ ok: false, error: "اطلاعات مهمان لازم است" }, { status: 400 });
     }
     // Find or create

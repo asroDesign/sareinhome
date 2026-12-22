@@ -233,6 +233,8 @@ export function WidgetView({ widget, data }: { widget: WidgetNode; data: Preview
         </div>
       );
     case "html":
+      // Drafts are sanitized on save (see sanitizePageDocument); the public
+      // renderer sanitizes again at render time.
       return <div style={css} dangerouslySetInnerHTML={{ __html: String(p.html ?? "") }} />;
     case "categoryGrid": {
       const cats = data?.cats ?? [];

@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { categoryFeatures, featureDefinitions } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 // POST { categoryId, featureId?, all?, action: "link" | "unlink" }
 export async function POST(req: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ ok: false, error: "دسترسی مجاز نیست" }, { status: 403 });
+
   const data = (await req.json().catch(() => null)) as {
     categoryId?: number; featureId?: number; all?: boolean; action?: "link" | "unlink";
   } | null;

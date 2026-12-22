@@ -86,7 +86,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd).replace(/</g, "\\u003c") }} />
 
       {/* ─── Hero cover ───────────────────────────────────────── */}
       <section className="relative h-[280px] overflow-hidden bg-gradient-to-l from-success to-secondary md:h-[360px]">

@@ -50,10 +50,9 @@ export async function createSession(userId: number, role: string, response?: Nex
   await db.insert(sessions).values({ id, userId, role, expiresAt });
   const opts = {
     httpOnly: true,
-    // NOTE: We intentionally set `secure: false` in dev/sandbox so cookies work
-    // over http (localhost) as well as https-proxied preview URLs. In real
-    // production behind HTTPS, set `SESSION_SECURE=true` in env.
-    secure: process.env.SESSION_SECURE === "true",
+    // Secure by default in production (HTTPS); plain-http cookies only in
+    // local dev, unless SESSION_SECURE forces it.
+    secure: process.env.NODE_ENV === "production" || process.env.SESSION_SECURE === "true",
     sameSite: "lax" as const,
     expires: expiresAt,
     path: "/",
@@ -106,4 +105,9 @@ export async function requireRole(roles: string[]): Promise<SessionUser | null> 
   const user = await getSessionUser();
   if (!user) return null;
   return roles.includes(user.role) ? user : null;
+}
+
+/** Admin-only guard for API route handlers: returns the admin or null. */
+export async function requireAdmin(): Promise<SessionUser | null> {
+  return requireRole(["admin"]);
 }

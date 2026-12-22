@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { otpCodes, users } from "@/db/schema";
 import { and, desc, eq, gt } from "drizzle-orm";
 import { generateOtp, isValidIranianMobile, normalizePhone } from "@/lib/auth";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { sendOtp } from "@/lib/sms";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,10 @@ const OTP_TTL_MS = 2 * 60 * 1000; // 2 minutes
 const RATE_LIMIT_MS = 60 * 1000; // 1 minute between requests
 
 export async function POST(req: Request) {
+  // Per-IP guard against SMS-cost flooding across many phone numbers.
+  if (!checkRateLimit(`otp-request:${clientIp(req)}`, 10, 60 * 1000)) {
+    return NextResponse.json({ ok: false, error: "درخواست‌های زیادی ارسال شد. کمی صبر کنید." }, { status: 429 });
+  }
   const data = (await req.json().catch(() => null)) as { phone?: string } | null;
   if (!data?.phone) return NextResponse.json({ ok: false, error: "شماره الزامی است" }, { status: 400 });
 

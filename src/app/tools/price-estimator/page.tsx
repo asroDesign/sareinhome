@@ -5,6 +5,8 @@ import { neighborhoods } from "@/db/schema";
 import { SITE_URL } from "@/lib/constants";
 import { Icon } from "@/components/Icon";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "تخمین قیمت ملک",
   description: "تخمین آنلاین قیمت ملک بر اساس منطقه، متراژ، سن بنا، تعداد خواب، امکانات و ضرایب رسمی.",

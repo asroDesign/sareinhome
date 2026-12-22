@@ -23,14 +23,14 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
   useEffect(() => {
     if (!open || !convId) return;
     const load = async () => {
-      const r = await fetch(`/api/chat?conversationId=${convId}`);
+      const r = await fetch(`/api/chat?conversationId=${convId}&guestPhone=${encodeURIComponent(phone)}`);
       const d = await r.json();
       if (d.ok) setMessages(d.messages);
     };
     load();
     const t = setInterval(load, 3000);
     return () => clearInterval(t);
-  }, [open, convId]);
+  }, [open, convId, phone]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
