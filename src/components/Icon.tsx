@@ -1,52 +1,68 @@
 "use client";
 
-import {
-  Activity, ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, BadgeCheck, BadgePercent, Bath, BedDouble, Bell, Calculator, CarFront,
-  BellRing, Bookmark, Box, Building2, CalendarDays, ChartNoAxesCombined,
-  CheckCircle2, CircleX, ClipboardList, Clock, Copy, CreditCard, Crown, Eye, EyeOff,
-  Compass, FileCheck2, FileText, Flag, Folder, Gift, Globe2, HandCoins, Heart, Home, House, Info, LandPlot, Landmark,
-  LayoutDashboard, LockKeyhole, LogOut, Map, MapPin, Menu, MessageCircleQuestion,
-  MessageSquareText, MessagesSquare, Moon, MoreHorizontal, PanelsTopLeft, Pencil,
-  Phone, Play, Printer, Radio, Ruler, Search, Sparkles, Tags, Ticket, Users,
-  AlignRight, Code, GalleryVertical, LayoutGrid, Minus, MousePointer2, Presentation, Square, Type,
-  SearchCheck, SearchX, Send, Settings, ShieldAlert, SquarePlus, Sun,
-  Star, ThumbsDown, ThumbsUp, Trash2, User, Wallet, WalletCards, XSquare, Inbox, Lightbulb, Palette,
-  type LucideIcon,
-} from "lucide-react";
+/**
+ * Icon system — Minimals-style: all icons come from Iconify using the
+ * Google Material icon set (`ic:round-*`). Icons are registered locally
+ * (only the ones this project uses), so rendering never depends on a CDN.
+ *
+ * Public API is unchanged from the previous Lucide-based component:
+ * `<Icon name="SearchNormal1" size={18} />`.
+ */
+import { Icon as IconifyIcon, addCollection } from "@iconify/react";
+import iconCollection from "./iconify-ic.json";
+
+let registered = false;
+function ensureIcons() {
+  if (registered) return;
+  registered = true;
+  addCollection(iconCollection as Parameters<typeof addCollection>[0]);
+}
 
 export type IconVariant = "Linear" | "Outline" | "Broken" | "Bold" | "Bulk" | "TwoTone";
 
+/** Every icon name used in the app → its Material (ic:round-*) icon. */
 const iconMap = {
-  Activity, Add: SquarePlus, AddSquare: SquarePlus, ArrowDown2: ArrowDown, ArrowLeftRight, Calculator,
-  ArrowLeft2: ArrowLeft, ArrowRight2: ArrowRight, ArrowUp2: ArrowUp,
-  BadgeCheck, Bath, BedDouble, Bookmark2: Bookmark, Box1: Box, Brodcast: Radio, Building2, Buildings2: Building2,
-  Calendar: CalendarDays, Calendar1: CalendarDays, Call: Phone, Card: CreditCard,
-  Category: Tags, Category2: PanelsTopLeft, Chart: ChartNoAxesCombined,
-  ChartSquare: ChartNoAxesCombined, ClipboardText: ClipboardList,
-  Clock, CloseCircle: CircleX, CloseSquare: XSquare, Compass, Copy, Crown1: Crown,
-  Dislike: ThumbsDown,
-  DocumentText: FileText, DocumentText1: FileText, Edit2: Pencil, FileCheck2,
-  Element3: LayoutDashboard, EmptyWallet: WalletCards,
-  EyeSlash: EyeOff, Eye, Flag, Gift, Inbox, Lightbulb, Palette,
-  Folder2: Folder, Global: Globe2, HambergerMenu: Menu, Heart, Home2: Home, Image: PanelsTopLeft,
-  House2: House, InfoCircle: Info, LikeShapes: ThumbsUp, Lock1: LockKeyhole,
-  LandPlot, LogoutCurve: LogOut, Map1: Map, MapPin, MessageQuestion: MessageCircleQuestion,
-  Like1: ThumbsUp, MessageEdit: MessageSquareText, Messages2: MessagesSquare,
-  MoneyRecive: HandCoins, MoneySend: Wallet, Moon, More: MoreHorizontal,
-  Notification: Bell, NotificationBing: BellRing, PanelsTopLeft, People: Users, Play, Printer,
-  Ranking: Landmark, Ruler, SearchNormal1: Search, SearchZoomIn: SearchCheck, Sparkles,
-  SearchZoomOut: SearchX, Send2: Send, Setting2: Settings, Sms: MessagesSquare,
-  SmsNotification: BellRing, Star1: Star, Ticket, TicketDiscount: BadgePercent,
-  TickCircle: CheckCircle2, Trash: Trash2, User, Wallet2: Wallet, Car: CarFront,
-  Warning2: ShieldAlert, Sun,
-  // Page-builder widget icons
-  Layout: LayoutDashboard, Text: Type, AlignRight, Pointer: MousePointer2,
-  Minus, Square, PresentationChart: Presentation, Gallery: GalleryVertical,
-  Grid9: LayoutGrid, Code, Star, Document: FileText,
-} satisfies Record<string, LucideIcon>;
+  Activity: "ic:round-local-activity", Add: "ic:round-add", AddSquare: "ic:round-add-box",
+  AlignRight: "ic:round-format-align-right", ArrowDown2: "ic:round-arrow-downward",
+  ArrowLeft2: "ic:round-arrow-back", ArrowLeftRight: "ic:round-swap-horiz",
+  ArrowRight2: "ic:round-arrow-forward", ArrowUp2: "ic:round-arrow-upward",
+  BadgeCheck: "ic:round-verified", Bath: "ic:round-bathtub", BedDouble: "ic:round-bed",
+  Bookmark2: "ic:round-bookmark", Box1: "ic:round-account-box", Brodcast: "ic:round-radio",
+  Building2: "ic:round-apartment", Buildings2: "ic:round-domain", Calculator: "ic:round-calculate",
+  Calendar: "ic:round-calendar-month", Calendar1: "ic:round-event", Call: "ic:round-call",
+  Car: "ic:round-directions-car", Card: "ic:round-credit-card", Category: "ic:round-category",
+  Category2: "ic:round-grid-view", Chart: "ic:round-bar-chart", ChartSquare: "ic:round-insert-chart",
+  ClipboardText: "ic:round-assignment", Clock: "ic:round-access-time", CloseCircle: "ic:round-cancel",
+  CloseSquare: "ic:round-close", Code: "ic:round-code", Compass: "ic:round-compass-calibration",
+  Copy: "ic:round-content-copy", Crown1: "ic:round-emoji-events", Dislike: "ic:round-thumb-down",
+  Document: "ic:round-description", DocumentText: "ic:round-article", DocumentText1: "ic:round-sticky-note-2",
+  Edit2: "ic:round-edit", Element3: "ic:round-dashboard", EmptyWallet: "ic:round-account-balance-wallet",
+  Eye: "ic:round-visibility", EyeSlash: "ic:round-visibility-off", FileCheck2: "ic:round-check-circle",
+  Flag: "ic:round-flag", Folder2: "ic:round-folder", Gallery: "ic:round-photo-library",
+  Gift: "ic:round-card-giftcard", Global: "ic:round-public", Grid9: "ic:round-apps",
+  HambergerMenu: "ic:round-menu", Heart: "ic:round-favorite", Home2: "ic:round-home",
+  House2: "ic:round-home-work", Image: "ic:round-image", Inbox: "ic:round-inbox",
+  InfoCircle: "ic:round-info", LandPlot: "ic:round-landscape", Layout: "ic:round-view-module",
+  Lightbulb: "ic:round-lightbulb", Like1: "ic:round-thumb-up", LikeShapes: "ic:round-thumb-up-alt",
+  Lock1: "ic:round-lock", LogoutCurve: "ic:round-logout", Map1: "ic:round-map",
+  MapPin: "ic:round-location-on", MessageEdit: "ic:round-chat", MessageQuestion: "ic:round-help",
+  Messages2: "ic:round-chat-bubble", Minus: "ic:round-remove", MoneyRecive: "ic:round-payments",
+  MoneySend: "ic:round-paid", Moon: "ic:round-dark-mode", More: "ic:round-more-horiz",
+  Notification: "ic:round-notifications", NotificationBing: "ic:round-notifications-active",
+  Palette: "ic:round-palette", PanelsTopLeft: "ic:round-view-quilt", People: "ic:round-people",
+  Play: "ic:round-play-arrow", Pointer: "ic:round-touch-app", PresentationChart: "ic:round-present-to-all",
+  Printer: "ic:round-print", Ranking: "ic:round-account-balance", Ruler: "ic:round-straighten",
+  SearchNormal1: "ic:round-search", SearchZoomIn: "ic:round-zoom-in", SearchZoomOut: "ic:round-zoom-out",
+  Send2: "ic:round-send", Setting2: "ic:round-settings", Sms: "ic:round-sms", SmsNotification: "ic:round-sms",
+  Sparkles: "ic:round-auto-awesome", Square: "ic:round-stop", Star: "ic:round-star", Star1: "ic:round-star",
+  Sun: "ic:round-light-mode", Text: "ic:round-text-fields", TickCircle: "ic:round-check-circle",
+  Ticket: "ic:round-confirmation-number", TicketDiscount: "ic:round-redeem", Trash: "ic:round-delete",
+  User: "ic:round-person", Wallet2: "ic:round-wallet", Warning2: "ic:round-warning",
+} as const;
 
 export type IconName = keyof typeof iconMap;
 
+/** Legacy emoji stored in the database → the app's icon name. */
 const legacyIcons: Record<string, IconName> = {
   "\u{1f3e2}": "Buildings2", "\u{1f3e1}": "House2", "\u{1f3e0}": "Home2",
   "\u{1f3d9}": "Buildings2", "\u{1f3d8}": "House2", "\u{1f3da}": "House2",
@@ -97,17 +113,16 @@ const HEX_TO_TOKEN: Record<string, string> = {
   "#cbd5e1": "var(--color-base-300)",
 };
 
-export function Icon({ name, size = 20, color, variant = "Linear", className, strokeWidth }: IconProps) {
-  const Comp = iconMap[name];
-  const filled = variant === "Bold" || variant === "Bulk";
+export function Icon({ name, size = 20, color, className }: IconProps) {
+  ensureIcons();
   const iconColor = color ? (HEX_TO_TOKEN[color.toLowerCase()] ?? color) : color;
   return (
-    <Comp
-      size={size}
+    <IconifyIcon
+      icon={iconMap[name]}
+      width={size}
+      height={size}
       color={iconColor}
       className={className}
-      strokeWidth={strokeWidth ?? (filled ? 2.5 : 2)}
-      fill={filled ? "currentColor" : "none"}
       aria-hidden="true"
     />
   );
