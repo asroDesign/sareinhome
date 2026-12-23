@@ -9,9 +9,11 @@ import { siteThemePreviewStyle } from "@/lib/site-theme";
 import { Field, TextInput, TextareaInput } from "@/components/forms";
 
 const COLOR_PRESETS = [
-  { name: "سبز جنگلی", value: "#244a35" },
+  { name: "بنفش Sneat", value: "#696cff" },
+  { name: "آبی Modernize", value: "#5d87ff" },
+  { name: "سبز جنگلی", value: "#2a5a40" },
   { name: "آبی دریا", value: "#1d4ed8" },
-  { name: "بنفش", value: "#6d3fc0" },
+  { name: "بنفش تیره", value: "#6d3fc0" },
   { name: "زرشکی", value: "#a83255" },
   { name: "فیروزه‌ای", value: "#0f766e" },
 ];
@@ -72,22 +74,22 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="اطلاعات سایت" icon="Buildings2">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="نام سایت">
-            <TextInput value={form.siteName} onChange={(e) => upd("siteName", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.siteName} onChange={(e) => upd("siteName", e.target.value)} className=" w-full" />
           </Field>
           <Field label="شعار سایت">
-            <TextInput value={form.siteTagline} onChange={(e) => upd("siteTagline", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.siteTagline} onChange={(e) => upd("siteTagline", e.target.value)} className=" w-full" />
           </Field>
           <Field label="بارگذاری لوگوی سایت" className="md:col-span-2">
-            <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="تصویر لوگو" disabled={uploading} onChange={e => uploadLogo(e.target.files?.[0])} className="w-full rounded-xl border border-dashed border-success/30 bg-success/10 p-4 text-sm" />
+            <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="تصویر لوگو" disabled={uploading} onChange={e => uploadLogo(e.target.files?.[0])} className="w-full rounded-box border border-dashed border-primary/30 bg-primary/10 p-4 text-sm" />
             <p className="mt-2 text-xs text-base-content/60">PNG، JPEG یا WebP؛ حداکثر ۵۱۲ کیلوبایت. لوگو پس از بارگذاری ذخیره می‌شود.</p>
             {uploading && <p role="status">در حال بارگذاری…</p>}{uploadError && <p role="alert" className="text-error">{uploadError}</p>}
             {form.siteLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={form.siteLogoUrl} alt="لوگو" className="mt-2 h-16 w-16 rounded-xl object-cover" />
+              <img src={form.siteLogoUrl} alt="لوگو" className="mt-2 h-16 w-16 rounded-box object-cover" />
             ) : null}
           </Field>
           <Field label="توضیحات سایت (SEO)" className="md:col-span-2">
-            <TextareaInput value={form.siteDescription} onChange={(e) => upd("siteDescription", e.target.value)} rows={3} className="textarea-bordered w-full" />
+            <TextareaInput value={form.siteDescription} onChange={(e) => upd("siteDescription", e.target.value)} rows={3} className=" w-full" />
           </Field>
         </div>
       </Section>
@@ -95,17 +97,17 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="رنگ‌بندی سایت" icon="Palette">
         <div className="grid gap-4 md:grid-cols-2 md:items-center">
           <Field label="رنگ اصلی سایت">
-            <div className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-200/60 p-3">
+            <div className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/60 p-3">
               <input
                 type="color"
                 aria-label="انتخاب رنگ اصلی سایت"
                 value={form.themePrimaryColor}
                 onChange={(e) => upd("themePrimaryColor", e.target.value.toLowerCase())}
-                className="h-12 w-16 cursor-pointer rounded-lg border border-base-300 bg-base-100 p-1"
+                className="h-12 w-16 cursor-pointer rounded-field border border-base-300 bg-base-100 p-1"
               />
               <div>
-                <div className="font-mono text-sm font-bold uppercase text-base-content">{form.themePrimaryColor}</div>
-                <p className="mt-1 text-[11px] leading-5 text-base-content/60">رنگ دکمه‌ها، لینک‌ها و نشان‌های اصلی</p>
+                <div className="font-mono text-sm font-medium uppercase text-base-content">{form.themePrimaryColor}</div>
+                <p className="mt-1 text-xs leading-5 text-base-content/60">رنگ دکمه‌ها، لینک‌ها و نشان‌های اصلی</p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -123,14 +125,14 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
               ))}
             </div>
           </Field>
-          <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4" style={siteThemePreviewStyle(form.themePrimaryColor)}>
-            <div className="mb-3 text-xs font-bold text-base-content">پیش‌نمایش ترکیب رنگ</div>
+          <div className="rounded-box border border-base-300 bg-base-200/60 p-4" style={siteThemePreviewStyle(form.themePrimaryColor)}>
+            <div className="mb-3 text-xs font-medium text-base-content">پیش‌نمایش ترکیب رنگ</div>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-content">اصلی</span>
-              <span className="rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary">پس‌زمینهٔ کارت</span>
-              <span className="rounded-lg px-3 py-2 text-xs font-bold text-white" style={{ backgroundColor: "var(--site-footer)" }}>هدر و فوتر</span>
+              <span className="rounded-field bg-primary px-3 py-2 text-xs font-medium text-primary-content">اصلی</span>
+              <span className="rounded-field bg-primary/10 px-3 py-2 text-xs font-medium text-primary">پس‌زمینهٔ کارت</span>
+              <span className="rounded-field px-3 py-2 text-xs font-medium text-white" style={{ backgroundColor: "var(--site-footer)" }}>هدر و فوتر</span>
             </div>
-            <p className="mt-3 text-[11px] leading-5 text-base-content/60">پس از ذخیره، ترکیب رنگ در صفحه‌ها، کارت‌ها، هدر، فوتر و پنل‌ها اعمال می‌شود.</p>
+            <p className="mt-3 text-xs leading-5 text-base-content/60">پس از ذخیره، ترکیب رنگ در صفحه‌ها، کارت‌ها، هدر، فوتر و پنل‌ها اعمال می‌شود.</p>
           </div>
         </div>
       </Section>
@@ -138,16 +140,16 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="اطلاعات تماس" icon="Call">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="تلفن">
-            <TextInput value={form.sitePhone} onChange={(e) => upd("sitePhone", e.target.value)} className="input-bordered input-sm w-full font-num" />
+            <TextInput value={form.sitePhone} onChange={(e) => upd("sitePhone", e.target.value)} className=" w-full font-num" />
           </Field>
           <Field label="ایمیل">
-            <TextInput value={form.siteEmail} onChange={(e) => upd("siteEmail", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.siteEmail} onChange={(e) => upd("siteEmail", e.target.value)} className=" w-full" />
           </Field>
           <Field label="آدرس" className="md:col-span-2">
-            <TextInput value={form.siteAddress} onChange={(e) => upd("siteAddress", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.siteAddress} onChange={(e) => upd("siteAddress", e.target.value)} className=" w-full" />
           </Field>
           <Field label="ساعات کاری" className="md:col-span-2">
-            <TextInput value={form.siteWorkingHours} onChange={(e) => upd("siteWorkingHours", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.siteWorkingHours} onChange={(e) => upd("siteWorkingHours", e.target.value)} className=" w-full" />
           </Field>
         </div>
       </Section>
@@ -155,16 +157,16 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="شبکه‌های اجتماعی" icon="Global">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="تلگرام">
-            <TextInput value={form.socialTelegram} onChange={(e) => upd("socialTelegram", e.target.value)} placeholder="https://t.me/..." className="input-bordered input-sm w-full" />
+            <TextInput value={form.socialTelegram} onChange={(e) => upd("socialTelegram", e.target.value)} placeholder="https://t.me/..." className=" w-full" />
           </Field>
           <Field label="اینستاگرام">
-            <TextInput value={form.socialInstagram} onChange={(e) => upd("socialInstagram", e.target.value)} placeholder="https://instagram.com/..." className="input-bordered input-sm w-full" />
+            <TextInput value={form.socialInstagram} onChange={(e) => upd("socialInstagram", e.target.value)} placeholder="https://instagram.com/..." className=" w-full" />
           </Field>
           <Field label="توییتر / X">
-            <TextInput value={form.socialTwitter} onChange={(e) => upd("socialTwitter", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.socialTwitter} onChange={(e) => upd("socialTwitter", e.target.value)} className=" w-full" />
           </Field>
           <Field label="لینکدین">
-            <TextInput value={form.socialLinkedin} onChange={(e) => upd("socialLinkedin", e.target.value)} className="input-bordered input-sm w-full" />
+            <TextInput value={form.socialLinkedin} onChange={(e) => upd("socialLinkedin", e.target.value)} className=" w-full" />
           </Field>
         </div>
       </Section>
@@ -172,7 +174,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Section title="پیش‌فرض تجاری" icon="MoneyRecive">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="کمیسیون پیش‌فرض رزرو (٪)">
-            <TextInput type="number" value={form.bookingDefaultCommission || ""} onChange={(e) => upd("bookingDefaultCommission", Number(e.target.value) || 0)} className="input-bordered input-sm w-full font-num" />
+            <TextInput type="number" value={form.bookingDefaultCommission || ""} onChange={(e) => upd("bookingDefaultCommission", Number(e.target.value) || 0)} className=" w-full font-num" />
           </Field>
         </div>
       </Section>
@@ -182,7 +184,7 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
           {busy ? <Spinner size={16} /> : null}
           <Icon name="TickCircle" size={16} /> ذخیره تنظیمات
         </button>
-        {saved ? <span className="inline-flex items-center gap-1 text-xs font-bold text-success"><Icon name="TickCircle" size={14} /> تنظیمات ذخیره شد</span> : null}
+        {saved ? <span className="inline-flex items-center gap-1 text-xs font-medium text-success"><Icon name="TickCircle" size={14} /> تنظیمات ذخیره شد</span> : null}
       </div>
     </div>
   );
@@ -190,9 +192,9 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
 
 function Section({ title, icon, children }: { title: string; icon: IconProps["name"]; children: React.ReactNode }) {
   return (
-    <div className="card rounded-2xl border border-base-300 bg-base-100">
-      <div className="card-body p-4 sm:p-5">
-        <h2 className="mb-1 flex items-center gap-2 border-b border-base-300 pb-3 text-sm font-extrabold text-base-content"><Icon name={icon} size={17} className="text-primary" /> {title}</h2>
+    <div className="card bg-base-100">
+      <div className="card-body">
+        <h2 className="mb-3 flex items-center gap-2 ds-title text-base-content"><Icon name={icon} size={22} className="text-primary" /> {title}</h2>
         {children}
       </div>
     </div>

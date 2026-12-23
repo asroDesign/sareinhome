@@ -24,7 +24,7 @@ export default function DiscountActions({ id, isActive }: { id: number; isActive
   };
   return (
     <div className="flex gap-1">
-      <button onClick={() => act({ isActive: !isActive })} disabled={busy} className={`btn btn-xs ${isActive ? "btn-success" : "btn-ghost"}`}>
+      <button onClick={() => act({ isActive: !isActive })} disabled={busy} className={`btn btn-xs ${isActive ? "btn-primary" : "btn-ghost"}`}>
         {isActive ? <><Icon name="TickCircle" size={13} /> فعال</> : "فعال‌سازی"}
       </button>
       <button onClick={del} disabled={busy} className="btn btn-error btn-outline btn-xs">حذف</button>

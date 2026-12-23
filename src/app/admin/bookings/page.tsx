@@ -5,9 +5,11 @@ import { db } from "@/db";
 import { bookingCancellationRequests, bookings, properties, users } from "@/db/schema";
 import { and, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
 import { Icon } from "@/components/Icon";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
-import { Badge, Card, EmptyState, PageHeader, TD, TH, Table, StatCard } from "../_ui";
+import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
+import { BookingAnalytics } from "@/components/analytics";
+import { getBookingStats } from "@/lib/stats";
 import BookingActions from "./BookingActions";
 import { propertyHref } from "@/lib/property-url";
 import { SelectInput, TextInput } from "@/components/forms";
@@ -50,45 +52,13 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
     )
     .limit(100);
 
-  const [stats] = await db.execute<{
-    total: number; confirmed: number; pending: number; cancelled: number;
-    revenue: number; commission: number; hostShare: number; nights: number;
-    upcoming: number; ongoing: number;
-  }>(sql`
-    select
-      (select count(*)::int from bookings) as total,
-      (select count(*)::int from bookings where status = 'confirmed') as confirmed,
-      (select count(*)::int from bookings where status = 'pending') as pending,
-      (select count(*)::int from bookings where status = 'cancelled') as cancelled,
-      coalesce((select sum(total)::bigint::int from bookings where status = 'confirmed'), 0) as revenue,
-      coalesce((select sum(commission)::bigint::int from bookings where status = 'confirmed'), 0) as commission,
-      coalesce((select sum(host_share)::bigint::int from bookings where status = 'confirmed'), 0) as "hostShare",
-      coalesce((select sum(nights)::int from bookings where status = 'confirmed'), 0) as nights,
-      (select count(*)::int from bookings where status = 'confirmed' and check_in > now()) as upcoming,
-      (select count(*)::int from bookings where status = 'confirmed' and check_in <= now() and check_out >= now()) as ongoing
-  `).then((r) => r.rows);
-
-  const s = stats ?? { total: 0, confirmed: 0, pending: 0, cancelled: 0, revenue: 0, commission: 0, hostShare: 0, nights: 0, upcoming: 0, ongoing: 0 };
+  const stats = await getBookingStats();
 
   return (
     <div className="space-y-6">
-      <PageHeader title="مدیریت رزروهای اجاره روزانه" icon="Calendar1" subtitle={`${toFa(s.total)} رزرو ثبت شده`} />
+      <PageHeader title="مدیریت رزروهای اجاره روزانه" icon="Calendar1" subtitle={`${toFa(stats.count)} رزرو ثبت شده`} />
 
-      {/* KPI cards */}
-      <div className="grid gap-3 md:grid-cols-4">
-        <StatCard label="کل رزروها" value={toFa(s.total)} icon="Calendar1" />
-        <StatCard label="در حال اقامت" value={toFa(s.ongoing)} icon="Play" tone="primary" />
-        <StatCard label="رزروهای پیش‌رو" value={toFa(s.upcoming)} icon="Clock" />
-        <StatCard label="لغو شده" value={toFa(s.cancelled)} icon="CloseCircle" tone="error" />
-      </div>
-
-      {/* Financial */}
-      <div className="grid gap-3 md:grid-cols-4">
-        <StatCard label="مجموع درآمد رزروها" value={formatPrice(s.revenue)} icon="MoneyRecive" tone="success" />
-        <StatCard label="کمیسیون سیستم" value={formatPrice(s.commission)} icon="Chart" />
-        <StatCard label="سهم میزبان‌ها" value={formatPrice(s.hostShare)} icon="Wallet2" />
-        <StatCard label="مجموع شب‌ها" value={toFa(s.nights)} icon="Moon" />
-      </div>
+      <BookingAnalytics stats={stats} perspective="platform" />
 
       {/* Filters */}
       <Card>
@@ -109,14 +79,12 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
       </Card>
 
       {list.length === 0 ? <EmptyState title="رزروی یافت نشد" icon="Calendar1" /> : (
-        <Card>
-          <div className="overflow-x-auto">
-            <Table
+        <Table
               head={<tr><TH>#</TH><TH>اقامتگاه</TH><TH>مهمان</TH><TH>میزبان</TH><TH>تاریخ</TH><TH>ظرفیت</TH><TH>مبلغ کل</TH><TH>کمیسیون</TH><TH>سهم میزبان</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
             >
               {list.map(({ b, propTitle, propSlug, propCover, hostName, hostPhone, cancellation }) => (
                 <tr key={b.id} className="hover:bg-base-200/60">
-                  <TD className="font-num text-base-content/60 font-bold">#{toFa(b.id)}</TD>
+                  <TD className="font-num text-base-content/60 font-medium">#{toFa(b.id)}</TD>
                   <TD>
                     <div className="flex items-center gap-2">
                       <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-base-200">
@@ -126,44 +94,42 @@ export default async function BookingsAdminPage({ searchParams }: { searchParams
                         ) : null}
                       </div>
                       {propSlug ? (
-                        <Link href={propertyHref(propSlug)} target="_blank" className="line-clamp-1 max-w-[160px] text-xs font-bold text-base-content hover:text-success">{propTitle}</Link>
+                        <Link href={propertyHref(propSlug)} target="_blank" className="line-clamp-1 max-w-[160px] text-xs font-medium text-base-content hover:text-primary">{propTitle}</Link>
                       ) : <span className="text-base-content/60">—</span>}
                     </div>
                   </TD>
                   <TD>
-                    <div className="font-bold text-base-content">{b.guestName}</div>
-                    <div className="text-[10px] text-base-content/60 font-num">{b.guestPhone}</div>
+                    <div className="font-medium text-base-content">{b.guestName}</div>
+                    <div className="text-2xs text-base-content/60 font-num">{b.guestPhone}</div>
                   </TD>
                   <TD>
                     {hostName ? (
                       <>
                         <div className="text-base-content">{hostName}</div>
-                        <div className="text-[10px] text-base-content/60 font-num">{hostPhone}</div>
+                        <div className="text-2xs text-base-content/60 font-num">{hostPhone}</div>
                       </>
                     ) : <span className="text-base-content/65 text-xs">—</span>}
                   </TD>
-                  <TD className="text-[10px] text-base-content/70 font-num">
+                  <TD className="text-2xs text-base-content/70 font-num">
                     <div>ورود: {formatJalali(b.checkIn)}</div>
                     <div>خروج: {formatJalali(b.checkOut)}</div>
-                    <div className="mt-0.5 flex items-center gap-1 text-success font-bold"><Icon name="Moon" size={14} /> {toFa(b.nights)} شب</div>
+                    <div className="mt-0.5 flex items-center gap-1 text-primary font-medium"><Icon name="Moon" size={14} /> {toFa(b.nights)} شب</div>
                   </TD>
                   <TD className="text-xs font-num">
                     <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(b.guestCount)}</div>
                     {b.carCount > 0 ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(b.carCount)}</div> : null}
                   </TD>
-                  <TD className="font-bold text-base-content font-num">{formatPrice(b.total)}</TD>
+                  <TD className="font-medium text-base-content font-num">{formatMoney(b.total)}</TD>
                   <TD className="font-num">
-                    <div className="font-bold text-error">{formatPrice(b.commission)}</div>
-                    <div className="text-[10px] text-base-content/60">{toFa(b.commissionRate)}٪</div>
+                    <div className="font-medium text-error">{formatMoney(b.commission)}</div>
+                    <div className="text-2xs text-base-content/60">{toFa(b.commissionRate)}٪</div>
                   </TD>
-                  <TD className="font-bold text-success font-num">{formatPrice(b.hostShare)}</TD>
-                  <TD>{statusBadge(b.status)}{b.cancellationReason ? <div className="mt-1 max-w-48 text-[10px] text-base-content/60">علت لغو: {b.cancellationReason}</div> : null}{b.refundAmount > 0 ? <div className="mt-1 text-[10px] font-bold text-success">بازگشت: {formatPrice(b.refundAmount)}</div> : null}</TD>
+                  <TD className="font-medium text-base-content font-num">{formatMoney(b.hostShare)}</TD>
+                  <TD>{statusBadge(b.status)}{b.cancellationReason ? <div className="mt-1 max-w-48 text-2xs text-base-content/60">علت لغو: {b.cancellationReason}</div> : null}{b.refundAmount > 0 ? <div className="mt-1 text-2xs font-medium text-base-content">بازگشت: {formatMoney(b.refundAmount)}</div> : null}</TD>
                   <TD><BookingActions id={b.id} status={b.status} cancellation={cancellation ? { id: cancellation.id, status: cancellation.status, reason: cancellation.reason } : null} /></TD>
                 </tr>
               ))}
             </Table>
-          </div>
-        </Card>
       )}
     </div>
   );

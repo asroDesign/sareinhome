@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { blogCategories, blogPosts } from "@/db/schema";
@@ -15,12 +16,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
-          <Icon name="Edit2" size={26} color="#059669" variant="Bold" />
-          ویرایش مقاله
-        </h1>
-      </div>
+      <PageHeader title="ویرایش مقاله" icon="Edit2" />
       <BlogEditor
         mode="edit"
         categories={cats.map((c) => ({ id: c.id, name: c.name }))}

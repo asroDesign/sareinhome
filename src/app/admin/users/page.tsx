@@ -1,8 +1,9 @@
+import { PageHeader } from "@/components/ui";
 import Link from "next/link";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, toFa } from "@/lib/format";
 import { Icon } from "@/components/Icon";
 import UserActions from "./UserActions";
 import { SelectInput, TextInput } from "@/components/forms";
@@ -33,23 +34,7 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-6">
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-primary px-5 py-6 text-primary-content shadow-lg shadow-primary/10 sm:px-8 sm:py-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-10 -top-24 -z-10 h-64 w-64 rounded-full bg-primary-content/10 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 right-1/3 -z-10 h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-5">
-          <div className="flex items-start gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-primary-content/15 bg-primary-content/10"><Icon name="People" size={26} /></span>
-            <div>
-              <div className="text-[11px] font-bold tracking-wide text-primary-content/85">مدیریت دسترسی‌ها</div>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl">کاربران سامانه</h1>
-              <p className="mt-2 max-w-xl text-xs leading-6 text-primary-content/75 sm:text-sm">پروفایل کاربران، نقش‌ها، اطلاعات تماس و وضعیت تایید حساب را از یکجا مدیریت کنید.</p>
-            </div>
-          </div>
-          <Link href="/admin/users/new" className="btn border-0 bg-base-100 text-primary shadow-sm hover:bg-base-200">
-            <Icon name="AddSquare" size={18} /> ایجاد کاربر جدید
-          </Link>
-        </div>
-      </section>
+      <PageHeader title="کاربران سامانه" icon="People" subtitle="پروفایل، نقش، اطلاعات تماس و وضعیت تأیید حساب‌ها" action={{ href: "/admin/users/new", label: "ایجاد کاربر" }} />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="آمار کاربران">
         <StatCard icon="People" label="کل کاربران" value={stats.total} tone="primary" />
@@ -58,15 +43,15 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
         <StatCard icon="Lock1" label="مدیران" value={stats.admins} tone="info" />
       </section>
 
-      <section className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+      <section className="overflow-hidden rounded-box shadow-md bg-base-100">
         <div className="border-b border-base-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-base-200 text-base-content/65"><Icon name="SearchNormal1" size={17} /></span>
-            <div><h2 className="text-sm font-extrabold text-base-content">پیدا کردن کاربر</h2><p className="mt-1 text-[11px] text-base-content/65">جستجو و فیلتر بر اساس اطلاعات حساب</p></div>
+            <span className="grid h-10 w-10 place-items-center rounded-box bg-base-200 text-base-content/65"><Icon name="SearchNormal1" size={17} /></span>
+            <div><h2 className="text-sm font-semibold text-base-content">پیدا کردن کاربر</h2><p className="mt-1 text-xs text-base-content/65">جستجو و فیلتر بر اساس اطلاعات حساب</p></div>
           </div>
         </div>
         <form method="get" className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_220px_220px_auto_auto] sm:p-5">
-          <div className="flex w-full min-w-0 items-center gap-2 rounded-md border border-base-300 bg-base-100 px-4 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20">
+          <div className="flex w-full min-w-0 items-center gap-2 rounded-field border border-base-300 bg-base-100 px-4 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/20">
             <Icon name="SearchNormal1" size={16} className="shrink-0 text-base-content/65" />
             <TextInput name="q" defaultValue={q ?? ""} placeholder="نام، شماره موبایل یا ایمیل" aria-label="جستجوی کاربر" className="min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus:shadow-none" />
           </div>
@@ -83,17 +68,17 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
 
       <section className="space-y-3" aria-label="فهرست کاربران">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <h2 className="font-extrabold text-base-content">فهرست کاربران</h2>
+          <h2 className="font-semibold text-base-content">فهرست کاربران</h2>
           <span className="badge badge-ghost px-3 py-3">نمایش {toFa(list.length)} از {toFa(stats.total)} حساب</span>
         </div>
         {list.length ? list.map((user) => (
-          <article key={user.id} className="group rounded-3xl border border-base-300 bg-base-100 shadow-sm transition hover:border-primary/25 hover:shadow-md">
+          <article key={user.id} className="group rounded-box shadow-md bg-base-100 transition hover:shadow-lg">
             <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
               <div className="flex min-w-0 flex-1 items-start gap-4">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-xl font-black text-primary ring-1 ring-primary/10">{user.name.trim().slice(0, 1) || "؟"}</div>
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-box bg-primary/10 text-xl font-semibold text-primary ring-1 ring-primary/10">{user.name.trim().slice(0, 1) || "؟"}</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="truncate font-extrabold text-base-content">{user.name}</h3>
+                    <h3 className="truncate font-semibold text-base-content">{user.name}</h3>
                     <span className="badge badge-ghost badge-sm font-num">شناسه {toFa(user.id)}</span>
                     <RoleBadge role={user.role} />
                     {user.isVerified ? <span className="badge badge-success badge-outline badge-sm gap-1"><Icon name="BadgeCheck" size={13} /> تایید شده</span> : <span className="badge badge-warning badge-outline badge-sm">نیازمند تایید</span>}
@@ -107,9 +92,9 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-base-200 pt-4 lg:min-w-[390px] lg:justify-end lg:border-r lg:border-t-0 lg:pr-5 lg:pt-0">
-                <div className="min-w-32 rounded-2xl bg-success/5 px-3 py-2.5">
-                  <div className="text-[10px] font-bold text-base-content/65">موجودی کیف پول</div>
-                  <div className="mt-1 text-sm font-black text-success font-num">{formatPrice(user.walletBalance)}</div>
+                <div className="min-w-32 rounded-box bg-primary/5 px-3 py-2.5">
+                  <div className="text-2xs font-medium text-base-content/65">موجودی کیف پول</div>
+                  <div className="mt-1 text-sm font-semibold text-base-content font-num">{formatMoney(user.walletBalance)}</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link href={`/admin/users/${user.id}/edit`} className="btn btn-primary btn-sm"><Icon name="Edit2" size={15} /> ویرایش حساب</Link>
@@ -119,13 +104,13 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
             </div>
           </article>
         )) : (
-          <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 px-6 py-14 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-base-200 text-base-content/65"><Icon name="SearchZoomOut" size={25} /></span>
-            <h3 className="mt-4 font-extrabold text-base-content">کاربری پیدا نشد</h3>
+          <div className="rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-14 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-box bg-base-200 text-base-content/65"><Icon name="SearchZoomOut" size={25} /></span>
+            <h3 className="mt-4 font-semibold text-base-content">کاربری پیدا نشد</h3>
             <p className="mt-1 text-xs text-base-content/65">عبارت جستجو یا فیلترها را تغییر دهید و دوباره امتحان کنید.</p>
           </div>
         )}
-        {list.length === 200 ? <p className="px-2 text-center text-[11px] text-base-content/65">برای نمایش نتایج بیشتر، جستجو یا فیلتر دقیق‌تری انتخاب کنید.</p> : null}
+        {list.length === 200 ? <p className="px-2 text-center text-xs text-base-content/65">برای نمایش نتایج بیشتر، جستجو یا فیلتر دقیق‌تری انتخاب کنید.</p> : null}
       </section>
     </div>
   );
@@ -134,15 +119,15 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
 function StatCard({ icon, label, value, tone }: { icon: "People" | "BadgeCheck" | "House2" | "Lock1"; label: string; value: number; tone: "primary" | "success" | "warning" | "info" }) {
   const tones = {
     primary: "bg-primary/10 text-primary",
-    success: "bg-success/10 text-success",
+    success: "bg-primary/10 text-primary",
     warning: "bg-warning/15 text-warning",
     info: "bg-info/10 text-info",
   };
   return (
-    <div className="card rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+    <div className="card rounded-box shadow-md bg-base-100">
       <div className="card-body flex-row items-center gap-4 p-4 sm:p-5">
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tones[tone]}`}><Icon name={icon} size={21} /></span>
-        <div><div className="text-[11px] font-semibold text-base-content/65">{label}</div><div className="mt-1 text-2xl font-black text-base-content font-num">{toFa(value)}</div></div>
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-box ${tones[tone]}`}><Icon name={icon} size={21} /></span>
+        <div><div className="text-xs font-semibold text-base-content/65">{label}</div><div className="mt-1 text-2xl font-semibold text-base-content font-num">{toFa(value)}</div></div>
       </div>
     </div>
   );

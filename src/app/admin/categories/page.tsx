@@ -32,7 +32,7 @@ export default async function CategoriesAdminPage() {
       <PageHeader title="مدیریت دسته‌بندی‌ها" icon="Category2" subtitle={`${toFa(rows.length)} دسته فعال`} />
 
       <Card>
-        <div className="mb-3 font-bold text-base-content">افزودن دسته جدید</div>
+        <div className="mb-3 font-medium text-base-content">افزودن دسته جدید</div>
         <CategoryForm />
       </Card>
 
@@ -54,10 +54,10 @@ export default async function CategoriesAdminPage() {
           <tr key={c.id} className="hover:bg-base-200/60">
             <TD className="font-num text-base-content/60">{toFa(c.id)}</TD>
             <TD><Icon name={categoryIcon(c.slug)} size={19} className="text-primary" /></TD>
-            <TD className="font-bold text-base-content">{c.name}</TD>
-            <TD className="font-mono text-[11px] text-base-content/60">{c.slug}</TD>
+            <TD className="font-medium text-base-content">{c.name}</TD>
+            <TD className="font-mono text-xs text-base-content/60">{c.slug}</TD>
             <TD>{dealBadge(c.dealType)}</TD>
-            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-lg object-cover" /> : <span className="text-xs text-base-content/65">—</span>}</TD>
+            <TD>{c.coverImage ? <OptimizedImage src={c.coverImage} alt={`تصویر ${c.name}`} width={64} height={48} sizes="64px" className="h-12 w-16 rounded-field object-cover" /> : <span className="text-xs text-base-content/65">—</span>}</TD>
             <TD className="font-num text-base-content/70">{toFa(c.count)}</TD>
             <TD><CategoryActions id={c.id} initial={{ name: c.name, slug: c.slug, dealType: c.dealType, icon: categoryIcon(c.slug), coverImage: c.coverImage ?? "" }} /></TD>
           </tr>
@@ -69,14 +69,14 @@ export default async function CategoriesAdminPage() {
 
 function dealBadge(t: string) {
   const map: Record<string, { c: string; t: string }> = {
-    sale: { c: "bg-success/10 text-success", t: "فروش" },
+    sale: { c: "bg-primary/10 text-primary", t: "فروش" },
     rent: { c: "bg-info/10 text-info", t: "اجاره" },
     mortgage: { c: "bg-info/10 text-info", t: "رهن کامل" },
     daily: { c: "bg-warning/10 text-warning", t: "روزانه" },
     preSale: { c: "bg-error/10 text-error", t: "پیش‌فروش" },
   };
   const m = map[t] ?? { c: "bg-base-200 text-base-content", t };
-  return <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${m.c}`}>{m.t}</span>;
+  return <span className={`rounded-field px-2 py-0.5 text-2xs font-medium ${m.c}`}>{m.t}</span>;
 }
 
 function categoryIcon(slug: string): IconProps["name"] {

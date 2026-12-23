@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   images: { remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }], formats: ["image/webp"] },
   // Tree-shake heavy barrel packages instead of bundling whole libraries.
   experimental: {
-    optimizePackageImports: ["recharts", "@iconify/react"],
+    optimizePackageImports: ["recharts"],
   },
   // Baseline security headers for every response.
   async headers() {

@@ -55,7 +55,7 @@ export default function DiscountForm({ packages }: { packages: { id: number; nam
         {packages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </SelectInput>
       <JalaliDatePicker value={expiresAt} onChange={setExpiresAt} placeholder="تاریخ انقضا" />
-      <button onClick={submit} disabled={busy || !code} className="md:col-span-4 rounded-lg bg-success py-2 text-sm font-bold text-white disabled:opacity-40">+ ایجاد کد تخفیف</button>
+      <button onClick={submit} disabled={busy || !code} className="btn btn-primary md:col-span-4">+ ایجاد کد تخفیف</button>
     </div>
   );
 }

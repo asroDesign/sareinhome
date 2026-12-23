@@ -1,7 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { useMemo, useState } from "react";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, toFa } from "@/lib/format";
 import { Field, SelectInput } from "@/components/forms";
 
 type NeighborhoodOption = { id: number; name: string; avgPrice: number };
@@ -34,7 +35,7 @@ export default function PriceEstimator({ options }: { options: NeighborhoodOptio
   }, [neighborhoodId, area, rooms, age, floor, hasElevator, hasParking, hasStorage, documentType, direction, options]);
 
   return (
-    <div className="mt-6 grid gap-6 rounded-2xl border border-base-300 bg-base-100 p-6 md:grid-cols-[1fr_320px]">
+    <div className="mt-6 grid gap-6 rounded-box shadow-md bg-base-100 p-6 md:grid-cols-[1fr_320px]">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field label="محله">
           <SelectInput value={neighborhoodId} onChange={(e) => setNeighborhoodId(Number(e.target.value))} className="w-full">
@@ -44,16 +45,16 @@ export default function PriceEstimator({ options }: { options: NeighborhoodOptio
           </SelectInput>
         </Field>
         <Field label={`متراژ (${toFa(area)} متر)`}>
-          <input type="range" min={30} max={500} value={area} onChange={(e) => setArea(Number(e.target.value))} className="w-full accent-success" />
+          <input type="range" min={30} max={500} value={area} onChange={(e) => setArea(Number(e.target.value))} className="w-full accent-primary" />
         </Field>
         <Field label={`تعداد خواب (${toFa(rooms)})`}>
-          <input type="range" min={0} max={6} value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className="w-full accent-success" />
+          <input type="range" min={0} max={6} value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className="w-full accent-primary" />
         </Field>
         <Field label={`سن بنا (${toFa(age)} سال)`}>
-          <input type="range" min={0} max={40} value={age} onChange={(e) => setAge(Number(e.target.value))} className="w-full accent-success" />
+          <input type="range" min={0} max={40} value={age} onChange={(e) => setAge(Number(e.target.value))} className="w-full accent-primary" />
         </Field>
         <Field label={`طبقه (${toFa(floor)})`}>
-          <input type="range" min={0} max={20} value={floor} onChange={(e) => setFloor(Number(e.target.value))} className="w-full accent-success" />
+          <input type="range" min={0} max={20} value={floor} onChange={(e) => setFloor(Number(e.target.value))} className="w-full accent-primary" />
         </Field>
         <Field label="نوع سند">
           <SelectInput value={documentType} onChange={(e) => setDocumentType(e.target.value)} className="w-full">
@@ -77,12 +78,12 @@ export default function PriceEstimator({ options }: { options: NeighborhoodOptio
         </div>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-success to-secondary p-6 text-white">
+      <div className="rounded-box bg-primary p-6 text-white">
         <div className="text-xs opacity-80">قیمت تخمینی هر متر</div>
-        <div className="mt-1 text-lg font-bold font-num">{formatPrice(estimate.perMeter)}</div>
+        <div className="mt-1 text-lg font-medium font-num">{formatMoney(estimate.perMeter)}</div>
         <div className="mt-6 text-xs opacity-80">قیمت کل تخمینی</div>
-        <div className="mt-1 text-2xl font-extrabold font-num">{formatPrice(estimate.total)}</div>
-        <p className="mt-4 text-[11px] leading-6 opacity-80">
+        <div className="mt-1 text-2xl font-semibold font-num">{formatMoney(estimate.total)}</div>
+        <p className="mt-4 text-xs leading-6 opacity-80">
           این قیمت تخمینی و بر پایه ضرایب منطقه است. برای قیمت‌گذاری دقیق، با کارشناسان املاک‌یاب تماس بگیرید.
         </p>
       </div>
@@ -97,10 +98,10 @@ function Toggle({ label, v, setV }: { label: string; v: boolean; setV: (b: boole
       type="button"
       onClick={() => setV(!v)}
       className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-        v ? "border-success bg-success/10 text-success" : "border-base-300 text-base-content/65 hover:bg-base-200"
+        v ? "border-primary bg-primary/10 text-primary" : "border-base-300 text-base-content/65 hover:bg-base-200"
       }`}
     >
-      {v ? "✓ " : ""}{label}
+      {v ? <Icon name="TickCircle" size={16} /> : null}{label}
     </button>
   );
 }

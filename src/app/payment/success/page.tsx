@@ -1,8 +1,9 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { db } from "@/db";
 import { bookings, orders, packages, properties } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, formatPrice, toFa } from "@/lib/format";
 import { getSessionUser } from "@/lib/auth";
 import { SITE_URL } from "@/lib/constants";
 import { notFound } from "next/navigation";
@@ -46,38 +47,38 @@ export default async function PaymentSuccess({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16">
-      <div className={`rounded-3xl border p-10 text-center ${paymentFailed ? "border-error/30 bg-error/10" : "border-success/30 bg-gradient-to-br from-success to-secondary"}`}>
-        <div className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-4xl text-white shadow-lg ${paymentFailed ? "bg-error" : "bg-success"}`}>{paymentFailed ? "×" : "✓"}</div>
-        <h1 className={`mt-6 text-2xl font-extrabold ${paymentFailed ? "text-error" : "text-success"}`}>{paymentFailed ? "پرداخت تکمیل نشد" : "پرداخت موفق!"}</h1>
+      <div className={`rounded-box border p-10 text-center ${paymentFailed ? "border-error/30 bg-error/10" : "border-primary/30 bg-primary"}`}>
+        <div className={`mx-auto grid h-20 w-20 place-items-center rounded-full text-4xl text-white shadow-lg ${paymentFailed ? "bg-error" : "bg-success"}`}><Icon name={paymentFailed ? "CloseSquare" : "TickCircle"} size={40} /></div>
+        <h1 className={`mt-6 text-2xl font-semibold ${paymentFailed ? "text-error" : "text-success"}`}>{paymentFailed ? "پرداخت تکمیل نشد" : "پرداخت موفق!"}</h1>
         <p className="mt-2 text-sm text-base-content">{booking ? (paymentFailed ? "مبلغی ثبت نشده است. می‌توانید دوباره برای پرداخت اقدام کنید." : "رزرو شما قطعی شد.") : paymentFailed ? "مبلغی ثبت نشده و اشتراک آژانس فعال نشد." : order?.agencyId ? "پکیج آژانس شما با موفقیت فعال شد." : "پکیج شما با موفقیت فعال شد."}</p>
 
         {booking ? (
-          <div className="mt-6 space-y-2 rounded-2xl bg-base-100 p-5 text-right text-sm text-base-content">
+          <div className="mt-6 space-y-2 rounded-box bg-base-100 p-5 text-right text-sm text-base-content">
             <Row label="کد رزرو" value={`#${toFa(booking.id)}`} />
             {propertyTitle ? <Row label="اقامتگاه" value={propertyTitle} /> : null}
-            <Row label="پرداخت آنلاین" value={formatPrice(booking.amountDueNow)} bold />
+            <Row label="پرداخت آنلاین" value={formatMoney(booking.amountDueNow)} bold />
             {booking.remainingAtProperty > 0 ? <Row label="قابل پرداخت در اقامتگاه" value={formatPrice(booking.remainingAtProperty)} /> : null}
           </div>
         ) : null}
 
         {order ? (
-          <div className="mt-6 space-y-2 rounded-2xl bg-base-100 p-5 text-right text-sm text-base-content">
+          <div className="mt-6 space-y-2 rounded-box bg-base-100 p-5 text-right text-sm text-base-content">
             <Row label="شماره سفارش" value={`#${toFa(order.id)}`} />
             {pkg ? <Row label="پکیج" value={pkg.name} /> : null}
-            <Row label="مبلغ اصلی" value={formatPrice(order.amount)} />
-            {order.discountAmount > 0 ? <Row label="تخفیف" value={`- ${formatPrice(order.discountAmount)}`} /> : null}
+            <Row label="مبلغ اصلی" value={formatMoney(order.amount)} />
+            {order.discountAmount > 0 ? <Row label="تخفیف" value={`- ${formatMoney(order.discountAmount)}`} /> : null}
             <Row label="مالیات" value={formatPrice(order.tax)} />
             <div className="my-2 border-t border-dashed border-base-300"></div>
-            <Row label="پرداخت شده" value={formatPrice(order.finalAmount)} bold />
+            <Row label="پرداخت شده" value={formatMoney(order.finalAmount)} bold />
             {order.gatewayRefId ? <Row label="کد پیگیری زرین‌پال" value={order.gatewayRefId} /> : null}
           </div>
         ) : null}
 
         <div className="mt-6 flex justify-center gap-3">
-          <Link href={order?.agencyId ? "/agency/subscription" : "/dashboard"} className="rounded-xl bg-success px-6 py-3 text-sm font-bold text-white hover:bg-success">
+          <Link href={order?.agencyId ? "/agency/subscription" : "/dashboard"} className="btn btn-primary">
             {order?.agencyId ? "مشاهده اشتراک آژانس" : "پنل کاربری"}
           </Link>
-          <Link href="/" className="rounded-xl border border-success/30 px-6 py-3 text-sm font-bold text-success hover:bg-success/10">
+          <Link href="/" className="btn btn-primary btn-outline">
             صفحه اصلی
           </Link>
         </div>
@@ -90,7 +91,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   return (
     <div className="flex items-center justify-between text-xs">
       <span className="text-base-content/60">{label}</span>
-      <span className={`font-num ${bold ? "text-lg font-extrabold text-success" : "font-semibold text-base-content"}`}>{value}</span>
+      <span className={`font-num ${bold ? "text-lg font-semibold text-primary" : "font-semibold text-base-content"}`}>{value}</span>
     </div>
   );
 }

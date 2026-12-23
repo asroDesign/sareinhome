@@ -52,7 +52,7 @@ export default function ProfileForm({ initial }: { initial: { name: string; emai
         <button onClick={save} disabled={busy} className="btn btn-primary gap-2 text-sm">
           {busy ? <Spinner size={14} /> : null} ذخیره تغییرات
         </button>
-        {saved ? <span className="inline-flex items-center gap-1 text-xs font-bold text-success"><Icon name="TickCircle" size={14} /> ذخیره شد</span> : null}
+        {saved ? <span className="inline-flex items-center gap-1 text-xs font-medium text-success"><Icon name="TickCircle" size={14} /> ذخیره شد</span> : null}
       </div>
     </Panel>
   );

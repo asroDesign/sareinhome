@@ -18,12 +18,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     return (
       <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4 py-10 text-center">
         <div>
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-base-200 text-base-content/60"><Icon name="Lock1" size={30} /></div>
-          <h1 className="mt-4 text-xl font-extrabold text-base-content">دسترسی مجاز نیست</h1>
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-box bg-base-200 text-base-content/60"><Icon name="Lock1" size={30} /></div>
+          <h1 className="mt-4 text-xl font-semibold text-base-content">دسترسی مجاز نیست</h1>
           <p className="mt-2 text-sm text-base-content/60">
             برای دسترسی به پنل مدیریت باید با حساب مدیر وارد شوید.
           </p>
-          <Link href="/" className="btn btn-primary mt-6 rounded-xl px-5">
+          <Link href="/" className="btn btn-primary mt-6">
             بازگشت به خانه
           </Link>
         </div>

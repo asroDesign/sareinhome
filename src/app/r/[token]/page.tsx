@@ -48,10 +48,10 @@ export default async function InquiryInvitePage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 py-10">
-      <div className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
-        <div className="bg-gradient-to-l from-info to-primary p-6 text-white">
+      <div className="overflow-hidden rounded-box shadow-md bg-base-100">
+        <div className="bg-primary p-6 text-white">
           <div className="text-xs opacity-80">استعلام رزرو اقامت روزانه • #{toFa(inq.i.id)}</div>
-          <h1 className="mt-1 text-xl font-extrabold">درخواست رزرو از شما</h1>
+          <h1 className="mt-1 text-xl font-semibold">درخواست رزرو از شما</h1>
           <div className="mt-4 grid gap-3 text-xs md:grid-cols-3">
             <Info label="شهر" value={inq.cityName ?? "—"} />
             <Info label="ورود" value={formatJalali(inq.i.checkIn)} />
@@ -68,20 +68,20 @@ export default async function InquiryInvitePage({ params }: { params: Promise<{ 
             details.length ? (
               <InquiryInviteForm token={token} properties={details} respondedPropertyIds={respondedPropertyIds} expiresAt={inq.i.expiresAt.toISOString()} />
             ) : (
-              <p className="rounded-xl bg-warning/10 p-4 text-sm leading-7 text-warning">در حال حاضر اقامتگاه فعالی برای این بازه و ظرفیت در دسترس شما نیست.</p>
+              <p className="rounded-box bg-warning/10 p-4 text-sm leading-7 text-warning">در حال حاضر اقامتگاه فعالی برای این بازه و ظرفیت در دسترس شما نیست.</p>
             )
           ) : state === "rejected" ? (
-            <p className="rounded-xl bg-error/10 p-4 text-sm font-bold leading-7 text-error">این درخواست رد شده است.</p>
+            <p className="rounded-box bg-error/10 p-4 text-sm font-medium leading-7 text-error">این درخواست رد شده است.</p>
           ) : (
-            <p className="rounded-xl bg-warning/10 p-4 text-sm font-bold leading-7 text-warning">مهلت ۲۰ دقیقه‌ای پاسخ به این استعلام پایان یافته است. پاسخ جدید ثبت نمی‌شود.</p>
+            <p className="rounded-box bg-warning/10 p-4 text-sm font-medium leading-7 text-warning">مهلت ۲۰ دقیقه‌ای پاسخ به این استعلام پایان یافته است. پاسخ جدید ثبت نمی‌شود.</p>
           )}
         </div>
       </div>
-      <p className="text-center text-[11px] text-base-content/65">این صفحه بدون ورود به پنل کار می‌کند. لینک فقط برای میزبان مقصد معتبر است.</p>
+      <p className="text-center text-xs text-base-content/65">این صفحه بدون ورود به پنل کار می‌کند. لینک فقط برای میزبان مقصد معتبر است.</p>
     </div>
   );
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-lg bg-white/10 p-3"><div className="text-[10px] opacity-70">{label}</div><div className="mt-0.5 font-bold">{value}</div></div>;
+  return <div className="rounded-field bg-white/10 p-3"><div className="text-2xs opacity-70">{label}</div><div className="mt-0.5 font-medium">{value}</div></div>;
 }

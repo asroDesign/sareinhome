@@ -44,12 +44,12 @@ export default async function SmsLogsPage({ searchParams }: { searchParams: Prom
       <Card>
         <div className="mb-3 flex flex-wrap gap-2">
           {["", "sms.ir", "kavenegar"].map((p) => (
-            <a key={p || "all"} href={`/admin/sms?provider=${p}&status=${status}`} className={`rounded-full px-3 py-1.5 text-xs font-bold ${provider === p ? "bg-info text-white" : "bg-base-200 text-base-content/70"}`}>
+            <a key={p || "all"} href={`/admin/sms?provider=${p}&status=${status}`} className={`rounded-full px-3 py-1.5 text-xs font-medium ${provider === p ? "bg-info text-white" : "bg-base-200 text-base-content/70"}`}>
               {p || "همه سرویس‌ها"}
             </a>
           ))}
           {["", "sent", "failed", "skipped", "sandbox"].map((s) => (
-            <a key={s || "all"} href={`/admin/sms?provider=${provider}&status=${s}`} className={`rounded-full px-3 py-1.5 text-xs font-bold ${status === s ? "bg-base-content text-base-100" : "bg-base-200 text-base-content/70"}`}>
+            <a key={s || "all"} href={`/admin/sms?provider=${provider}&status=${s}`} className={`rounded-full px-3 py-1.5 text-xs font-medium ${status === s ? "bg-base-content text-base-100" : "bg-base-200 text-base-content/70"}`}>
               {s === "" ? "همه وضعیت‌ها" : s}
             </a>
           ))}

@@ -80,8 +80,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
       {list.length === 0 ? (
         <EmptyState title="اقامتگاهی یافت نشد" icon="House2" />
       ) : (
-        <Card>
-          <Table
+        <Table
             head={<tr><TH>#</TH><TH>اقامتگاه</TH><TH>شهر</TH><TH>میزبان</TH><TH>قیمت شب</TH><TH>ظرفیت</TH><TH>کمیسیون</TH><TH>وضعیت</TH><TH>عملیات</TH></tr>}
           >
             {list.map(({ p, catName, cityName, agencyName, hostName, hostPhone }) => (
@@ -96,8 +95,8 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                       ) : null}
                     </div>
                     <div>
-                      <Link href={propertyHref(p.slug)} target="_blank" className="line-clamp-1 max-w-[200px] font-bold text-base-content hover:text-success">{p.title}</Link>
-                      <div className="text-[10px] text-base-content/60">{catName}</div>
+                      <Link href={propertyHref(p.slug)} target="_blank" className="line-clamp-1 max-w-[200px] font-medium text-base-content hover:text-primary">{p.title}</Link>
+                      <div className="text-2xs text-base-content/60">{catName}</div>
                     </div>
                   </div>
                 </TD>
@@ -105,30 +104,29 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                 <TD>
                   {agencyName ? (
                     <div>
-                      <div className="font-bold text-info">{agencyName}</div>
-                      <div className="text-[10px] text-base-content/60">آژانس</div>
+                      <div className="font-medium text-info">{agencyName}</div>
+                      <div className="text-2xs text-base-content/60">آژانس</div>
                     </div>
                   ) : hostName ? (
                     <div>
-                      <div className="font-bold text-base-content">{hostName}</div>
-                      <div className="text-[10px] text-base-content/60 font-num">{hostPhone}</div>
+                      <div className="font-medium text-base-content">{hostName}</div>
+                      <div className="text-2xs text-base-content/60 font-num">{hostPhone}</div>
                     </div>
                   ) : "—"}
                 </TD>
-                <TD className="font-bold text-success font-num">{formatPrice(p.dailyPrice)}</TD>
+                <TD className="font-medium text-base-content font-num">{formatPrice(p.dailyPrice)}</TD>
                 <TD className="text-xs font-num">
                   {p.maxGuests ? <div className="flex items-center gap-1"><Icon name="People" size={14} /> {toFa(p.maxGuests)}</div> : <div className="text-base-content/65">—</div>}
                   {p.maxCars ? <div className="flex items-center gap-1"><Icon name="Car" size={14} /> {toFa(p.maxCars)}</div> : null}
                 </TD>
-                <TD className="font-bold font-num">
-                  <span className="rounded-md bg-warning/10 px-2 py-1 text-[10px] text-warning">{toFa(p.bookingCommissionRate ?? 10)}٪</span>
+                <TD className="font-medium font-num">
+                  <span className="rounded-field bg-warning/10 px-2 py-1 text-2xs text-warning">{toFa(p.bookingCommissionRate ?? 10)}٪</span>
                 </TD>
                 <TD>{statusBadge(p.status)}</TD>
                 <TD><PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} title={p.title} expiresAt={p.expiresAt ? p.expiresAt.toISOString() : null} /></TD>
               </tr>
             ))}
           </Table>
-        </Card>
       )}
     </div>
   );

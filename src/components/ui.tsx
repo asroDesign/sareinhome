@@ -2,29 +2,27 @@
  * Shared UI primitives — the single source for cards, stat tiles, tables,
  * badges, page headers and empty states across every panel.
  *
- * Visual system (measured from the Sneat / Modernize reference demos):
- *   typography  display 24px · title 18px · body 15px · small 13px · caption 12px
- *   icons       xs 14 · sm 16 · md 20 · lg 24 · xl 28 · 2xl 32
- *   stat tile   48px tinted icon square, 14px label, 24px value, 13px delta
- *   card        white, 1px soft border, 8px radius, soft shadow
- * Pages should use these primitives instead of hand-rolled markup so the
- * scale stays consistent everywhere.
+ * Sneat primitives (forms, lists, stats) and Modernize primitives
+ * (DashboardCard, RoundDelta) share this file. All measurements come from
+ * the rendered reference pages — see docs/design-system.md.
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconProps } from "@/components/Icon";
+import { toFa } from "@/lib/format";
 
 export type Tone = "primary" | "secondary" | "accent" | "info" | "success" | "warning" | "error" | "neutral";
 
-const toneBox: Record<Tone, string> = {
-  primary: "bg-primary/10 text-primary",
-  secondary: "bg-secondary/10 text-secondary",
+/** Sneat .bg-label-* — 16% tint with the solid tone as foreground. */
+export const toneBox: Record<Tone, string> = {
+  primary: "bg-primary/15 text-primary",
+  secondary: "bg-secondary/15 text-secondary",
   accent: "bg-accent/15 text-accent",
-  info: "bg-info/10 text-info",
-  success: "bg-success/10 text-success",
+  info: "bg-info/15 text-info",
+  success: "bg-success/15 text-success",
   warning: "bg-warning/15 text-warning",
-  error: "bg-error/10 text-error",
-  neutral: "bg-neutral/10 text-neutral",
+  error: "bg-error/15 text-error",
+  neutral: "bg-secondary/15 text-secondary",
 };
 const toneBadge: Record<Tone, string> = {
   primary: "badge-primary",
@@ -34,8 +32,17 @@ const toneBadge: Record<Tone, string> = {
   success: "badge-success",
   warning: "badge-warning",
   error: "badge-error",
-  neutral: "badge-ghost",
+  neutral: "badge-secondary",
 };
+
+/** Sneat .avatar + .avatar-initial: 38px tinted square, 22px icon. */
+export function IconTile({ icon, tone = "primary", size = "md", className = "" }: { icon: IconProps["name"]; tone?: Tone; size?: "md" | "lg"; className?: string }) {
+  return (
+    <span className={`grid shrink-0 place-items-center rounded-field ${size === "lg" ? "size-12" : "size-9.5"} ${toneBox[tone]} ${className}`}>
+      <Icon name={icon} size={size === "lg" ? 28 : 22} />
+    </span>
+  );
+}
 
 export function PageHeader({
   title, subtitle, action, icon, tone = "primary",
@@ -47,27 +54,24 @@ export function PageHeader({
   tone?: Tone;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="flex items-start gap-4">
-        {icon ? (
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
-            <Icon name={icon} size={22} />
-          </span>
-        ) : null}
-        <div>
-          <h1 className="ds-display text-base-content">{title}</h1>
-          {subtitle ? <p className="mt-1 ds-small text-base-content/60">{subtitle}</p> : null}
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        {icon ? <IconTile icon={icon} tone={tone} /> : null}
+        <div className="min-w-0">
+          <h1 className="ds-title text-base-content">{title}</h1>
+          {subtitle ? <p className="ds-small text-base-content/70">{subtitle}</p> : null}
         </div>
       </div>
       {action ? (
-        <Link href={action.href} className="btn btn-primary gap-2">
-          <Icon name="AddSquare" size={18} /> {action.label}
+        <Link href={action.href} className="btn btn-primary">
+          <Icon name="Add" size={18} /> {action.label}
         </Link>
       ) : null}
     </div>
   );
 }
 
+/** Sneat card: 24px header without divider, 24px body. */
 export function Panel({
   title, subtitle, link, children, className = "", padding = true,
 }: {
@@ -78,78 +82,95 @@ export function Panel({
   className?: string;
   padding?: boolean;
 }) {
+  const hasHeader = Boolean(title || link);
   return (
-    <section className={`card border border-base-300 bg-base-100 ${className}`}>
-      {title || link ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-200 px-6 py-6">
-          <div>
+    <section className={`card min-w-0 bg-base-100 ${className}`}>
+      {hasHeader ? (
+        <div className="flex flex-wrap items-start justify-between gap-3 p-6">
+          <div className="min-w-0">
             {title ? <h2 className="ds-title text-base-content">{title}</h2> : null}
-            {subtitle ? <p className="mt-1 ds-small text-base-content/60">{subtitle}</p> : null}
+            {subtitle ? <p className="ds-small text-base-content/60">{subtitle}</p> : null}
           </div>
           {link ? (
-            <Link href={link.href} className="ds-small font-medium text-primary hover:underline">
-              {link.label} ←
+            <Link href={link.href} className="btn btn-soft btn-primary btn-sm">
+              {link.label} <Icon name="ArrowLeft2" size={14} />
             </Link>
           ) : null}
         </div>
       ) : null}
-      <div className={padding ? "p-6" : ""}>{children}</div>
+      <div className={padding ? (hasHeader ? "px-6 pb-6" : "p-6") : ""}>{children}</div>
     </section>
   );
 }
 
 /**
- * Modernize DashboardCard (adminmart): CardContent padding 30px, card title
- * h5 (18px / 600), subtitle subtitle2 (14px / 400, secondary), header Stack
- * with 24px gap. Used for the admin home dashboard.
+ * Modernize DashboardCard: 30px padding, 7px radius, elevation-9 shadow,
+ * h5 title (18px/600), subtitle2 (14px), optional full-bleed footer.
  */
 export function DashboardCard({
-  title, subtitle, action, children, className = "", padding = true,
+  title, subtitle, action, children, footer, className = "", padding = true,
 }: {
   title?: string;
   subtitle?: string;
   action?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
   className?: string;
   padding?: boolean;
 }) {
+  const hasHeader = Boolean(title || action);
   return (
-    <section className={`rounded-[7px] border border-base-300 bg-base-100 shadow-[0_2px_4px_rgba(0,0,0,0.08)] ${className}`}>
-      {(title || action) && (
-        <div className="flex items-start justify-between gap-4 px-[30px] pb-6 pt-[30px]">
+    <section className={`card min-w-0 overflow-hidden bg-base-100 shadow-modernize ${className}`}>
+      {hasHeader ? (
+        <div className="flex items-center justify-between gap-4 px-7.5 pb-6 pt-7.5">
           <div className="min-w-0">
-            {title ? <h5 className="text-[18px] font-semibold leading-[1.6] text-base-content">{title}</h5> : null}
-            {subtitle ? <p className="mt-1 text-sm leading-6 text-base-content/60">{subtitle}</p> : null}
+            {title ? <h2 className="text-lg font-semibold text-base-content">{title}</h2> : null}
+            {subtitle ? <p className="text-sm text-base-content/75">{subtitle}</p> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
         </div>
-      )}
-      <div className={padding ? "px-[30px] pb-[30px]" : ""}>{children}</div>
+      ) : null}
+      <div className={padding ? `grow px-7.5 pb-7.5 ${hasHeader ? "" : "pt-7.5"}` : "grow"}>{children}</div>
+      {footer}
     </section>
+  );
+}
+
+/** Modernize trend: 27px tinted circle with a diagonal arrow, 600 percent, caption. */
+export function RoundDelta({ value, caption }: { value: number; caption?: string }) {
+  const up = value >= 0;
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span className={`grid size-6.75 place-items-center rounded-full ${up ? "bg-success/12 text-success" : "bg-error/15 text-error"}`}>
+        <Icon name={up ? "ArrowUpLeft" : "ArrowDownRight"} size={18} />
+      </span>
+      <span dir="ltr" className="font-num font-semibold text-base-content">{up ? "+" : "−"}{toFa(Math.abs(value))}٪</span>
+      {caption ? <span className="text-base-content/75">{caption}</span> : null}
+    </div>
   );
 }
 
 /** Backwards-compatible alias used by admin pages. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`card border border-base-300 bg-base-100 p-6 ${className}`}>{children}</div>;
+  return <div className={`card bg-base-100 p-6 ${className}`}>{children}</div>;
 }
 
-/** Sneat-style delta: ↑/↓ arrow + percent, success for up / error for down. */
+/** Sneat trend: 13px arrow + percent, success for up / error for down. */
 export function Delta({ value, up = true, className = "" }: { value: string; up?: boolean; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 ds-small font-medium ${up ? "text-success" : "text-error"} ${className}`}>
-      <Icon name={up ? "ArrowUp2" : "ArrowDown2"} size={14} />
-      {value}
+    <span className={`inline-flex items-center gap-1 ds-small ${up ? "text-success" : "text-error"} ${className}`}>
+      <Icon name={up ? "ArrowUp" : "ArrowDown"} size={16} />
+      <span dir="ltr" className="font-num">{value}</span>
     </span>
   );
 }
 
 /**
- * Sneat analytics stat tile: tinted 48px icon square, 14px label, 24px
- * value, 13px delta/caption. Used on the admin dashboard and other panels.
+ * Sneat analytics stat card: 38px avatar with a "more" shortcut, 15px
+ * label, 24px/500 value, 13px trend or caption.
  */
 export function StatCard({
-  label, value, caption, href, icon, tone = "primary", delta, deltaUp = true, priceMode,
+  label, value, caption, href, icon, tone = "primary", delta, deltaUp = true, className = "",
 }: {
   label: string;
   value: string | number;
@@ -157,51 +178,54 @@ export function StatCard({
   href?: string;
   icon?: IconProps["name"];
   tone?: Tone;
-  /** Short trend text shown next to the value, e.g. "+۲۸٪ نسبت به هفته قبل" */
+  /** Short trend text, e.g. "+۲۸٪" */
   delta?: string;
   deltaUp?: boolean;
   /** kept for backwards compatibility — value is pre-formatted by callers */
   priceMode?: boolean;
+  className?: string;
 }) {
   const inner = (
     <>
       {icon ? (
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
-          <Icon name={icon} size={22} />
-        </span>
+        <div className="mb-4 flex items-start justify-between">
+          <IconTile icon={icon} tone={tone} />
+          {href ? <Icon name="MoreVertical" size={20} className="text-base-content/40" /> : null}
+        </div>
       ) : null}
-      <p className="mb-1 mt-4 ds-body text-base-content/70">{label}</p>
-      <div className="ds-display mb-3 truncate font-num text-base-content">{value}</div>
-      <div className="flex flex-wrap items-center gap-2">
+      <p className="mb-1 truncate ds-body text-base-content/80">{label}</p>
+      <div className={`mb-2 font-num text-base-content ${String(value).length > 10 ? "ds-title text-xl" : "ds-display"}`}>{value}</div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {delta ? <Delta value={delta} up={deltaUp} /> : null}
         {caption ? <span className="ds-small text-base-content/60">{caption}</span> : null}
       </div>
     </>
   );
-  const cls = "group block card border border-base-300 bg-base-100 p-6 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md";
-  return href ? <Link href={href} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
+  const cls = `card min-w-0 bg-base-100 p-6 ${className}`;
+  return href ? <Link href={href} className={`${cls} transition-shadow hover:shadow-lg`}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
+/** Sneat table inside its own card: hairline rows, hover state, no zebra. */
 export function Table({ head, children, tableClassName = "" }: { head: ReactNode; children: ReactNode; tableClassName?: string }) {
   return (
-    <div className="overflow-auto rounded-lg border border-base-300 bg-base-100">
-      <table className={`table table-zebra w-full text-right ${tableClassName}`}>
-        <thead className="bg-base-200/60 text-base-content/70">{head}</thead>
+    <div className="data-table card overflow-x-auto bg-base-100">
+      <table className={`table w-full text-right ${tableClassName}`}>
+        <thead>{head}</thead>
         <tbody>{children}</tbody>
       </table>
     </div>
   );
 }
 
-export function TH({ children }: { children: ReactNode }) {
-  return <th className="whitespace-nowrap border-b border-base-300 px-4 py-3 text-[13px] font-semibold">{children}</th>;
+export function TH({ children, className = "" }: { children?: ReactNode; className?: string }) {
+  return <th className={`whitespace-nowrap ${className}`}>{children}</th>;
 }
 export function TD({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <td className={`px-4 py-3 align-middle ${className}`}>{children}</td>;
+  return <td className={className}>{children}</td>;
 }
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`badge ${toneBadge[tone]}`}>{children}</span>;
+  return <span className={`badge badge-soft ${toneBadge[tone]}`}>{children}</span>;
 }
 
 /** Legacy colour-name API still used by admin/_ui consumers. */
@@ -237,78 +261,96 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function EmptyState({ title, description, icon = "Inbox", action }: { title: string; description?: string; icon?: IconProps["name"]; action?: { href: string; label: string } }) {
   return (
-    <div className="card border border-dashed border-base-300 bg-base-100">
-      <div className="card-body items-center gap-2 p-10 text-center">
-        <span className="grid h-14 w-14 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name={icon} size={28} /></span>
-        <div className="ds-title mt-1 text-base-content">{title}</div>
-        {description ? <div className="ds-small leading-7 text-base-content/60">{description}</div> : null}
-        {action ? <Link href={action.href} className="btn btn-primary btn-sm mt-2">{action.label}</Link> : null}
-      </div>
+    <div className="card items-center gap-2 bg-base-100 p-10 text-center">
+      <IconTile icon={icon} size="lg" />
+      <div className="mt-2 ds-title text-base-content">{title}</div>
+      {description ? <div className="ds-body text-base-content/70">{description}</div> : null}
+      {action ? <Link href={action.href} className="btn btn-primary mt-3">{action.label}</Link> : null}
     </div>
   );
 }
 
 export function QuickAction({ href, icon, title, hint, tone = "primary" }: { href: string; icon: IconProps["name"]; title: string; hint: string; tone?: Tone }) {
   return (
-    <Link href={href} className="group flex items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-4 transition hover:border-primary/30 hover:shadow-sm">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}><Icon name={icon} size={22} /></span>
+    <Link href={href} className="group flex items-center gap-3 rounded-box bg-base-100 p-4 shadow-md transition-shadow hover:shadow-lg">
+      <IconTile icon={icon} tone={tone} />
       <span className="min-w-0 flex-1">
-          <span className="ds-body font-medium text-base-content">{title}</span>
-        <span className="mt-0.5 block ds-caption text-base-content/65">{hint}</span>
+        <span className="block ds-body text-base-content">{title}</span>
+        <span className="block ds-small text-base-content/60">{hint}</span>
       </span>
-      <span className="text-base-content/65 transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
+      <Icon name="ArrowLeft2" size={18} className="text-base-content/50 transition group-hover:-translate-x-0.5 group-hover:text-primary" />
     </Link>
   );
 }
 
-/** Sneat transactions list row: tinted icon tile + title/subtitle + amount. */
+/** Sneat list row: 38px avatar, 13px overline + 15px title, amount at the end. */
 export function TransactionRow({
-  icon, tone = "neutral", title, subtitle, amount, amountUp,
+  icon, tone = "neutral", title, subtitle, amount, unit, amountUp, titleFirst = false,
 }: {
   icon: IconProps["name"];
   tone?: Tone;
   title: string;
   subtitle?: string;
   amount: string;
+  unit?: string;
   amountUp?: boolean;
+  /** Title above the small line (Order Statistics) instead of below (Transactions). */
+  titleFirst?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-3 py-3">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${toneBox[tone]}`}>
-        <Icon name={icon} size={20} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate ds-body font-medium text-base-content">{title}</div>
-        {subtitle ? <div className="mt-0.5 ds-small text-base-content/60">{subtitle}</div> : null}
+    <div className="flex items-center gap-3">
+      <IconTile icon={icon} tone={tone} />
+      <div className={`flex min-w-0 flex-1 ${titleFirst ? "flex-col" : "flex-col-reverse"}`}>
+        <span className="truncate ds-body text-base-content">{title}</span>
+        {subtitle ? <span className="truncate ds-small text-base-content/70">{subtitle}</span> : null}
       </div>
-      <span className={`font-num ds-small font-bold ${amountUp === false ? "text-error" : "text-base-content"}`}>{amount}</span>
+      <span className="shrink-0 whitespace-nowrap ds-body font-num">
+        <span className={amountUp === false ? "text-error" : "text-base-content"}>{amount}</span>
+        {unit ? <span className="ms-1.5 text-base-content/50">{unit}</span> : null}
+      </span>
     </div>
   );
 }
 
-/** Sneat activity timeline item: dot, connector line, title + time + body. */
+/** Sneat activity timeline: 12px dot with a tinted halo on a hairline rail. */
 export function TimelineItem({
-  icon, tone = "primary", title, time, children,
+  tone = "primary", title, time, children,
 }: {
-  icon: IconProps["name"];
+  icon?: IconProps["name"];
   tone?: Tone;
   title: string;
   time: string;
   children?: ReactNode;
 }) {
+  const dot: Record<Tone, string> = {
+    primary: "bg-primary ring-primary/15", secondary: "bg-secondary ring-secondary/15", accent: "bg-accent ring-accent/15",
+    info: "bg-info ring-info/15", success: "bg-success ring-primary/15", warning: "bg-warning ring-warning/15",
+    error: "bg-error ring-error/15", neutral: "bg-secondary ring-secondary/15",
+  };
   return (
-    <li className="relative flex gap-4 pb-6 last:pb-0">
-      <span className={`relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full ring-4 ring-base-100 ${toneBox[tone]}`}>
-        <Icon name={icon} size={18} />
-      </span>
-      <span className="absolute inset-y-0 right-[19px] w-px bg-base-300" aria-hidden="true" />
-      <div className="min-w-0 flex-1 pt-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="ds-small font-bold text-base-content">{title}</span>
-          <span className="ds-small text-base-content/60">{time}</span>
+    <li className="relative flex gap-5 pb-6 last:pb-0 before:absolute before:inset-y-0 before:right-[5.5px] before:top-2 before:w-px before:bg-base-300 last:before:hidden">
+      <span className={`relative mt-1.5 size-3 shrink-0 rounded-full ring-4 ${dot[tone]}`} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="ds-body text-base-content">{title}</span>
+          <span className="ds-small text-base-content/50">{time}</span>
         </div>
-        {children ? <div className="mt-1 ds-small leading-6 text-base-content/60">{children}</div> : null}
+        {children ? <div className="mt-1 line-clamp-2 ds-small text-base-content/70">{children}</div> : null}
       </div>
     </li>
+  );
+}
+
+/** Flat link row for lists inside a card (no nested card chrome). */
+export function ShortcutRow({ href, icon, title, hint, tone = "primary" }: { href: string; icon: IconProps["name"]; title: string; hint: string; tone?: Tone }) {
+  return (
+    <Link href={href} className="group flex items-center gap-3">
+      <IconTile icon={icon} tone={tone} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate ds-body text-base-content group-hover:text-primary">{title}</span>
+        <span className="block truncate ds-small text-base-content/70">{hint}</span>
+      </span>
+      <Icon name="ArrowLeft2" size={18} className="text-base-content/45 group-hover:text-primary" />
+    </Link>
   );
 }

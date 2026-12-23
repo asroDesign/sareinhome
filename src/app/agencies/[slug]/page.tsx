@@ -94,13 +94,13 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
           // eslint-disable-next-line @next/next/no-img-element
           <img src={a.coverUrl} alt={a.name} className="absolute inset-0 h-full w-full object-cover opacity-40" />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t bg-neutral/80 bg-neutral/40 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-neutral/80 via-neutral/40 to-transparent"></div>
 
         {/* Floating info card */}
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-end gap-4 pb-4">
-              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-base-100 shadow-xl md:h-32 md:w-32">
+              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-box border-4 border-white bg-base-100 shadow-xl md:h-32 md:w-32">
                 {a.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
@@ -111,15 +111,15 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
               <div className="mb-2 min-w-0 flex-1 text-white">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {isSubActive ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur"><Icon name="TickCircle" size={13} /> آژانس فعال</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success/90 px-3 py-1 text-xs font-medium shadow-md backdrop-blur"><Icon name="TickCircle" size={13} /> آژانس فعال</span>
                   ) : (
-                    <span className="rounded-full bg-neutral/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur">آژانس ثبت شده</span>
+                    <span className="rounded-full bg-neutral/90 px-3 py-1 text-xs font-medium shadow-md backdrop-blur">آژانس ثبت شده</span>
                   )}
                   {a.rating >= 4.5 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-warning/90 px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur"><Icon name="Star1" size={13} /> برتر</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-warning/90 px-3 py-1 text-xs font-medium shadow-md backdrop-blur"><Icon name="Star1" size={13} /> برتر</span>
                   ) : null}
                 </div>
-                <h1 className="text-2xl font-extrabold md:text-3xl">{a.name}</h1>
+                <h1 className="text-2xl font-semibold md:text-3xl">{a.name}</h1>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-white/90">
                   <span className="flex items-center gap-1"><Icon name="MapPin" size={13} /> {a.city}، {a.province}</span>
                   <span className="flex items-center gap-1"><Icon name="Star1" size={13} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)} نظر)</span>
@@ -133,13 +133,13 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
       <div className="mx-auto max-w-6xl px-4">
         {/* ─── Action bar ─────────────────────────────────────── */}
-        <div className="-mt-2 mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm">
-          <a href={`tel:${a.phone}`} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-success py-3 text-sm font-bold text-white hover:bg-success md:flex-none md:px-6">
+        <div className="-mt-2 mb-6 flex flex-wrap items-center gap-2 rounded-box shadow-md bg-base-100 p-3">
+          <a href={`tel:${a.phone}`} className="btn btn-primary flex-1">
             <Icon name="Call" size={16} /> نمایش شماره
           </a>
           <AgencyTicketButton agencyId={a.id} agencySlug={a.slug} isVerified={Boolean(viewer?.isVerified)} isOwner={viewer?.id === a.ownerId} />
           {a.lat && a.lng ? (
-            <a href={`https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lng}#map=17/${a.lat}/${a.lng}`} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-base-300 py-3 text-sm font-bold text-base-content hover:bg-base-200/60 md:flex-none md:px-6">
+            <a href={`https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lng}#map=17/${a.lat}/${a.lng}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-outline flex-1">
               <Icon name="Map1" size={16} /> مسیریابی
             </a>
           ) : null}
@@ -157,9 +157,9 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
             {a.about ? (
-              <div className="rounded-3xl border border-base-300 bg-base-100 p-6">
-                <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-base-content">
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-success/10 text-success"><Icon name="InfoCircle" size={17} /></span>
+              <div className="rounded-box shadow-md bg-base-100 p-6">
+                <h2 className="mb-3 flex items-center gap-2 text-lg font-medium text-base-content">
+                  <span className="grid h-8 w-8 place-items-center rounded-field bg-primary/10 text-primary"><Icon name="InfoCircle" size={17} /></span>
                   درباره ما
                 </h2>
                 <p className="text-sm leading-8 text-base-content">{a.about}</p>
@@ -168,10 +168,10 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
             {/* Deal-type tabs */}
             {Object.keys(dealBreakdown).length > 0 ? (
-              <div className="rounded-3xl border border-base-300 bg-base-100 p-2">
+              <div className="rounded-box shadow-md bg-base-100 p-2">
                 <div className="flex flex-wrap gap-1">
                   {Object.entries(dealBreakdown).map(([k, c]) => (
-                    <span key={k} className="rounded-full bg-base-200 px-3 py-1.5 text-xs font-bold text-base-content">
+                    <span key={k} className="rounded-full bg-base-200 px-3 py-1.5 text-xs font-medium text-base-content">
                       {dealLabel(k)} ({toFa(c)})
                     </span>
                   ))}
@@ -180,14 +180,14 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
             ) : null}
 
             <div>
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-base-content">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-success/10 text-success"><Icon name="House2" size={17} /></span>
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-medium text-base-content">
+                <span className="grid h-8 w-8 place-items-center rounded-field bg-primary/10 text-primary"><Icon name="House2" size={17} /></span>
                 آگهی‌های آژانس ({toFa(totalListings)})
               </h2>
               {agencyProps.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
+                <div className="rounded-box border border-dashed border-base-300 bg-base-100 p-16 text-center">
                   <div className="text-base-content/65"><Icon name="Inbox" size={42} /></div>
-                  <div className="mt-4 font-bold text-base-content">هنوز آگهی‌ای ثبت نشده</div>
+                  <div className="mt-4 font-medium text-base-content">هنوز آگهی‌ای ثبت نشده</div>
                   <div className="mt-1 text-xs text-base-content/60">بزودی آگهی‌های جدید منتشر خواهد شد</div>
                 </div>
               ) : (
@@ -199,23 +199,23 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
               )}
             </div>
 
-            <div className="rounded-3xl border border-base-300 bg-base-100 p-6">
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-base-content">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-warning/10 text-warning"><Icon name="Messages2" size={17} /></span>
+            <div className="rounded-box shadow-md bg-base-100 p-6">
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-medium text-base-content">
+                <span className="grid h-8 w-8 place-items-center rounded-field bg-warning/10 text-warning"><Icon name="Messages2" size={17} /></span>
                 نظرات کاربران ({toFa(reviewList.length)})
               </h2>
               {reviewList.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-base-300 p-6 text-center text-sm text-base-content/60">
+                <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm text-base-content/60">
                   هنوز نظری ثبت نشده — اولین نفر باشید!
                 </div>
               ) : (
                 <div className="space-y-3">
                   {reviewList.map((r) => (
-                    <div key={r.id} className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
+                    <div key={r.id} className="rounded-box border border-base-300 bg-base-200/60 p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content">{r.authorName[0]}</div>
-                          <div className="font-bold text-base-content">{r.authorName}</div>
+                          <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-medium text-primary-content">{r.authorName[0]}</div>
+                          <div className="font-medium text-base-content">{r.authorName}</div>
                         </div>
                         <div aria-label={`امتیاز ${toFa(r.rating)} از ۵`} className="flex text-warning">
                           {Array.from({ length: 5 }, (_, i) => <Icon key={i} name="Star1" size={14} variant={i < r.rating ? "Bold" : "Linear"} />)}
@@ -231,44 +231,44 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
           {/* Sidebar */}
           <aside className="space-y-4">
-            <div className="rounded-3xl border border-base-300 bg-base-100 p-5">
-              <div className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
+            <div className="rounded-box shadow-md bg-base-100 p-5">
+              <div className="mb-3 flex items-center gap-2 text-sm font-medium text-base-content">
                 <Icon name="Call" size={17} /> اطلاعات تماس
               </div>
               <ul className="space-y-3 text-xs text-base-content/70">
                 <li className="flex items-start gap-2">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-success/10 text-success"><Icon name="Sms" size={16} /></span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-field bg-primary/10 text-primary"><Icon name="Sms" size={16} /></span>
                   <div>
-                    <div className="text-[10px] text-base-content/65">تلفن</div>
-                    <a href={`tel:${a.phone}`} className="font-num font-bold text-base-content hover:text-success">{a.phone}</a>
+                    <div className="text-2xs text-base-content/65">تلفن</div>
+                    <a href={`tel:${a.phone}`} className="font-num font-medium text-base-content hover:text-primary">{a.phone}</a>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-info/10 text-info"><Icon name="MapPin" size={16} /></span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-field bg-info/10 text-info"><Icon name="MapPin" size={16} /></span>
                   <div>
-                    <div className="text-[10px] text-base-content/65">آدرس</div>
-                    <div className="font-bold text-base-content">{a.address}</div>
+                    <div className="text-2xs text-base-content/65">آدرس</div>
+                    <div className="font-medium text-base-content">{a.address}</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning"><Icon name="Clock" size={16} /></span>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-field bg-warning/10 text-warning"><Icon name="Clock" size={16} /></span>
                   <div>
-                    <div className="text-[10px] text-base-content/65">ساعات کاری</div>
-                    <div className="font-bold text-base-content">{a.workingHours ?? "—"}</div>
+                    <div className="text-2xs text-base-content/65">ساعات کاری</div>
+                    <div className="font-medium text-base-content">{a.workingHours ?? "—"}</div>
                   </div>
                 </li>
               </ul>
             </div>
 
             {a.social && Object.keys(a.social).length > 0 ? (
-              <div className="rounded-3xl border border-base-300 bg-base-100 p-5">
-                <div className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
+              <div className="rounded-box shadow-md bg-base-100 p-5">
+                <div className="mb-3 flex items-center gap-2 text-sm font-medium text-base-content">
                   <Icon name="Global" size={17} /> شبکه‌های اجتماعی
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {Object.entries(a.social).map(([k, v]) => (
-                    <div key={k} className="flex items-center gap-2 rounded-lg border border-base-300 p-2 text-xs">
-                      <span className="grid h-6 w-6 place-items-center rounded-md bg-success/10 text-[10px] font-bold text-success uppercase">{k[0]}</span>
+                    <div key={k} className="flex items-center gap-2 rounded-field border border-base-300 p-2 text-xs">
+                      <span className="grid h-6 w-6 place-items-center rounded-field bg-primary/10 text-2xs font-medium text-primary uppercase">{k[0]}</span>
                       <span className="line-clamp-1 font-mono text-base-content">{v}</span>
                     </div>
                   ))}
@@ -277,7 +277,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
             ) : null}
 
             {a.lat && a.lng ? (
-              <div className="overflow-hidden rounded-3xl border border-base-300 bg-base-100">
+              <div className="overflow-hidden rounded-box shadow-md bg-base-100">
                 <div className="aspect-[4/3]">
                   <iframe
                     title="نقشه آژانس"
@@ -287,7 +287,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
                   />
                 </div>
                 <div className="border-t border-base-300 p-3 text-xs">
-                  <Link href="/map" className="inline-flex items-center gap-1 font-bold text-success hover:underline"><Icon name="Map1" size={14} /> مشاهده روی نقشه کامل <Icon name="ArrowLeft2" size={13} /></Link>
+                  <Link href="/map" className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><Icon name="Map1" size={14} /> مشاهده روی نقشه کامل <Icon name="ArrowLeft2" size={13} /></Link>
                 </div>
               </div>
             ) : null}
@@ -302,10 +302,10 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
 
 function StatChip({ icon, label, value, small }: { icon: IconProps["name"]; label: string; value: string; small?: boolean }) {
   return (
-    <div className="rounded-lg border border-base-300 bg-base-100 p-4 shadow-sm">
+    <div className="rounded-field border border-base-300 bg-base-100 p-4 shadow-sm">
       <div className="flex items-center gap-2 text-base-content/60"><Icon name={icon} size={20} /></div>
       <div className="mt-3 ds-caption text-base-content/65">{label}</div>
-      <div className={`mt-1 font-num font-extrabold text-base-content ${small ? "ds-small" : "ds-title"}`}>{value}</div>
+      <div className={`mt-1 font-num font-semibold text-base-content ${small ? "ds-small" : "ds-title"}`}>{value}</div>
     </div>
   );
 }

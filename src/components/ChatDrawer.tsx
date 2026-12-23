@@ -71,7 +71,7 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
           try { setName(localStorage.getItem("chat_name") ?? ""); setPhone(localStorage.getItem("chat_phone") ?? ""); } catch { /* Storage may be unavailable in private browsing. */ }
           setOpen(true);
         }}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-base-300 py-3 text-sm font-bold text-base-content hover:bg-base-200/60"
+        className="btn btn-secondary btn-outline w-full"
       >
         <Icon name="Messages2" size={18} /> گفتگو با ثبت‌کننده
       </button>
@@ -79,22 +79,22 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
       {open ? (
         <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 md:place-items-center" onClick={() => setOpen(false)}>
           <div
-            className="flex h-[85vh] w-full flex-col overflow-hidden rounded-t-3xl bg-base-100 shadow-2xl md:h-[80vh] md:max-w-lg md:rounded-3xl"
+            className="flex h-[85vh] w-full flex-col overflow-hidden rounded-t-box bg-base-100 shadow-2xl md:h-[80vh] md:max-w-lg md:rounded-box"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-base-300 bg-gradient-to-l from-success to-secondary p-4 text-white">
+            <div className="flex items-center justify-between border-b border-base-300 bg-primary p-4 text-white">
               <div>
                 <div className="text-xs opacity-80">گفتگو درباره</div>
-                <div className="line-clamp-1 text-sm font-bold">{propertyTitle}</div>
+                <div className="line-clamp-1 text-sm font-medium">{propertyTitle}</div>
               </div>
               <button onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/20 hover:bg-white/30">
-                ✕
+                <Icon name="CloseLine" size={18} />
               </button>
             </div>
 
             {!convId ? (
-              <div className="border-b border-base-300 bg-success/10 p-4">
-                <div className="mb-2 text-xs font-bold text-base-content">برای شروع گفتگو، اطلاعات خود را وارد کنید:</div>
+              <div className="border-b border-base-300 bg-primary/10 p-4">
+                <div className="mb-2 text-xs font-medium text-base-content">برای شروع گفتگو، اطلاعات خود را وارد کنید:</div>
                 <div className="grid grid-cols-2 gap-2">
                   <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="نام شما"  />
                   <TextInput value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="شماره موبایل" className="font-num" />
@@ -108,21 +108,21 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
                   <div>
                     <div className="mb-2 text-4xl"><Icon name="Messages2" size={32} /></div>
                     <div>هنوز پیامی ارسال نشده است</div>
-                    <div className="mt-1 text-[11px]">اولین پیام را ارسال کنید</div>
+                    <div className="mt-1 text-xs">اولین پیام را ارسال کنید</div>
                   </div>
                 </div>
               ) : null}
               {messages.map((m) => (
                 <div key={m.id} className={`flex ${m.sender === "guest" ? "justify-start" : "justify-end"}`}>
                   <div
-                    className={`max-w-[75%] rounded-2xl px-4 py-2 text-xs leading-6 ${
+                    className={`max-w-[75%] rounded-box px-4 py-2 text-xs leading-6 ${
                       m.sender === "guest"
-                        ? "bg-success text-white"
+                        ? "bg-primary text-white"
                         : "bg-base-100 border border-base-300 text-base-content"
                     }`}
                   >
                     {m.body}
-                    <div className={`mt-1 text-[9px] ${m.sender === "guest" ? "text-white/70" : "text-base-content/65"} font-num`}>
+                    <div className={`mt-1 text-2xs ${m.sender === "guest" ? "text-white/70" : "text-base-content/65"} font-num`}>
                       {toFa(new Date(m.createdAt).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }))}
                     </div>
                   </div>
@@ -142,12 +142,12 @@ export function ChatDrawer({ propertyId, propertyTitle }: { propertyId: number; 
                 <button
                   onClick={send}
                   disabled={!canSend || loading}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-success text-white transition disabled:opacity-40 hover:bg-success"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-primary text-white transition disabled:opacity-40 hover:bg-primary"
                 >
                   ➤
                 </button>
               </div>
-              <div className="mt-2 text-center text-[10px] text-base-content/65">
+              <div className="mt-2 text-center text-2xs text-base-content/65">
                 پیام‌ها به‌طور خودکار برای کلمات نامناسب فیلتر می‌شوند
               </div>
             </div>

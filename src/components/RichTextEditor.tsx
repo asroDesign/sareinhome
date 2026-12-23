@@ -58,7 +58,7 @@ function asEditorHtml(value: string) {
 }
 
 function toolbarButton(active = false) {
-  return `inline-flex min-h-9 items-center justify-center rounded-lg px-2.5 text-xs font-bold transition ${active ? "bg-success/10 text-success" : "text-base-content/70 hover:bg-base-100 hover:text-base-content"}`;
+  return `inline-flex min-h-9 items-center justify-center rounded-field px-2.5 text-xs font-medium transition ${active ? "bg-primary/10 text-primary" : "text-base-content/70 hover:bg-base-100 hover:text-base-content"}`;
 }
 
 export function RichTextEditor({ value, onChange, purpose, label = "توضیحات", packageId }: Props) {
@@ -119,10 +119,10 @@ export function RichTextEditor({ value, onChange, purpose, label = "توضیحا
 
   const button = (label: string, action: () => void, active = false, title = label) => <button type="button" key={label} title={title} aria-label={title} aria-pressed={active} disabled={!editor || busy || preview} onMouseDown={(event) => event.preventDefault()} onClick={action} className={`${toolbarButton(active)} disabled:cursor-not-allowed disabled:opacity-40`}>{label}</button>;
 
-  return <div dir="rtl" className="overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+  return <div dir="rtl" className="overflow-hidden rounded-box border border-base-300 bg-base-100">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-3 py-3">
-      <div><div className="text-sm font-bold text-base-content">{label}</div><p className="mt-1 text-[10px] text-base-content/60">ویرایشگر پیشرفتهٔ TipTap</p></div>
-      <div className="flex rounded-xl bg-base-200 p-1"><button type="button" onClick={() => { setPreview(false); editor?.setEditable(true); }} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${!preview ? "bg-base-100 text-base-content shadow-sm" : "text-base-content/60"}`}>ویرایش</button><button type="button" onClick={() => { setPreview(true); editor?.setEditable(false); }} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${preview ? "bg-base-100 text-base-content shadow-sm" : "text-base-content/60"}`}>پیش‌نمایش</button></div>
+      <div><div className="text-sm font-medium text-base-content">{label}</div><p className="mt-1 text-2xs text-base-content/60">ویرایشگر پیشرفتهٔ TipTap</p></div>
+      <div className="flex rounded-box bg-base-200 p-1"><button type="button" onClick={() => { setPreview(false); editor?.setEditable(true); }} className={`rounded-field px-3 py-1.5 text-xs font-medium ${!preview ? "bg-base-100 text-base-content shadow-sm" : "text-base-content/60"}`}>ویرایش</button><button type="button" onClick={() => { setPreview(true); editor?.setEditable(false); }} className={`rounded-field px-3 py-1.5 text-xs font-medium ${preview ? "bg-base-100 text-base-content shadow-sm" : "text-base-content/60"}`}>پیش‌نمایش</button></div>
     </div>
     <div className="flex flex-wrap items-center gap-1 border-b border-base-300 bg-base-200/60 p-2">
       {button("H2", () => run((current) => current.chain().focus().toggleHeading({ level: 2 }).run()), toolbarState?.heading2, "تیتر ۲")}
@@ -146,11 +146,11 @@ export function RichTextEditor({ value, onChange, purpose, label = "توضیحا
       {button("خط جداکننده", () => run((current) => current.chain().focus().setHorizontalRule().run()))}
       <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden onChange={(event) => void uploadInlineImage(event.target.files?.[0])} />
     </div>
-    {error && <div role="alert" className="mx-4 mt-3 rounded-lg bg-error/10 px-3 py-2 text-xs text-error">{error}</div>}
+    {error && <div role="alert" className="mx-4 mt-3 rounded-field bg-error/10 px-3 py-2 text-xs text-error">{error}</div>}
     {busy && <div className="mx-4 mt-3 text-xs text-base-content/60">تصویر در حال بارگذاری است…</div>}
     <div className={`rich-editor-content ${preview ? "is-preview" : ""}`}>
       {editor ? <EditorContent editor={editor} className="min-h-64 px-5 py-4 text-sm leading-8 text-base-content" /> : <div className="min-h-64 p-5 text-sm text-base-content/65">ویرایشگر در حال آماده‌سازی است…</div>}
     </div>
-    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-base-300 bg-base-200/60 px-4 py-3 text-[10px] leading-5 text-base-content/60"><span>قالب‌بندی، جدول، بارگذاری تصویر و جاسازی آپارات</span><span>{purpose === "blog" ? "متن مقاله" : "توضیحات آگهی"} در پیش‌نمایش با همین قالب نمایش داده می‌شود.</span></div>
+    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-base-300 bg-base-200/60 px-4 py-3 text-2xs leading-5 text-base-content/60"><span>قالب‌بندی، جدول، بارگذاری تصویر و جاسازی آپارات</span><span>{purpose === "blog" ? "متن مقاله" : "توضیحات آگهی"} در پیش‌نمایش با همین قالب نمایش داده می‌شود.</span></div>
   </div>;
 }

@@ -53,22 +53,22 @@ function CaseFileEditorInner({ caseFileId, initial }: { caseFileId: number; init
   };
 
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+    <div className="rounded-box shadow-md bg-base-100 p-5">
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-lg font-bold text-base-content">
-          <Icon name="House2" size={20} color="#059669" variant="Bold" />
+        <div className="flex items-center gap-2 text-lg font-medium text-base-content">
+          <Icon name="House2" size={20} color="#059669" />
           املاک این فایل ({toFa(items.length)})
         </div>
-        <Link href="/properties" className="flex items-center gap-1 rounded-lg bg-success/10 px-3 py-1.5 text-xs font-bold text-success">
+        <Link href="/properties" className="btn btn-primary btn-soft btn-sm">
           <Icon name="SearchNormal1" size={14} color="#059669" />
           افزودن ملک جدید
         </Link>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-base-300 p-10 text-center">
+        <div className="rounded-box border border-dashed border-base-300 p-10 text-center">
           <Icon name="House2" size={40} color="#cbd5e1" />
-          <div className="mt-3 font-bold text-base-content">هنوز ملکی به این فایل اضافه نکرده‌اید</div>
+          <div className="mt-3 font-medium text-base-content">هنوز ملکی به این فایل اضافه نکرده‌اید</div>
           <p className="mt-1 text-xs text-base-content/60">به صفحه هر ملک بروید و از دکمه «افزودن به فایل مشتری» استفاده کنید</p>
         </div>
       ) : (
@@ -102,26 +102,26 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
       : formatPrice(item.price);
 
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-3">
+    <div className="rounded-box shadow-md bg-base-100 p-3">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="h-24 w-32 shrink-0 overflow-hidden rounded-xl bg-base-200">
+        <div className="h-24 w-32 shrink-0 overflow-hidden rounded-box bg-base-200">
           {item.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.cover} alt="" className="h-full w-full object-cover" />
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <Link href={propertyHref(item.slug)} target="_blank" className="line-clamp-1 font-bold text-base-content hover:text-success">{item.title}</Link>
-          <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-base-content/60">
+          <Link href={propertyHref(item.slug)} target="_blank" className="line-clamp-1 font-medium text-base-content hover:text-primary">{item.title}</Link>
+          <div className="mt-1 flex flex-wrap gap-2 text-xs text-base-content/60">
             {item.cityName ? <span className="inline-flex items-center gap-1"><Icon name="MapPin" size={13} /> {item.cityName}</span> : null}
             {item.area ? <span className="inline-flex items-center gap-1 font-num"><Icon name="Ruler" size={13} /> {toFa(item.area)} متر</span> : null}
             {item.rooms ? <span className="inline-flex items-center gap-1 font-num"><Icon name="BedDouble" size={13} /> {toFa(item.rooms)} خواب</span> : null}
           </div>
-          <div className="mt-1 font-bold text-success font-num">{priceString}</div>
+          <div className="mt-1 font-medium text-primary font-num">{priceString}</div>
 
           {/* Agent note */}
           <div className="mt-3">
-            <div className="mb-1 flex items-center gap-1 text-[10px] font-bold text-base-content/60"><Icon name="DocumentText" size={13} /> یادداشت شخصی کارشناس (فقط برای شما)</div>
+            <div className="mb-1 flex items-center gap-1 text-2xs font-medium text-base-content/60"><Icon name="DocumentText" size={13} /> یادداشت شخصی کارشناس (فقط برای شما)</div>
             <div className="flex gap-2">
               <TextInput
                 value={note}
@@ -132,7 +132,7 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
               <button
                 onClick={() => { onSaveNote(note); setSaved(true); setTimeout(() => setSaved(false), 1500); }}
                 disabled={busy}
-                className="rounded-lg bg-neutral px-3 py-1.5 text-[11px] font-bold text-white"
+                className="btn btn-primary btn-sm"
               >
                 {saved ? <><Icon name="TickCircle" size={14} /> ذخیره شد</> : "ذخیره"}
               </button>
@@ -141,28 +141,28 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
 
           {/* Client feedback */}
           {item.clientReaction ? (
-            <div className={`mt-3 rounded-xl border p-2 text-xs ${
+            <div className={`mt-3 rounded-box border p-2 text-xs ${
               item.clientReaction === "liked" || item.clientReaction === "interested"
-                ? "border-success/30 bg-success/10 text-success"
+                ? "border-primary/30 bg-primary/10 text-primary"
                 : "border-error/30 bg-error/10 text-error"
             }`}>
-              <div className="flex items-center gap-1 text-[11px] font-bold">
+              <div className="flex items-center gap-1 text-xs font-medium">
                 <Icon
                   name={item.clientReaction === "liked" || item.clientReaction === "interested" ? "Like1" : "Dislike"}
                   size={14}
                   color={item.clientReaction === "liked" || item.clientReaction === "interested" ? "#059669" : "#e11d48"}
-                  variant="Bold"
+                 
                 />
                 واکنش مشتری: {reactionLabel(item.clientReaction)}
               </div>
               {item.clientNote ? <div className="mt-1 flex items-start gap-1"><Icon name="Messages2" size={13} className="mt-1 shrink-0" /> {item.clientNote}</div> : null}
             </div>
           ) : (
-            <div className="mt-3 text-[10px] text-base-content/65">مشتری هنوز واکنشی ثبت نکرده</div>
+            <div className="mt-3 text-2xs text-base-content/65">مشتری هنوز واکنشی ثبت نکرده</div>
           )}
         </div>
 
-        <button onClick={onRemove} disabled={busy} className="grid h-8 w-8 place-items-center rounded-lg border border-error/30 text-error hover:bg-error/10" title="حذف از فایل">
+        <button onClick={onRemove} disabled={busy} className="grid h-8 w-8 place-items-center rounded-field border border-error/30 text-error hover:bg-error/10" title="حذف از فایل">
           {busy ? <Spinner size={14} /> : <Icon name="Trash" size={16} color="#e11d48" />}
         </button>
       </div>
@@ -188,12 +188,12 @@ function CopyLink({ shareUrl }: { shareToken: string; shareUrl: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        className="flex items-center gap-2 rounded-xl bg-success px-4 py-2 text-xs font-bold text-white hover:bg-success"
+        className="btn btn-primary btn-sm"
       >
         <Icon name="Copy" size={14} color="white" />
         {copied ? <><Icon name="TickCircle" size={14} /> کپی شد</> : <><Icon name="Copy" size={14} /> کپی لینک</>}
       </button>
-      <Link href={shareUrl} target="_blank" className="rounded-xl border border-success/30 bg-base-100 px-4 py-2 text-xs font-bold text-success hover:bg-success/10">
+      <Link href={shareUrl} target="_blank" className="btn btn-primary btn-outline btn-sm">
         باز کردن
       </Link>
     </div>

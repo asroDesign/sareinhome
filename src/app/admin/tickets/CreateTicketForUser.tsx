@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { SelectInput, TextInput, TextareaInput } from "@/components/forms";
@@ -62,16 +63,16 @@ export default function CreateTicketForUser({ staff }: { staff: StaffRow[] }) {
   };
 
   return (
-    <details className="card border border-base-300 bg-base-100 shadow-sm">
-      <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-base-content">➕ ساخت تیکت برای کاربر (از طرف مدیر)</summary>
+    <details className="card bg-base-100 shadow-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-6 py-4 text-base font-medium text-base-content"><Icon name="AddSquare" size={22} className="text-primary" /> ساخت تیکت برای کاربر (از طرف مدیر)</summary>
       <div className="space-y-3 px-4 pb-4">
         <TextInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجوی کاربر بر اساس نام یا شماره موبایل…" />
         {query.trim().length >= 2 && results.length ? (
           <div className="max-h-40 space-y-1 overflow-y-auto">
             {results.map((u) => (
-              <label key={u.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-base-300 px-3 py-2 text-xs">
+              <label key={u.id} className="flex cursor-pointer items-center gap-2 rounded-field border border-base-300 px-3 py-2 text-xs">
                 <input type="checkbox" checked={selected.some((x) => x.id === u.id)} onChange={() => toggle(u)} className="checkbox checkbox-xs" />
-                <span className="font-bold">{u.name}</span>
+                <span className="font-medium">{u.name}</span>
                 <span className="text-base-content/60">{u.phone}</span>
                 <span className="text-base-content/65">{u.role}</span>
               </label>
@@ -81,9 +82,9 @@ export default function CreateTicketForUser({ staff }: { staff: StaffRow[] }) {
         {selected.length ? (
           <div className="flex flex-wrap gap-1.5">
             {selected.map((u) => (
-              <span key={u.id} className="badge badge-success gap-1">
+              <span key={u.id} className="badge badge-soft badge-success gap-1">
                 {u.name}
-                <button onClick={() => toggle(u)} className="font-bold">✕</button>
+                <button onClick={() => toggle(u)} className="font-medium"><Icon name="CloseLine" size={18} /></button>
               </span>
             ))}
           </div>
@@ -102,10 +103,10 @@ export default function CreateTicketForUser({ staff }: { staff: StaffRow[] }) {
         </div>
         <TextInput value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="موضوع تیکت" />
         <TextareaInput value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="متن تیکت…" />
-        <button onClick={submit} disabled={busy || !selected.length || !subject.trim() || !body.trim()} className="btn btn-success btn-sm">
+        <button onClick={submit} disabled={busy || !selected.length || !subject.trim() || !body.trim()} className="btn btn-primary btn-sm">
           {busy ? "در حال ارسال…" : `ساخت تیکت برای ${selected.length || "—"} کاربر`}
         </button>
-        {message ? <p className="text-xs font-bold text-base-content/70">{message}</p> : null}
+        {message ? <p className="text-xs font-medium text-base-content/70">{message}</p> : null}
       </div>
     </details>
   );

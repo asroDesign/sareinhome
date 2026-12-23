@@ -154,13 +154,13 @@ export default function SubmitForm({
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-success/30 bg-success/10 p-8 text-center">
+      <div className="rounded-box border border-primary/30 bg-primary/10 p-8 text-center">
         <div className="text-success"><Icon name="TickCircle" size={42} /></div>
-        <h2 className="mt-4 text-xl font-extrabold text-success">آگهی شما با موفقیت ثبت شد!</h2>
-        <p className="mt-2 text-sm text-success">آگهی پس از بررسی توسط کارشناسان منتشر می‌شود.</p>
+        <h2 className="mt-4 text-xl font-semibold text-success">آگهی شما با موفقیت ثبت شد!</h2>
+        <p className="mt-2 text-sm text-primary">آگهی پس از بررسی توسط کارشناسان منتشر می‌شود.</p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href={propertyHref(done.slug)} className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white">مشاهده آگهی</Link>
-          <Link href="/dashboard" className="rounded-lg border border-success/30 px-4 py-2 text-sm font-bold text-success">پنل کاربری</Link>
+          <Link href={propertyHref(done.slug)} className="btn btn-primary">مشاهده آگهی</Link>
+          <Link href="/dashboard" className="btn btn-primary btn-outline">پنل کاربری</Link>
         </div>
       </div>
     );
@@ -169,14 +169,14 @@ export default function SubmitForm({
   return (
     <>
       {/* Listing-by toggle */}
-      <div className="mb-4 rounded-2xl border border-base-300 bg-base-100 p-3">
-        <div className="mb-2 text-xs font-bold text-base-content">ثبت به عنوان:</div>
+      <div className="mb-4 rounded-box shadow-md bg-base-100 p-3">
+        <div className="mb-2 text-xs font-medium text-base-content">ثبت به عنوان:</div>
         <div className="flex gap-2">
           <button
             type="button"
             disabled={isAgencyOnly}
             onClick={() => setListingBy("personal")}
-            className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "personal" ? "border-success/50 bg-success/10 text-success" : "border-base-300 text-base-content/60 hover:bg-base-200/60"}`}
+            className={`flex-1 rounded-field border-2 p-3 text-xs font-medium transition disabled:opacity-40 ${listingBy === "personal" ? "border-primary/50 bg-primary/10 text-primary" : "border-base-300 text-base-content/60 hover:bg-base-200/60"}`}
           >
             <Icon name="User" size={15} /> مالک شخصی
           </button>
@@ -192,7 +192,7 @@ export default function SubmitForm({
                 if (owner) setForm((current) => ({ ...current, ownerName: owner.name, ownerPhone: owner.phone }));
               }
             }}
-            className={`flex-1 rounded-lg border-2 p-3 text-xs font-bold transition disabled:opacity-40 ${listingBy === "agency" ? "border-success/50 bg-success/10 text-success" : "border-base-300 text-base-content/60 hover:bg-base-200/60"}`}
+            className={`flex-1 rounded-field border-2 p-3 text-xs font-medium transition disabled:opacity-40 ${listingBy === "agency" ? "border-primary/50 bg-primary/10 text-primary" : "border-base-300 text-base-content/60 hover:bg-base-200/60"}`}
           >
             <Icon name="Buildings2" size={15} /> آژانس {ownedAgencies.length === 0 ? "(بدون آژانس ثبت شده)" : ""}
           </button>
@@ -215,14 +215,14 @@ export default function SubmitForm({
                 </option>
               ))}
             </SelectInput>
-            <div className="mt-2 rounded-lg bg-base-200/60 p-2 text-[11px] text-base-content/60">
+            <div className="mt-2 rounded-field bg-base-200/60 p-2 text-xs text-base-content/60">
               {adminMode ? "مالک آگهی از حساب متصل به آژانس تعیین می‌شود." : <><Icon name="Lock1" size={13} className="ml-1 inline-block align-middle" /> شما فقط می‌توانید برای آژانس‌های تحت مالکیت خود آگهی ثبت کنید.</>}
             </div>
           </div>
         ) : null}
         {adminMode ? (
           <div className="mt-3">
-            <label className="block text-xs font-bold text-base-content" htmlFor="admin-property-owner">حساب مالک آگهی</label>
+            <label className="block text-xs font-medium text-base-content" htmlFor="admin-property-owner">حساب مالک آگهی</label>
             <SelectInput
               id="admin-property-owner"
               value={adminOwnerId}
@@ -243,7 +243,7 @@ export default function SubmitForm({
 
       {/* Category paid warning */}
       {!adminMode && currentCategory && requiresPayment && listingBy === "personal" ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/30 bg-gradient-to-l from-warning to-accent p-4 text-xs text-warning">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-box border border-warning/30 bg-primary p-4 text-xs text-warning">
           <div className="flex-1">
             {currentCategory.requiresPackage
               ? <><Icon name="Ticket" size={14} className="ml-1 inline-block align-middle" /> برای ثبت آگهی در دسته «<b>{currentCategory.name}</b>» تهیه پکیج الزامی است.</>
@@ -252,7 +252,7 @@ export default function SubmitForm({
           <button
             type="button"
             onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
-            className="rounded-lg bg-warning px-3 py-2 text-[11px] font-bold text-white hover:bg-warning"
+            className="btn btn-warning btn-sm"
           >
             <Icon name="Gift" size={14} /> خرید پکیج
           </button>
@@ -278,16 +278,16 @@ export default function SubmitForm({
           { n: 5, l: "پکیج و ثبت" },
         ].map((s, i, arr) => (
           <div key={s.n} className="flex flex-1 items-center gap-2">
-            <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold ${step >= s.n ? "bg-success text-white" : "bg-base-300 text-base-content/60"}`}>
+            <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-medium ${step >= s.n ? "bg-primary text-white" : "bg-base-300 text-base-content/60"}`}>
               {toFa(s.n)}
             </div>
             <div className="hidden text-xs font-semibold text-base-content md:block">{s.l}</div>
-            {i < arr.length - 1 ? <div className={`h-1 flex-1 rounded-full ${step > s.n ? "bg-success" : "bg-base-300"}`} /> : null}
+            {i < arr.length - 1 ? <div className={`h-1 flex-1 rounded-full ${step > s.n ? "bg-primary" : "bg-base-300"}`} /> : null}
           </div>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-base-300 bg-base-100 p-6">
+      <div className="rounded-box shadow-md bg-base-100 p-6">
         {step === 1 && (
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="نوع آگهی">
@@ -298,7 +298,7 @@ export default function SubmitForm({
                   </option>
                 ))}
               </SelectInput>
-              <div className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-base-content/65"><span><Icon name="Gift" size={11} className="ml-1 inline-block align-middle" /> رایگان</span><span><Icon name="Wallet2" size={11} className="ml-1 inline-block align-middle" /> پرداختی</span><span><Icon name="Ticket" size={11} className="ml-1 inline-block align-middle" /> نیازمند پکیج</span></div>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-2xs text-base-content/65"><span><Icon name="Gift" size={11} className="ml-1 inline-block align-middle" /> رایگان</span><span><Icon name="Wallet2" size={11} className="ml-1 inline-block align-middle" /> پرداختی</span><span><Icon name="Ticket" size={11} className="ml-1 inline-block align-middle" /> نیازمند پکیج</span></div>
             </Field>
             <Field label="شهر">
               <SelectInput value={form.cityId as number} onChange={(e) => update("cityId", Number(e.target.value))} className="w-full">
@@ -358,14 +358,14 @@ export default function SubmitForm({
                 <>
                   <NumField label="اجاره هر شب (تومان) — پیش‌فرض" v={form.dailyPrice as number} on={(v) => update("dailyPrice", v)} currency />
                   <NumField label="کمیسیون رزرو (٪)" v={form.bookingCommissionRate as number} on={(v) => update("bookingCommissionRate", v)} />
-                  <div className="col-span-full rounded-2xl border border-success/30 bg-success/10 p-4">
-                    <div className="mb-3 flex items-center gap-1 text-xs font-bold text-success"><Icon name="House2" size={14} /> گزینه‌های اقامتگاه</div>
+                  <div className="col-span-full rounded-box border border-primary/30 bg-primary/10 p-4">
+                    <div className="mb-3 flex items-center gap-1 text-xs font-medium text-primary"><Icon name="House2" size={14} /> گزینه‌های اقامتگاه</div>
                     <div className="grid gap-3 md:grid-cols-2">
-                      <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-base-100 p-3 text-xs">
+                      <label className="flex cursor-pointer items-center gap-2 rounded-field bg-base-100 p-3 text-xs">
                         <input type="checkbox" checked={!!form.askGuestCount} onChange={(e) => update("askGuestCount", e.target.checked)} className="checkbox checkbox-primary" />
                         <span className="inline-flex items-center gap-1"><Icon name="People" size={14} /> پرسیدن تعداد نفرات در فرم رزرو</span>
                       </label>
-                      <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-base-100 p-3 text-xs">
+                      <label className="flex cursor-pointer items-center gap-2 rounded-field bg-base-100 p-3 text-xs">
                         <input type="checkbox" checked={!!form.askCarCount} onChange={(e) => update("askCarCount", e.target.checked)} className="checkbox checkbox-primary" />
                         <span className="inline-flex items-center gap-1"><Icon name="Car" size={14} /> پرسیدن تعداد ماشین در فرم رزرو</span>
                       </label>
@@ -377,23 +377,23 @@ export default function SubmitForm({
                       ) : null}
                     </div>
                   </div>
-                  <div className="col-span-full rounded-lg bg-warning/10 p-2 text-[11px] text-warning">
+                  <div className="col-span-full rounded-field bg-warning/10 p-2 text-xs text-warning">
                     <Icon name="Lightbulb" size={13} className="ml-1 inline-block align-middle" /> پس از ثبت، می‌توانید از پنل میزبان قیمت‌های متفاوت برای تاریخ‌های خاص (نوروز، تعطیلات) تعریف کنید.
                   </div>
                 </>
               )}
             </div>
             <div>
-              <div className="mb-3 text-xs font-bold text-base-content">امکانات ملک (بر اساس دسته)</div>
+              <div className="mb-3 text-xs font-medium text-base-content">امکانات ملک (بر اساس دسته)</div>
               {Object.keys(dynamicFeatures).length === 0 ? (
-                <div className="rounded-xl border border-dashed border-base-300 p-8 text-center text-xs text-base-content/60">
+                <div className="rounded-box border border-dashed border-base-300 p-8 text-center text-xs text-base-content/60">
                   برای این دسته امکاناتی تعریف نشده — از پنل مدیریت اضافه کنید.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {Object.entries(dynamicFeatures).map(([groupName, items]) => (
                     <div key={groupName}>
-                      <div className="mb-2 text-[11px] font-bold text-base-content/60">{groupName}</div>
+                      <div className="mb-2 text-xs font-medium text-base-content/60">{groupName}</div>
                       <div className="flex flex-wrap gap-2">
                         {items.map((f) => {
                           const active = (form.features as string[])?.includes(f.key);
@@ -402,7 +402,7 @@ export default function SubmitForm({
                               type="button"
                               key={f.id}
                               onClick={() => toggleFeature(f.key)}
-                              className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${active ? "border-success/50 bg-success/10 text-success" : "border-base-300 text-base-content/70 hover:bg-base-200/60"}`}
+                              className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold ${active ? "border-primary/50 bg-primary/10 text-primary" : "border-base-300 text-base-content/70 hover:bg-base-200/60"}`}
                             >
                               {active ? <Icon name="TickCircle" size={14} /> : null}{f.icon ? <Icon name={resolveIconName(f.icon)} size={14} /> : null}{f.label}
                             </button>
@@ -418,10 +418,10 @@ export default function SubmitForm({
         )}
         {step === 4 && (
           <div className="space-y-5">
-            <div className="rounded-xl bg-success/10 p-3 text-xs text-success">
+            <div className="rounded-box bg-primary/10 p-3 text-xs text-primary">
               تصویر شاخص، گالری عکس، پلان دوبعدی و ویدیوی معرفی را بارگذاری کنید؛ برای ویدیو امکان افزودن پیوند آپارات هم هست.
               <br />
-              <span className="text-[10px] opacity-80">محدودیت‌ها طبق پکیج انتخابی اعمال می‌شود.</span>
+              <span className="text-2xs opacity-80">محدودیت‌ها طبق پکیج انتخابی اعمال می‌شود.</span>
             </div>
             {adminMode ? <Field label="پکیج تعیین‌کننده سقف بارگذاری">
               <SelectInput value={packageId} onChange={(event) => setPackageId(Number(event.target.value))} className="w-full">
@@ -431,13 +431,13 @@ export default function SubmitForm({
             <MediaUploadField label="تصویر اصلی آگهی" purpose="property" value={form.coverImage as string} onChange={(v) => update("coverImage", typeof v === "string" ? v : "")} hint="تصویر اصلی در کارت‌ها و صفحهٔ ملک نمایش داده می‌شود." />
             <MediaUploadField label="گالری تصاویر" purpose="property" value={(form.images as string[]) ?? []} onChange={(v) => update("images", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxImages ?? 5} hint="تصاویر تا سقف مجاز پکیج انتخاب می‌شوند." />
             <div className="space-y-3"><MediaUploadField label={`ویدیوی ملک (${toFa((form.videos as string[])?.length ?? 0)}/${toFa(currentPackage?.maxVideos ?? 0)})`} purpose="property-video" value={(form.videos as string[]) ?? []} onChange={(v) => update("videos", Array.isArray(v) ? v : [])} multiple maxFiles={currentPackage?.maxVideos ?? 0} packageId={packageId} hint="فایل MP4 یا WebM تا ۲۵ مگابایت؛ سقف تعداد تابع پکیج است." />
-              <div className="flex flex-wrap gap-2"><TextInput value={aparatUrl} onChange={(e) => setAparatUrl(e.target.value)} placeholder="پیوند ویدیوی آپارات" dir="ltr" className="flex-1 text-left" /><button type="button" disabled={!aparatUrl.trim() || (form.videos as string[]).length >= (currentPackage?.maxVideos ?? 0)} onClick={addAparatVideo} className="rounded-lg border border-base-300 px-3 py-2 text-xs font-bold text-base-content disabled:opacity-40">افزودن آپارات</button></div>
+              <div className="flex flex-wrap gap-2"><TextInput value={aparatUrl} onChange={(e) => setAparatUrl(e.target.value)} placeholder="پیوند ویدیوی آپارات" dir="ltr" className="flex-1 text-left" /><button type="button" disabled={!aparatUrl.trim() || (form.videos as string[]).length >= (currentPackage?.maxVideos ?? 0)} onClick={addAparatVideo} className="btn btn-secondary btn-outline btn-sm">افزودن آپارات</button></div>
               {mediaError && <p role="alert" className="text-xs text-error">{mediaError}</p>}
-              {(form.videos as string[]).length > 0 && <div className="flex flex-wrap gap-2">{(form.videos as string[]).map((url, index) => <div key={`${url}-${index}`} className="flex max-w-full items-center gap-2 rounded-lg border border-base-300 bg-base-200/60 px-3 py-2 text-xs"><span className="max-w-64 truncate" dir="ltr">{url}</span><button type="button" onClick={() => removeUrl("videos", index)} className="text-error">حذف</button></div>)}</div>}</div>
+              {(form.videos as string[]).length > 0 && <div className="flex flex-wrap gap-2">{(form.videos as string[]).map((url, index) => <div key={`${url}-${index}`} className="flex max-w-full items-center gap-2 rounded-field border border-base-300 bg-base-200/60 px-3 py-2 text-xs"><span className="max-w-64 truncate" dir="ltr">{url}</span><button type="button" onClick={() => removeUrl("videos", index)} className="text-error">حذف</button></div>)}</div>}</div>
             {currentPackage?.allowVirtualTour ? (
               <UrlListField label="لینک تور مجازی ۳۶۰°" value={(form.virtualTourUrl as string) || ""} onChange={(v) => update("virtualTourUrl", v)} placeholder="https://kuula.co/... یا https://theasys.io/..." />
             ) : (
-              <div className="rounded-lg border border-dashed border-base-300 p-3 text-[11px] text-base-content/60">
+              <div className="rounded-field border border-dashed border-base-300 p-3 text-xs text-base-content/60">
                 <Icon name="Lock1" size={13} className="ml-1 inline-block align-middle" /> برای افزودن تور مجازی، پکیج آژانس (Enterprise) را انتخاب کنید.
               </div>
             )}
@@ -451,11 +451,11 @@ export default function SubmitForm({
             {(adminMode || requiresPayment || listingBy === "agency") ? (
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="flex items-center gap-1 text-xs font-bold text-base-content">{!adminMode ? <Icon name="Gift" size={14} /> : null}{adminMode ? "ظرفیت رسانه و مدت اعتبار آگهی" : "انتخاب پکیج انتشار"}</span>
+                  <span className="flex items-center gap-1 text-xs font-medium text-base-content">{!adminMode ? <Icon name="Gift" size={14} /> : null}{adminMode ? "ظرفیت رسانه و مدت اعتبار آگهی" : "انتخاب پکیج انتشار"}</span>
                   {!adminMode ? <button
                     type="button"
                     onClick={() => setPurchasePkg(packageId || packages[0]?.id || null)}
-                    className="rounded-lg bg-success px-3 py-1.5 text-[11px] font-bold text-white hover:bg-success"
+                    className="btn btn-primary btn-sm"
                   >
                     <Icon name="Ticket" size={14} /> خرید پکیج
                   </button> : null}
@@ -465,32 +465,32 @@ export default function SubmitForm({
                     <div
                       key={p.id}
                       onClick={() => setPackageId(p.id)}
-                      className={`cursor-pointer rounded-xl border-2 p-4 text-right transition ${packageId === p.id ? "border-success/50 bg-success/10" : "border-base-300 hover:bg-base-200/60"}`}
+                      className={`cursor-pointer rounded-box border-2 p-4 text-right transition ${packageId === p.id ? "border-primary/50 bg-primary/10" : "border-base-300 hover:bg-base-200/60"}`}
                     >
-                      <div className="text-sm font-bold text-base-content">{p.name}</div>
-                      {!adminMode ? <div className="mt-1 text-lg font-extrabold text-success font-num">{p.price === 0 ? "رایگان" : formatPrice(p.price)}</div> : null}
-                      <div className="mt-2 space-y-1 text-[10px] text-base-content/60">
+                      <div className="text-sm font-medium text-base-content">{p.name}</div>
+                      {!adminMode ? <div className="mt-1 text-lg font-semibold text-primary font-num">{p.price === 0 ? "رایگان" : formatPrice(p.price)}</div> : null}
+                      <div className="mt-2 space-y-1 text-2xs text-base-content/60">
                         <div className="flex items-center gap-1"><Icon name="Clock" size={12} /> {toFa(p.durationDays)} روز اعتبار</div>
                         <div className="flex items-center gap-1"><Icon name="Image" size={12} /> {toFa(p.maxImages)} تصویر • <Icon name="Play" size={12} /> {toFa(p.maxVideos)} ویدیو</div>
-                        {p.allowVirtualTour ? <div>✓ تور مجازی ۳۶۰°</div> : null}
+                        {p.allowVirtualTour ? <div><Icon name="TickCircle" size={16} className="inline-block align-middle" /> تور مجازی ۳۶۰°</div> : null}
                         {p.allowFeatured ? <div className="flex items-center gap-1"><Icon name="Star1" size={12} /> نمایش ویژه</div> : null}
                       </div>
                       {!adminMode && p.price > 0 ? (
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setPurchasePkg(p.id); }}
-                          className="mt-3 w-full rounded-lg border border-success/30 bg-base-100 py-1.5 text-[10px] font-bold text-success hover:bg-success/10"
+                          className="btn btn-primary btn-outline mt-3 w-full"
                         >
-                          خرید این پکیج ←
+                          خرید این پکیج <Icon name="ArrowLeft2" size={16} className="inline-block align-middle" />
                         </button>
                       ) : null}
                     </div>
                   ))}
                 </div>
-                {adminMode ? <p className="mt-3 rounded-xl bg-base-200/60 p-3 text-xs text-base-content/70">این انتخاب فقط ظرفیت رسانه و مدت اعتبار آگهی را مشخص می‌کند؛ ثبت مدیریتی بدون پرداخت انجام می‌شود.</p> : null}
+                {adminMode ? <p className="mt-3 rounded-box bg-base-200/60 p-3 text-xs text-base-content/70">این انتخاب فقط ظرفیت رسانه و مدت اعتبار آگهی را مشخص می‌کند؛ ثبت مدیریتی بدون پرداخت انجام می‌شود.</p> : null}
               </div>
             ) : (
-              <div className="rounded-xl bg-success/10 p-4 text-center text-sm text-success">
+              <div className="rounded-box bg-primary/10 p-4 text-center text-sm text-primary">
                 <Icon name="Gift" size={16} className="ml-1 inline-block align-middle" /> ثبت آگهی در این دسته کاملاً <b>رایگان</b> است.
               </div>
             )}
@@ -514,23 +514,23 @@ export default function SubmitForm({
                 <TextInput value={form.ownerPhone as string} onChange={(e) => update("ownerPhone", e.target.value)} className="w-full font-num" placeholder="09xxxxxxxxx" />
               </Field>
             </div>
-            <div className="rounded-xl bg-base-200/60 p-3 text-[11px] leading-6 text-base-content/70">
+            <div className="rounded-box bg-base-200/60 p-3 text-xs leading-6 text-base-content/70">
               {adminMode ? "مدت اعتبار آگهی از پکیج انتخاب‌شده محاسبه می‌شود. پیش‌نویس‌ها تا زمان انتشار منقضی نمی‌شوند." : `پس از ثبت آگهی، مدت اعتبار شما ${toFa(currentPackage?.durationDays ?? 30)} روز خواهد بود. در پایان این مدت، آگهی به‌طور خودکار به آرشیو منتقل می‌شود.`}
             </div>
           </div>
         )}
 
         <div className="mt-6 flex justify-between border-t border-base-300 pt-6">
-          <button type="button" disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))} className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold text-base-content/70 disabled:opacity-40">
-            ← مرحله قبل
+          <button type="button" disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))} className="btn btn-secondary btn-outline">
+            <Icon name="ArrowRight2" size={18} className="inline-block align-middle" /> مرحله قبل
           </button>
           {step < 5 ? (
-            <button type="button" onClick={() => setStep((s) => Math.min(5, s + 1))} className="rounded-lg bg-success px-6 py-2 text-sm font-bold text-white hover:bg-success">
-              مرحله بعد →
+            <button type="button" onClick={() => setStep((s) => Math.min(5, s + 1))} className="btn btn-primary">
+              مرحله بعد <Icon name="ArrowLeft2" size={18} className="inline-block align-middle" />
             </button>
           ) : (
-            <button type="button" disabled={submitting} onClick={submit} className="rounded-lg bg-gradient-to-l from-success to-secondary px-8 py-2 text-sm font-bold text-white shadow-sm hover:shadow-md disabled:opacity-60">
-              {submitting ? (editId ? "در حال ذخیره..." : "در حال ثبت...") : (editId ? "ذخیره تغییرات آگهی" : "✓ ثبت آگهی")}
+            <button type="button" disabled={submitting} onClick={submit} className="btn btn-primary">
+              {submitting ? (editId ? "در حال ذخیره..." : "در حال ثبت...") : (editId ? "ذخیره تغییرات آگهی" : "ثبت آگهی")}
             </button>
           )}
         </div>
@@ -566,22 +566,22 @@ function UrlListField({
   const [pending, setPending] = useState("");
   return (
     <div>
-      <div className="mb-2 text-xs font-bold text-base-content">{label}</div>
+      <div className="mb-2 text-xs font-medium text-base-content">{label}</div>
       {!multi ? (
         <TextInput value={value ?? ""} onChange={(e) => onChange?.(e.target.value)} className="w-full" placeholder={placeholder ?? "https://..."} />
       ) : (
         <>
           <div className="flex gap-2">
             <TextInput value={pending} onChange={(e) => setPending(e.target.value)} disabled={disabled} className="flex-1" placeholder={placeholder ?? "https://..."} />
-            <button type="button" disabled={disabled || !pending.trim()} onClick={() => { onAdd?.(pending); setPending(""); }} className="rounded-lg bg-success px-3 py-2 text-xs font-bold text-white disabled:opacity-40">+ افزودن</button>
+            <button type="button" disabled={disabled || !pending.trim()} onClick={() => { onAdd?.(pending); setPending(""); }} className="btn btn-primary btn-sm">+ افزودن</button>
           </div>
-          {disabled && disabledHint ? <div className="mt-1 text-[10px] text-warning">{disabledHint}</div> : null}
+          {disabled && disabledHint ? <div className="mt-1 text-2xs text-warning">{disabledHint}</div> : null}
           {values && values.length > 0 ? (
             <div className="mt-2 space-y-1">
               {values.map((u, i) => (
-                <div key={i} className="flex items-center gap-2 rounded-lg border border-base-300 bg-base-200/60 p-2 text-xs">
+                <div key={i} className="flex items-center gap-2 rounded-field border border-base-300 bg-base-200/60 p-2 text-xs">
                   <span className="line-clamp-1 flex-1 text-base-content">{u}</span>
-                  <button type="button" onClick={() => onRemove?.(i)} className="text-error">✕</button>
+                  <button type="button" onClick={() => onRemove?.(i)} className="text-error"><Icon name="CloseLine" size={18} /></button>
                 </div>
               ))}
             </div>

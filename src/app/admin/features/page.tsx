@@ -30,7 +30,7 @@ export default async function FeaturesAdminPage() {
     <div className="space-y-6">
       <PageHeader title="مدیریت امکانات و اتصال به دسته‌ها" icon="Sparkles" subtitle={`${toFa(feats.length)} امکان — ${toFa(cats.length)} دسته`} />
       <Card>
-        <div className="mb-3 rounded-xl bg-warning/10 p-3 text-xs text-warning">
+        <div className="mb-3 rounded-box bg-warning/10 p-3 text-xs text-warning">
           <Icon name="Lightbulb" size={17} className="mt-0.5 shrink-0 text-warning" /> امکانات را تعریف کنید و برای هر دسته انتخاب نمایید که چه امکاناتی به آگهی‌های آن دسته نمایش داده شود.
         </div>
         <FeaturesManager

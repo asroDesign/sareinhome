@@ -19,7 +19,7 @@ export default function InquiryCountdown({ expiresAt, windowMinutes }: { expires
   }, [expiresAt]);
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm font-bold text-warning">
+    <div className="flex items-center justify-between rounded-box border border-warning/30 bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
       <span>مهلت پاسخ به این استعلام (حداکثر {toFa(windowMinutes)} دقیقه)</span>
       <span className="font-num">{remaining}</span>
     </div>

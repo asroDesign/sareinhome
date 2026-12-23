@@ -56,16 +56,16 @@ export default async function Page() {
     <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mb-4">
         <nav className="text-xs text-base-content/60">
-          <Link href="/" className="hover:text-success">خانه</Link> / <span className="text-base-content">ثبت آگهی</span>
+          <Link href="/" className="hover:text-primary">خانه</Link> / <span className="text-base-content">ثبت آگهی</span>
         </nav>
-        <h1 className="mt-3 text-2xl font-extrabold text-base-content">ثبت آگهی جدید</h1>
+        <h1 className="mt-3 text-2xl font-semibold text-base-content">ثبت آگهی جدید</h1>
         <p className="mt-1 text-sm text-base-content/60">اطلاعات ملک خود را کامل وارد کنید تا در سریع‌ترین زمان منتشر شود.</p>
       </div>
 
       {blockedForAgency ? (
-        <div className="rounded-3xl border border-warning/30 bg-warning/10 p-8 text-center">
+        <div className="rounded-box border border-warning/30 bg-warning/10 p-8 text-center">
           <div className="text-warning"><Icon name="Lock1" size={42} /></div>
-          <div className="mt-3 text-lg font-extrabold text-warning">اشتراک آژانس شما فعال نیست</div>
+          <div className="mt-3 text-lg font-semibold text-warning">اشتراک آژانس شما فعال نیست</div>
           <p className="mt-2 text-sm text-warning">
             برای ثبت آگهی به عنوان آژانس، ابتدا باید اشتراک فعال داشته باشید.
             پس از خرید پکیج، مدیر باید اشتراک شما را فعال کند.

@@ -64,3 +64,8 @@ export function slugify(input: string): string {
     .replace(/[^\p{L}\p{N}-]/gu, "")
     .toLowerCase();
 }
+
+/** Amounts in statistics: zero is a real value here, not "negotiable". */
+export function formatMoney(amount: number): string {
+  return amount === 0 ? "۰ تومان" : formatPrice(Math.round(amount));
+}

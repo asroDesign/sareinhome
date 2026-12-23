@@ -95,21 +95,21 @@ export default function FeaturesManager({ features, categories }: { features: Fe
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
       {/* Categories sidebar */}
       <div>
-        <div className="mb-2 text-xs font-bold text-base-content/60">انتخاب دسته</div>
-        <div className="max-h-[70vh] space-y-1 overflow-y-auto rounded-xl border border-base-300 bg-base-100 p-2">
+        <div className="mb-2 text-xs font-medium text-base-content/60">انتخاب دسته</div>
+        <div className="max-h-[70vh] space-y-1 overflow-y-auto rounded-box shadow-md bg-base-100 p-2">
           {categories.map((c) => (
             <button
               key={c.id}
               onClick={() => setActiveCat(c.id)}
-              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-right text-xs transition ${
-                activeCat === c.id ? "bg-success/10 font-bold text-success" : "hover:bg-base-200/60"
+              className={`flex w-full items-center justify-between rounded-field px-3 py-2 text-right text-xs transition ${
+                activeCat === c.id ? "bg-primary/10 font-medium text-primary" : "hover:bg-base-200/60"
               }`}
             >
               <span className="flex items-center gap-2">
                 <Icon name={resolveIconName(c.icon, "House2")} size={16} className="shrink-0 text-primary" />
                 {c.name}
               </span>
-              <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success font-num">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary font-num">
                 {toFa(c.features.length)}
               </span>
             </button>
@@ -120,23 +120,23 @@ export default function FeaturesManager({ features, categories }: { features: Fe
       {/* Features grid */}
       <div className="space-y-4">
         {/* Add-new form */}
-        <div className="rounded-2xl border border-dashed border-success/30 bg-success/10 p-4">
-          <div className="mb-2 text-xs font-bold text-success">+ افزودن امکان جدید</div>
+        <div className="rounded-box border border-dashed border-primary/30 bg-primary/10 p-4">
+          <div className="mb-2 text-xs font-medium text-primary">+ افزودن امکان جدید</div>
           <div className="grid gap-2 md:grid-cols-[170px_1fr_1fr_1fr_120px]">
-            <label className="flex items-center gap-2"><Icon name={nfIcon} size={17} className="text-primary" /><SelectInput aria-label="آیکن امکان" value={nfIcon} onChange={(e) => setNfIcon(e.target.value as IconProps["name"])} className="select-bordered select-sm w-full"><option value="House2">خانه</option><option value="BedDouble">اتاق خواب</option><option value="Bath">سرویس</option><option value="Ruler">متراژ</option><option value="MapPin">موقعیت</option><option value="Car">پارکینگ</option><option value="Building2">ساختمان</option><option value="BadgeCheck">تأییدشده</option></SelectInput></label>
-            <TextInput value={nfKey} onChange={(e) => setNfKey(e.target.value)} placeholder="key-en" className="input-bordered input-sm font-mono" />
-            <TextInput value={nfLabel} onChange={(e) => setNfLabel(e.target.value)} placeholder="عنوان فارسی" className="input-bordered input-sm" />
-            <TextInput value={nfGroup} onChange={(e) => setNfGroup(e.target.value)} placeholder="گروه (مثلاً ساختمان)" className="input-bordered input-sm" />
+            <label className="flex items-center gap-2"><Icon name={nfIcon} size={17} className="text-primary" /><SelectInput aria-label="آیکن امکان" value={nfIcon} onChange={(e) => setNfIcon(e.target.value as IconProps["name"])} className=" w-full"><option value="House2">خانه</option><option value="BedDouble">اتاق خواب</option><option value="Bath">سرویس</option><option value="Ruler">متراژ</option><option value="MapPin">موقعیت</option><option value="Car">پارکینگ</option><option value="Building2">ساختمان</option><option value="BadgeCheck">تأییدشده</option></SelectInput></label>
+            <TextInput value={nfKey} onChange={(e) => setNfKey(e.target.value)} placeholder="key-en" className=" font-mono" />
+            <TextInput value={nfLabel} onChange={(e) => setNfLabel(e.target.value)} placeholder="عنوان فارسی" className="" />
+            <TextInput value={nfGroup} onChange={(e) => setNfGroup(e.target.value)} placeholder="گروه (مثلاً ساختمان)" className="" />
             <button onClick={addFeature} disabled={busy || !nfKey || !nfLabel} className="btn btn-primary btn-sm"><Icon name="Add" size={16} /> افزودن</button>
           </div>
         </div>
 
         {activeCatObj ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-base-200 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-box bg-base-200 p-3">
               <div className="text-sm">
-                <span className="font-bold text-base-content">دسته انتخاب شده:</span>{" "}
-                <span className="rounded-full bg-base-100 px-3 py-1 text-xs font-bold text-success">
+                <span className="font-medium text-base-content">دسته انتخاب شده:</span>{" "}
+                <span className="rounded-full bg-base-100 px-3 py-1 text-xs font-medium text-primary">
                   <Icon name={resolveIconName(activeCatObj.icon, "House2")} size={15} className="inline align-[-3px]" /> {activeCatObj.name}
                 </span>
               </div>
@@ -149,7 +149,7 @@ export default function FeaturesManager({ features, categories }: { features: Fe
             <div className="space-y-4">
               {groups.map(([groupName, items]) => (
                 <div key={groupName}>
-                  <div className="mb-2 text-[11px] font-bold text-base-content/60">{groupName}</div>
+                  <div className="mb-2 text-xs font-medium text-base-content/60">{groupName}</div>
                   <div className="flex flex-wrap gap-2">
                     {items.map((f) => {
                       const isLinked = linked.has(f.id);
@@ -160,7 +160,7 @@ export default function FeaturesManager({ features, categories }: { features: Fe
                             disabled={busy}
                             className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                               isLinked
-                                ? "border-success/50 bg-success/10 text-success"
+                                ? "border-primary/50 bg-primary/10 text-primary"
                                 : "border-base-300 text-base-content/60 hover:bg-base-200/60"
                             }`}
                           >

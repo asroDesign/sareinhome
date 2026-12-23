@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "@/components/Icon";
+import { Icon, type IconProps } from "@/components/Icon";
 import RenewListingModal from "./RenewListingModal";
 
 export default function PropertyRowActions({
@@ -42,33 +42,37 @@ export default function PropertyRowActions({
   };
 
   return (
-    <div className="flex flex-wrap gap-1">
-      <Link href={`/admin/properties/${id}/edit`} className="rounded-md border border-info/30 px-2 py-1 text-[10px] font-bold text-info hover:bg-info/10">ویرایش</Link>
-      {status === "pending" ? (
-        <button onClick={() => act({ status: "published" })} disabled={busy} className="rounded-md bg-success px-2 py-1 text-[10px] font-bold text-white hover:bg-success disabled:opacity-40">تایید</button>
-      ) : null}
-      {status === "published" ? (
-        <button onClick={() => act({ status: "archived" })} disabled={busy} className="rounded-md bg-neutral px-2 py-1 text-[10px] font-bold text-white hover:bg-neutral disabled:opacity-40">آرشیو</button>
-      ) : null}
-      {status !== "published" && status !== "pending" ? (
-        <button onClick={() => act({ status: "published" })} disabled={busy} className="rounded-md bg-success px-2 py-1 text-[10px] font-bold text-white hover:bg-success disabled:opacity-40">انتشار</button>
-      ) : null}
+    <div className="flex items-center gap-0.5 whitespace-nowrap">
+      <Link href={`/admin/properties/${id}/edit`} title="ویرایش" aria-label="ویرایش" className={iconButton}>
+        <Icon name="Edit2" size={20} />
+      </Link>
+      {status !== "published" ? (
+        <RowButton label={status === "pending" ? "تایید و انتشار" : "انتشار"} icon="TickCircle" tone="text-success" disabled={busy} onClick={() => act({ status: "published" })} />
+      ) : (
+        <RowButton label="آرشیو" icon="Folder2" disabled={busy} onClick={() => act({ status: "archived" })} />
+      )}
       {status !== "rejected" ? (
-        <button onClick={() => act({ status: "rejected" })} disabled={busy} className="rounded-md bg-error px-2 py-1 text-[10px] font-bold text-white hover:bg-error disabled:opacity-40">رد</button>
+        <RowButton label="رد آگهی" icon="CloseSquare" disabled={busy} onClick={() => act({ status: "rejected" })} />
       ) : null}
-      <button onClick={() => act({ isFeatured: !isFeatured })} disabled={busy} className={`btn btn-xs ${isFeatured ? "btn-warning" : "btn-ghost"}`}>
-        <Icon name="Star1" size={13} variant={isFeatured ? "Bold" : "Linear"} /> ویژه
-      </button>
-      <button onClick={() => act({ isVerified: !isVerified })} disabled={busy} className={`btn btn-xs ${isVerified ? "btn-success" : "btn-ghost"}`}>
-        {isVerified ? <Icon name="TickCircle" size={13} /> : null} تایید
-      </button>
-      {renewable ? (
-        <button onClick={() => setRenewOpen(true)} disabled={busy} className="rounded-md bg-primary px-2 py-1 text-[10px] font-bold text-primary-content hover:bg-primary/90 disabled:opacity-40">تمدید</button>
-      ) : null}
-      <button onClick={del} disabled={busy} className="rounded-md border border-error/30 px-2 py-1 text-[10px] font-bold text-error hover:bg-error/10 disabled:opacity-40">حذف</button>
+      <RowButton label={isFeatured ? "لغو ویژه" : "ویژه کردن"} icon="Star1" pressed={isFeatured} tone={isFeatured ? "text-warning" : undefined} disabled={busy} onClick={() => act({ isFeatured: !isFeatured })} />
+      <RowButton label={isVerified ? "لغو نشان تایید" : "دادن نشان تایید"} icon="BadgeCheck" pressed={isVerified} tone={isVerified ? "text-success" : undefined} disabled={busy} onClick={() => act({ isVerified: !isVerified })} />
+      {renewable ? <RowButton label="تمدید" icon="Calendar1" disabled={busy} onClick={() => setRenewOpen(true)} /> : null}
+      <RowButton label="حذف" icon="Trash" tone="text-error" disabled={busy} onClick={del} />
       {renewOpen ? (
         <RenewListingModal id={id} title={title} currentExpiresAt={expiresAt} status={status} onClose={() => setRenewOpen(false)} />
       ) : null}
     </div>
+  );
+}
+
+const iconButton = "btn btn-ghost btn-square btn-sm text-base-content/60 hover:text-primary";
+
+function RowButton({ label, icon, tone, pressed, disabled, onClick }: {
+  label: string; icon: IconProps["name"]; tone?: string; pressed?: boolean; disabled: boolean; onClick: () => void;
+}) {
+  return (
+    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onClick={onClick} className={tone ? `btn btn-ghost btn-square btn-sm ${tone}` : iconButton}>
+      <Icon name={icon} size={20} />
+    </button>
   );
 }

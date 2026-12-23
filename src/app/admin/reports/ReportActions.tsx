@@ -26,11 +26,11 @@ export default function ReportActions({ id, status, propertyId }: { id: number; 
     <div className="flex flex-wrap gap-1">
       {status === "open" ? (
         <>
-          <button onClick={resolve} disabled={busy} className="rounded-md bg-success px-2 py-1 text-[10px] font-bold text-white">بررسی شد</button>
-          <button onClick={archiveProp} disabled={busy} className="rounded-md bg-error px-2 py-1 text-[10px] font-bold text-white">آرشیو ملک</button>
+          <button onClick={resolve} disabled={busy} className="btn btn-primary btn-sm">بررسی شد</button>
+          <button onClick={archiveProp} disabled={busy} className="btn btn-error btn-sm">آرشیو ملک</button>
         </>
       ) : (
-        <span className="text-[10px] text-base-content/65">حل شد</span>
+        <span className="text-2xs text-base-content/65">حل شد</span>
       )}
     </div>
   );

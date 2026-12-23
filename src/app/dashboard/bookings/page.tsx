@@ -6,6 +6,9 @@ import { getSessionUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { formatJalali } from "@/lib/jalali";
 import { MyBookingsClient, type MyBooking } from "./MyBookingsClient";
+import { PageHeader } from "@/components/ui";
+import { BookingAnalytics } from "@/components/analytics";
+import { getBookingStats } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "رزروهای من", robots: { index: false } };
@@ -28,5 +31,12 @@ export default async function MyBookingsPage() {
     canCancel: ["pending", "confirmed"].includes(b.status) && !b.checkedInAt && !b.fundsReleasedAt && b.checkIn.toISOString().slice(0, 10) > new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()),
     cancellationReason: b.cancellationReason, refundAmount: b.refundAmount,
   }));
-  return <MyBookingsClient rows={view} />;
+  const stats = view.length ? await getBookingStats(eq(bookings.guestPhone, user.phone)) : null;
+  return (
+    <div className="space-y-6">
+      <PageHeader title="رزروهای من" icon="Calendar1" subtitle="وضعیت اقامت‌ها و پرداخت‌های شما" />
+      {stats ? <BookingAnalytics stats={stats} perspective="guest" /> : null}
+      <MyBookingsClient rows={view} />
+    </div>
+  );
 }

@@ -43,10 +43,10 @@ export function Field({
 }) {
   return (
     <fieldset className={`fieldset ${className}`}>
-      <legend className="fieldset-legend font-bold" {...(htmlFor ? { htmlFor } : {})}>{label}</legend>
+      <legend className="fieldset-legend">{htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label}</legend>
       {children}
       {error ? (
-        <p role="alert" className="label-text-alt font-bold text-error">{error}</p>
+        <p role="alert" className="label-text-alt text-error">{error}</p>
       ) : hint ? (
         <p className="label-text-alt text-base-content/65">{hint}</p>
       ) : null}
@@ -61,7 +61,7 @@ export function TextInput({
     <input
       ref={ref}
       {...rest}
-      className={`input input-bordered min-w-0 ${inputSize[size ?? "md"]} ${invalid ? "input-error" : ""} ${widthClass(className)} ${className}`}
+      className={`input min-w-0 ${inputSize[size ?? "md"]} ${invalid ? "input-error" : ""} ${widthClass(className)} ${className}`}
     />
   );
 }
@@ -76,7 +76,7 @@ export function SelectInput({
   return (
     <select
       {...rest}
-      className={`select select-bordered min-w-0 ${selectSize[size ?? "md"]} ${invalid ? "select-error" : ""} ${widthClass(className)} ${className}`}
+      className={`select min-w-0 ${selectSize[size ?? "md"]} ${invalid ? "select-error" : ""} ${widthClass(className)} ${className}`}
     >
       {options ? options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>) : children}
     </select>
@@ -90,7 +90,7 @@ export function TextareaInput({
     <textarea
       ref={ref}
       {...rest}
-      className={`textarea textarea-bordered min-w-0 ${textareaSize[size ?? "md"]} ${invalid ? "textarea-error" : ""} ${widthClass(className)} ${className}`}
+      className={`textarea min-w-0 ${textareaSize[size ?? "md"]} ${invalid ? "textarea-error" : ""} ${widthClass(className)} ${className}`}
     />
   );
 }
@@ -102,9 +102,9 @@ export function CheckboxField({
     <label className="label cursor-pointer justify-start gap-3">
       <input type="checkbox" className={`checkbox checkbox-primary ${props.className ?? ""}`} {...props} />
       <span>
-        <span className="label-text font-bold">{label}</span>
+        <span className="label-text">{label}</span>
         {hint ? <span className="label-text-alt block text-base-content/65">{hint}</span> : null}
-        {error ? <span className="label-text-alt block font-bold text-error">{error}</span> : null}
+        {error ? <span className="label-text-alt block text-error">{error}</span> : null}
       </span>
     </label>
   );
@@ -134,7 +134,7 @@ export function SwitchField({
       <span>
         <span className="label-text">{label}</span>
         {hint ? <span className="label-text-alt block text-base-content/65">{hint}</span> : null}
-        {error ? <span className="label-text-alt block font-bold text-error">{error}</span> : null}
+        {error ? <span className="label-text-alt block text-error">{error}</span> : null}
       </span>
     </label>
   );
@@ -146,10 +146,10 @@ export function FileField({
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }) {
   return (
     <fieldset className={`fieldset ${className}`}>
-      <legend className="fieldset-legend mb-1.5">{label}</legend>
-      <input type="file" className="file-input file-input-bordered file-input-primary w-full !h-10 !rounded-md" {...props} />
+      <legend className="fieldset-legend">{label}</legend>
+      <input type="file" className="file-input w-full" {...props} />
       {error ? (
-        <p role="alert" className="label-text-alt font-bold text-error">{error}</p>
+        <p role="alert" className="label-text-alt text-error">{error}</p>
       ) : hint ? (
         <p className="label-text-alt text-base-content/65">{hint}</p>
       ) : null}

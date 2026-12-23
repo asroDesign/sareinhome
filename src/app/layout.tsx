@@ -55,11 +55,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const settings = await getSiteSettings();
   return (
-    <html lang="fa" dir="rtl" data-theme="sarein" style={siteThemeStyle(settings.themePrimaryColor)}>
+    <html lang="fa" dir="rtl" data-theme="sarein" suppressHydrationWarning style={siteThemeStyle(settings.themePrimaryColor)}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
       </head>
-      <body className="min-h-screen bg-base-100 text-base-content antialiased">
+      <body className="min-h-screen bg-base-200 text-base-content antialiased">
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>

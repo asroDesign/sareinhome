@@ -15,7 +15,7 @@ export default async function BannedWordsAdminPage() {
     <div className="space-y-6">
       <PageHeader title="فیلتر کلمات ممنوعه" icon="CloseCircle" subtitle={`${toFa(rows.length)} کلمه — فعال در چت، آگهی و نظرات`} />
       <Card>
-        <div className="mb-4 rounded-xl bg-warning/10 p-3 text-xs text-warning">
+        <div className="mb-4 rounded-box bg-warning/10 p-3 text-xs text-warning">
           <Icon name="Lightbulb" size={17} className="mt-0.5 shrink-0 text-warning" /> کلمات ثبت شده در «چت» فقط در پیام‌های کاربران فیلتر می‌شوند، «آگهی» در متن آگهی‌ها و توضیحات، و «همه» در تمام بخش‌ها اعمال می‌شوند.
         </div>
         <BannedWordsManager initial={rows.map((w) => ({ id: w.id, word: w.word, scope: w.scope }))} />

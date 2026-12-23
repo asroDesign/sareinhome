@@ -36,7 +36,7 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
 
   if (total === 0) {
     return (
-      <div className="grid aspect-[16/9] w-full place-items-center rounded-[2rem] border border-base-300 bg-base-200 text-base-content/60">
+      <div className="grid aspect-[16/9] w-full place-items-center rounded-box border border-base-300 bg-base-200 text-base-content/60">
         <Icon name="House2" size={64} />
       </div>
     );
@@ -44,9 +44,9 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
 
   return (
     <>
-      <div className="overflow-hidden rounded-[2rem] border border-base-300 bg-base-100 p-1.5 shadow-xl shadow-neutral">
+      <div className="overflow-hidden rounded-box shadow-md bg-base-100 p-1.5">
         <div
-          className="group relative aspect-[4/3] overflow-hidden rounded-[1.55rem] bg-neutral sm:aspect-[16/10] lg:aspect-[21/9]"
+          className="group relative aspect-[4/3] overflow-hidden rounded-box bg-neutral sm:aspect-[16/10] lg:aspect-[21/9]"
           onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
           onTouchEnd={(e) => {
             if (touchStartX.current === null) return;
@@ -72,7 +72,7 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
               />
             ))}
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t bg-neutral/50 via-transparent bg-neutral/10" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-neutral/50 via-transparent to-neutral/10" />
           {/* Arrows */}
           {total > 1 ? (
             <>
@@ -96,13 +96,13 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
           <button
             onClick={() => setLightbox(true)}
             aria-label="بزرگنمایی"
-            className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/20 bg-neutral/55 px-3.5 py-2 text-[11px] font-bold text-white backdrop-blur-md transition hover:bg-neutral/80"
+            className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/20 bg-neutral/55 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:bg-neutral/80"
           >
             <Icon name="SearchZoomIn" size={14} color="white" />
             بزرگنمایی
           </button>
           {/* Counter */}
-          <div className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full border border-white/20 bg-neutral/55 px-3.5 py-2 text-[11px] font-bold text-white backdrop-blur-md font-num">
+          <div className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full border border-white/20 bg-neutral/55 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md font-num">
             <Icon name="Element3" size={14} color="white" />
             {toFa(index + 1)} / {toFa(total)}
           </div>
@@ -115,8 +115,8 @@ export function PropertyGallery({ images, alt }: { images: string[]; alt: string
               onClick={() => setIndex(i)}
               aria-label={`نمایش تصویر ${toFa(i + 1)}`}
               aria-current={index === i ? "true" : undefined}
-              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-base-200 transition sm:h-20 sm:w-28 ${
-                index === i ? "ring-2 ring-success/40 ring-offset-2" : "opacity-65 hover:opacity-100"
+              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-box bg-base-200 transition sm:h-20 sm:w-28 ${
+                index === i ? "ring-2 ring-primary/40 ring-offset-2" : "opacity-65 hover:opacity-100"
               }`}
             >
               { }
@@ -189,7 +189,7 @@ export function Lightbox({ images, initialIndex = 0, onClose }: { images: string
     <div className="fixed inset-0 bg-black" style={{ zIndex: 100000 }}>
       {/* Top bar */}
       <div className="absolute top-0 right-0 left-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent p-4 text-white">
-        <div className="text-sm font-bold font-num">{toFa(i + 1)} / {toFa(total)}</div>
+        <div className="text-sm font-medium font-num">{toFa(i + 1)} / {toFa(total)}</div>
         <div className="flex items-center gap-2">
           <button onClick={() => setScale((s) => Math.max(1, s - 0.5))} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20" title="کوچک‌تر">
             <Icon name="SearchZoomOut" size={16} color="white" />
@@ -198,7 +198,7 @@ export function Lightbox({ images, initialIndex = 0, onClose }: { images: string
           <button onClick={() => setScale((s) => Math.min(5, s + 0.5))} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20" title="بزرگ‌تر">
             <Icon name="SearchZoomIn" size={16} color="white" />
           </button>
-          <button onClick={reset} className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold hover:bg-white/20">اصلی</button>
+          <button onClick={reset} className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium hover:bg-white/20">اصلی</button>
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20" title="بستن">
             <Icon name="CloseSquare" size={20} color="white" />
           </button>
@@ -247,7 +247,7 @@ export function Lightbox({ images, initialIndex = 0, onClose }: { images: string
       ) : null}
 
       {/* Bottom hint */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center text-[11px] text-white/60">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center text-xs text-white/60">
         اسکرول برای بزرگنمایی • دابل‌کلیک برای زوم • درگ برای جابجایی • Esc برای بستن
       </div>
     </div>,

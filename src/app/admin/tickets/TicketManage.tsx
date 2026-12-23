@@ -41,7 +41,7 @@ export default function TicketManage({
         onChange={(e) => void patch({ assignedTo: e.target.value ? Number(e.target.value) : null })}
         disabled={busy}
         aria-label="ارجاع به کارشناس"
-        className="select-sm w-48"
+        className=" w-48"
       >
         <option value="">بدون ارجاع</option>
         {staff.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.role})</option>)}
@@ -51,7 +51,7 @@ export default function TicketManage({
         onChange={(e) => void patch({ department: e.target.value })}
         disabled={busy}
         aria-label="دپارتمان"
-        className="select-sm w-40"
+        className=" w-40"
       >
         {TICKET_DEPARTMENTS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
       </SelectInput>
@@ -60,14 +60,14 @@ export default function TicketManage({
         onChange={(e) => void patch({ priority: e.target.value })}
         disabled={busy}
         aria-label="اولویت"
-        className="select-sm w-32"
+        className=" w-32"
       >
         <option value="low">کم</option>
         <option value="normal">عادی</option>
         <option value="high">بالا</option>
         <option value="urgent">فوری</option>
       </SelectInput>
-      {error ? <span className="text-xs font-bold text-error">{error}</span> : null}
+      {error ? <span className="text-xs font-medium text-error">{error}</span> : null}
     </div>
   );
 }

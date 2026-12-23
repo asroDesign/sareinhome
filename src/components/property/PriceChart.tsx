@@ -1,4 +1,4 @@
-import { toFa, formatPrice } from "@/lib/format";
+import { formatMoney, toFa, formatPrice } from "@/lib/format";
 import { formatJalaliMonthKey } from "@/lib/jalali";
 export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPricePerMeter: number; minPricePerMeter: number; maxPricePerMeter: number }> }) {
   if (data.length === 0) return null;
@@ -33,13 +33,13 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${PAD + chartH} L ${PAD} ${PAD + chartH} Z`;
 
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-6">
+    <div className="rounded-box shadow-md bg-base-100 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-lg font-bold text-base-content">نمودار قیمت منطقه</div>
+          <div className="text-lg font-medium text-base-content">نمودار قیمت منطقه</div>
           <div className="text-xs text-base-content/60">میانگین قیمت هر متر مربع در {toFa(sorted.length)} ماه گذشته</div>
         </div>
-        <div className={`rounded-full px-3 py-1 text-[11px] font-bold ${trend >= 0 ? "bg-success/10 text-success" : "bg-error/10 text-error"}`}>
+        <div className={`rounded-full px-3 py-1 text-xs font-medium ${trend >= 0 ? "bg-primary/10 text-primary" : "bg-error/10 text-error"}`}>
           {trend >= 0 ? "↑" : "↓"} {toFa(Math.abs(trend))}٪ نسبت به ماه قبل
         </div>
       </div>
@@ -85,8 +85,8 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 text-center text-xs md:grid-cols-4">
-        <Stat label="ماه جاری" value={formatPrice(currentAvg)} color="text-success" />
-        <Stat label="میانگین ۱۲ ماه" value={formatPrice(totalAvg)} color="text-base-content" />
+        <Stat label="ماه جاری" value={formatPrice(currentAvg)} color="text-primary" />
+        <Stat label="میانگین ۱۲ ماه" value={formatMoney(totalAvg)} color="text-base-content" />
         <Stat label="کمترین" value={formatPrice(overallMin)} color="text-error" />
         <Stat label="بیشترین" value={formatPrice(overallMax)} color="text-info" />
       </div>
@@ -96,9 +96,9 @@ export function PriceChart({ data }: { data: Array<{ monthKey: string; avgPriceP
 
 function Stat({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <div className="rounded-lg bg-base-200/60 p-3">
-      <div className="text-[10px] text-base-content/60">{label}</div>
-      <div className={`mt-1 text-sm font-bold ${color} font-num`}>{value}</div>
+    <div className="rounded-field bg-base-200/60 p-3">
+      <div className="text-2xs text-base-content/60">{label}</div>
+      <div className={`mt-1 text-sm font-medium ${color} font-num`}>{value}</div>
     </div>
   );
 }

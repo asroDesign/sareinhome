@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, toFa } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { TextInput } from "@/components/forms";
 
@@ -38,14 +38,14 @@ export default function Calculator() {
   }, [mode, price, rent, mortgage, nights, taxPercent]);
 
   return (
-    <div className="mt-6 rounded-2xl border border-base-300 bg-base-100 p-6">
+    <div className="mt-6 rounded-box shadow-md bg-base-100 p-6">
       <div className="flex flex-wrap gap-2">
         {(["sale", "rent", "mortgage", "daily", "preSale"] as Mode[]).map((m) => (
           <button
             key={m}
             onClick={() => setMode(m)}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition ${
-              mode === m ? "bg-success text-white" : "bg-base-200 text-base-content"
+            className={`rounded-full px-4 py-2 text-xs font-medium transition ${
+              mode === m ? "bg-primary text-white" : "bg-base-200 text-base-content"
             }`}
           >
             {m === "sale" ? "خرید و فروش" : m === "rent" ? "رهن و اجاره" : m === "mortgage" ? "رهن کامل" : m === "daily" ? "رزرو روزانه" : "پیش‌فروش"}
@@ -70,18 +70,18 @@ export default function Calculator() {
         <NumberField label={`مالیات (${toFa(taxPercent)}٪)`} value={taxPercent} onChange={setTaxPercent} />
       </div>
 
-      <div className="mt-6 rounded-2xl bg-gradient-to-br from-success to-secondary p-6 text-white">
+      <div className="mt-6 rounded-box bg-primary p-6 text-white">
         <div className="flex items-center justify-between border-b border-white/20 pb-3 text-sm">
           <span>حق‌الزحمه پایه</span>
-          <span className="font-bold font-num">{formatPrice(result.base)}</span>
+          <span className="font-medium font-num">{formatMoney(result.base)}</span>
         </div>
         <div className="mt-3 flex items-center justify-between border-b border-white/20 pb-3 text-sm">
           <span>مالیات ارزش افزوده</span>
-          <span className="font-bold font-num">{formatPrice(result.tax)}</span>
+          <span className="font-medium font-num">{formatMoney(result.tax)}</span>
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="font-bold">مجموع قابل پرداخت</span>
-          <span className="text-xl font-extrabold font-num">{formatPrice(result.total)}</span>
+          <span className="font-medium">مجموع قابل پرداخت</span>
+          <span className="text-xl font-semibold font-num">{formatMoney(result.total)}</span>
         </div>
       </div>
     </div>
@@ -91,7 +91,7 @@ export default function Calculator() {
 function NumberField({ label, value, onChange, currency = false }: { label: string; value: number; onChange: (n: number) => void; currency?: boolean }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-xs font-bold text-base-content">{label}</span>
+      <span className="mb-2 block text-xs font-medium text-base-content">{label}</span>
       {currency
         ? <CurrencyInput value={value} onValueChange={onChange} className="w-full outline-none" />
         : <TextInput type="number" value={value || ""} onChange={(e) => onChange(Number(e.target.value) || 0)} className="w-full outline-none" />}

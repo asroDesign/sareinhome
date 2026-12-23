@@ -25,15 +25,15 @@ export default function BlogRowActions({ id, isPublished, isFeatured, slug }: { 
   };
   return (
     <div className="flex flex-wrap gap-1">
-      <Link href={`/admin/blog/${id}`} className="rounded-md border border-base-300 px-2 py-1 text-[10px] font-bold text-base-content hover:bg-base-200/60">ویرایش</Link>
-      <button onClick={() => act({ isPublished: !isPublished })} disabled={busy} className={`rounded-md px-2 py-1 text-[10px] font-bold ${isPublished ? "bg-success text-white" : "border border-base-300 text-base-content/70"}`}>
+      <Link href={`/admin/blog/${id}`} className="btn btn-secondary btn-outline btn-sm">ویرایش</Link>
+      <button onClick={() => act({ isPublished: !isPublished })} disabled={busy} className={`rounded-field px-2 py-1 text-2xs font-medium ${isPublished ? "bg-success text-white" : "border border-base-300 text-base-content/70"}`}>
         {isPublished ? "منتشر" : "انتشار"}
       </button>
       <button onClick={() => act({ isFeatured: !isFeatured })} disabled={busy} aria-label={isFeatured ? "حذف از ویژه‌ها" : "ویژه‌کردن"} className={`btn btn-square btn-xs ${isFeatured ? "btn-warning" : "btn-ghost"}`}>
         <Icon name="Star1" size={14} variant={isFeatured ? "Bold" : "Linear"} />
       </button>
       <Link href={`/blog/${slug}`} target="_blank" aria-label="مشاهده مقاله در سایت" className="btn btn-ghost btn-square btn-xs"><Icon name="Global" size={14} /></Link>
-      <button onClick={del} disabled={busy} className="rounded-md border border-error/30 px-2 py-1 text-[10px] font-bold text-error hover:bg-error/10 disabled:opacity-40">حذف</button>
+      <button onClick={del} disabled={busy} className="btn btn-error btn-outline btn-sm">حذف</button>
     </div>
   );
 }

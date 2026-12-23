@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { users, walletTx } from "@/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, toFa } from "@/lib/format";
 import { Card, EmptyState, PageHeader, StatCard, TD, TH, Table } from "../_ui";
 
 export const dynamic = "force-dynamic";
@@ -28,34 +28,32 @@ export default async function WalletAdminPage() {
       <PageHeader title="کیف پول و تسویه" icon="Wallet2" subtitle="تراکنش‌های همه کاربران و میزبانان" />
 
       <div className="grid gap-3 md:grid-cols-4">
-        <StatCard label="مجموع شارژ" value={formatPrice(totals?.deposit ?? 0)} icon="Wallet2" tone="success" />
-        <StatCard label="مجموع تسویه" value={formatPrice(totals?.withdraw ?? 0)} icon="Send2" />
-        <StatCard label="درآمد رزرو" value={formatPrice(totals?.booking ?? 0)} icon="Calendar1" tone="primary" />
-        <StatCard label="مجموع موجودی کاربران" value={formatPrice(totals?.totalBalance ?? 0)} icon="People" />
+        <StatCard label="مجموع شارژ" value={formatMoney(totals?.deposit ?? 0)} icon="Wallet2" tone="success" />
+        <StatCard label="مجموع تسویه" value={formatMoney(totals?.withdraw ?? 0)} icon="Send2" />
+        <StatCard label="درآمد رزرو" value={formatMoney(totals?.booking ?? 0)} icon="Calendar1" tone="primary" />
+        <StatCard label="مجموع موجودی کاربران" value={formatMoney(totals?.totalBalance ?? 0)} icon="People" />
       </div>
 
       {txs.length === 0 ? <EmptyState title="هنوز تراکنشی ثبت نشده" icon="Wallet2" /> : (
-        <Card>
-          <Table
+        <Table
             head={<tr><TH>#</TH><TH>کاربر</TH><TH>نوع</TH><TH>مبلغ</TH><TH>موجودی پس از تراکنش</TH><TH>توضیح</TH></tr>}
           >
             {txs.map(({ t, userName, userPhone }) => (
               <tr key={t.id}>
                 <TD className="font-num">{toFa(t.id)}</TD>
                 <TD>
-                  <div className="font-bold text-base-content">{userName ?? "—"}</div>
-                  <div className="text-[10px] text-base-content/60 font-num">{userPhone}</div>
+                  <div className="font-medium text-base-content">{userName ?? "—"}</div>
+                  <div className="text-2xs text-base-content/60 font-num">{userPhone}</div>
                 </TD>
                 <TD>{kindLabel(t.kind)}</TD>
-                <TD className={`font-bold font-num ${t.kind === "withdraw" ? "text-error" : "text-success"}`}>
-                  {t.kind === "withdraw" ? "-" : "+"}{formatPrice(t.amount)}
+                <TD className={`font-medium font-num ${t.kind === "withdraw" ? "text-error" : "text-primary"}`}>
+                  {t.kind === "withdraw" ? "-" : "+"}{formatMoney(t.amount)}
                 </TD>
-                <TD className="font-num text-base-content/70">{formatPrice(t.balanceAfter)}</TD>
-                <TD className="text-[11px] text-base-content/60">{t.description}</TD>
+                <TD className="font-num text-base-content/70">{formatMoney(t.balanceAfter)}</TD>
+                <TD className="text-xs text-base-content/60">{t.description}</TD>
               </tr>
             ))}
           </Table>
-        </Card>
       )}
     </div>
   );

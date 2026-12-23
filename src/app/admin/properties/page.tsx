@@ -110,19 +110,17 @@ export default async function PropertiesAdminPage({
         <EmptyState title="آگهی‌ای یافت نشد" icon="SearchNormal1" />
       ) : (
         <Table
-          tableClassName="min-w-[980px]"
+          tableClassName="min-w-[1080px]"
           head={
             <tr>
               <TH>#</TH>
               <TH>عنوان</TH>
-              <TH>دسته</TH>
-              <TH>شهر</TH>
-              <TH>آژانس</TH>
+              <TH>دسته / محل</TH>
               <TH>قیمت</TH>
               <TH>وضعیت</TH>
               <TH>انقضا</TH>
               <TH>بازدید</TH>
-              <TH>عملیات</TH>
+              <TH className="left-0 bg-base-100 md:sticky">عملیات</TH>
             </tr>
           }
         >
@@ -130,7 +128,7 @@ export default async function PropertiesAdminPage({
             <tr key={p.id} className="hover:bg-base-200/60">
               <TD className="font-num text-base-content/60">{toFa(p.id)}</TD>
               <TD>
-                <Link href={propertyHref(p.slug)} className="line-clamp-1 max-w-[240px] font-bold text-base-content hover:text-success">
+                <Link href={propertyHref(p.slug)} className="line-clamp-1 min-w-[150px] max-w-[220px] font-medium text-base-content hover:text-primary">
                   {p.title}
                 </Link>
                 <div className="mt-1 flex gap-1">
@@ -138,14 +136,15 @@ export default async function PropertiesAdminPage({
                   {p.isVerified ? <Badge color="green"><Icon name="TickCircle" size={12} /> تایید</Badge> : null}
                 </div>
               </TD>
-              <TD className="text-base-content/70">{p.categoryName}</TD>
-              <TD className="text-base-content/70">{p.cityName ?? "—"}</TD>
-              <TD className="text-base-content/70">{p.agencyName ?? "شخصی"}</TD>
-              <TD className="font-bold text-success font-num">{formatPrice(p.price)}</TD>
-              <TD className="min-w-[7.5rem] whitespace-nowrap">{statusBadge(p.status)}</TD>
+              <TD className="whitespace-nowrap">
+                <div className="text-base-content">{p.categoryName}</div>
+                <div className="mt-0.5 text-xs text-base-content/60">{p.cityName ?? "—"} · {p.agencyName ?? "شخصی"}</div>
+              </TD>
+              <TD className="whitespace-nowrap font-medium text-base-content font-num">{formatPrice(p.price)}</TD>
+              <TD className="whitespace-nowrap">{statusBadge(p.status)}</TD>
               <TD className="whitespace-nowrap">{expiryBadge(p.expiresAt)}</TD>
               <TD className="font-num text-base-content/60">{toFa(p.views)}</TD>
-              <TD>
+              <TD className="left-0 bg-base-100 !px-3 md:sticky">
                 <PropertyRowActions id={p.id} status={p.status} isFeatured={p.isFeatured} isVerified={p.isVerified} title={p.title} expiresAt={p.expiresAt ? p.expiresAt.toISOString() : null} />
               </TD>
             </tr>
@@ -166,7 +165,7 @@ export default async function PropertiesAdminPage({
               <Link
                 key={n}
                 href={`/admin/properties?${params.toString()}`}
-                className={`grid h-9 min-w-9 place-items-center rounded-lg px-3 text-sm font-semibold ${n === page ? "bg-success text-white" : "border border-base-300 bg-base-100 text-base-content"}`}
+                className={`grid h-9 min-w-9 place-items-center rounded-field px-3 text-sm font-semibold ${n === page ? "bg-primary text-white" : "border border-base-300 bg-base-100 text-base-content"}`}
               >
                 {toFa(n)}
               </Link>
@@ -199,7 +198,7 @@ function expiryBadge(expiresAt: Date | null) {
   return (
     <span className="inline-flex flex-col gap-0.5">
       <Badge color={bucket === "soon" ? "amber" : "green"}>{bucket === "soon" ? `${toFa(daysLeft)} روز مانده` : "فعال"}</Badge>
-      <span className="text-[10px] text-base-content/60 font-num">{formatJalali(expiresAt!)}</span>
+      <span className="text-2xs text-base-content/60 font-num">{formatJalali(expiresAt!)}</span>
     </span>
   );
 }

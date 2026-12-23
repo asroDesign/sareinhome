@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui";
 import type { Metadata } from "next";
 import { db } from "@/db";
 import { faqs } from "@/db/schema";
@@ -14,13 +15,7 @@ export default async function FaqsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content">
-          <Icon name="MessageQuestion" size={26} color="#059669" variant="Bold" />
-          سوالات متداول
-        </h1>
-        <p className="mt-1 text-sm text-base-content/60">{toFa(rows.length)} سوال — این FAQها در صفحه اصلی و /faq نمایش داده می‌شوند و در schema.org ثبت می‌شوند.</p>
-      </div>
+      <PageHeader title="سوالات متداول" icon="MessageQuestion" subtitle={`${toFa(rows.length)} سوال — این FAQها در صفحه اصلی و /faq نمایش داده می‌شوند و در schema.org ثبت می‌شوند.`} />
       <FaqsManager initial={rows} />
     </div>
   );

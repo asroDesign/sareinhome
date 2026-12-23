@@ -29,8 +29,8 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
   };
 
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
-      <div className="mb-3 text-xs font-bold text-base-content/60">اشتراک‌گذاری</div>
+    <div className="rounded-box shadow-md bg-base-100 p-5">
+      <div className="mb-3 text-xs font-medium text-base-content/60">اشتراک‌گذاری</div>
       <div className="grid grid-cols-3 gap-2">
         {items.map((s) => (
           <a
@@ -39,7 +39,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
             target="_blank"
             rel="noopener noreferrer"
             title={s.l}
-            className="flex flex-col items-center gap-1 rounded-lg border border-base-300 py-2.5 text-[11px] font-semibold text-base-content hover:bg-base-200/60"
+            className="btn btn-secondary btn-outline btn-sm"
           >
             <Icon name="Global" size={16} />
             {s.l}
@@ -48,32 +48,32 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
         <button
           type="button"
           onClick={() => setIgOpen(true)}
-          className="col-span-3 flex items-center justify-center gap-2 rounded-lg border border-error/30 bg-gradient-to-l from-error to-warning py-2.5 text-[11px] font-bold text-error hover:bg-error/10"
+          className="btn btn-primary btn-sm col-span-3"
         >
           اشتراک در اینستاگرام
         </button>
       </div>
       <button
         onClick={copy}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-base-300 py-2 text-xs font-bold text-base-content hover:bg-base-200/60"
+        className="btn btn-secondary btn-outline mt-2 w-full"
       >
         {copied ? "کپی شد" : "کپی لینک آگهی"}
       </button>
 
       {igOpen ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={() => setIgOpen(false)}>
-          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-base-100" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-gradient-to-l from-error to-warning p-4 text-white">
+          <div className="w-full max-w-md overflow-hidden rounded-box bg-base-100" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-primary p-4 text-white">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs opacity-80">اشتراک در اینستاگرام</div>
-                  <div className="text-sm font-bold">مراحل ساده</div>
+                  <div className="text-sm font-medium">مراحل ساده</div>
                 </div>
-                <button onClick={() => setIgOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/20">✕</button>
+                <button onClick={() => setIgOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-white/20"><Icon name="CloseLine" size={18} /></button>
               </div>
             </div>
             <div className="space-y-3 p-5 text-sm">
-              <p className="rounded-lg bg-warning/10 p-2 text-[11px] text-warning">
+              <p className="rounded-field bg-warning/10 p-2 text-xs text-warning">
                 اینستاگرام از اشتراک مستقیم لینک پشتیبانی نمی‌کند. برای اشتراک‌گذاری:
               </p>
               <ol className="list-decimal space-y-2 pr-4 text-xs leading-6 text-base-content">
@@ -82,14 +82,14 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
                 <li>کپشن را در پست پیست کنید</li>
                 <li>لینک را در بیوی خود قرار دهید یا در استوری از استیکر لینک استفاده کنید</li>
               </ol>
-              <div className="rounded-lg border border-base-300 bg-base-200/60 p-3">
-                <div className="mb-1 text-[11px] font-bold text-base-content/60">کپشن آماده:</div>
-                <pre className="whitespace-pre-wrap break-words text-[11px] leading-6 text-base-content">{igCaption}</pre>
+              <div className="rounded-field border border-base-300 bg-base-200/60 p-3">
+                <div className="mb-1 text-xs font-medium text-base-content/60">کپشن آماده:</div>
+                <pre className="whitespace-pre-wrap break-words text-xs leading-6 text-base-content">{igCaption}</pre>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={copyCaption}
-                  className="flex-1 rounded-lg bg-error py-2.5 text-sm font-bold text-white hover:bg-error"
+                  className="btn btn-error flex-1"
                 >
                   {captionCopied ? "کپشن کپی شد" : "کپی کپشن"}
                 </button>
@@ -97,9 +97,9 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
                   href="https://www.instagram.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 rounded-lg border border-error/30 bg-base-100 py-2.5 text-center text-sm font-bold text-error hover:bg-error/10"
+                  className="btn btn-error btn-outline flex-1"
                 >
-                  باز کردن اینستاگرام ←
+                  باز کردن اینستاگرام <Icon name="ArrowLeft2" size={16} className="inline-block align-middle" />
                 </a>
               </div>
             </div>

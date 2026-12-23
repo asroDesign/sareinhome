@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { inArray } from "drizzle-orm";
-import { DEFAULT_THEME_PRIMARY, normalizeThemeColor } from "@/lib/site-theme";
+import { DEFAULT_THEME_PRIMARY, LEGACY_DEFAULT_THEME_PRIMARY, normalizeThemeColor } from "@/lib/site-theme";
 
 export type SiteSettings = {
   siteName: string;
@@ -62,7 +62,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     if (map.has("site_email")) s.siteEmail = String(map.get("site_email"));
     if (map.has("site_address")) s.siteAddress = String(map.get("site_address"));
     if (map.has("site_working_hours")) s.siteWorkingHours = String(map.get("site_working_hours"));
-    if (map.has("theme_primary_color")) s.themePrimaryColor = normalizeThemeColor(map.get("theme_primary_color")) ?? DEFAULTS.themePrimaryColor;
+    const themeColor = normalizeThemeColor(map.get("theme_primary_color"));
+    if (themeColor && themeColor !== LEGACY_DEFAULT_THEME_PRIMARY) s.themePrimaryColor = themeColor;
     if (map.has("social_telegram")) s.socialTelegram = String(map.get("social_telegram"));
     if (map.has("social_instagram")) s.socialInstagram = String(map.get("social_instagram"));
     if (map.has("social_twitter")) s.socialTwitter = String(map.get("social_twitter"));

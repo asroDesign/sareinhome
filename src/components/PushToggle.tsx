@@ -83,37 +83,37 @@ export function PushToggle() {
 
   if (!supported) {
     return (
-      <div className="alert alert-warning rounded-xl p-3 text-xs">
+      <div className="alert alert-warning rounded-box p-3 text-xs">
         <Icon name="Warning2" size={16} /> مرورگر شما از اعلان‌های وب پشتیبانی نمی‌کند
       </div>
     );
   }
 
   return (
-    <div className={`rounded-2xl border p-4 ${enabled ? "border-success/30 bg-success/10" : "border-base-300 bg-base-100"}`}>
+    <div className={`rounded-box border p-4 ${enabled ? "border-primary/30 bg-primary/10" : "border-base-300 bg-base-100"}`}>
       <div className="flex items-center gap-3">
-        <div className={`grid h-11 w-11 place-items-center rounded-xl ${enabled ? "bg-success" : "bg-base-200"}`}>
-          <Icon name={enabled ? "Notification" : "NotificationBing"} size={22} color={enabled ? "white" : "#64748b"} variant="Bold" />
+        <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-box ${enabled ? "bg-primary" : "bg-base-200"}`}>
+          <Icon name={enabled ? "Notification" : "NotificationBing"} size={22} color={enabled ? "white" : "#64748b"} />
         </div>
-        <div className="flex-1">
-          <div className="text-sm font-bold text-base-content">اعلان‌های فوری (Push Notifications)</div>
-          <div className="mt-0.5 text-[11px] text-base-content/60">
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium text-base-content">اعلان‌های فوری (Push Notifications)</div>
+          <div className="mt-0.5 text-xs text-base-content/60">
             {enabled ? "شما اعلان‌های زنده رزرو، پیام و استعلام را دریافت می‌کنید" : "برای دریافت لحظه‌ای رزروها و استعلام‌ها فعال کنید"}
           </div>
         </div>
         <button
           onClick={enabled ? unsubscribe : subscribe}
           disabled={busy || !vapidEnabled}
-          className={`btn btn-sm gap-1 ${enabled ? "btn-error" : "btn-success"}`}
+          className={`btn btn-sm gap-1 ${enabled ? "btn-error" : "btn-primary"}`}
         >
           {busy ? <Spinner size={12} /> : null}
           {enabled ? "غیرفعال" : "فعال‌سازی"}
         </button>
       </div>
-      {msg ? <div role="status" aria-live="polite" className={`alert mt-2 py-2 text-[11px] ${msg.tone === "success" ? "alert-success" : msg.tone === "warning" ? "alert-warning" : "alert-error"}`}><Icon name={msg.tone === "success" ? "TickCircle" : msg.tone === "warning" ? "Warning2" : "CloseCircle"} size={15} /> {msg.text}</div> : null}
+      {msg ? <div role="status" aria-live="polite" className={`alert mt-2 py-2 text-xs ${msg.tone === "success" ? "alert-success" : msg.tone === "warning" ? "alert-warning" : "alert-error"}`}><Icon name={msg.tone === "success" ? "TickCircle" : msg.tone === "warning" ? "Warning2" : "CloseCircle"} size={15} /> {msg.text}</div> : null}
       {!vapidEnabled ? (
-        <div className="alert alert-warning mt-2 py-2 text-[10px]">
-          <Icon name="Lightbulb" size={15} /> برای فعال‌سازی، کلیدهای VAPID را در متغیرهای محیطی سرور تنظیم کنید:
+        <div className="alert alert-warning mt-2 block py-2 text-2xs leading-6 [overflow-wrap:anywhere]">
+          <Icon name="Lightbulb" size={15} className="ml-1 inline-block align-middle" /> برای فعال‌سازی، کلیدهای VAPID را در متغیرهای محیطی سرور تنظیم کنید:
           <code className="mr-1 rounded bg-base-100 px-1 font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> و
           <code className="mr-1 rounded bg-base-100 px-1 font-mono">VAPID_PRIVATE_KEY</code>
         </div>

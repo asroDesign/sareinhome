@@ -46,31 +46,31 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
       {/* Hero */}
       <section className={`bg-gradient-to-br ${theme.gradient} px-4 py-12 text-white md:py-16`}>
         <div className="mx-auto max-w-4xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold backdrop-blur">
-            <Icon name="Folder2" size={14} color="white" variant="Bold" />
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+            <Icon name="Folder2" size={14} color="white" />
             پرزنتیشن اختصاصی
           </div>
-          <h1 className="text-3xl font-extrabold leading-relaxed md:text-4xl">{cf.title}</h1>
+          <h1 className="text-3xl font-semibold leading-relaxed md:text-4xl">{cf.title}</h1>
           {cf.description ? <p className="mt-3 text-sm leading-8 text-white/85 md:max-w-2xl">{cf.description}</p> : null}
           <div className="mt-6 flex flex-wrap items-center gap-4 text-xs">
             {cf.clientName ? (
               <div className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">
-                <Icon name="User" size={14} color="white" variant="Bold" />
-                <span className="font-bold">{cf.clientName}</span>
+                <Icon name="User" size={14} color="white" />
+                <span className="font-medium">{cf.clientName}</span>
               </div>
             ) : null}
             {agency ? (
               <Link href={`/agencies/${agency.slug}`} className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur hover:bg-white/25">
-                <Icon name="Buildings2" size={14} color="white" variant="Bold" />
+                <Icon name="Buildings2" size={14} color="white" />
                 <span>ارائه‌شده توسط: <b>{agency.name}</b></span>
               </Link>
             ) : null}
             <div className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">
-              <Icon name="Home2" size={14} color="white" variant="Bold" />
+              <Icon name="Home2" size={14} color="white" />
               <span className="font-num">{toFa(items.length)} ملک</span>
             </div>
             <div className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">
-              <Icon name="Calendar1" size={14} color="white" variant="Bold" />
+              <Icon name="Calendar1" size={14} color="white" />
               <span className="font-num">{formatJalali(cf.createdAt)}</span>
             </div>
           </div>
@@ -80,14 +80,14 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
       {/* Items */}
       <div className="mx-auto max-w-4xl px-4 py-8">
         {items.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
+          <div className="rounded-box border border-dashed border-base-300 bg-base-100 p-16 text-center">
             <Icon name="House2" size={56} color="#cbd5e1" />
-            <div className="mt-4 font-bold text-base-content">هنوز ملکی به این فایل اضافه نشده</div>
+            <div className="mt-4 font-medium text-base-content">هنوز ملکی به این فایل اضافه نشده</div>
           </div>
         ) : (
           <div className="space-y-4">
             {items.map((it, idx) => (
-              <div key={it.i.id} className="overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-sm">
+              <div key={it.i.id} className="overflow-hidden rounded-box shadow-md bg-base-100">
                 <div className="md:flex">
                   {it.p.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -95,25 +95,25 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
                   ) : null}
                   <div className="flex-1 p-5">
                     <div className="mb-2 flex items-center justify-between">
-                      <div className={`grid h-8 w-8 place-items-center rounded-lg ${theme.badge} text-xs font-extrabold text-white font-num`}>
+                      <div className={`grid h-8 w-8 place-items-center rounded-field ${theme.badge} text-xs font-semibold text-white font-num`}>
                         {toFa(idx + 1)}
                       </div>
-                      <div className="flex flex-wrap gap-1 text-[10px]">
-                        {it.p.isFeatured ? <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-2 py-0.5 font-bold text-warning"><Icon name="Star1" size={12} /> ویژه</span> : null}
-                        {it.p.isVerified ? <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-0.5 font-bold text-success"><Icon name="TickCircle" size={12} /> تایید</span> : null}
+                      <div className="flex flex-wrap gap-1 text-2xs">
+                        {it.p.isFeatured ? <span className="inline-flex items-center gap-1 rounded-field bg-warning/10 px-2 py-0.5 font-medium text-warning"><Icon name="Star1" size={12} /> ویژه</span> : null}
+                        {it.p.isVerified ? <span className="inline-flex items-center gap-1 rounded-field bg-success/10 px-2 py-0.5 font-medium text-success"><Icon name="TickCircle" size={12} /> تایید</span> : null}
                       </div>
                     </div>
-                    <h3 className="text-lg font-extrabold leading-relaxed text-base-content">{it.p.title}</h3>
+                    <h3 className="text-lg font-semibold leading-relaxed text-base-content">{it.p.title}</h3>
                     {it.cityName ? <div className="mt-1 flex items-center gap-1 text-xs text-base-content/60"><Icon name="MapPin" size={13} /> {it.cityName}</div> : null}
 
-                    <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
+                    <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
                       <MiniStat label="متراژ" value={formatArea(it.p.area)} />
                       <MiniStat label="خواب" value={it.p.rooms ? toFa(it.p.rooms) : "—"} />
                       <MiniStat label="طبقه" value={it.p.floor !== null ? toFa(it.p.floor) : "—"} />
                     </div>
 
-                    <div className={`mt-4 rounded-xl ${theme.priceBox} p-3 text-center`}>
-                      <div className={`text-lg font-extrabold ${theme.priceText} font-num`}>
+                    <div className={`mt-4 rounded-box ${theme.priceBox} p-3 text-center`}>
+                      <div className={`text-lg font-semibold ${theme.priceText} font-num`}>
                         {it.p.dailyPrice ? `${formatPrice(it.p.dailyPrice)} / شب`
                           : it.p.rentPrice ? `ود ${formatPrice(it.p.mortgagePrice)} + اجاره ${formatPrice(it.p.rentPrice)}`
                           : it.p.mortgagePrice ? `رهن ${formatPrice(it.p.mortgagePrice)}`
@@ -122,7 +122,7 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
                     </div>
 
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Link href={propertyHref(it.p.slug)} target="_blank" className={`flex items-center gap-1 rounded-lg ${theme.button} px-4 py-2 text-xs font-bold text-white`}>
+                      <Link href={propertyHref(it.p.slug)} target="_blank" className={`flex items-center gap-1 rounded-field ${theme.button} px-4 py-2 text-xs font-medium text-white`}>
                         <Icon name="Eye" size={14} color="white" />
                         مشاهده جزئیات
                       </Link>
@@ -135,16 +135,16 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
           </div>
         )}
 
-        <div className="mt-10 rounded-2xl border border-base-300 bg-base-100 p-6 text-center">
-          <div className="text-sm font-bold text-base-content">مشاور شما در دسترس است</div>
+        <div className="mt-10 rounded-box shadow-md bg-base-100 p-6 text-center">
+          <div className="text-sm font-medium text-base-content">مشاور شما در دسترس است</div>
           <p className="mt-1 text-xs text-base-content/60">هر سوالی داشتید، از طریق راه‌های زیر با ما در تماس باشید.</p>
           {agency ? (
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <a href={`tel:${agency.phone}`} className={`flex items-center gap-2 rounded-xl ${theme.button} px-5 py-2.5 text-sm font-bold text-white`}>
-                <Icon name="Call" size={16} color="white" variant="Bold" />
+              <a href={`tel:${agency.phone}`} className={`flex items-center gap-2 rounded-box ${theme.button} px-5 py-2.5 text-sm font-medium text-white`}>
+                <Icon name="Call" size={16} color="white" />
                 {agency.phone}
               </a>
-              <Link href={`/agencies/${agency.slug}`} className="rounded-xl border border-base-300 bg-base-100 px-5 py-2.5 text-sm font-bold text-base-content hover:bg-base-200/60">
+              <Link href={`/agencies/${agency.slug}`} className="rounded-box shadow-md bg-base-100 px-5 py-2.5 text-sm font-medium text-base-content hover:bg-base-200/60">
                 صفحه آژانس
               </Link>
             </div>
@@ -157,16 +157,16 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-base-200/60 p-2">
-      <div className="text-[10px] text-base-content/60">{label}</div>
-      <div className="font-bold text-base-content font-num">{value}</div>
+    <div className="rounded-field bg-base-200/60 p-2">
+      <div className="text-2xs text-base-content/60">{label}</div>
+      <div className="font-medium text-base-content font-num">{value}</div>
     </div>
   );
 }
 
 function themeStyles(t: string) {
   const map: Record<string, { gradient: string; badge: string; button: string; priceBox: string; priceText: string }> = {
-    emerald: { gradient: "from-success to-secondary", badge: "bg-success", button: "bg-success hover:bg-success", priceBox: "bg-success/10", priceText: "text-success" },
+    emerald: { gradient: "from-success to-secondary", badge: "bg-success", button: "bg-success hover:bg-primary", priceBox: "bg-success/10", priceText: "text-success" },
     indigo: { gradient: "from-info to-primary", badge: "bg-info", button: "bg-info hover:bg-info", priceBox: "bg-info/10", priceText: "text-info" },
     amber: { gradient: "from-warning to-accent", badge: "bg-warning", button: "bg-warning hover:bg-warning", priceBox: "bg-warning/10", priceText: "text-warning" },
     rose: { gradient: "from-error to-warning", badge: "bg-error", button: "bg-error hover:bg-error", priceBox: "bg-error/10", priceText: "text-error" },

@@ -20,8 +20,7 @@ export default async function ReportsAdminPage() {
     <div className="space-y-6">
       <PageHeader title="گزارش‌های تخلف" icon="Flag" subtitle={`${toFa(list.length)} گزارش`} />
       {list.length === 0 ? <EmptyState title="گزارشی نیست" icon="Flag" /> : (
-        <Card>
-          <Table
+        <Table
             head={<tr><TH>#</TH><TH>ملک</TH><TH>دلیل</TH><TH>توضیحات</TH><TH>وضعیت</TH><TH>تاریخ</TH><TH>عملیات</TH></tr>}
           >
             {list.map(({ r, propTitle, propSlug }) => (
@@ -29,18 +28,17 @@ export default async function ReportsAdminPage() {
                 <TD className="font-num text-base-content/60">{toFa(r.id)}</TD>
                 <TD>
                   {propSlug ? (
-                    <Link href={propertyHref(propSlug)} className="line-clamp-1 max-w-[240px] font-bold text-base-content hover:text-success">{propTitle}</Link>
+                    <Link href={propertyHref(propSlug)} className="line-clamp-1 max-w-[240px] font-medium text-base-content hover:text-primary">{propTitle}</Link>
                   ) : "—"}
                 </TD>
-                <TD className="font-bold text-error">{r.reason}</TD>
+                <TD className="font-medium text-error">{r.reason}</TD>
                 <TD className="text-base-content/70">{r.description ?? "—"}</TD>
                 <TD>{r.status === "open" ? <Badge color="rose">باز</Badge> : <Badge color="green">بررسی شد</Badge>}</TD>
-                <TD className="text-[11px] text-base-content/60 font-num">{new Date(r.createdAt).toLocaleDateString("fa-IR")}</TD>
+                <TD className="text-xs text-base-content/60 font-num">{new Date(r.createdAt).toLocaleDateString("fa-IR")}</TD>
                 <TD><ReportActions id={r.id} status={r.status} propertyId={r.propertyId} /></TD>
               </tr>
             ))}
           </Table>
-        </Card>
       )}
     </div>
   );

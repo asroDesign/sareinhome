@@ -24,16 +24,16 @@ export default async function FaqPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="text-2xl font-extrabold text-base-content">سوالات متداول</h1>
+      <h1 className="ds-title text-base-content">سوالات متداول</h1>
       <p className="mt-2 text-sm text-base-content/60">آنچه باید درباره سامانه املاک‌یاب بدانید.</p>
 
       <div className="mt-6 space-y-3">
         {list.map((f) => (
-          <details key={f.id} className="group rounded-xl border border-base-300 bg-base-100 p-4 open:shadow-sm">
-            <summary className="cursor-pointer list-none text-sm font-bold text-base-content">
+          <details key={f.id} className="group rounded-box shadow-md bg-base-100 p-4 open:">
+            <summary className="cursor-pointer list-none text-sm font-medium text-base-content">
               <div className="flex items-center justify-between">
                 <span>{f.question}</span>
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-success/10 text-success transition group-open:rotate-45">+</span>
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-primary transition group-open:rotate-45">+</span>
               </div>
             </summary>
             <p className="mt-3 text-sm leading-7 text-base-content/70">{f.answer}</p>

@@ -42,9 +42,9 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/agency/case-files" className="text-xs text-base-content/60 hover:text-success">← بازگشت به لیست</Link>
-          <h1 className="mt-2 flex items-center gap-2 text-2xl font-extrabold text-base-content">
-            <Icon name="Folder2" size={26} color="#059669" variant="Bold" />
+          <Link href="/agency/case-files" className="text-xs text-base-content/60 hover:text-primary"><Icon name="ArrowRight2" size={18} className="inline-block align-middle" /> بازگشت به لیست</Link>
+          <h1 className="mt-2 flex items-center gap-2 ds-title text-base-content">
+            <Icon name="Folder2" size={26} color="#059669" />
             {cf.title}
           </h1>
           {cf.clientName ? (
@@ -56,20 +56,20 @@ export default async function CaseFileDetailPage({ params }: { params: Promise<{
           ) : null}
         </div>
         <div className="text-left">
-          <div className="text-[10px] text-base-content/60">تاریخ ایجاد</div>
-          <div className="text-xs font-bold text-base-content font-num">{formatJalali(cf.createdAt)}</div>
+          <div className="text-2xs text-base-content/60">تاریخ ایجاد</div>
+          <div className="text-xs font-medium text-base-content font-num">{formatJalali(cf.createdAt)}</div>
         </div>
       </div>
 
       {/* Share link banner */}
-      <div className="rounded-lg border border-base-300 bg-base-100 p-4">
+      <div className="rounded-field border border-base-300 bg-base-100 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 font-bold text-success">
-              <Icon name="Send2" size={16} color="#059669" variant="Bold" />
+            <div className="flex items-center gap-2 font-medium text-primary">
+              <Icon name="Send2" size={16} color="#059669" />
               لینک اشتراک با مشتری
             </div>
-            <p className="mt-1 text-[11px] text-success">این لینک را برای مشتری خود ارسال کنید. نیاز به ورود نیست.</p>
+            <p className="mt-1 text-xs text-primary">این لینک را برای مشتری خود ارسال کنید. نیاز به ورود نیست.</p>
           </div>
           <CaseFileEditor.CopyLink shareToken={cf.shareToken} shareUrl={shareUrl} />
         </div>

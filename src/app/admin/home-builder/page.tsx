@@ -12,7 +12,7 @@ export default async function HomeBuilderPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-base-content">صفحه‌ساز حرفه‌ای</h1>
+          <h1 className="ds-title text-base-content">صفحه‌ساز حرفه‌ای</h1>
           <p className="mt-1 text-sm text-base-content/60">المان‌ها را با دراگ و دراپ در بوم بچینید و پیش‌نمایش زنده را ببینید. تغییرات در پیش‌نویس ذخیره می‌شوند و با «انتشار» روی سایت فعال می‌شوند.</p>
         </div>
         <a href="/" target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">مشاهده صفحه اصلی</a>

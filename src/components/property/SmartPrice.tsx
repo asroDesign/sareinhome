@@ -1,5 +1,5 @@
 import { Icon } from "@/components/Icon";
-import { toFa, formatPrice } from "@/lib/format";
+import { formatMoney, toFa, formatPrice } from "@/lib/format";
 export function SmartPrice({
   currentPrice,
   suggestedTotal,
@@ -25,13 +25,13 @@ export function SmartPrice({
   const isGood = Math.abs(percent) <= 10;
   const isCheap = percent < -10;
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-6">
+    <div className="rounded-box shadow-md bg-base-100 p-6">
       <div className="mb-1 flex items-center gap-2">
-        <h2 className="text-lg font-bold text-base-content">ارزیابی هوشمند قیمت</h2>
+        <h2 className="text-lg font-medium text-base-content">ارزیابی هوشمند قیمت</h2>
         {manualOverride ? (
-          <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning">تنظیم دستی توسط مدیر</span>
+          <span className="rounded-full bg-warning/10 px-2 py-0.5 text-2xs font-medium text-warning">تنظیم دستی توسط مدیر</span>
         ) : (
-          <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-medium text-primary">
             بر پایه {toFa(samples)} آگهی مشابه
           </span>
         )}
@@ -40,22 +40,22 @@ export function SmartPrice({
 
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <PriceBox label="قیمت آگهی" value={formatPrice(currentPrice)} color="bg-base-200 bg-base-200/60 text-base-content" />
-        <PriceBox label="قیمت پیشنهادی سیستم" value={formatPrice(suggestedTotal)} color="from-success to-secondary text-success" strong />
+        <PriceBox label="قیمت پیشنهادی سیستم" value={formatMoney(suggestedTotal)} color="from-primary to-secondary text-primary" strong />
         <PriceBox
           label="اختلاف با میانگین"
           value={`${percent >= 0 ? "+" : ""}${toFa(percent)}٪`}
-          color={isGood ? "from-success to-secondary text-success" : isCheap ? "from-success to-secondary text-success" : "from-error to-warning text-error"}
+          color={isGood ? "from-primary to-secondary text-primary" : isCheap ? "from-primary to-secondary text-primary" : "from-error to-warning text-error"}
         />
       </div>
       {suggestedPerMeter && minPerMeter && maxPerMeter ? (
-        <div className="mt-4 rounded-xl bg-base-200/60 p-3 text-xs text-base-content/70">
+        <div className="mt-4 rounded-box bg-base-200/60 p-3 text-xs text-base-content/70">
           محدوده قیمت هر متر مربع در آگهی‌های مشابه: از{" "}
-          <span className="font-bold text-base-content font-num">{formatPrice(minPerMeter)}</span> تا{" "}
-          <span className="font-bold text-base-content font-num">{formatPrice(maxPerMeter)}</span> — میانگین{" "}
-          <span className="font-bold text-success font-num">{formatPrice(suggestedPerMeter)}</span>
+          <span className="font-medium text-base-content font-num">{formatPrice(minPerMeter)}</span> تا{" "}
+          <span className="font-medium text-base-content font-num">{formatPrice(maxPerMeter)}</span> — میانگین{" "}
+          <span className="font-medium text-primary font-num">{formatPrice(suggestedPerMeter)}</span>
         </div>
       ) : null}
-      <div className="mt-3 flex items-center gap-2 text-[11px] text-base-content/60">
+      <div className="mt-3 flex items-center gap-2 text-xs text-base-content/60">
         <Icon name="Messages2" size={18} />
         <span>
           {isCheap
@@ -71,9 +71,9 @@ export function SmartPrice({
 
 function PriceBox({ label, value, color, strong }: { label: string; value: string; color: string; strong?: boolean }) {
   return (
-    <div className={`rounded-xl bg-gradient-to-br p-4 text-center ${color}`}>
-      <div className="text-[11px] opacity-80">{label}</div>
-      <div className={`mt-1 font-num ${strong ? "text-lg font-extrabold" : "text-base font-bold"}`}>{value}</div>
+    <div className={`rounded-box bg-gradient-to-br p-4 text-center ${color}`}>
+      <div className="text-xs opacity-80">{label}</div>
+      <div className={`mt-1 font-num ${strong ? "text-lg font-semibold" : "text-base font-medium"}`}>{value}</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui";
 import type { Metadata } from "next";
 import { listProperties } from "@/lib/queries";
 import MapView from "@/app/map/MapView";
@@ -42,11 +43,8 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-base-content"><Icon name="House2" size={24} className="text-primary" /> اجاره روزانه ویلا و اقامتگاه</h1>
-          <p className="mt-1 text-sm text-base-content/60">نقشه اقامتگاه‌های فعال + رزرو آنلاین با پرداخت امن.</p>
-        </div>
-        <Link href="/inquiry" className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-content shadow-sm hover:shadow-md">
+        <PageHeader title="اجاره روزانه ویلا و اقامتگاه" icon="House2" subtitle="نقشه اقامتگاه‌های فعال + رزرو آنلاین با پرداخت امن." />
+        <Link href="/inquiry" className="btn btn-primary">
           <Icon name="SearchNormal1" size={16} /> استعلام هوشمند رزرو
         </Link>
       </div>
@@ -55,9 +53,9 @@ export default async function Page() {
 
       <div className="mt-10">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-base-content">تازه‌ترین اقامتگاه‌ها</h2>
-          <Link href="/properties?deal=daily" className="rounded-lg border border-base-300 bg-base-100 px-3 py-1.5 text-xs font-semibold text-base-content hover:bg-base-200/60">
-            همه ←
+          <h2 className="text-lg font-semibold text-base-content">تازه‌ترین اقامتگاه‌ها</h2>
+          <Link href="/properties?deal=daily" className="btn btn-secondary btn-outline btn-sm">
+            همه <Icon name="ArrowLeft2" size={16} className="inline-block align-middle" />
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">

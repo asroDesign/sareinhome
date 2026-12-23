@@ -11,7 +11,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <PanelShell
       user={user}
       title="پنل کاربری"
-      accent="from-success to-secondary"
+      accent="from-primary to-secondary"
       links={[
         { href: "/dashboard", label: "پیشخوان", icon: "Home2" },
         { href: "/dashboard/listings", label: "آگهی‌های من", icon: "ClipboardText" },

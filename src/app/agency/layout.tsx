@@ -13,15 +13,15 @@ export default async function AgencyLayout({ children }: { children: ReactNode }
     return (
       <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10 text-center">
         <div>
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-primary/10 text-primary"><Icon name="Buildings2" size={30} /></div>
-          <h1 className="mt-4 text-xl font-extrabold text-base-content">پنل آژانس در دسترس نیست</h1>
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-box bg-primary/10 text-primary"><Icon name="Buildings2" size={30} /></div>
+          <h1 className="mt-4 text-xl font-semibold text-base-content">پنل آژانس در دسترس نیست</h1>
           <p className="mt-2 text-sm text-base-content/60">
             برای دسترسی به پنل آژانس، حساب شما باید نقش «آژانس» داشته باشد.
             لطفاً با پشتیبانی تماس بگیرید تا حساب شما ارتقا داده شود.
           </p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link href="/support" className="btn btn-primary rounded-xl px-5">تماس با پشتیبانی</Link>
-            <Link href="/dashboard" className="btn btn-outline rounded-xl px-5">پنل کاربری</Link>
+            <Link href="/support" className="btn btn-primary">تماس با پشتیبانی</Link>
+            <Link href="/dashboard" className="btn btn-outline px-5">پنل کاربری</Link>
           </div>
         </div>
       </div>

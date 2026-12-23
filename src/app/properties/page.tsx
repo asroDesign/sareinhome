@@ -101,11 +101,11 @@ export default async function PropertiesPage({
       <div className="border-b border-base-300 bg-base-100">
         <div className="mx-auto max-w-7xl px-4 py-6">
           <nav className="text-xs text-base-content/60">
-            <Link href="/" className="hover:text-success">خانه</Link>
+            <Link href="/" className="hover:text-primary">خانه</Link>
             <span className="mx-2">/</span>
             <span className="text-base-content">آگهی‌های املاک</span>
           </nav>
-          <h1 className="mt-3 text-2xl font-extrabold text-base-content">آگهی‌های املاک</h1>
+          <h1 className="mt-3 text-2xl font-semibold text-base-content">آگهی‌های املاک</h1>
           <p className="mt-1 text-sm text-base-content/70">
             {toFa(formatNumber(result.total))} آگهی مطابق فیلترهای شما
           </p>
@@ -124,7 +124,7 @@ export default async function PropertiesPage({
 
         {/* Results */}
         <div>
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-box shadow-md bg-base-100 px-4 py-3">
             <div className="text-xs text-base-content/70">
               نمایش {toFa((page - 1) * PER_PAGE + 1)} - {toFa(Math.min(page * PER_PAGE, result.total))} از {toFa(formatNumber(result.total))}
             </div>
@@ -135,9 +135,9 @@ export default async function PropertiesPage({
                   <Link
                     key={o.key}
                     href={buildUrl({ sort: o.key, page: 1 })}
-                    className={`rounded-md px-2.5 py-1 ${
+                    className={`rounded-field px-2.5 py-1 ${
                       (sp.sort ?? "recent") === o.key
-                        ? "bg-success text-white"
+                        ? "bg-primary text-white"
                         : "border border-base-300 text-base-content/70 hover:bg-base-200/60"
                     }`}
                   >
@@ -149,10 +149,10 @@ export default async function PropertiesPage({
           </div>
 
           {result.items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-16 text-center">
+            <div className="rounded-box border border-dashed border-base-300 bg-base-100 p-16 text-center">
               <div className="text-base-content/65"><Icon name="SearchNormal1" size={40} /></div>
-              <p className="mt-4 font-bold text-base-content">هیچ آگهی‌ای مطابق فیلترها پیدا نشد.</p>
-              <Link href="/properties" className="mt-3 inline-block text-sm text-success hover:underline">پاک‌سازی فیلترها</Link>
+              <p className="mt-4 font-medium text-base-content">هیچ آگهی‌ای مطابق فیلترها پیدا نشد.</p>
+              <Link href="/properties" className="mt-3 inline-block text-sm text-primary hover:underline">پاک‌سازی فیلترها</Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -168,8 +168,8 @@ export default async function PropertiesPage({
                 <Link
                   key={n}
                   href={buildUrl({ page: n })}
-                  className={`grid h-9 min-w-9 place-items-center rounded-lg px-3 text-sm font-semibold ${
-                    n === page ? "bg-success text-white" : "border border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"
+                  className={`grid h-9 min-w-9 place-items-center rounded-field px-3 text-sm font-semibold ${
+                    n === page ? "bg-primary text-white" : "border border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"
                   }`}
                 >
                   {toFa(n)}

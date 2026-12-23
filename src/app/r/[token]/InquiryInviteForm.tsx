@@ -84,10 +84,10 @@ export default function InquiryInviteForm({
     } finally { setBusy(false); }
   };
 
-  if (done === "rejected") return <p className="rounded-xl bg-error/10 p-4 text-sm font-bold text-error">درخواست رد شد.</p>;
+  if (done === "rejected") return <p className="rounded-box bg-error/10 p-4 text-sm font-medium text-error">درخواست رد شد.</p>;
   if (allResponded) return (
     <div className="space-y-3">
-      <p className="rounded-xl bg-success/10 p-4 text-sm font-bold leading-7 text-success">
+      <p className="rounded-box bg-primary/10 p-4 text-sm font-medium leading-7 text-primary">
         پیشنهاد همه اقامتگاه‌های شما ثبت شد. مسافر پس از مشاهده پیشنهادها، رزرو را نهایی می‌کند.
       </p>
       <p className="text-xs leading-6 text-base-content/60">اگر اقامتگاه دیگری هم برای این بازه دارید، آن را به فهرست اقامتگاه‌های فعال خود اضافه کنید تا در استعلام‌های بعدی نمایش داده شود.</p>
@@ -96,17 +96,17 @@ export default function InquiryInviteForm({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-xl bg-warning/10 px-4 py-2 text-xs font-bold text-warning">
+      <div className="flex items-center justify-between rounded-box bg-warning/10 px-4 py-2 text-xs font-medium text-warning">
         <span>مهلت پاسخ به این استعلام:</span>
         <span className="font-num">{remaining}</span>
       </div>
       {responded.size > 0 ? (
-        <p className="rounded-xl bg-success/10 px-4 py-2 text-xs font-bold text-success">
+        <p className="rounded-box bg-primary/10 px-4 py-2 text-xs font-medium text-primary">
           {toFa(responded.size)} پیشنهاد ثبت شد — می‌توانید برای اقامتگاه‌های دیگر هم پیشنهاد بدهید.
         </p>
       ) : null}
       <label className="block">
-        <span className="mb-1 block text-xs font-bold">اقامتگاه</span>
+        <span className="mb-1 block text-xs font-medium">اقامتگاه</span>
         <SelectInput value={String(propertyId)} onChange={(e) => selectProperty(Number(e.target.value))} className="w-full">
           {properties.map((p) => (
             <option key={p.id} value={p.id} disabled={responded.has(p.id)}>
@@ -116,27 +116,27 @@ export default function InquiryInviteForm({
         </SelectInput>
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs font-bold">قیمت پیشنهادی هر شب (تومان)</span>
+        <span className="mb-1 block text-xs font-medium">قیمت پیشنهادی هر شب (تومان)</span>
         <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full font-num" />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs font-bold">پیشنهاد تا چه مدت معتبر باشد؟</span>
+        <span className="mb-1 block text-xs font-medium">پیشنهاد تا چه مدت معتبر باشد؟</span>
         <SelectInput value={String(validMinutes)} onChange={(e) => setValidMinutes(Number(e.target.value))} className="w-full">
           {OFFER_VALIDITY_OPTIONS.map((m) => <option key={m} value={m}>پیشنهاد تا {VALIDITY_LABEL[m]} معتبر است</option>)}
         </SelectInput>
-        <span className="mt-1 block text-[11px] leading-5 text-base-content/60">پس از پایان این زمان، مسافر نمی‌تواند با این قیمت از شما رزرو کند.</span>
+        <span className="mt-1 block text-xs leading-5 text-base-content/60">پس از پایان این زمان، مسافر نمی‌تواند با این قیمت از شما رزرو کند.</span>
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs font-bold">پیام برای مسافر (اختیاری)</span>
+        <span className="mb-1 block text-xs font-medium">پیام برای مسافر (اختیاری)</span>
         <TextareaInput value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="مثلاً: ساعت ورود ۱۴، پذیرایی آماده است…" className="w-full" />
       </label>
-      {notice ? <p role="status" className="rounded-xl bg-success/10 p-3 text-xs font-bold text-success">{notice}</p> : null}
-      {error ? <p role="alert" className="rounded-xl bg-error/10 p-3 text-xs text-error">{error}</p> : null}
+      {notice ? <p role="status" className="rounded-box bg-success/10 p-3 text-xs font-medium text-success">{notice}</p> : null}
+      {error ? <p role="alert" className="rounded-box bg-error/10 p-3 text-xs text-error">{error}</p> : null}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button onClick={() => void submit("accept")} disabled={busy || !propertyId || offerPrice <= 0} className="flex-1 rounded-xl bg-success py-3 text-sm font-extrabold text-white disabled:opacity-40">
+        <button onClick={() => void submit("accept")} disabled={busy || !propertyId || offerPrice <= 0} className="flex-1 rounded-box bg-primary py-3 text-sm font-semibold text-white disabled:opacity-40">
           {busy ? "در حال ارسال…" : "تأیید و ارسال پیشنهاد"}
         </button>
-        <button onClick={() => void submit("reject")} disabled={busy || responded.size > 0} className="flex-1 rounded-xl border border-error/40 py-3 text-sm font-extrabold text-error hover:bg-error/10 disabled:opacity-40">
+        <button onClick={() => void submit("reject")} disabled={busy || responded.size > 0} className="btn btn-error btn-outline flex-1">
           رد درخواست
         </button>
       </div>

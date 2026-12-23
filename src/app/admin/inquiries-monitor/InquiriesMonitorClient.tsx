@@ -68,7 +68,7 @@ export default function InquiriesMonitorClient() {
 
   if (!data) {
     return (
-      <div className="grid h-64 place-items-center rounded-2xl border border-base-300 bg-base-100">
+      <div className="grid h-64 place-items-center rounded-box shadow-md bg-base-100">
         <div className="text-sm text-base-content/60">در حال دریافت اطلاعات لحظه‌ای...</div>
       </div>
     );
@@ -87,15 +87,15 @@ export default function InquiriesMonitorClient() {
       {/* KPI cards */}
       <div className="grid gap-3 md:grid-cols-6">
         <StatCard label="کل استعلام‌ها" value={toFa(s.total)} icon="MessageQuestion" />
-        <StatCard label="در جریان (باز)" value={toFa(s.open)} icon="Activity" tone="primary" />
-        <StatCard label="منقضی‌شده" value={toFa(s.expired)} icon="Clock" />
-        <StatCard label="پاسخ‌های میزبان" value={toFa(s.totalResponses)} icon="Send2" />
-        <StatCard label="اعلان به میزبان‌ها" value={toFa(s.totalNotified)} icon="Notification" />
-        <StatCard label="پیامک‌های استعلام" value={toFa(s.smsTotal)} icon="Sms" />
+        <StatCard label="در جریان (باز)" value={toFa(s.open)} icon="Activity" tone="success" />
+        <StatCard label="منقضی‌شده" value={toFa(s.expired)} icon="Clock" tone="secondary" />
+        <StatCard label="پاسخ‌های میزبان" value={toFa(s.totalResponses)} icon="Send2" tone="info" />
+        <StatCard label="اعلان به میزبان‌ها" value={toFa(s.totalNotified)} icon="Notification" tone="warning" />
+        <StatCard label="پیامک‌ها" value={toFa(s.smsTotal)} icon="Sms" tone="error" />
       </div>
 
       {lastUpdate ? (
-        <div className="mt-2 text-left text-[10px] text-base-content/65 font-num">
+        <div className="mt-2 text-left text-2xs text-base-content/65 font-num">
           آخرین بروزرسانی: {lastUpdate.toLocaleTimeString("fa-IR")} • هر ۵ ثانیه به‌روز می‌شود
         </div>
       ) : null}
@@ -103,8 +103,8 @@ export default function InquiriesMonitorClient() {
       {/* Two-column live view */}
       <div className="mt-4 grid gap-4 lg:grid-cols-[380px_1fr]">
         {/* Inquiries list */}
-        <div className="max-h-[75vh] overflow-y-auto rounded-2xl border border-base-300 bg-base-100">
-          <div className="sticky top-0 border-b border-base-300 bg-base-100 p-3 text-xs font-bold text-base-content/60">
+        <div className="max-h-[75vh] overflow-y-auto rounded-box shadow-md bg-base-100">
+          <div className="sticky top-0 border-b border-base-300 bg-base-100 p-3 text-xs font-medium text-base-content/60">
             <span className="inline-flex items-center gap-2"><Icon name="ClipboardText" size={15} /> لیست استعلام‌ها</span>
           </div>
           {data.inquiries.length === 0 ? (
@@ -119,34 +119,34 @@ export default function InquiriesMonitorClient() {
                   <button
                     key={inq.i.id}
                     onClick={() => setActiveId(inq.i.id)}
-                    className={`mb-1 flex w-full flex-col rounded-xl border p-3 text-right transition ${
-                      isActive ? "border-success/50 bg-success/10" : "border-base-300 hover:bg-base-200/60"
+                    className={`mb-1 flex w-full flex-col rounded-box border p-3 text-right transition ${
+                      isActive ? "border-primary/50 bg-primary/10" : "border-base-300 hover:bg-base-200/60"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1">
-                        <span className="text-[10px] font-bold text-base-content/60 font-num">#{toFa(inq.i.id)}</span>
+                        <span className="text-2xs font-medium text-base-content/60 font-num">#{toFa(inq.i.id)}</span>
                         {isOpen ? <span className="grid h-2 w-2 animate-pulse rounded-full bg-error"></span> : null}
                       </div>
-                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${hasResponses ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-2xs font-medium ${hasResponses ? "bg-primary/10 text-primary" : "bg-warning/10 text-warning"}`}>
                         {toFa(inq.responsesCount)} پاسخ
                       </span>
                     </div>
-                    <div className="mt-1 line-clamp-1 text-xs font-bold text-base-content">{inq.i.requesterName}</div>
-                    <div className="text-[10px] text-base-content/60 font-num">{inq.i.requesterPhone}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px]">
+                    <div className="mt-1 line-clamp-1 text-xs font-medium text-base-content">{inq.i.requesterName}</div>
+                    <div className="text-2xs text-base-content/60 font-num">{inq.i.requesterPhone}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1 text-2xs">
                       {inq.isOpen ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-error/10 px-1.5 py-0.5 font-bold text-error font-num">
+                        <span className="inline-flex items-center gap-1 rounded bg-error/10 px-1.5 py-0.5 font-medium text-error font-num">
                           <Icon name="Clock" size={12} /> باقی‌مانده: {formatRemaining(new Date(inq.i.expiresAt).getTime() - now)}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded bg-base-200 px-1.5 py-0.5 font-bold text-base-content/60">
+                        <span className="inline-flex items-center gap-1 rounded bg-base-200 px-1.5 py-0.5 font-medium text-base-content/60">
                           <Icon name="Clock" size={12} /> {inq.i.status === "expired" ? "منقضی‌شده" : "بسته"}
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1 rounded bg-base-200 px-1.5 py-0.5 text-base-content/70"><Icon name="MapPin" size={12} /> {inq.cityName ?? "—"}</span>
                       <span className="inline-flex items-center gap-1 rounded bg-base-200 px-1.5 py-0.5 text-base-content/70 font-num"><Icon name="People" size={12} /> {toFa(inq.i.guests)}</span>
-                      {inq.i.budget ? <span className="inline-flex items-center gap-1 rounded bg-success/10 px-1.5 py-0.5 text-success font-num"><Icon name="MoneyRecive" size={12} /> {formatPrice(inq.i.budget)}</span> : null}
+                      {inq.i.budget ? <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-base-content font-num"><Icon name="MoneyRecive" size={12} /> {formatPrice(inq.i.budget)}</span> : null}
                     </div>
                   </button>
                 );
@@ -156,7 +156,7 @@ export default function InquiriesMonitorClient() {
         </div>
 
         {/* Detail panel */}
-        <div className="rounded-2xl border border-base-300 bg-base-100">
+        <div className="rounded-box shadow-md bg-base-100">
           {!active ? (
             <div className="grid h-full place-items-center p-16">
               <div className="text-center text-base-content/65">
@@ -167,14 +167,14 @@ export default function InquiriesMonitorClient() {
           ) : (
             <div className="divide-y divide-base-200">
               {/* Header */}
-              <div className="bg-gradient-to-l bg-neutral bg-neutral p-6 text-white">
+              <div className="p-6 text-base-content">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="text-[10px] opacity-70">استعلام #{toFa(active.i.id)}</div>
-                    <div className="mt-1 text-lg font-extrabold">{active.i.requesterName}</div>
-                    <div className="text-[11px] opacity-80 font-num">{active.i.requesterPhone}</div>
+                    <div className="text-2xs opacity-70">استعلام #{toFa(active.i.id)}</div>
+                    <div className="mt-1 text-lg font-semibold">{active.i.requesterName}</div>
+                    <div className="text-xs opacity-80 font-num">{active.i.requesterPhone}</div>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-bold ${active.isOpen ? "bg-error" : active.i.status === "expired" ? "bg-warning text-neutral" : "bg-success"}`}>
+                  <span className={`rounded-full px-3 py-1 text-2xs font-medium ${active.isOpen ? "bg-error/15 text-error" : active.i.status === "expired" ? "bg-warning/15 text-warning" : "bg-primary/15 text-primary"}`}>
                     {active.isOpen ? <span className="inline-flex items-center gap-1"><Icon name="Activity" size={13} /> در جریان • {formatRemaining(new Date(active.i.expiresAt).getTime() - now)}</span> : active.i.status === "expired" ? <span className="inline-flex items-center gap-1"><Icon name="Clock" size={13} /> منقضی‌شده</span> : <span className="inline-flex items-center gap-1"><Icon name="TickCircle" size={13} /> بسته</span>}
                   </span>
                 </div>
@@ -190,11 +190,11 @@ export default function InquiriesMonitorClient() {
                     {active.i.needs ? <InfoCell label="نیازها" value={active.i.needs} /> : null}
                   </div>
                 ) : null}
-                <div className="mt-3 flex flex-wrap gap-4 text-[10px] opacity-80">
+                <div className="mt-3 flex flex-wrap gap-4 text-2xs opacity-80">
                   <span className="inline-flex items-center gap-1"><Icon name="Brodcast" size={12} /> اعلان به {toFa(active.i.notifiedCount)} میزبان</span>
                   <span className="inline-flex items-center gap-1"><Icon name="Calendar1" size={12} /> ثبت: {formatJalali(active.i.createdAt)}</span>
                   {active.responsesCount > 0 && active.minOffer ? (
-                    <span className="font-bold text-success font-num">
+                    <span className="font-medium text-base-content font-num">
                       <Icon name="MoneyRecive" size={12} /> قیمت پیشنهادی: {formatPrice(active.minOffer)} - {formatPrice(active.maxOffer ?? 0)}
                     </span>
                   ) : null}
@@ -203,48 +203,48 @@ export default function InquiriesMonitorClient() {
 
               {/* Responses */}
               <div className="max-h-[50vh] overflow-y-auto p-4">
-                <div className="mb-3 flex items-center gap-2 text-sm font-bold text-base-content">
-                  <Icon name="Send2" size={16} color="#059669" variant="Bold" />
+                <div className="mb-3 flex items-center gap-2 text-sm font-medium text-base-content">
+                  <Icon name="Send2" size={16} color="#059669" />
                   پاسخ‌های میزبانان ({toFa(responsesByInquiry.get(active.i.id)?.length ?? 0)})
                 </div>
                 {(responsesByInquiry.get(active.i.id) ?? []).length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-base-300 p-6 text-center text-xs text-base-content/60">
+                  <div className="rounded-box border border-dashed border-base-300 p-6 text-center text-xs text-base-content/60">
                     هنوز پاسخی دریافت نشده — منتظر باشید...
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {(responsesByInquiry.get(active.i.id) ?? []).map((r) => (
-                      <div key={r.r.id} className="rounded-xl border border-base-300 bg-base-200/60 p-3">
+                      <div key={r.r.id} className="rounded-box border border-base-300 bg-base-200/60 p-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-content">
+                            <div className="grid h-8 w-8 place-items-center rounded-full bg-primary text-2xs font-medium text-primary-content">
                               {r.r.hostName[0]}
                             </div>
                             <div>
-                              <div className="text-xs font-bold text-base-content">{r.r.hostName}</div>
-                              <div className="text-[10px] text-base-content/60 font-num">{r.r.hostPhone}</div>
+                              <div className="text-xs font-medium text-base-content">{r.r.hostName}</div>
+                              <div className="text-2xs text-base-content/60 font-num">{r.r.hostPhone}</div>
                             </div>
                           </div>
                           <div className="text-left">
-                            <div className="text-sm font-extrabold text-success font-num">{formatPrice(r.r.offerPrice)}</div>
-                            <div className="text-[9px] text-base-content/60">هر شب</div>
+                            <div className="text-sm font-semibold text-base-content font-num">{formatPrice(r.r.offerPrice)}</div>
+                            <div className="text-2xs text-base-content/60">هر شب</div>
                           </div>
                         </div>
                         {r.propTitle ? (
-                          <div className="mt-2 rounded-lg bg-base-100 p-2 text-[11px] text-base-content/70">
+                          <div className="mt-2 rounded-field bg-base-100 p-2 text-xs text-base-content/70">
                             <Icon name="House2" size={13} className="ml-1 inline" /> <b>{r.propTitle}</b>
                           </div>
                         ) : null}
                         {r.r.message ? (
-                          <div className="mt-2 rounded-lg bg-base-100 p-2 text-[11px] text-base-content/70">
+                          <div className="mt-2 rounded-field bg-base-100 p-2 text-xs text-base-content/70">
                             <Icon name="Messages2" size={13} className="ml-1 inline" /> {r.r.message}
                           </div>
                         ) : null}
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[9px] text-base-content/65">
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-2xs text-base-content/65">
                           <span>{formatJalali(r.r.createdAt, { withTime: true })}</span>
-                          {r.r.status === "accepted" ? <span className="rounded-full bg-success/10 px-2 py-0.5 font-bold text-success">رزرو شده</span> : null}
-                          {r.r.status === "expired" ? <span className="rounded-full bg-error/10 px-2 py-0.5 font-bold text-error">پیشنهاد منقضی شده</span> : null}
-                          {r.r.status === "offered" && r.r.expiresAt ? <span className="rounded-full bg-warning/10 px-2 py-0.5 font-bold text-warning font-num">اعتبار پیشنهاد: {formatRemaining(new Date(r.r.expiresAt).getTime() - now)}</span> : null}
+                          {r.r.status === "accepted" ? <span className="rounded-full bg-success/10 px-2 py-0.5 font-medium text-success">رزرو شده</span> : null}
+                          {r.r.status === "expired" ? <span className="rounded-full bg-error/10 px-2 py-0.5 font-medium text-error">پیشنهاد منقضی شده</span> : null}
+                          {r.r.status === "offered" && r.r.expiresAt ? <span className="rounded-full bg-warning/10 px-2 py-0.5 font-medium text-warning font-num">اعتبار پیشنهاد: {formatRemaining(new Date(r.r.expiresAt).getTime() - now)}</span> : null}
                         </div>
                       </div>
                     ))}
@@ -262,9 +262,9 @@ export default function InquiriesMonitorClient() {
 
 function InfoCell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-white/10 p-2 backdrop-blur">
-      <div className="text-[9px] opacity-70">{label}</div>
-      <div className="mt-0.5 text-[11px] font-bold font-num">{value}</div>
+    <div className="rounded-field bg-base-200 px-3 py-2">
+      <div className="text-2xs opacity-70">{label}</div>
+      <div className="mt-0.5 text-xs font-medium font-num">{value}</div>
     </div>
   );
 }

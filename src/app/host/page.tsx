@@ -3,13 +3,15 @@ import type { Metadata } from "next";
 import { db } from "@/db";
 import { bookings, categories, inquiries, properties } from "@/db/schema";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { formatPrice, toFa } from "@/lib/format";
+import { formatMoney, formatPrice, toFa } from "@/lib/format";
 import { formatJalali } from "@/lib/jalali";
 import { getSessionUser } from "@/lib/auth";
 import { PushToggle } from "@/components/PushToggle";
-import { Panel, StatCard, StatusBadge } from "@/components/ui";
-import { RevenueAreaChart, StatusDonut, CHART_COLORS } from "@/components/charts";
-import { fillSeries } from "@/lib/series";
+import { EmptyState, Panel, StatCard, StatusBadge, Table, TD, TH, TransactionRow } from "@/components/ui";
+import { bookingSlices, BreakdownCard, RevenueGrowthCard, signed, WelcomeCard } from "@/components/analytics";
+import IncomeTabs from "@/components/IncomeTabs";
+import { getBookingStats } from "@/lib/stats";
+import { growth } from "@/lib/series";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "پنل میزبان", robots: { index: false } };
@@ -27,7 +29,7 @@ export default async function HostHome() {
     .innerJoin(categories, eq(properties.categoryId, categories.id))
     .where(and(eq(categories.dealType, "daily"), user.role === "admin" ? undefined as never : eq(properties.userId, user.id)))
     .orderBy(desc(properties.createdAt))
-    .limit(20);
+    .limit(500);
 
   const propertyIds = myProps.map((p) => p.id);
   const recentBookings = propertyIds.length
@@ -35,167 +37,115 @@ export default async function HostHome() {
     : [];
   const openInquiries = await db.select().from(inquiries).orderBy(desc(inquiries.createdAt)).limit(6);
 
-  const [statsRow] = await db.execute<{
-    totalRevenue: number; totalCommission: number; totalBookings: number;
-  }>(sql`
-    select
-      coalesce(sum(total)::bigint::int, 0) as "totalRevenue",
-      coalesce(sum(commission)::bigint::int, 0) as "totalCommission",
-      count(*)::int as "totalBookings"
-    from bookings ${propertyIds.length ? sql`where ${inArray(bookings.propertyId, propertyIds)}` : sql`where false`}
-  `).then((r) => r.rows);
-
   const [balRow] = await db.execute<{ bal: number | null }>(sql`
-    select coalesce(sum(case when kind = 'withdraw' then -amount else amount end), 0)::bigint::int as bal
+    select coalesce(sum(case when kind = 'withdraw' then -amount else amount end), 0)::float8 as bal
     from wallet_transactions where user_id = ${user.id}
   `).then((r) => r.rows);
   const balance = balRow?.bal ?? 0;
 
-  // Revenue of my properties over the last 7 days + booking status split.
-  const revenueBuckets = propertyIds.length
-    ? await db.execute<{ day: string; value: number }>(sql`
-        select to_char(created_at::date, 'YYYY-MM-DD') as day,
-               coalesce(sum(total)::bigint::int, 0) as value
-        from bookings where ${inArray(bookings.propertyId, propertyIds)}
-          and created_at >= now() - interval '7 days' group by 1`).then((r) => r.rows)
-    : [];
-  const revenueData = fillSeries(revenueBuckets, (label, b) => ({ label, value: b.value }));
-  const bookingStatus = propertyIds.length
-    ? await db.execute<{ status: string; value: number }>(sql`
-        select status, count(*)::int as value from bookings
-        where ${inArray(bookings.propertyId, propertyIds)} group by status`).then((r) => r.rows)
-    : [];
-  const statusMeta: Record<string, { name: string; color: string }> = {
-    confirmed: { name: "تأیید شده", color: CHART_COLORS.primary },
-    pending: { name: "در انتظار", color: CHART_COLORS.warning },
-    cancelled: { name: "لغو شده", color: CHART_COLORS.error },
-    completed: { name: "تکمیل شده", color: CHART_COLORS.info },
-  };
-  const statusDonut = bookingStatus.map((r) => ({
-    name: statusMeta[r.status]?.name ?? r.status,
-    value: r.value,
-    color: statusMeta[r.status]?.color,
-  }));
+  const stats = await getBookingStats(propertyIds.length ? inArray(bookings.propertyId, propertyIds) : sql`false`);
+  const [prev, now] = stats.months.slice(-2);
+  const income = growth(now.hostShare, prev.hostShare);
+  const success = stats.count ? Math.round(((stats.confirmed + stats.completed) / stats.count) * 100) : 0;
 
   return (
-    <div className="space-y-6 pb-8">
-      <section className="card bg-neutral px-6 py-7 text-neutral-content shadow-sm sm:px-8 sm:py-8">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div>
-            <div className="badge badge-primary">پیشخوان میزبان</div>
-            <h1 className="mt-3 text-2xl font-black text-white sm:text-3xl">سلام {user.name}</h1>
-            <p className="mt-2 max-w-xl text-sm leading-7 text-neutral-content/70">اقامتگاه‌ها، رزروهای تازه و وضعیت درآمدتان را مدیریت کنید.</p>
+    <div className="space-y-6">
+      <div className="grid gap-6 xl:grid-cols-3">
+        <WelcomeCard className="xl:col-span-2" title={`سلام ${user.name}`} action={{ href: "/host/calendar", label: "مدیریت تقویم" }}>
+          این ماه {toFa(now.count)} رزرو جدید داشته‌اید و {toFa(stats.upcoming)} اقامت پیش‌رو در تقویم شماست.
+        </WelcomeCard>
+        <div className="grid grid-cols-2 gap-6">
+          <StatCard label="سهم شما" value={formatMoney(stats.hostShare)} href="/host/wallet" icon="MoneyRecive" tone="success" delta={signed(income)} deltaUp={income >= 0} />
+          <StatCard label="کیف پول" value={formatMoney(balance)} href="/host/wallet" icon="Wallet2" tone="info" caption="موجودی فعلی" />
+        </div>
+      </div>
+
+      <RevenueGrowthCard
+        title="درآمد اقامتگاه‌ها" money
+        upLabel="سهم شما" downLabel="کمیسیون سامانه"
+        data={stats.months.map((m) => ({ label: m.label, up: m.hostShare, down: m.commission }))}
+        gauge={{ value: success, label: "رزرو موفق" }}
+        note={`${toFa(stats.confirmed + stats.completed)} رزرو از ${toFa(stats.count)} رزرو تأیید شده است`}
+        figures={[
+          { icon: "MoneyRecive", tone: "primary", label: "کل رزروها", value: formatMoney(stats.total) },
+          { icon: "Wallet2", tone: "info", label: "کمیسیون", value: formatMoney(stats.commission) },
+        ]}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <BreakdownCard
+          title="وضعیت رزروها" subtitle={`${toFa(stats.nights)} شب اقامت`} total={stats.count} totalLabel="کل رزروها"
+          focus={{ value: success, label: "موفق" }} slices={bookingSlices(stats)} link={{ href: "/host/bookings", label: "همه" }}
+        />
+        <section className="card bg-base-100 p-6">
+          <IncomeTabs
+            tabs={[
+              { key: "share", label: "سهم شما", balanceLabel: "هفت ماه اخیر", data: stats.months.map((m) => ({ label: m.label, value: m.hostShare })), money: true },
+              { key: "count", label: "رزروها", balanceLabel: "هفت ماه اخیر", data: stats.months.map((m) => ({ label: m.label, value: m.count })), money: false },
+            ]}
+          />
+        </section>
+        <Panel title="استعلام‌های اخیر" link={{ href: "/host/inquiries", label: "همه" }} className="lg:col-span-2 xl:col-span-1">
+          <div className="space-y-5">
+            {openInquiries.length === 0 ? <p className="py-6 text-center ds-body text-base-content/70">استعلامی برای نمایش وجود ندارد.</p> : null}
+            {openInquiries.map((i) => (
+              <Link key={i.id} href={`/host/inquiries/${i.id}`} className="block">
+                <TransactionRow
+                  icon="MessageQuestion" tone="info"
+                  title={`${i.requesterName} — ${toFa(i.guests)} نفر`}
+                  subtitle={`${formatJalali(i.checkIn)} تا ${formatJalali(i.checkOut)}`}
+                  amount={i.budget ? formatPrice(i.budget) : "—"}
+                />
+              </Link>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/submit" className="btn btn-sm bg-base-100 text-neutral hover:bg-base-200">ثبت اقامتگاه +</Link>
-            <Link href="/host/calendar" className="btn btn-ghost btn-sm border border-white/20 bg-white/5 text-white hover:bg-white/10">تقویم قیمت‌گذاری</Link>
+        </Panel>
+      </div>
+
+      <Panel title="رزروهای اخیر" subtitle="آخرین درخواست‌های مهمانان" link={{ href: "/host/bookings", label: "همه رزروها" }} padding={false}>
+        {recentBookings.length === 0 ? <EmptyState title="هنوز رزروی دریافت نکرده‌اید" icon="Calendar1" /> : (
+          <Table head={<tr><TH>مهمان</TH><TH>ورود و خروج</TH><TH>شب</TH><TH>سهم شما</TH><TH>وضعیت</TH></tr>}>
+            {recentBookings.map((b) => (
+              <tr key={b.id}>
+                <TD className="font-medium text-base-content">{b.guestName}</TD>
+                <TD className="whitespace-nowrap font-num">{formatJalali(b.checkIn)} تا {formatJalali(b.checkOut)}</TD>
+                <TD className="font-num">{toFa(b.nights)}</TD>
+                <TD className="whitespace-nowrap font-num text-base-content">{formatMoney(b.hostShare)}</TD>
+                <TD><StatusBadge status={b.status} /></TD>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Panel>
+
+      <Panel title="اقامتگاه‌های من" subtitle={`${toFa(myProps.length)} آگهی اجاره روزانه`} link={{ href: "/host/listings", label: "همه" }}>
+        {myProps.length === 0 ? (
+          <div className="py-6 text-center">
+            <p className="ds-body text-base-content/75">هنوز اقامتگاهی ثبت نکرده‌اید.</p>
+            <Link href="/submit" className="btn btn-primary mt-4">ثبت اولین اقامتگاه</Link>
           </div>
-        </div>
-      </section>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {myProps.slice(0, 9).map((p) => (
+              <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className="group flex items-center gap-4">
+                <span className="block h-16 w-20 shrink-0 overflow-hidden rounded-field bg-base-200">
+                  {p.cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.cover} alt="" className="size-full object-cover" />
+                  ) : null}
+                </span>
+                <span className="min-w-0">
+                  <span className="line-clamp-1 ds-body text-base-content group-hover:text-primary">{p.title}</span>
+                  <span className="block ds-small font-num text-base-content/70">{toFa(p.views)} بازدید{p.commissionRate ? ` • کمیسیون ${toFa(p.commissionRate)}٪` : ""}</span>
+                  <span className="block ds-small font-num text-base-content">{formatPrice(p.price)} / شب</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Panel>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="اقامتگاه‌ها" value={toFa(myProps.length)} caption="آگهی‌های روزانه" href="/host/listings" icon="House2" tone="primary" />
-        <StatCard label="رزروها" value={toFa(statsRow?.totalBookings ?? 0)} caption="همه درخواست‌ها" href="/host/bookings" icon="Calendar1" tone="info" />
-        <StatCard label="درآمد اقامتگاه‌ها" value={formatPrice(statsRow?.totalRevenue ?? 0)} caption="مجموع رزروها" href="/host/wallet" icon="MoneyRecive" tone="success" priceMode />
-        <StatCard label="کمیسیون ثبت‌شده" value={formatPrice(statsRow?.totalCommission ?? 0)} caption="سهم سامانه" href="/host/wallet" icon="Chart" tone="warning" priceMode />
-        <StatCard label="کیف پول میزبان" value={formatPrice(balance)} caption="مشاهده گردش مالی" href="/host/wallet" icon="Wallet2" tone="accent" priceMode />
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-3">
-        <Panel title="درآمد ۷ روز اخیر" subtitle="مجموع رزروهای اقامتگاه‌های شما" className="xl:col-span-2">
-          <RevenueAreaChart data={revenueData} name="درآمد" />
-        </Panel>
-        <Panel title="وضعیت رزروها" subtitle="توزیع بر اساس وضعیت">
-          {statusDonut.length ? (
-            <StatusDonut centerLabel="رزرو" data={statusDonut} />
-          ) : (
-            <div className="py-8 text-center text-xs text-base-content/65">رزروی برای نمایش وجود ندارد.</div>
-          )}
-        </Panel>
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,.8fr)]">
-        <div className="space-y-6">
-          <Panel title="اقامتگاه‌های من" subtitle="آگهی‌های فعال اجاره روزانه">
-            {myProps.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/60 p-9 text-center">
-                <div className="text-sm font-bold text-base-content">هنوز اقامتگاهی ثبت نکرده‌اید</div><p className="mt-2 text-xs leading-6 text-base-content/65">اولین آگهی خود را اضافه کنید تا آماده دریافت رزرو شود.</p><Link href="/submit" className="mt-4 inline-flex rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">ثبت اولین اقامتگاه</Link>
-              </div>
-            ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                {myProps.map((p) => (
-                  <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className="group flex gap-3 overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-2.5 transition hover:border-primary/40 hover:shadow-md">
-                    <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-base-200">
-                      {p.cover ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.cover} alt={p.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                      ) : null}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="line-clamp-2 text-xs font-extrabold leading-5 text-base-content">{p.title}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-base-content/65">
-                        <span>{toFa(p.views)} بازدید</span>
-                        {p.commissionRate ? <span className="rounded-md bg-warning/10 px-1.5 py-0.5 font-bold text-warning">کمیسیون {toFa(p.commissionRate)}٪</span> : null}
-                      </div>
-                      <div className="mt-1 text-xs font-bold text-success font-num">{formatPrice(p.price)}/شب</div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </Panel>
-
-          <Panel title="رزروهای اخیر" subtitle="آخرین درخواست‌های مهمانان">
-            {recentBookings.length === 0 ? (
-              <div className="rounded-xl bg-base-200/60 px-4 py-8 text-center text-xs text-base-content/65">رزروی برای نمایش وجود ندارد.</div>
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-base-200">
-                <table className="w-full min-w-[600px] text-right text-xs">
-                  <thead className="bg-base-200/60 text-base-content/65">
-                    <tr>
-                      <th className="p-2 font-bold">مهمان</th>
-                      <th className="p-2 font-bold">ورود/خروج</th>
-                      <th className="p-2 font-bold">شب</th>
-                      <th className="p-2 font-bold">سهم شما</th>
-                      <th className="p-2 font-bold">وضعیت</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-base-200">
-                    {recentBookings.map((b) => (
-                      <tr key={b.id} className="hover:bg-base-200/60">
-                        <td className="p-3 font-bold text-base-content">{b.guestName}</td>
-                        <td className="p-3 text-[10px] text-base-content/65">{formatJalali(b.checkIn)} تا {formatJalali(b.checkOut)}</td>
-                        <td className="p-3 font-num">{toFa(b.nights)}</td>
-                        <td className="p-3 font-bold text-success font-num">{formatPrice(b.hostShare)}</td>
-                        <td className="p-3">
-                          <span className={`badge badge-sm font-num ${b.status === "confirmed" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
-                            {b.status === "confirmed" ? "تایید" : b.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Panel>
-        </div>
-
-        <div className="space-y-4">
-          <PushToggle />
-          <Panel title="استعلام‌های اخیر" subtitle="درخواست‌های قیمت‌گیری">
-          {openInquiries.length === 0 ? <div className="rounded-xl bg-base-200/60 px-4 py-7 text-center text-xs text-base-content/65">استعلامی برای نمایش وجود ندارد.</div> : null}
-          {openInquiries.map((i) => (
-            <Link key={i.id} href={`/host/inquiries/${i.id}`} className="block border-b border-base-200 py-2 text-xs hover:bg-base-200/60">
-              <div className="font-bold text-base-content">{i.requesterName} — {toFa(i.guests)} نفر</div>
-              <div className="text-[10px] text-base-content/65 font-num">{formatJalali(i.checkIn)} تا {formatJalali(i.checkOut)}</div>
-              {i.budget ? <div className="mt-0.5 text-success font-bold font-num">بودجه: {formatPrice(i.budget)}</div> : null}
-            </Link>
-          ))}
-        </Panel>
-        </div>
-      </div>
+      <PushToggle />
     </div>
   );
 }
-

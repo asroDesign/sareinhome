@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 
-export const DEFAULT_THEME_PRIMARY = "#244a35";
+/** Sneat primary. */
+export const DEFAULT_THEME_PRIMARY = "#696cff";
+/** Default before the Sneat redesign; a stored copy means "never customised". */
+export const LEGACY_DEFAULT_THEME_PRIMARY = "#244a35";
 
 export function normalizeThemeColor(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -75,8 +78,20 @@ function readableWithWhite(hex: string): string {
   const hsl = rgbToHsl(hex);
   let candidate = hex;
   let lightness = hsl.l;
-  while (contrastRatio(candidate, "#ffffff") < 4.5 && lightness > 0.06) {
+  while (contrastRatio(candidate, "#ffffff") < 4 && lightness > 0.06) {
     lightness = Math.max(0.04, lightness - 0.04);
+    candidate = hslToHex({ ...hsl, l: lightness });
+  }
+  return candidate;
+}
+
+/** Lightens a brand colour until it stands out from the dark cards (#2b2c40). */
+function readableOnDark(hex: string): string {
+  const hsl = rgbToHsl(hex);
+  let candidate = hex;
+  let lightness = hsl.l;
+  while (contrastRatio(candidate, "#2b2c40") < 3 && lightness < 0.9) {
+    lightness = Math.min(0.92, lightness + 0.04);
     candidate = hslToHex({ ...hsl, l: lightness });
   }
   return candidate;
@@ -104,7 +119,7 @@ export function siteThemeStyle(value: string): CSSProperties {
   });
   const brandAccessible = readableWithWhite(primary);
   const secondaryAccessible = readableWithWhite(secondary);
-  const footer = mix(primary, "#07130f", 0.82);
+  const footer = "#2b2c40";
 
   // Brand-only variables. Deliberately NO --color-* tokens here: an inline
   // style on <html> beats every [data-theme] rule, which would freeze the
@@ -116,6 +131,7 @@ export function siteThemeStyle(value: string): CSSProperties {
     "--site-brand-strong": mix(primary, "#10251a", 0.24),
     "--site-brand-soft": mix(primary, "#ffffff", 0.93),
     "--site-brand-accessible": brandAccessible,
+    "--site-brand-on-dark": readableOnDark(primary),
     "--site-secondary": secondary,
     "--site-secondary-accessible": secondaryAccessible,
     "--site-footer": footer,
@@ -147,11 +163,11 @@ export function siteThemePreviewStyle(value: string): CSSProperties {
     "--color-accent-content": readableText(accent),
     "--color-info": readableWithWhite(secondary),
     "--color-info-content": "#ffffff",
-    "--color-neutral": mix(primary, "#07130f", 0.82),
+    "--color-neutral": "#2b2c40",
     "--color-neutral-content": "#ffffff",
-    "--color-base-100": "#fdfdfa",
-    "--color-base-200": mix("#f4f5f0", primary, 0.04),
-    "--color-base-300": mix("#e8e9e3", primary, 0.05),
-    "--color-base-content": mix("#25352a", primary, 0.04),
+    "--color-base-100": "#ffffff",
+    "--color-base-200": "#f5f5f9",
+    "--color-base-300": "#e4e6e8",
+    "--color-base-content": "#384551",
   } as CSSProperties;
 }

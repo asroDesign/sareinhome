@@ -40,25 +40,25 @@ export default function InquiryResponseForm({
   };
 
   return (
-    <div className="mt-3 space-y-2 rounded-xl bg-base-200/60 p-3">
+    <div className="mt-3 space-y-2 rounded-box bg-base-200/60 p-3">
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content">پیشنهاد قیمت هر شب (تومان)</span>
+        <span className="mb-1 block text-xs font-medium text-base-content">پیشنهاد قیمت هر شب (تومان)</span>
         <CurrencyInput value={offerPrice} onValueChange={setOfferPrice} className="w-full font-num" />
-        <div className="mt-1 text-[10px] text-base-content/65">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
+        <div className="mt-1 text-2xs text-base-content/65">قیمت پیش‌فرض: {formatPrice(defaultPrice)}</div>
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content">پیشنهاد تا چه مدت معتبر باشد؟</span>
+        <span className="mb-1 block text-xs font-medium text-base-content">پیشنهاد تا چه مدت معتبر باشد؟</span>
         <SelectInput value={String(validMinutes)} onChange={(e) => setValidMinutes(Number(e.target.value))} className="w-full">
           {OFFER_VALIDITY_OPTIONS.map((m) => <option key={m} value={m}>تا {VALIDITY_LABEL[m]} معتبر است</option>)}
         </SelectInput>
-        <div className="mt-1 text-[10px] leading-5 text-base-content/65">پس از پایان این زمان، مسافر نمی‌تواند با این قیمت از شما رزرو کند.</div>
+        <div className="mt-1 text-2xs leading-5 text-base-content/65">پس از پایان این زمان، مسافر نمی‌تواند با این قیمت از شما رزرو کند.</div>
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content">پیام برای مسافر</span>
+        <span className="mb-1 block text-xs font-medium text-base-content">پیام برای مسافر</span>
         <TextareaInput value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder="مثلاً: اقامتگاه آماده پذیرایی است، ساعت ورود ۱۴..." className="w-full" />
       </label>
-      {error ? <p role="alert" className="rounded-lg bg-error/10 p-2 text-xs text-error">{error}</p> : null}
-      <button onClick={submit} disabled={busy || offerPrice <= 0} className="flex w-full items-center justify-center gap-2 rounded-lg bg-success py-2 text-xs font-bold text-white disabled:opacity-40">
+      {error ? <p role="alert" className="rounded-field bg-error/10 p-2 text-xs text-error">{error}</p> : null}
+      <button onClick={submit} disabled={busy || offerPrice <= 0} className="flex w-full items-center justify-center gap-2 rounded-field bg-primary py-2 text-xs font-medium text-white disabled:opacity-40">
         {busy ? <Spinner size={12} /> : null}
         <Icon name="TickCircle" size={16} /> اعلام آمادگی و ارسال پیشنهاد
       </button>

@@ -5,5 +5,5 @@
  * prerender throws, so the string builder must not live in ThemeToggle.tsx.
  */
 export function themeInitScript(): string {
-  return `(function(){try{var t=localStorage.getItem('sarein-theme');if(t==='sarein-dark'||t==='sarein'){document.documentElement.dataset.theme=t;}else if(window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.dataset.theme='sarein-dark';}else{document.documentElement.dataset.theme='sarein';}}catch(e){document.documentElement.dataset.theme='sarein';}})();`;
+  return `(function(){try{var t=localStorage.getItem('sarein-theme');if(t==='sarein-dark'||t==='sarein'){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme='sarein';}}catch(e){document.documentElement.dataset.theme='sarein';}})();`;
 }

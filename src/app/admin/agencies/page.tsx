@@ -28,8 +28,7 @@ export default async function AgenciesAdminPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="مدیریت آژانس‌های املاک" subtitle={`${toFa(list.length)} آژانس فعال`} action={{ href: "/admin/agencies/new", label: "افزودن آژانس" }} />
-      <Card>
-        <Table
+      <Table
           head={<tr><TH>#</TH><TH>آژانس</TH><TH>شهر</TH><TH>تلفن</TH><TH>آگهی‌ها</TH><TH>اشتراک</TH><TH>عملیات</TH></tr>}
         >
           {list.map((a) => (
@@ -44,15 +43,15 @@ export default async function AgenciesAdminPage() {
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-base-200 text-primary"><Icon name="Buildings2" size={16} /></span>
                   )}
                   <div>
-                    <Link href={`/agencies/${a.slug}`} className="font-bold text-base-content hover:text-success">{a.name}</Link>
-                    <div className="text-[10px] text-base-content/60 font-mono">{a.slug}</div>
-                    <div className="inline-flex items-center gap-1 text-[10px] text-warning"><Icon name="Star1" size={11} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</div>
+                    <Link href={`/agencies/${a.slug}`} className="font-medium text-base-content hover:text-primary">{a.name}</Link>
+                    <div className="text-2xs text-base-content/60 font-mono">{a.slug}</div>
+                    <div className="inline-flex items-center gap-1 text-2xs text-warning"><Icon name="Star1" size={11} /> {toFa(a.rating.toFixed(1))} ({toFa(a.reviewsCount)})</div>
                   </div>
                 </div>
               </TD>
               <TD className="text-base-content/70">{a.city}</TD>
               <TD className="font-mono text-xs text-base-content/70">{a.phone}</TD>
-              <TD className="font-num text-success">{toFa(a.actualCount)}</TD>
+              <TD className="font-num text-primary">{toFa(a.actualCount)}</TD>
               <TD>
                 <AgencySubscription id={a.id} active={a.subscriptionActive} expiresAt={a.subscriptionExpiresAt} packages={pkgs} />
               </TD>
@@ -60,7 +59,6 @@ export default async function AgenciesAdminPage() {
             </tr>
           ))}
         </Table>
-      </Card>
     </div>
   );
 }

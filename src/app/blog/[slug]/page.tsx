@@ -127,10 +127,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
           <OptimizedImage src={p.coverImage} alt={p.coverAlt || p.title} width={1600} height={650} sizes="100vw" preload className="h-[380px] w-full object-cover opacity-60" />
         ) : <div className="h-[280px] bg-neutral"></div>}
-        <div className="absolute inset-0 bg-gradient-to-t bg-neutral bg-neutral/60 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-neutral via-neutral/60 to-transparent"></div>
         <div className="absolute inset-0 flex flex-col justify-end">
           <div className="mx-auto w-full max-w-4xl px-4 pb-10">
-            <nav className="mb-4 text-[11px] text-white/70">
+            <nav className="mb-4 text-xs text-white/70">
               <Link href="/" className="hover:text-white">خانه</Link>
               <span className="mx-2">/</span>
               <Link href="/blog" className="hover:text-white">بلاگ</Link>
@@ -141,10 +141,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 </>
               ) : null}
             </nav>
-            <h1 className="text-2xl font-extrabold leading-relaxed text-white md:text-4xl">{p.title}</h1>
+            <h1 className="text-2xl font-semibold leading-relaxed text-white md:text-4xl">{p.title}</h1>
             {p.excerpt ? <p className="mt-3 max-w-3xl text-sm leading-8 text-white/85">{p.excerpt}</p> : null}
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-[11px] text-white/70">
-              <span className="flex items-center gap-1"><span className="grid h-8 w-8 place-items-center rounded-full bg-success text-xs font-bold text-white">{p.authorName[0]}</span> نویسنده: {p.authorName}</span>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-white/70">
+              <span className="flex items-center gap-1"><span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-medium text-white">{p.authorName[0]}</span> نویسنده: {p.authorName}</span>
               <span>{toFa(p.readingMinutes)} دقیقه مطالعه</span>
               <span>{toFa(p.viewsCount + 1)} بازدید</span>
               {p.publishedAt ? <span>{new Date(p.publishedAt).toLocaleDateString("fa-IR")}</span> : null}
@@ -154,12 +154,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 lg:grid-cols-[1fr_320px]">
-        <article className="rounded-3xl border border-base-300 bg-base-100 p-8">
+        <article className="rounded-box shadow-md bg-base-100 p-8">
           {/* Tags */}
           {p.tags && p.tags.length > 0 ? (
             <div className="mb-6 flex flex-wrap gap-2">
               {p.tags.map((t) => (
-                <span key={t} className="rounded-full bg-success/10 px-3 py-1 text-[11px] font-bold text-success">#{t}</span>
+                <span key={t} className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">#{t}</span>
               ))}
             </div>
           ) : null}
@@ -171,18 +171,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <ShareBar url={url} title={p.title} />
 
           {related.length > 0 ? (
-            <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
-              <div className="mb-3 font-bold text-base-content">مقالات مرتبط</div>
+            <div className="rounded-box shadow-md bg-base-100 p-5">
+              <div className="mb-3 font-medium text-base-content">مقالات مرتبط</div>
               <div className="space-y-3">
                 {related.map((r) => (
-                  <Link key={r.id} href={`/blog/${r.slug}`} className="flex items-center gap-3 rounded-xl border border-base-300 p-2 hover:bg-base-200/60">
+                  <Link key={r.id} href={`/blog/${r.slug}`} className="btn btn-secondary btn-outline">
                     {r.coverImage ? (
 
-                      <OptimizedImage src={r.coverImage} alt="" width={56} height={56} sizes="56px" loading="lazy" className="h-14 w-14 rounded-lg object-cover" />
+                      <OptimizedImage src={r.coverImage} alt="" width={56} height={56} sizes="56px" loading="lazy" className="h-14 w-14 rounded-field object-cover" />
                     ) : null}
                     <div className="min-w-0 flex-1">
-                      <div className="line-clamp-2 text-xs font-bold text-base-content">{r.title}</div>
-                      <div className="mt-1 text-[10px] text-base-content/60">{toFa(r.readingMinutes)} دقیقه</div>
+                      <div className="line-clamp-2 text-xs font-medium text-base-content">{r.title}</div>
+                      <div className="mt-1 text-2xs text-base-content/60">{toFa(r.readingMinutes)} دقیقه</div>
                     </div>
                   </Link>
                 ))}

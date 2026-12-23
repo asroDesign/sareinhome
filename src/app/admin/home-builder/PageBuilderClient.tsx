@@ -211,12 +211,12 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
   return (
     <div className="flex min-h-[calc(100vh-140px)] flex-col gap-3">
       {/* ─── Toolbar ─── */}
-      <div className="sticky top-0 z-30 flex flex-wrap items-center gap-2 rounded-2xl border border-base-300 bg-base-100/95 px-3 py-2 shadow-sm backdrop-blur">
+      <div className="sticky top-0 z-30 flex flex-wrap items-center gap-2 rounded-box shadow-md bg-base-100/95 px-3 py-2 backdrop-blur">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-content"><Icon name="Layout" size={16} /></span>
+          <span className="grid h-8 w-8 place-items-center rounded-field bg-primary text-primary-content"><Icon name="Layout" size={16} /></span>
           <div className="leading-tight">
-            <div className="text-sm font-extrabold">صفحه‌ساز صفحه اصلی</div>
-            <div className="text-[10px] text-base-content/60">{dirty ? "تغییرات ذخیره‌نشده" : "پیش‌نویس ذخیره شده"}{publishedAt ? ` • آخرین انتشار: ${new Date(publishedAt).toLocaleString("fa-IR")}` : ""}</div>
+            <div className="text-sm font-semibold">صفحه‌ساز صفحه اصلی</div>
+            <div className="text-2xs text-base-content/60">{dirty ? "تغییرات ذخیره‌نشده" : "پیش‌نویس ذخیره شده"}{publishedAt ? ` • آخرین انتشار: ${new Date(publishedAt).toLocaleString("fa-IR")}` : ""}</div>
           </div>
         </div>
         <div className="mx-auto flex items-center gap-1 rounded-full border border-base-300 bg-base-200/60 p-1">
@@ -225,27 +225,27 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
         </div>
         <div className="flex items-center gap-1 rounded-full border border-base-300 bg-base-200/60 p-1">
           {([["desktop", "Desktop"], ["tablet", "Tablet"], ["mobile", "Mobile"]] as const).map(([d, label]) => (
-            <button key={d} onClick={() => setDevice(d)} className={`rounded-full px-3 py-1 text-[11px] font-bold ${device === d ? "bg-primary text-primary-content" : "text-base-content/70"}`}>{label}</button>
+            <button key={d} onClick={() => setDevice(d)} className={`rounded-full px-3 py-1 text-xs font-medium ${device === d ? "bg-primary text-primary-content" : "text-base-content/70"}`}>{label}</button>
           ))}
         </div>
         <a href="/" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">مشاهده سایت</a>
         <button onClick={() => void saveDraft()} disabled={saving || !dirty} className="btn btn-outline btn-sm">{saving ? "در حال ذخیره…" : "ذخیره پیش‌نویس"}</button>
         <button onClick={() => void publish()} disabled={publishing} className="btn btn-primary btn-sm">{publishing ? "در حال انتشار…" : "انتشار"}</button>
-        {notice ? <span className="text-xs font-bold text-success">{notice}</span> : null}
+        {notice ? <span className="text-xs font-medium text-success">{notice}</span> : null}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 lg:flex-row">
         {/* ─── Elements panel (right in RTL) ─── */}
-        <aside className="w-full shrink-0 rounded-2xl border border-base-300 bg-base-100 p-3 lg:w-64">
-          <div className="mb-2 flex items-center gap-2 text-sm font-extrabold"><Icon name="AddSquare" size={16} /> المان‌ها</div>
-          <p className="mb-3 text-[11px] leading-5 text-base-content/60">المان را به بوم بکشید یا روی آن کلیک کنید تا اضافه شود.</p>
+        <aside className="w-full shrink-0 rounded-box shadow-md bg-base-100 p-3 lg:w-64">
+          <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon name="AddSquare" size={16} /> المان‌ها</div>
+          <p className="mb-3 text-xs leading-5 text-base-content/60">المان را به بوم بکشید یا روی آن کلیک کنید تا اضافه شود.</p>
           <div className="space-y-1">
             {CATEGORIES.map((cat) => {
               const items = WIDGETS.filter((w) => w.category === cat.key);
               const open = openCategory === cat.key;
               return (
                 <div key={cat.key}>
-                  <button onClick={() => setOpenCategory(open ? "" : cat.key)} className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs font-bold text-base-content/80 hover:bg-base-200">
+                  <button onClick={() => setOpenCategory(open ? "" : cat.key)} className="flex w-full items-center justify-between rounded-field px-2 py-1.5 text-xs font-medium text-base-content/80 hover:bg-base-200">
                     {cat.label}<span className={open ? "rotate-45 transition" : "transition"}>+</span>
                   </button>
                   {open ? (
@@ -258,10 +258,10 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
                           onDragEnd={() => { setDragging(false); setIndicator(null); }}
                           onClick={() => addFromPanel(w.type)}
                           title={w.description}
-                          className="flex flex-col items-center gap-1.5 rounded-xl border border-base-300 bg-base-100 px-2 py-3 text-center transition hover:border-primary/40 hover:bg-primary/5"
+                          className="flex flex-col items-center gap-1.5 rounded-box shadow-md bg-base-100 px-2 py-3 text-center transition hover:border-primary/40 hover:bg-primary/5"
                         >
                           <Icon name={w.icon as never} size={20} className="text-primary" />
-                          <span className="text-[10px] font-bold leading-4 text-base-content/80">{w.label}</span>
+                          <span className="text-2xs font-medium leading-4 text-base-content/80">{w.label}</span>
                         </button>
                       ))}
                     </div>
@@ -275,7 +275,7 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
 
         {/* ─── Canvas ─── */}
         <main
-          className={`min-w-0 flex-1 rounded-2xl border bg-base-200/60 p-4 transition lg:p-6 ${dragging ? "border-primary/60 border-dashed" : "border-base-300"}`}
+          className={`min-w-0 flex-1 rounded-box border bg-base-200/60 p-4 transition lg:p-6 ${dragging ? "border-primary/60 border-dashed" : "border-base-300"}`}
           onClick={(e) => { if ((e.target as HTMLElement).closest("[data-canvas]")) setSelection(null); }}
         >
           <div data-canvas className="mx-auto transition-all" style={{ maxWidth: deviceWidth }}>
@@ -304,7 +304,7 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
               onDrop={(e) => { const p = readPayload(e); if (p) dropSectionAt(p, doc.sections.length); setIndicator(null); setDragging(false); }} />
             {doc.sections.length === 0 ? (
               <div
-                className="rounded-2xl border-2 border-dashed border-base-300 bg-base-100 p-14 text-center text-sm text-base-content/60"
+                className="rounded-box border-2 border-dashed border-base-300 bg-base-100 p-14 text-center text-sm text-base-content/60"
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                 onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p?.source === "panel" && p.type !== "section") { const next = addSection(doc, 0); commit(addWidget(next, next.sections[0].id, 0, 0, p.type)); } setDragging(false); }}
               >
@@ -315,7 +315,7 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
         </main>
 
         {/* ─── Inspector (left in RTL) ─── */}
-        <aside className="w-full shrink-0 rounded-2xl border border-base-300 bg-base-100 p-3 lg:w-80">
+        <aside className="w-full shrink-0 rounded-box shadow-md bg-base-100 p-3 lg:w-80">
           {selectedWidget ? (
             <WidgetInspector
               widget={selectedWidget}
@@ -338,7 +338,7 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
             />
           ) : (
             <div className="space-y-3 text-xs leading-6 text-base-content/70">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-base-content"><Icon name="Setting2" size={16} /> تنظیمات صفحه</div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-base-content"><Icon name="Setting2" size={16} /> تنظیمات صفحه</div>
               <p>یک بخش یا ویدجت را از بوم انتخاب کنید تا تنظیمات آن اینجا نمایش داده شود.</p>
               <ul className="list-disc space-y-1 pr-4">
                 <li>دراگ المان از پنل به بوم برای افزودن</li>
@@ -346,8 +346,8 @@ export default function PageBuilderClient({ initialDraft, initialPublishedAt }: 
                 <li>Ctrl+Z بازگشت، Ctrl+S ذخیره پیش‌نویس</li>
                 <li>انتشار جداگانه است؛ تا زمانی که «انتشار» را نزده‌اید سایت تغییری نمی‌کند.</li>
               </ul>
-              <div className="rounded-xl bg-base-200/70 p-3">
-                <div className="font-bold text-base-content">بخش‌ها: {doc.sections.length} • ویدجت‌ها: {doc.sections.reduce((n, s) => n + s.columns.flat().length, 0)}</div>
+              <div className="rounded-box bg-base-200/70 p-3">
+                <div className="font-medium text-base-content">بخش‌ها: {doc.sections.length} • ویدجت‌ها: {doc.sections.reduce((n, s) => n + s.columns.flat().length, 0)}</div>
                 <div className="mt-1">وضعیت: {dirty ? "تغییرات ذخیره‌نشده" : "ذخیره‌شده"} • آخرین انتشار: {publishedAt ? new Date(publishedAt).toLocaleString("fa-IR") : "—"}</div>
               </div>
             </div>
@@ -372,7 +372,7 @@ function SectionGap({ index, active, dragging, onOver, onDrop }: { index: number
       onDrop={(e) => { e.preventDefault(); onDrop(e); }}
       className={`flex items-center justify-center transition-all ${active ? "h-10" : dragging ? "h-4" : "h-2"}`}
     >
-      {active ? <span className="h-1 w-full rounded bg-primary shadow-[0_0_0_3px_rgba(59,130,246,.25)]" /> : null}
+      {active ? <span className="h-1 w-full rounded bg-primary shadow-md" /> : null}
     </div>
   );
 }
@@ -395,15 +395,15 @@ function SectionView({
   return (
     <div
       onClick={(e) => { e.stopPropagation(); onSelect(); }}
-      className={`relative rounded-2xl outline outline-2 outline-offset-2 transition ${selected ? "outline-primary" : "outline-transparent hover:outline-primary/40"}`}
+      className={`relative rounded-box outline outline-2 outline-offset-2 transition ${selected ? "outline-primary" : "outline-transparent hover:outline-primary/40"}`}
       data-section={section.id}
     >
-      <div className="absolute -top-2.5 right-3 z-20 flex items-center gap-1 rounded-full bg-base-content px-2 py-0.5 text-[10px] font-bold text-base-100 shadow">
+      <div className="absolute -top-2.5 right-3 z-20 flex items-center gap-1 rounded-full bg-base-content px-2 py-0.5 text-2xs font-medium text-base-100 shadow">
         <Icon name="Layout" size={11} /> بخش • {section.layout.columns.length} ستون
       </div>
-      <div className="pointer-events-none absolute inset-0 z-10 rounded-2xl ring-1 ring-base-300/60" />
+      <div className="pointer-events-none absolute inset-0 z-10 rounded-box ring-1 ring-base-300/60" />
       <div
-        className="rounded-2xl bg-base-100"
+        className="rounded-box bg-base-100"
         style={{ background: section.layout.background || undefined, opacity: section.hidden ? 0.5 : 1 }}
       >
         <div
@@ -414,11 +414,11 @@ function SectionView({
           {section.columns.map((col, ci) => (
             <div
               key={ci}
-              className="relative min-h-[72px] rounded-xl border border-dashed border-base-300/80 bg-base-200/40 p-2"
+              className="relative min-h-[72px] rounded-box border border-dashed border-base-300/80 bg-base-200/40 p-2"
               onDragOver={(e) => { e.preventDefault(); onOverColumn(ci, col.length); }}
               onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, col.length); onClearIndicator(); }}
             >
-              <div className="pointer-events-none absolute -top-2 right-2 z-10 rounded bg-base-300 px-1.5 py-px text-[9px] font-bold text-base-content/70">{section.layout.columns[ci]}%</div>
+              <div className="pointer-events-none absolute -top-2 right-2 z-10 rounded bg-base-300 px-1.5 py-px text-2xs font-medium text-base-content/70">{section.layout.columns[ci]}%</div>
               {col.map((w, wi) => (
                 <div key={w.id} className="relative">
                   <ColumnDropStrip active={indicator?.kind === "column" && indicator.sectionId === section.id && indicator.col === ci && indicator.index === wi} dragging={dragging}
@@ -426,9 +426,9 @@ function SectionView({
                     onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, wi); onClearIndicator(); }} />
                   <div
                     onClick={(e) => { e.stopPropagation(); onSelectWidget(w.id); }}
-                    className={`relative rounded-xl outline outline-2 outline-offset-1 transition ${selectedWidgetId === w.id ? "outline-primary" : "outline-transparent hover:outline-primary/50"} ${w.hidden ? "opacity-40" : ""}`}
+                    className={`relative rounded-box outline outline-2 outline-offset-1 transition ${selectedWidgetId === w.id ? "outline-primary" : "outline-transparent hover:outline-primary/50"} ${w.hidden ? "opacity-40" : ""}`}
                   >
-                    <div className="absolute -top-3 right-2 z-20 flex items-center gap-0.5 rounded-full bg-base-content py-0.5 pr-1 pl-2 text-[9px] font-bold text-base-100 shadow">
+                    <div className="absolute -top-3 right-2 z-20 flex items-center gap-0.5 rounded-full bg-base-content py-0.5 pr-1 pl-2 text-2xs font-medium text-base-100 shadow">
                       <button
                         draggable
                         onDragStart={(e) => { e.stopPropagation(); setPayload(e, { source: "widget", id: w.id }); }}
@@ -436,7 +436,7 @@ function SectionView({
                         className="grid h-4 w-4 cursor-grab place-items-center active:cursor-grabbing"
                         title="کشیدن برای جابه‌جایی"
                       >
-                        <span className="text-[10px]">⋮⋮</span>
+                        <span className="text-2xs">⋮⋮</span>
                       </button>
                       {WIDGET_MAP[w.type]?.label ?? w.type}
                     </div>
@@ -449,7 +449,7 @@ function SectionView({
               <ColumnDropStrip active={indicator?.kind === "column" && indicator.sectionId === section.id && indicator.col === ci && indicator.index === col.length} dragging={dragging}
                 onOver={() => onOverColumn(ci, col.length)}
                 onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, col.length); onClearIndicator(); }} />
-              {col.length === 0 ? <div className="pointer-events-none grid h-16 place-items-center text-[11px] text-base-content/65">اینجا رها کنید</div> : null}
+              {col.length === 0 ? <div className="pointer-events-none grid h-16 place-items-center text-xs text-base-content/65">اینجا رها کنید</div> : null}
             </div>
           ))}
         </div>
@@ -492,7 +492,7 @@ function FieldRow({ def, value, onChange }: { def: FieldDef; value: unknown; onC
     case "color":
       return (
         <div className="flex items-center gap-2">
-          <input type="color" value={typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#ffffff"} onChange={(e) => onChange(e.target.value)} className="h-9 w-10 cursor-pointer rounded-lg border border-base-300 bg-base-100" />
+          <input type="color" value={typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#ffffff"} onChange={(e) => onChange(e.target.value)} className="h-9 w-10 cursor-pointer rounded-field border border-base-300 bg-base-100" />
           <TextInput value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className="w-full" />
         </div>
       );
@@ -507,14 +507,14 @@ function StyleFields({ widget, onChange }: { widget: WidgetNode; onChange: (key:
   const s = widget.style;
   const num = (key: keyof WidgetStyle, label: string) => (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-bold text-base-content/70">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-base-content/70">{label}</span>
       <TextInput type="number" value={String(s[key] ?? "")} placeholder="خالی = پیش‌فرض" onChange={(e) => onChange(key, e.target.value === "" ? undefined : Number(e.target.value))} className="w-full" />
     </label>
   );
   return (
     <div className="space-y-3">
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content/70">تراز افقی</span>
+        <span className="mb-1 block text-xs font-medium text-base-content/70">تراز افقی</span>
         <SelectInput value={s.align ?? "start"} onChange={(e) => onChange("align", e.target.value)} className="w-full">
           <option value="start">راست / شروع</option><option value="center">وسط</option><option value="end">چپ / پایان</option>
         </SelectInput>
@@ -529,11 +529,11 @@ function StyleFields({ widget, onChange }: { widget: WidgetNode; onChange: (key:
         {num("borderRadius", "گردی گوشه")}
       </div>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content/70">پس‌زمینه</span>
+        <span className="mb-1 block text-xs font-medium text-base-content/70">پس‌زمینه</span>
         <FieldRow def={{ key: "background", label: "", type: "color" }} value={s.background ?? ""} onChange={(v) => onChange("background", v || "")} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content/70">رنگ متن</span>
+        <span className="mb-1 block text-xs font-medium text-base-content/70">رنگ متن</span>
         <FieldRow def={{ key: "color", label: "", type: "color" }} value={s.color ?? ""} onChange={(v) => onChange("color", v || "")} />
       </label>
     </div>
@@ -553,13 +553,13 @@ function WidgetInspector({ widget, onChangeProps, onChangeStyle, onToggleHidden,
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name={def?.icon as never ?? "Layout"} size={16} /></span>
+        <span className="grid h-8 w-8 place-items-center rounded-field bg-primary/10 text-primary"><Icon name={def?.icon as never ?? "Layout"} size={16} /></span>
         <div className="leading-tight">
-          <div className="text-sm font-extrabold">{def?.label ?? widget.type}</div>
-          <div className="text-[10px] text-base-content/60">ویدجت انتخاب‌شده</div>
+          <div className="text-sm font-semibold">{def?.label ?? widget.type}</div>
+          <div className="text-2xs text-base-content/60">ویدجت انتخاب‌شده</div>
         </div>
       </div>
-      <div className="flex gap-1 rounded-full bg-base-200/70 p-1 text-[11px] font-bold">
+      <div className="flex gap-1 rounded-full bg-base-200/70 p-1 text-xs font-medium">
         {([["content", "محتوا"], ["style", "استایل"], ["advanced", "پیشرفته"]] as const).map(([key, label]) => (
           <button key={key} onClick={() => setTab(key)} className={`flex-1 rounded-full py-1 ${tab === key ? "bg-primary text-primary-content" : "text-base-content/70"}`}>{label}</button>
         ))}
@@ -568,7 +568,7 @@ function WidgetInspector({ widget, onChangeProps, onChangeStyle, onToggleHidden,
         <div className="space-y-3">
           {(def?.fields ?? []).map((f) => (
             <label key={f.key} className="block">
-              <span className="mb-1 block text-[11px] font-bold text-base-content/70">{f.label}</span>
+              <span className="mb-1 block text-xs font-medium text-base-content/70">{f.label}</span>
               <FieldRow def={f} value={widget.props[f.key]} onChange={(v) => onChangeProps(f.key, v)} />
             </label>
           ))}
@@ -581,7 +581,7 @@ function WidgetInspector({ widget, onChangeProps, onChangeStyle, onToggleHidden,
           <button onClick={onToggleHidden} className="btn btn-outline btn-sm btn-block">{widget.hidden ? "نمایش ویدجت" : "مخفی کردن ویدجت"}</button>
           <button onClick={onDuplicate} className="btn btn-outline btn-sm btn-block">تکثیر ویدجت</button>
           <button onClick={onDelete} className="btn btn-error btn-outline btn-sm btn-block">حذف ویدجت</button>
-          <p className="text-[11px] leading-5 text-base-content/60">نکته: ویدجت‌های مخفی در پیش‌نمایش و سایت نمایش داده نمی‌شوند.</p>
+          <p className="text-xs leading-5 text-base-content/60">نکته: ویدجت‌های مخفی در پیش‌نمایش و سایت نمایش داده نمی‌شوند.</p>
         </div>
       )}
     </div>
@@ -601,21 +601,21 @@ function SectionInspector({ section, onChangeLayout, onChangeColumns, onToggleHi
   const l = section.layout;
   const num = (key: string, label: string, value: number | undefined) => (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-bold text-base-content/70">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-base-content/70">{label}</span>
       <TextInput type="number" value={String(value ?? "")} placeholder="پیش‌فرض" onChange={(e) => onChangeLayout(key, e.target.value === "" ? undefined : Number(e.target.value))} className="w-full" />
     </label>
   );
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="Layout" size={16} /></span>
-        <div className="leading-tight"><div className="text-sm font-extrabold">بخش</div><div className="text-[10px] text-base-content/60">{section.columns.length} ستون • {section.columns.flat().length} ویدجت</div></div>
+        <span className="grid h-8 w-8 place-items-center rounded-field bg-primary/10 text-primary"><Icon name="Layout" size={16} /></span>
+        <div className="leading-tight"><div className="text-sm font-semibold">بخش</div><div className="text-2xs text-base-content/60">{section.columns.length} ستون • {section.columns.flat().length} ویدجت</div></div>
       </div>
       <div>
-        <span className="mb-1 block text-[11px] font-bold text-base-content/70">چیدمان ستون‌ها</span>
+        <span className="mb-1 block text-xs font-medium text-base-content/70">چیدمان ستون‌ها</span>
         <div className="grid grid-cols-2 gap-1.5">
           {COLUMN_PRESETS.map((preset) => (
-            <button key={preset.label} onClick={() => onChangeColumns(preset.columns)} className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold ${JSON.stringify(l.columns) === JSON.stringify(preset.columns) ? "border-primary bg-primary/10 text-primary" : "border-base-300 text-base-content/70"}`}>{preset.label}</button>
+            <button key={preset.label} onClick={() => onChangeColumns(preset.columns)} className={`rounded-field border px-2 py-1.5 text-xs font-medium ${JSON.stringify(l.columns) === JSON.stringify(preset.columns) ? "border-primary bg-primary/10 text-primary" : "border-base-300 text-base-content/70"}`}>{preset.label}</button>
           ))}
         </div>
       </div>
@@ -626,22 +626,22 @@ function SectionInspector({ section, onChangeLayout, onChangeColumns, onToggleHi
         {num("paddingX", "فاصله افقی", l.paddingX)}
       </div>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content/70">رنگ پس‌زمینه</span>
+        <span className="mb-1 block text-xs font-medium text-base-content/70">رنگ پس‌زمینه</span>
         <FieldRow def={{ key: "background", label: "", type: "color" }} value={l.background ?? ""} onChange={(v) => onChangeLayout("background", v || "")} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-bold text-base-content/70">تصویر پس‌زمینه (اختیاری)</span>
+        <span className="mb-1 block text-xs font-medium text-base-content/70">تصویر پس‌زمینه (اختیاری)</span>
         <TextInput value={l.backgroundImage ?? ""} onChange={(e) => onChangeLayout("backgroundImage", e.target.value)} placeholder="https://…" dir="ltr" className="w-full" />
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="mb-1 block text-[11px] font-bold text-base-content/70">ظرف</span>
+          <span className="mb-1 block text-xs font-medium text-base-content/70">ظرف</span>
           <SelectInput value={l.container ?? "boxed"} onChange={(e) => onChangeLayout("container", e.target.value)} className="w-full">
             <option value="boxed">مرکزی (حداکثر عرض)</option><option value="full">تمام عرض</option>
           </SelectInput>
         </label>
         <label className="block">
-          <span className="mb-1 block text-[11px] font-bold text-base-content/70">جهت</span>
+          <span className="mb-1 block text-xs font-medium text-base-content/70">جهت</span>
           <SelectInput value={l.direction ?? "rtl"} onChange={(e) => onChangeLayout("direction", e.target.value)} className="w-full">
             <option value="rtl">راست به چپ</option><option value="ltr">چپ به راست</option>
           </SelectInput>

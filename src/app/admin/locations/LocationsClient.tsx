@@ -32,10 +32,10 @@ export default function LocationsClient({ provinces, cities }: { provinces: Prov
   };
 
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-5">
+    <div className="rounded-box shadow-md bg-base-100 p-5">
       <div className="mb-3 flex gap-1">
         {(["province", "city", "neighborhood"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-lg px-3 py-1.5 text-xs font-bold ${tab === t ? "bg-success text-white" : "bg-base-200 text-base-content/70"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`rounded-field px-3 py-1.5 text-xs font-medium ${tab === t ? "bg-primary text-white" : "bg-base-200 text-base-content/70"}`}>
             + {t === "province" ? "استان" : t === "city" ? "شهر" : "محله"}
           </button>
         ))}
@@ -45,7 +45,7 @@ export default function LocationsClient({ provinces, cities }: { provinces: Prov
         <div className="grid gap-2 md:grid-cols-[1fr_1fr_120px]">
           <TextInput value={pName} onChange={(e) => setPName(e.target.value)} placeholder="نام استان"  />
           <TextInput value={pSlug} onChange={(e) => setPSlug(e.target.value)} placeholder="slug-en" className="font-mono" />
-          <button onClick={async () => { if (await post("/api/admin/locations/provinces", { name: pName, slug: pSlug })) { setPName(""); setPSlug(""); } }} disabled={busy || !pName || !pSlug} className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">افزودن</button>
+          <button onClick={async () => { if (await post("/api/admin/locations/provinces", { name: pName, slug: pSlug })) { setPName(""); setPSlug(""); } }} disabled={busy || !pName || !pSlug} className="btn btn-primary">افزودن</button>
         </div>
       )}
 
@@ -56,7 +56,7 @@ export default function LocationsClient({ provinces, cities }: { provinces: Prov
           <SelectInput value={cProv} onChange={(e) => setCProv(Number(e.target.value))} >
             {provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </SelectInput>
-          <button onClick={async () => { if (await post("/api/admin/locations/cities", { name: cName, slug: cSlug, provinceId: cProv })) { setCName(""); setCSlug(""); } }} disabled={busy || !cName || !cSlug} className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">افزودن</button>
+          <button onClick={async () => { if (await post("/api/admin/locations/cities", { name: cName, slug: cSlug, provinceId: cProv })) { setCName(""); setCSlug(""); } }} disabled={busy || !cName || !cSlug} className="btn btn-primary">افزودن</button>
         </div>
       )}
 
@@ -68,7 +68,7 @@ export default function LocationsClient({ provinces, cities }: { provinces: Prov
             {cities.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.provinceName})</option>)}
           </SelectInput>
           <CurrencyInput value={nAvg} onValueChange={setNAvg} placeholder="میانگین قیمت هر متر (تومان)" className="font-num" />
-          <button onClick={async () => { if (await post("/api/admin/locations/neighborhoods", { name: nName, slug: nSlug, cityId: nCity, avgPrice: nAvg })) { setNName(""); setNSlug(""); setNAvg(0); } }} disabled={busy || !nName || !nSlug} className="rounded-lg bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-40">افزودن</button>
+          <button onClick={async () => { if (await post("/api/admin/locations/neighborhoods", { name: nName, slug: nSlug, cityId: nCity, avgPrice: nAvg })) { setNName(""); setNSlug(""); setNAvg(0); } }} disabled={busy || !nName || !nSlug} className="btn btn-primary">افزودن</button>
         </div>
       )}
     </div>

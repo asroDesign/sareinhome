@@ -53,12 +53,12 @@ export default function TicketReply({
         <button
           onClick={() => send(false)}
           disabled={busy || !text.trim()}
-          className="flex-1 rounded-lg bg-success py-2 text-xs font-bold text-white disabled:opacity-40"
+          className="btn btn-primary btn-sm flex-1"
         >
           {internal ? "ثبت یادداشت داخلی" : "ارسال پاسخ"}
         </button>
         {canInternal ? (
-          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-bold text-base-content/70">
+          <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-base-content/70">
             <input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} className="checkbox checkbox-xs checkbox-warning" />
             یادداشت داخلی (فقط همکاران)
           </label>
@@ -67,14 +67,14 @@ export default function TicketReply({
           <button
             onClick={() => send(true)}
             disabled={busy}
-            className="rounded-lg border border-error/30 px-4 py-2 text-xs font-bold text-error hover:bg-error/10"
+            className="btn btn-error btn-outline btn-sm"
           >
             {status === "open" ? "بستن تیکت" : "باز کردن تیکت"}
           </button>
         ) : null}
       </div>
       {internal ? (
-        <p className="mt-2 text-[11px] text-warning">این یادداشت برای کاربر قابل مشاهده نیست و فقط همکاران این تیکت و مدیر آن را می‌بینند.</p>
+        <p className="mt-2 text-xs text-warning">این یادداشت برای کاربر قابل مشاهده نیست و فقط همکاران این تیکت و مدیر آن را می‌بینند.</p>
       ) : null}
     </div>
   );

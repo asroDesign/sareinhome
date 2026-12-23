@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/Loading";
 import { toFa } from "@/lib/format";
 import { Icon } from "@/components/Icon";
-import { TextInput } from "@/components/forms";
+import { Field, TextInput } from "@/components/forms";
 
 type Step = "phone" | "otp";
 
@@ -110,27 +110,26 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
     <div className="mt-6 space-y-4">
       {step === "phone" ? (
         <>
-          <label className="block">
-            <span className="mb-2 block text-xs font-bold text-base-content/80">شماره موبایل</span>
-            <div className="input input-bordered flex h-auto w-full items-center gap-2 bg-base-100 px-3 py-2 focus-within:outline-primary">
-              <span className="text-sm text-base-content/60">+۹۸</span>
-              <TextInput
-                inputMode="tel"
-                dir="ltr"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && phone && requestOtp()}
-                placeholder="09xxxxxxxxx"
-                className="w-full border-0 bg-transparent text-lg font-num outline-none"
-              />
-            </div>
-            <p className="mt-2 text-[11px] text-base-content/65">با ادامه، شرایط و قوانین را می‌پذیرم.</p>
-          </label>
+          <Field label="شماره موبایل" htmlFor="login-phone" hint="با ادامه، شرایط و قوانین را می‌پذیرم.">
+            <TextInput
+              id="login-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              autoFocus
+              dir="ltr"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && phone && requestOtp()}
+              placeholder="09xxxxxxxxx"
+              className="font-num"
+            />
+          </Field>
           {error ? <Alert kind="error">{error}</Alert> : null}
           <button
             onClick={() => requestOtp()}
             disabled={busy || phone.length < 10}
-            className="btn btn-primary w-full gap-2 text-sm"
+            className="btn btn-primary w-full"
           >
             {busy ? <Spinner size={18} /> : null}
             {busy ? "در حال ارسال..." : "ارسال کد تایید"}
@@ -138,34 +137,32 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
         </>
       ) : (
         <>
-          <div className="alert alert-success flex-col gap-1 rounded-xl p-3 text-center">
+          <div className="alert alert-success flex-col gap-1 rounded-box p-3 text-center">
             <div className="text-xs">
-              کد ۶ رقمی به شماره <span className="font-mono font-bold font-num">{phone}</span> ارسال شد
+              کد ۶ رقمی به شماره <span className="font-mono font-medium font-num">{phone}</span> ارسال شد
             </div>
             {devCode ? (
-              <div className="mt-2 rounded-lg bg-warning/15 p-2 text-[11px] text-warning-content">
+              <div className="mt-2 rounded-field bg-warning/15 p-2 text-xs text-warning-content">
                 <Icon name="InfoCircle" size={14} className="ml-1 inline-block align-middle" />
-                کد آزمایشی (محیط توسعه): <span className="font-mono font-bold font-num">{devCode}</span>
+                کد آزمایشی (محیط توسعه): <span className="font-mono font-medium font-num">{devCode}</span>
               </div>
             ) : null}
           </div>
 
-          <label className="block">
-            <span className="mb-2 block text-xs font-bold text-base-content/80">کد یکبار مصرف (OTP)</span>
-            <input
+          <Field label="کد یک‌بارمصرف" htmlFor="login-otp">
+            <TextInput
+              id="login-otp"
               ref={otpRef}
               inputMode="numeric"
+              autoComplete="one-time-code"
               dir="ltr"
               maxLength={6}
               value={code}
-              onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-                setCode(v);
-              }}
-              className="input input-bordered h-auto w-full px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] font-num focus:outline-primary"
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              className="text-center tracking-[0.5em] font-num"
               placeholder="------"
             />
-          </label>
+          </Field>
 
           {error ? <Alert kind="error">{error}</Alert> : null}
           {notice ? <Alert kind="success">{notice}</Alert> : null}
@@ -173,7 +170,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
           <button
             onClick={verifyOtp}
             disabled={busy || code.length !== 6}
-            className="btn btn-primary w-full gap-2 text-sm"
+            className="btn btn-primary w-full"
           >
             {busy ? <Spinner size={18} /> : null}
             {busy ? "در حال تایید..." : <><Icon name="TickCircle" size={17} /> ورود به حساب</>}
@@ -186,7 +183,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
             {countdown > 0 ? (
               <span className="text-base-content/65 font-num">ارسال مجدد در {toFa(countdown)} ثانیه</span>
             ) : (
-              <button onClick={() => requestOtp(true)} disabled={busy} className="font-bold text-primary hover:underline">
+              <button onClick={() => requestOtp(true)} disabled={busy} className="font-medium text-primary hover:underline">
                 ارسال مجدد کد
               </button>
             )}
@@ -200,7 +197,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
 function Alert({ kind, children }: { kind: "error" | "success"; children: React.ReactNode }) {
   const cls = kind === "error" ? "alert-error" : "alert-success";
   const icon = kind === "error" ? "Warning2" : "TickCircle";
-  return <div role={kind === "error" ? "alert" : "status"} className={`alert ${cls} rounded-lg p-3 text-xs`}><Icon name={icon} size={16} />{children}</div>;
+  return <div role={kind === "error" ? "alert" : "status"} className={`alert ${cls} rounded-field p-3 text-xs`}><Icon name={icon} size={16} />{children}</div>;
 }
 
 function landingForRole(role: string): string {

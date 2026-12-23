@@ -75,19 +75,19 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
   if (mode === "edit" && !expanded) {
     return (
       <div className="space-y-3">
-        <div className="grid grid-cols-3 gap-2 text-[11px]">
+        <div className="grid grid-cols-3 gap-2 text-xs">
           <Stat label="آگهی" value={toFa(form.maxListings)} />
           <Stat label="تصویر" value={toFa(form.maxImages)} />
           <Stat label="ویدیو" value={toFa(form.maxVideos)} />
         </div>
         <div className="flex flex-wrap gap-1">
           {toggleFields.filter(([k]) => form[k]).map(([k, l]) => (
-            <span key={k as string} className="badge badge-success badge-sm gap-1"><Icon name="TickCircle" size={12} /> {l}</span>
+            <span key={k as string} className="badge badge-soft badge-success badge-sm gap-1"><Icon name="TickCircle" size={12} /> {l}</span>
           ))}
         </div>
         <div className="flex gap-2 pt-2">
-          <button onClick={() => setExpanded(true)} className="flex-1 rounded-lg border border-base-300 py-1.5 text-xs font-bold text-base-content hover:bg-base-200/60">ویرایش</button>
-          <button onClick={del} disabled={busy} className="rounded-lg border border-error/30 px-3 py-1.5 text-xs font-bold text-error hover:bg-error/10">حذف</button>
+          <button onClick={() => setExpanded(true)} className="btn btn-secondary btn-outline btn-sm flex-1">ویرایش</button>
+          <button onClick={del} disabled={busy} className="btn btn-error btn-outline btn-sm">حذف</button>
         </div>
       </div>
     );
@@ -118,8 +118,8 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
         <NumField label="حداکثر بازدید" v={form.maxViews ?? 0} on={(v) => upd("maxViews", v || null)} />
       </div>
 
-      <div className="rounded-lg bg-base-200/60 p-3">
-        <div className="mb-2 text-[11px] font-bold text-base-content/60">امکانات فعال</div>
+      <div className="rounded-field bg-base-200/60 p-3">
+        <div className="mb-2 text-xs font-medium text-base-content/60">امکانات فعال</div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {toggleFields.map(([k, l]) => (
             <label key={k as string} className="flex cursor-pointer items-center gap-2 text-xs">
@@ -130,21 +130,21 @@ export default function PackageEditor({ mode, pkg }: { mode: "create" | "edit"; 
         </div>
       </div>
 
-      <div className="rounded-xl bg-success/10 p-3 text-center">
-        <div className="text-[10px] text-success">مبلغ نهایی پس از تخفیف {toFa(form.discountPercent)}٪ + مالیات {toFa(form.taxPercent)}٪</div>
-        <div className="mt-1 text-lg font-extrabold text-success font-num">
+      <div className="rounded-box bg-primary/10 p-3 text-center">
+        <div className="text-2xs text-primary">مبلغ نهایی پس از تخفیف {toFa(form.discountPercent)}٪ + مالیات {toFa(form.taxPercent)}٪</div>
+        <div className="mt-1 text-lg font-semibold text-base-content font-num">
           {form.price === 0 ? "رایگان" : formatPrice(Math.round(form.price * (1 - form.discountPercent / 100) * (1 + form.taxPercent / 100)))}
         </div>
       </div>
 
       <div className="flex gap-2">
-        <button onClick={save} disabled={busy || !form.name || !form.slug} className="flex-1 rounded-lg bg-success py-2 text-sm font-bold text-white disabled:opacity-40">
+        <button onClick={save} disabled={busy || !form.name || !form.slug} className="btn btn-primary flex-1">
           {mode === "create" ? "+ افزودن پکیج" : "ذخیره تغییرات"}
         </button>
         {mode === "edit" ? (
           <>
-            <button onClick={() => setExpanded(false)} className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold">لغو</button>
-            <button onClick={del} className="rounded-lg border border-error/30 px-4 py-2 text-sm font-bold text-error">حذف</button>
+            <button onClick={() => setExpanded(false)} className="btn btn-secondary btn-outline">لغو</button>
+            <button onClick={del} className="btn btn-error btn-outline">حذف</button>
           </>
         ) : null}
       </div>
@@ -166,9 +166,9 @@ function NumField({ label, v, on, currency = false }: { label: string; v: number
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-base-200 p-2 text-center">
-      <div className="text-[10px] text-base-content/65">{label}</div>
-      <div className="font-bold text-base-content font-num">{value}</div>
+    <div className="rounded-field bg-base-200 p-2 text-center">
+      <div className="text-2xs text-base-content/65">{label}</div>
+      <div className="font-medium text-base-content font-num">{value}</div>
     </div>
   );
 }

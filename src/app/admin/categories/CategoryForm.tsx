@@ -36,7 +36,7 @@ export default function CategoryForm() {
 
   return (
     <div className="grid gap-3 md:grid-cols-[150px_1fr_1fr_180px_120px]">
-      <label className="flex items-center gap-2"><Icon name={icon} size={18} className="text-primary" /><SelectInput aria-label="آیکن دسته" value={icon} onChange={(e) => setIcon(e.target.value as IconProps["name"])} className="select-bordered select-sm w-full"><option value="House2">خانه</option><option value="Buildings2">آپارتمان</option><option value="Building2">ساختمان</option><option value="LandPlot">زمین</option><option value="BedDouble">اقامتگاه</option></SelectInput></label>
+      <label className="flex items-center gap-2"><Icon name={icon} size={18} className="text-primary" /><SelectInput aria-label="آیکن دسته" value={icon} onChange={(e) => setIcon(e.target.value as IconProps["name"])} className=" w-full"><option value="House2">خانه</option><option value="Buildings2">آپارتمان</option><option value="Building2">ساختمان</option><option value="LandPlot">زمین</option><option value="BedDouble">اقامتگاه</option></SelectInput></label>
       <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="نام دسته (فارسی)"  />
       <TextInput value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="slug-en" className="font-mono" />
       <SelectInput value={dealType} onChange={(e) => setDealType(e.target.value)} >

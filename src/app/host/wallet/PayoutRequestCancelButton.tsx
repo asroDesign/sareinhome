@@ -16,5 +16,5 @@ export default function PayoutRequestCancelButton({ id }: { id: number }) {
       else router.refresh();
     } finally { setBusy(false); }
   };
-  return <button type="button" onClick={cancel} disabled={busy} className="mt-2 rounded-lg border border-base-300 px-2.5 py-1 text-[10px] font-bold text-base-content/70 disabled:opacity-50">{busy ? "…" : "لغو درخواست"}</button>;
+  return <button type="button" onClick={cancel} disabled={busy} className="btn btn-secondary btn-outline btn-sm mt-2">{busy ? "…" : "لغو درخواست"}</button>;
 }

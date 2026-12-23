@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/Loading";
-import { formatPrice } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { TextInput } from "@/components/forms";
 
@@ -18,7 +18,7 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
   const [error, setError] = useState<string | null>(null);
 
   if (balance <= 0) {
-    return <span className="text-[10px] text-base-content/65">بدون موجودی</span>;
+    return <span className="text-2xs text-base-content/65">بدون موجودی</span>;
   }
 
   const payout = async () => {
@@ -38,7 +38,7 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-lg bg-success px-2.5 py-1 text-[11px] font-bold text-white hover:bg-success">
+      <button onClick={() => setOpen(true)} className="btn btn-primary btn-sm">
         <Icon name="MoneySend" size={12} color="white" />
         تسویه
       </button>
@@ -46,35 +46,35 @@ export default function PayoutButton({ userId, balance }: { userId: number; bala
       {open && typeof document !== "undefined"
         ? createPortal(
             <div className="fixed inset-0 grid place-items-center bg-black/70 p-4 backdrop-blur-sm" style={{ zIndex: 100000 }} onClick={() => setOpen(false)}>
-              <div className="w-full max-w-sm rounded-2xl bg-base-100 p-5" onClick={(e) => e.stopPropagation()}>
+              <div className="w-full max-w-sm rounded-box bg-base-100 p-5" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-bold text-base-content">
-                    <Icon name="MoneySend" size={18} color="#059669" variant="Bold" />
+                  <div className="flex items-center gap-2 font-medium text-base-content">
+                    <Icon name="MoneySend" size={18} color="#059669" />
                     تسویه حساب میزبان
                   </div>
                   <button onClick={() => setOpen(false)} aria-label="بستن" className="btn btn-ghost btn-square btn-xs text-base-content/65"><Icon name="CloseSquare" size={15} /></button>
                 </div>
 
-                <div className="mb-3 rounded-xl bg-success/10 p-3 text-center">
-                  <div className="text-xs text-success">موجودی فعلی</div>
-                  <div className="mt-1 text-lg font-extrabold text-success font-num">{formatPrice(balance)}</div>
+                <div className="mb-3 rounded-box bg-primary/10 p-3 text-center">
+                  <div className="text-xs text-primary">موجودی فعلی</div>
+                  <div className="mt-1 text-lg font-semibold text-base-content font-num">{formatMoney(balance)}</div>
                 </div>
 
                 <label className="mb-3 block">
-                  <span className="mb-1 block text-xs font-bold text-base-content">مبلغ تسویه (تومان)</span>
+                  <span className="mb-1 block text-xs font-medium text-base-content">مبلغ تسویه (تومان)</span>
                   <CurrencyInput value={amount} onValueChange={setAmount} className="w-full font-num" />
-                  <button type="button" onClick={() => setAmount(balance)} className="mt-1 text-[10px] text-success hover:underline">پرداخت کل موجودی</button>
+                  <button type="button" onClick={() => setAmount(balance)} className="mt-1 text-2xs text-primary hover:underline">پرداخت کل موجودی</button>
                 </label>
 
                 <label className="mb-3 block">
-                  <span className="mb-1 block text-xs font-bold text-base-content">یادداشت</span>
+                  <span className="mb-1 block text-xs font-medium text-base-content">یادداشت</span>
                   <TextInput value={note} onChange={(e) => setNote(e.target.value)} className="w-full" />
                 </label>
 
-                {error ? <div className="mb-2 rounded-lg bg-error/10 p-2 text-xs text-error">{error}</div> : null}
+                {error ? <div className="mb-2 rounded-field bg-error/10 p-2 text-xs text-error">{error}</div> : null}
 
-                <button onClick={payout} disabled={busy || amount <= 0 || amount > balance} className="flex w-full items-center justify-center gap-2 rounded-xl bg-success py-2.5 text-sm font-bold text-white disabled:opacity-40">
-                  {busy ? <Spinner size={14} /> : <Icon name="TickCircle" size={16} color="white" variant="Bold" />}
+                <button onClick={payout} disabled={busy || amount <= 0 || amount > balance} className="flex w-full items-center justify-center gap-2 rounded-box bg-success py-2.5 text-sm font-medium text-white disabled:opacity-40">
+                  {busy ? <Spinner size={14} /> : <Icon name="TickCircle" size={16} color="white" />}
                   ثبت تسویه
                 </button>
               </div>

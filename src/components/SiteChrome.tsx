@@ -33,7 +33,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           <button tabIndex={0} role="button" aria-label="منو" className="btn btn-ghost btn-square">
             <Icon name="HambergerMenu" size={22} />
           </button>
-          <ul tabIndex={0} className="menu dropdown-content z-50 mt-2 w-56 rounded-xl border border-base-300 bg-base-100 p-2 shadow-xl">
+          <ul tabIndex={0} className="menu dropdown-content z-50 mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
             {NAV.map((n) => <li key={n.href}><Link href={n.href}>{n.label}</Link></li>)}
             <li><Link href="/login">ورود / ثبت‌نام</Link></li>
           </ul>
@@ -42,15 +42,15 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           {settings.siteLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={settings.siteLogoUrl} alt={settings.siteName} className="h-9 w-9 rounded-lg object-cover" />
+            <img src={settings.siteLogoUrl} alt={settings.siteName} className="h-9 w-9 rounded-field object-cover" />
           ) : (
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-content shadow">
-              <Icon name="Home2" size={20} variant="Bold" color="white" />
+            <span className="grid h-10 w-10 place-items-center rounded-box bg-primary text-primary-content shadow">
+              <Icon name="Home2" size={20} color="white" />
             </span>
           )}
           <span className="leading-tight">
-            <span className="block text-[17px] font-black tracking-tight text-base-content">{settings.siteName}</span>
-            <span className="mt-0.5 block text-[10px] text-base-content/60">{settings.siteTagline}</span>
+            <span className="block text-lg font-semibold tracking-tight text-base-content">{settings.siteName}</span>
+            <span className="mt-0.5 hidden text-2xs text-base-content/60 sm:block">{settings.siteTagline}</span>
           </span>
         </Link>
 
@@ -64,10 +64,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
         <div className="ms-auto flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login" className="btn btn-ghost btn-sm hidden !text-sm font-bold !text-base-content/70 hover:!text-primary md:inline-flex">
+          <Link href="/login" className="btn btn-ghost btn-sm hidden !text-sm font-medium !text-base-content/70 hover:!text-primary md:inline-flex">
             ورود / ثبت‌نام
           </Link>
-          <Link href="/submit" className="btn btn-primary btn-sm gap-1.5 !text-sm font-bold">
+          <Link href="/submit" className="btn btn-primary btn-sm gap-1.5 !text-sm font-medium">
             <Icon name="AddSquare" size={16} /> ثبت آگهی
           </Link>
         </div>
@@ -79,10 +79,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
   if (useHide()) return null;
   const socials = [
-    { key: "telegram", url: settings.socialTelegram, label: "Telegram", i: "T" },
-    { key: "instagram", url: settings.socialInstagram, label: "Instagram", i: "I" },
-    { key: "twitter", url: settings.socialTwitter, label: "Twitter", i: "X" },
-    { key: "linkedin", url: settings.socialLinkedin, label: "LinkedIn", i: "L" },
+    { key: "telegram", url: settings.socialTelegram, label: "Telegram", icon: "Telegram" as const },
+    { key: "instagram", url: settings.socialInstagram, label: "Instagram", icon: "Instagram" as const },
+    { key: "twitter", url: settings.socialTwitter, label: "Twitter", icon: "Twitter" as const },
+    { key: "linkedin", url: settings.socialLinkedin, label: "LinkedIn", icon: "Linkedin" as const },
   ].filter((s) => !!s.url);
   const quick: [string, string][] = [
     ["خرید ملک", "/properties?deal=sale"], ["اجاره ملک", "/properties?deal=rent"],
@@ -102,20 +102,20 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           <div className="flex items-center gap-2">
             {settings.siteLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={settings.siteLogoUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
+              <img src={settings.siteLogoUrl} alt="" className="h-9 w-9 rounded-field object-cover" />
             ) : (
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-content">
-                <Icon name="Home2" size={18} variant="Bold" color="white" />
+              <span className="grid h-9 w-9 place-items-center rounded-field bg-primary text-primary-content">
+                <Icon name="Home2" size={18} color="white" />
               </span>
             )}
-            <span className="text-lg font-extrabold text-white">{settings.siteName}</span>
+            <span className="text-lg font-semibold text-white">{settings.siteName}</span>
           </div>
           <p className="mt-4 text-sm leading-7 text-neutral-content/60">{settings.siteDescription}</p>
         </div>
         <FooterLinks title="دسترسی سریع" links={quick} />
         <FooterLinks title="ابزارها" links={tools} />
         <div>
-          <div className="mb-4 font-bold text-white">تماس با ما</div>
+          <div className="mb-4 font-medium text-white">تماس با ما</div>
           <ul className="space-y-3 text-sm text-neutral-content/60">
             <li className="flex items-start gap-2"><Icon name="MapPin" size={16} className="mt-0.5 shrink-0" />{settings.siteAddress}</li>
             <li className="flex items-start gap-2"><Icon name="Call" size={16} className="mt-0.5 shrink-0" /><span className="font-num">{settings.sitePhone}</span></li>
@@ -125,9 +125,9 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           {socials.length > 0 ? (
             <div className="mt-4 flex gap-2">
               {socials.map((s) => (
-                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" title={s.label}
+                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label}
                    className="btn btn-circle btn-sm border border-white/10 bg-white/5 text-neutral-content/70 hover:bg-primary hover:text-primary-content">
-                  <span className="text-xs font-bold">{s.i}</span>
+                  <Icon name={s.icon} size={18} />
                 </a>
               ))}
             </div>
@@ -144,7 +144,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 function FooterLinks({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <div className="mb-4 font-bold text-white">{title}</div>
+      <div className="mb-4 font-medium text-white">{title}</div>
       <ul className="space-y-2 text-sm">
         {links.map(([label, href]) => (
           <li key={href}><Link href={href} className="transition hover:text-white">{label}</Link></li>
