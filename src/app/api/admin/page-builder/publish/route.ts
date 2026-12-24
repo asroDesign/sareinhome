@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { pageBuilderDocs } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
+import { HOME_DATA_TAG, HOME_DOC_TAG } from "@/lib/page-builder/home-data";
 import { parseDocument } from "@/lib/page-builder/types";
-import { sanitizePageDocument } from "@/lib/page-builder/doc";
+import { sanitizePageDocument } from "@/lib/page-builder/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +21,8 @@ export async function POST() {
     .set({ publishedDoc: published as unknown as Record<string, unknown>, publishedAt: new Date(), updatedAt: new Date() })
     .where(eq(pageBuilderDocs.id, row.id))
     .returning({ publishedAt: pageBuilderDocs.publishedAt });
+  // Visitors get the new page on their next request, not after the cache expires.
+  revalidateTag(HOME_DOC_TAG, { expire: 0 });
+  revalidateTag(HOME_DATA_TAG, { expire: 0 });
   return NextResponse.json({ ok: true, publishedAt: updated.publishedAt });
 }

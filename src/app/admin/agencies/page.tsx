@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { db } from "@/db";
 import { agencies, packages, properties } from "@/db/schema";
@@ -37,8 +38,7 @@ export default async function AgenciesAdminPage() {
               <TD>
                 <div className="flex items-center gap-2">
                   {a.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.logo} alt="" className="h-8 w-8 rounded-full object-cover" />
+                    <Thumb src={a.logo} width={32} height={32} className="h-8 w-8 rounded-full" />
                   ) : (
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-base-200 text-primary"><Icon name="Buildings2" size={16} /></span>
                   )}

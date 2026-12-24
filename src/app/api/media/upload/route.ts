@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const purposes = new Set(["property", "property-video", "property-pdf", "blog", "category", "blog-category"]);
+const purposes = new Set(["property", "property-video", "property-pdf", "blog", "category", "blog-category", "page"]);
 const IMAGE_LIMIT = 12 * 1024 * 1024;
 const VIDEO_LIMIT = 25 * 1024 * 1024;
 const PDF_LIMIT = 20 * 1024 * 1024;
@@ -37,8 +37,8 @@ export async function POST(req: Request) {
   const file = form.get("file");
   const purpose = String(form.get("purpose") ?? "");
   if (!(file instanceof File) || !purposes.has(purpose)) return NextResponse.json({ ok: false, error: "فایل یا کاربرد آن معتبر نیست." }, { status: 400 });
-  if ((purpose === "blog" || purpose === "blog-category" || purpose === "category") && user.role !== "admin") {
-    return NextResponse.json({ ok: false, error: "فقط مدیر می‌تواند برای مقاله و دسته‌بندی رسانه بارگذاری کند." }, { status: 403 });
+  if ((purpose === "blog" || purpose === "blog-category" || purpose === "category" || purpose === "page") && user.role !== "admin") {
+    return NextResponse.json({ ok: false, error: "فقط مدیر می‌تواند برای مقاله، دسته‌بندی و صفحه رسانه بارگذاری کند." }, { status: 403 });
   }
 
   const isVideo = purpose === "property-video";

@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -91,8 +92,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
       {/* ─── Hero cover ───────────────────────────────────────── */}
       <section className="relative h-[280px] overflow-hidden bg-neutral md:h-[360px]">
         {a.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.coverUrl} alt={a.name} className="absolute inset-0 h-full w-full object-cover opacity-40" />
+          <Thumb src={a.coverUrl} alt={a.name} width={1200} height={500} className="absolute inset-0 h-full w-full opacity-40" />
         ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-neutral/80 via-neutral/40 to-transparent"></div>
 
@@ -102,8 +102,7 @@ export default async function AgencyDetailPage({ params }: { params: Promise<{ s
             <div className="flex items-end gap-4 pb-4">
               <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-box border-4 border-white bg-base-100 shadow-xl md:h-32 md:w-32">
                 {a.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
+                  <Thumb src={a.logoUrl} alt={a.name} width={128} height={128} className="h-full w-full" />
                 ) : (
                   <div className="grid h-full w-full place-items-center text-base-content/65"><Icon name="Buildings2" size={42} /></div>
                 )}

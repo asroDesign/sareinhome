@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -212,8 +213,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
           >
             <div className="h-16 w-20 shrink-0 overflow-hidden rounded-field bg-base-200">
               {p.coverImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.coverImage} alt="" className="h-full w-full object-cover" />
+                <Thumb src={p.coverImage} width={160} height={120} className="h-full w-full" />
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
@@ -242,8 +242,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
               >
                 <div className="relative aspect-video bg-base-200">
                   {selected.coverImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={selected.coverImage} alt={selected.title} className="h-full w-full object-cover" />
+                    <Thumb src={selected.coverImage} alt={selected.title} width={400} height={300} className="h-full w-full" />
                   ) : null}
                   <button
                     onClick={() => setSelected(null)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNext } from "@/lib/safe-next";
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/Loading";
 import { toFa } from "@/lib/format";
@@ -97,7 +98,7 @@ export default function LoginForm({ nextUrl }: { nextUrl?: string }) {
 
       // Full page load ensures RSC sees the cookie
       const role = d.user?.role ?? "user";
-      const dest = nextUrl || landingForRole(role);
+      const dest = safeNext(nextUrl) ?? landingForRole(role);
       window.location.assign(dest);
       // Keep spinner while navigating
     } catch {

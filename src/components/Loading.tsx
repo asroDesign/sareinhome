@@ -55,6 +55,21 @@ export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: nu
   );
 }
 
+/** Placeholder with the footprint of a stat row and two chart cards. */
+export function AnalyticsSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="در حال بارگذاری آمار">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton h-44 rounded-box" />)}
+      </div>
+      <div className="skeleton h-96 rounded-box" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="skeleton h-96 rounded-box" /><div className="skeleton h-96 rounded-box" />
+      </div>
+    </div>
+  );
+}
+
 export function Spinner({ size = 20 }: { size?: number }) {
   return (
     <div

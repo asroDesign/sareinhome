@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/Thumb";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -173,8 +174,7 @@ export default function InquiryForm({ cities }: { cities: City[] }) {
           <div className="mt-5 grid gap-3">{responses.map((item) => <article key={item.resp.id} className="flex flex-col gap-4 rounded-box border border-base-300 p-3 sm:flex-row sm:items-center">
             {item.prop?.coverImage ? (
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.prop.coverImage} alt={item.prop.title} className="h-40 w-full rounded-box object-cover sm:h-24 sm:w-32" />
+                <Thumb src={item.prop.coverImage} alt={item.prop.title} width={400} height={300} className="h-40 w-full rounded-box sm:h-24 sm:w-32" />
               </>
             ) : <div className="grid h-40 w-full place-items-center rounded-box bg-base-200 text-sm text-base-content/65 sm:h-24 sm:w-32">تصویر اقامتگاه</div>}
             <div className="min-w-0 flex-1"><h4 className="truncate text-sm font-semibold text-base-content">{item.prop?.title ?? "اقامتگاه"}</h4><p className="mt-1 text-xs leading-6 text-base-content/60">{item.resp.message || "پیشنهاد میزبان برای تاریخ انتخابی شما"}</p><div className="mt-2 text-xs text-base-content/60">{item.prop?.area ? `${toFa(item.prop.area)} متر` : ""}{item.prop?.rooms ? ` · ${toFa(item.prop.rooms)} اتاق` : ""}</div></div>

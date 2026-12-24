@@ -22,8 +22,8 @@ import { formatNumber, toFa } from "@/lib/format";
 
 export type SeriesPoint = { label: string; value: number; second?: number };
 
-const AXIS_TICK = { fontSize: 12, fill: "color-mix(in srgb, var(--color-base-content) 55%, transparent)" };
-const GRID = "color-mix(in srgb, var(--color-base-content) 13%, transparent)";
+export const AXIS_TICK = { fontSize: 12, fill: "color-mix(in srgb, var(--color-base-content) 55%, transparent)" };
+export const GRID = "color-mix(in srgb, var(--color-base-content) 13%, transparent)";
 
 /** Compact axis amount: ۱٫۲ میلیارد / ۴۵ م / ۸۰۰ ه */
 function compact(v: number): string {
@@ -35,7 +35,7 @@ function compact(v: number): string {
 }
 
 type TooltipEntry = { dataKey?: unknown; color?: string; fill?: string; name?: string; value?: number; payload?: { fill?: string } };
-function ChartTooltip({ active, payload, label, money }: { active?: boolean; payload?: TooltipEntry[]; label?: string; money?: boolean }) {
+export function ChartTooltip({ active, payload, label, money }: { active?: boolean; payload?: TooltipEntry[]; label?: string; money?: boolean }) {
   if (!active || !payload?.length) return null;
   return (
     <div dir="rtl" className="overflow-hidden rounded-field bg-base-100 text-xs shadow-xl">

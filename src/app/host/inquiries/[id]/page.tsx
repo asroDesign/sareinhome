@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
@@ -112,8 +113,7 @@ export default async function HostInquiryDetail({ params }: { params: Promise<{ 
               <div key={p.id} className="rounded-box shadow-md bg-base-100 p-4">
                 <div className="flex items-center gap-3">
                   {p.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.cover} alt="" className="h-16 w-20 rounded-field object-cover" />
+                    <Thumb src={p.cover} width={80} height={64} className="h-16 w-20 rounded-field" />
                   ) : null}
                   <div className="min-w-0 flex-1">
                     <div className="line-clamp-2 text-sm font-medium text-base-content">{p.title}</div>

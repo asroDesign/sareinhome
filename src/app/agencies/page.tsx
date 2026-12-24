@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/db";
@@ -30,15 +31,13 @@ export default async function AgenciesPage() {
           <Link key={a.id} href={`/agencies/${a.slug}`} className="card-hover overflow-hidden rounded-box shadow-md bg-base-100">
             <div className="relative h-32 bg-neutral">
               {a.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.coverUrl} alt={a.name} className="h-full w-full object-cover" />
+                <Thumb src={a.coverUrl} alt={a.name} width={640} height={360} className="h-full w-full" />
               ) : null}
             </div>
             <div className="relative -mt-8 px-5 pb-5">
               <div className="h-16 w-16 overflow-hidden rounded-box border-4 border-white bg-base-200 shadow">
                 {a.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.logoUrl} alt={a.name} className="h-full w-full object-cover" />
+                  <Thumb src={a.logoUrl} alt={a.name} width={96} height={96} className="h-full w-full" />
                 ) : (
                   <div className="grid h-full w-full place-items-center text-base-content/65"><Icon name="Buildings2" size={26} /></div>
                 )}

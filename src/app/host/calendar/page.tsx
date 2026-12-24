@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import { PageHeader } from "@/components/ui";
 import { db } from "@/db";
 import { categories, properties } from "@/db/schema";
@@ -44,8 +45,7 @@ export default async function HostCalendarPage({ searchParams }: { searchParams:
             {myProps.map((p) => (
               <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className={`flex items-center gap-2 rounded-box border px-3 py-2 text-xs font-medium transition ${active === p.id ? "border-primary/50 bg-primary/10 text-primary" : "border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"}`}>
                 {p.cover ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.cover} alt="" className="h-6 w-6 rounded object-cover" />
+                  <Thumb src={p.cover} width={24} height={24} className="h-6 w-6 rounded" />
                 ) : null}
                 <span className="line-clamp-1 max-w-[200px]">{p.title}</span>
               </Link>

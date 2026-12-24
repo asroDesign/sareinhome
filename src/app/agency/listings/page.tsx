@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import { PageHeader } from "@/components/ui";
 import Link from "next/link";
 import { db } from "@/db";
@@ -47,8 +48,7 @@ export default async function AgencyListingsPage() {
             <Link key={p.id} href={propertyHref(p.slug)} className="overflow-hidden rounded-box shadow-md bg-base-100 transition ">
               <div className="relative aspect-video bg-base-200">
                 {p.coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.coverImage} alt="" className="h-full w-full object-cover" />
+                  <Thumb src={p.coverImage} width={160} height={120} className="h-full w-full" />
                 ) : null}
               </div>
               <div className="p-4">

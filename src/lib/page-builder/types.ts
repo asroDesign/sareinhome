@@ -133,7 +133,7 @@ export const DEFAULT_HOME_DOC: PageDocument = {
       return s;
     })(),
     (() => {
-      const s = createSection([33, 33, 34]);
+      const s = createSection([100]);
       s.columns[0].push(createWidget("ctaCards", { title: "ابزارهای کاربردی", subtitle: "اطلاعات بیشتر، انتخاب مطمئن‌تر" }));
       return s;
     })(),

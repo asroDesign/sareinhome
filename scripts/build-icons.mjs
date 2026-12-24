@@ -57,6 +57,9 @@ const MAP = {
   Sparkles: duo("magic-stick-3"), Square: duo("maximize-square"), Star: bold("star"), Star1: duo("star"),
   Sun: duo("sun-2"), Text: bold("text"), TickCircle: bold("check-circle"),
   Ticket: duo("ticker-star"), TicketDiscount: duo("ticket-sale"), Telegram: bold("plain"), Instagram: bold("camera-square"), CloseLine: "mingcute:close-line", Trash: bold("trash-bin-trash"),
+  ShieldTick: duo("shield-check"), Headphone: duo("headphones-round"),
+  Desktop: duo("monitor"), Tablet: duo("tablet"), Smartphone: duo("smartphone"), Fullscreen: bold("full-screen"),
+  Undo: bold("undo-left-round"), Redo: bold("undo-right-round"), Move: "eva:move-fill",
   TrendDown: "eva:trending-down-fill", TrendUp: "eva:trending-up-fill",
   User: duo("user-rounded"), Wallet2: duo("wallet"), Warning2: duo("danger-triangle"),
 };

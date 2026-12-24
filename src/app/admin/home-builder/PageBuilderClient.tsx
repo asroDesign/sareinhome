@@ -1,659 +1,301 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, WIDGETS, WIDGET_MAP, type FieldDef } from "@/lib/page-builder/catalog";
+import { Icon, type IconProps } from "@/components/Icon";
+import { CATEGORIES, WIDGETS } from "@/lib/page-builder/catalog";
 import {
-  addSection, addWidget, duplicateSection, duplicateWidget, locateWidget, moveSection, moveWidget,
-  patchSectionLayout, patchWidgetProps, patchWidgetStyle, removeSection, removeWidget, setColumnLayout, updateSection,
+  addSection, addWidget, duplicateSection, duplicateWidget, locateWidget, moveSection, moveWidget, patchSectionLayout,
+  patchWidgetProps, patchWidgetStyle, removeSection, removeWidget, setColumnLayout, updateSection, updateWidget,
 } from "@/lib/page-builder/doc";
-import type { PageDocument, SectionNode, WidgetNode, WidgetStyle } from "@/lib/page-builder/types";
-import { CheckboxField, SelectInput, TextInput, TextareaInput } from "@/components/forms";
-import { Icon } from "@/components/Icon";
-import { WidgetView, type PreviewData } from "./PreviewRenderer";
+import type { HomeData } from "@/lib/page-builder/home-data";
+import type { PageDocument } from "@/lib/page-builder/types";
+import { CanvasSection, SectionGap, setPayload, type CanvasActions, type DropTarget, type Selection } from "./Canvas";
+import { CanvasFrame } from "./CanvasFrame";
+import { SectionInspector, WidgetInspector } from "./Inspectors";
+import { useHistory } from "./useHistory";
 
-type Selection = { kind: "section" | "widget"; id: string } | null;
-type DropIndicator =
-  | { kind: "section"; index: number }
-  | { kind: "column"; sectionId: string; col: number; index: number }
-  | null;
+const DEVICES = [
+  { key: "desktop", label: "دسکتاپ", icon: "Desktop", width: 1280 },
+  { key: "tablet", label: "تبلت", icon: "Tablet", width: 820 },
+  { key: "mobile", label: "موبایل", icon: "Smartphone", width: 390 },
+] as const;
 
-type DragPayload =
-  | { source: "panel"; type: string }
-  | { source: "widget"; id: string }
-  | { source: "section"; id: string };
+const NO_DATA: HomeData = { featured: { items: [] }, latest: { items: [] }, cats: [], stats: { properties: 0, verified: 0, featured: 0, agencies: 0 }, faqRows: [], blogRows: [] };
 
-const COLUMN_PRESETS: { label: string; columns: number[] }[] = [
-  { label: "۱ ستون", columns: [100] },
-  { label: "۲ ستون مساوی", columns: [50, 50] },
-  { label: "۳ ستون مساوی", columns: [33, 33, 34] },
-  { label: "۶۶ / ۳۴", columns: [66, 34] },
-  { label: "۳۴ / ۶۶", columns: [34, 66] },
-  { label: "۲۵ / ۷۵", columns: [25, 75] },
-  { label: "۷۵ / ۲۵", columns: [75, 25] },
-];
-
-function readPayload(e: React.DragEvent): DragPayload | null {
-  try {
-    const raw = e.dataTransfer.getData("application/x-page-builder");
-    if (raw) return JSON.parse(raw) as DragPayload;
-  } catch { /* ignore */ }
-  return null;
-}
-
-function setPayload(e: React.DragEvent, payload: DragPayload) {
-  e.dataTransfer.setData("application/x-page-builder", JSON.stringify(payload));
-  e.dataTransfer.effectAllowed = payload.source === "panel" ? "copy" : "move";
-}
+const sameTarget = (a: DropTarget | null, b: DropTarget | null) =>
+  a === b || (a?.kind === "section" && b?.kind === "section" && a.index === b.index)
+  || (a?.kind === "column" && b?.kind === "column" && a.sectionId === b.sectionId && a.col === b.col && a.index === b.index);
 
 export default function PageBuilderClient({ initialDraft, initialPublishedAt }: { initialDraft: PageDocument; initialPublishedAt: string | null }) {
-  const [doc, setDoc] = useState<PageDocument>(initialDraft);
-  const [past, setPast] = useState<PageDocument[]>([]);
-  const [future, setFuture] = useState<PageDocument[]>([]);
-  const [selection, setSelection] = useState<Selection>(null);
-  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const { doc, docRef, commit, undo, redo, canUndo, canRedo } = useHistory(initialDraft);
+  const [savedDoc, setSavedDoc] = useState(initialDraft);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [panel, setPanel] = useState<"add" | "settings">("add");
+  const [device, setDevice] = useState<(typeof DEVICES)[number]["key"]>("desktop");
+  const [fullscreen, setFullscreen] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [indicator, setIndicator] = useState<DropIndicator>(null);
-  const [previewData, setPreviewData] = useState<PreviewData | null>(null);
+  const [target, setTarget] = useState<DropTarget | null>(null);
+  const [data, setData] = useState<HomeData | null>(null);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
-  const [publishedAt, setPublishedAt] = useState<string | null>(initialPublishedAt);
-  const [notice, setNotice] = useState("");
-  const [openCategory, setOpenCategory] = useState<string>("layout");
+  const [publishedAt, setPublishedAt] = useState(initialPublishedAt);
+  const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
+  const saveQueue = useRef<Promise<boolean>>(Promise.resolve(true));
 
-  const docRef = useRef(doc);
-  useEffect(() => { docRef.current = doc; }, [doc]);
-  const [lastSavedJson, setLastSavedJson] = useState(() => JSON.stringify(initialDraft));
-  const historyBurstRef = useRef<{ doc: PageDocument; timer: ReturnType<typeof setTimeout> } | null>(null);
+  // Untouched documents keep their identity, so a reference check is enough.
+  const dirty = doc !== savedDoc;
 
-  const dirty = useMemo(() => JSON.stringify(doc) !== lastSavedJson, [doc, lastSavedJson]);
-
-  // Load live preview data once.
   useEffect(() => {
-    fetch("/api/admin/page-builder/preview-data").then(async (r) => {
-      const d = await r.json().catch(() => null);
-      if (d?.ok) setPreviewData(d.data);
-    }).catch(() => undefined);
+    fetch("/api/admin/page-builder/preview-data")
+      .then((r) => r.json())
+      .then((d) => setData(d?.ok ? d.data : NO_DATA))
+      .catch(() => setData(NO_DATA));
   }, []);
 
-  const showNotice = useCallback((msg: string) => {
-    setNotice(msg);
-    setTimeout(() => setNotice(""), 3200);
-  }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
-  /** Structural change: pushes a history snapshot. */
-  const commit = useCallback((next: PageDocument) => {
-    setPast((p) => [...p.slice(-49), docRef.current]);
-    setFuture([]);
-    setDoc(next);
-  }, []);
+  /** Saves run one after another, so an older draft can never overwrite a newer one. */
+  const save = useCallback((announce: boolean) => {
+    const run = async () => {
+      const snapshot = docRef.current;
+      setSaving(true);
+      try {
+        const res = await fetch("/api/admin/page-builder", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draft: snapshot }) });
+        const ok = res.ok && Boolean((await res.json())?.ok);
+        if (ok) setSavedDoc(snapshot);
+        if (!ok || announce) setNotice(ok ? { text: "پیش‌نویس ذخیره شد.", ok } : { text: "ذخیره پیش‌نویس ناموفق بود.", ok });
+        return ok;
+      } catch {
+        setNotice({ text: "ارتباط برقرار نشد؛ پیش‌نویس ذخیره نشد.", ok: false });
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    };
+    saveQueue.current = saveQueue.current.then(run);
+    return saveQueue.current;
+  }, [docRef]);
 
-  /** Live inspector edit: history is debounced per editing burst. */
-  const edit = useCallback((next: PageDocument) => {
-    if (!historyBurstRef.current) {
-      historyBurstRef.current = { doc: docRef.current, timer: setTimeout(() => {
-        if (historyBurstRef.current) {
-          setPast((p) => [...p.slice(-49), historyBurstRef.current!.doc]);
-          setFuture([]);
-          historyBurstRef.current = null;
-        }
-      }, 700) };
-    }
-    setDoc(next);
-  }, []);
-
-  const undo = useCallback(() => {
-    setPast((p) => {
-      if (!p.length) return p;
-      const prev = p[p.length - 1];
-      setFuture((f) => [docRef.current, ...f]);
-      setDoc(prev);
-      return p.slice(0, -1);
-    });
-  }, []);
-
-  const redo = useCallback(() => {
-    setFuture((f) => {
-      if (!f.length) return f;
-      const next = f[0];
-      setPast((p) => [...p, docRef.current]);
-      setDoc(next);
-      return f.slice(1);
-    });
-  }, []);
-
-  const saveDraft = useCallback(async () => {
-    setSaving(true);
-    try {
-      const r = await fetch("/api/admin/page-builder", {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draft: docRef.current }),
-      });
-      const d = await r.json().catch(() => null);
-      if (d?.ok) { setLastSavedJson(JSON.stringify(docRef.current)); showNotice("پیش‌نویس ذخیره شد."); }
-      else showNotice("ذخیره پیش‌نویس ناموفق بود.");
-    } finally { setSaving(false); }
-  }, [showNotice]);
-
-  // Autosave draft (debounced).
   useEffect(() => {
     if (!dirty) return;
-    const t = setTimeout(() => void saveDraft(), 1500);
-    return () => clearTimeout(t);
-  }, [dirty, doc, saveDraft]);
+    const timer = setTimeout(() => void save(false), 1500);
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => { clearTimeout(timer); window.removeEventListener("beforeunload", warn); };
+  }, [dirty, doc, save]);
 
   const publish = async () => {
     setPublishing(true);
     try {
-      // Persist draft first so publish never uses stale data.
-      await saveDraft();
-      const r = await fetch("/api/admin/page-builder/publish", { method: "POST" });
-      const d = await r.json().catch(() => null);
-      if (d?.ok) { setPublishedAt(d.publishedAt ?? new Date().toISOString()); showNotice("صفحه منتشر شد و روی سایت فعال است."); }
-      else showNotice("انتشار ناموفق بود.");
-    } finally { setPublishing(false); }
+      // Never publish an older draft than the one on screen.
+      if (!(await save(false))) return;
+      const d = await fetch("/api/admin/page-builder/publish", { method: "POST" }).then((r) => r.json());
+      if (d?.ok) setPublishedAt(d.publishedAt ?? new Date().toISOString());
+      setNotice(d?.ok ? { text: "صفحه منتشر شد و روی سایت فعال است.", ok: true } : { text: d?.error ?? "انتشار ناموفق بود.", ok: false });
+    } catch {
+      setNotice({ text: "ارتباط برقرار نشد؛ صفحه منتشر نشد.", ok: false });
+    } finally {
+      setPublishing(false);
+    }
   };
 
-  // Keyboard shortcuts.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT") return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); void saveDraft(); }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-      if (e.key === "Delete" || e.key === "Backspace") {
-        if (selection?.kind === "widget") commit(removeWidget(docRef.current, selection.id));
-        else if (selection?.kind === "section") commit(removeSection(docRef.current, selection.id));
+  const select = useCallback((next: Selection | null) => {
+    setSelection(next);
+    if (next) setPanel("settings");
+  }, []);
+
+  const remove = useCallback((s: Selection) => {
+    commit((d) => (s.kind === "widget" ? removeWidget(d, s.id) : removeSection(d, s.id)));
+    setSelection(null);
+    setPanel("add");
+  }, [commit]);
+
+  const actions = useMemo<CanvasActions>(() => ({
+    select, remove,
+    dragging: setDragging,
+    hover: (next) => setTarget((current) => (sameTarget(current, next) ? current : next)),
+    duplicate: (s) => commit((d) => (s.kind === "widget" ? duplicateWidget(d, s.id) : duplicateSection(d, s.id))),
+    drop: (payload, to) => commit((d) => {
+      if (to.kind === "section") {
+        if (payload.source === "section") return moveSection(d, payload.id, to.index);
+        const next = addSection(d, to.index);
+        if (payload.source === "panel" && payload.type === "section") return next;
+        const fresh = next.sections[to.index].id;
+        return payload.source === "widget" ? moveWidget(next, payload.id, fresh, 0, 0) : addWidget(next, fresh, 0, 0, payload.type);
       }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [saveDraft, undo, redo, selection, commit]);
+      if (payload.source === "widget") return moveWidget(d, payload.id, to.sectionId, to.col, to.index);
+      const after = d.sections.findIndex((s) => s.id === to.sectionId) + 1;
+      if (payload.source === "section") return moveSection(d, payload.id, after);
+      return payload.type === "section" ? addSection(d, after) : addWidget(d, to.sectionId, to.col, to.index, payload.type);
+    }),
+  }), [commit, remove, select]);
 
-  const selectedWidget: WidgetNode | null = selection?.kind === "widget" ? locateWidget(doc, selection.id)?.widget ?? null : null;
-  const selectedSection: SectionNode | null = selection?.kind === "section" ? doc.sections.find((s) => s.id === selection.id) ?? null : null;
-
-  // ─── Drop handling ───
-  const dropSectionAt = (payload: DragPayload, index: number) => {
-    if (payload.source === "panel" && payload.type === "section") commit(addSection(doc, index));
-    else if (payload.source === "section" && payload.id !== doc.sections[index]?.id) commit(moveSection(doc, payload.id, index));
-  };
-
-  const dropWidgetAt = (payload: DragPayload, sectionId: string, col: number, index: number) => {
-    if (payload.source === "panel") {
-      if (payload.type === "section") { const s = doc.sections.findIndex((x) => x.id === sectionId); commit(addSection(doc, s + 1)); }
-      else commit(addWidget(doc, sectionId, col, index, payload.type));
-    } else if (payload.source === "widget") {
-      commit(moveWidget(doc, payload.id, sectionId, col, index));
-    }
-  };
-
+  /** Click-to-add: next to the selection, or in a new section at the end. */
   const addFromPanel = (type: string) => {
-    if (type === "section") { commit(addSection(doc, doc.sections.length)); return; }
-    const target = selectedWidget
-      ? locateWidget(doc, selectedWidget.id)
-      : selectedSection
-        ? { section: selectedSection, colIndex: 0, index: selectedSection.columns[0]?.length ?? 0 }
-        : null;
-    if (target) {
-      const next = addWidget(doc, target.section.id, target.colIndex, target.index, type);
-      const colWidgets = next.sections.find((s) => s.id === target.section.id)?.columns[target.colIndex] ?? [];
-      if (colWidgets.length) setSelection({ kind: "widget", id: colWidgets[colWidgets.length - 1].id });
-      commit(next);
+    const current = docRef.current;
+    let next: PageDocument;
+    let at = { sectionId: "", col: 0, index: 0 };
+    if (type === "section") {
+      next = addSection(current, current.sections.length);
+      select({ kind: "section", id: next.sections[next.sections.length - 1].id });
     } else {
-      const next = addSection(doc, doc.sections.length);
-      const section = next.sections[next.sections.length - 1];
-      commit(addWidget(next, section.id, 0, 0, type));
+      next = current;
+      const found = selection?.kind === "widget" ? locateWidget(current, selection.id) : null;
+      const section = selection?.kind === "section" ? current.sections.find((s) => s.id === selection.id) : null;
+      if (found) at = { sectionId: found.section.id, col: found.colIndex, index: found.index + 1 };
+      else if (section) at = { sectionId: section.id, col: 0, index: section.columns[0].length };
+      else {
+        next = addSection(current, current.sections.length);
+        at.sectionId = next.sections[next.sections.length - 1].id;
+      }
+      next = addWidget(next, at.sectionId, at.col, at.index, type);
+      const added = next.sections.find((s) => s.id === at.sectionId)?.columns[at.col][at.index];
+      if (added) select({ kind: "widget", id: added.id });
     }
+    commit(() => next);
   };
 
-  const deviceWidth = device === "desktop" ? "100%" : device === "tablet" ? "820px" : "390px";
+  const onKeyDown = useCallback((e: KeyboardEvent) => {
+    const command = e.metaKey || e.ctrlKey;
+    const key = e.key.toLowerCase();
+    if (command && key === "s") { e.preventDefault(); void save(true); return; }
+    if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (command && key === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    else if (command && key === "y") { e.preventDefault(); redo(); }
+    else if (e.key === "Escape") setSelection(null);
+    else if ((e.key === "Delete" || e.key === "Backspace") && selection) { e.preventDefault(); remove(selection); }
+  }, [save, undo, redo, selection, remove]);
+
+  const widget = selection?.kind === "widget" ? locateWidget(doc, selection.id)?.widget : undefined;
+  const section = selection?.kind === "section" ? doc.sections.find((s) => s.id === selection.id) : undefined;
+  const sectionIndex = section ? doc.sections.indexOf(section) : -1;
+  const width = DEVICES.find((d) => d.key === device)!.width;
 
   return (
-    <div className="flex min-h-[calc(100vh-140px)] flex-col gap-3">
-      {/* ─── Toolbar ─── */}
-      <div className="sticky top-0 z-30 flex flex-wrap items-center gap-2 rounded-box shadow-md bg-base-100/95 px-3 py-2 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-field bg-primary text-primary-content"><Icon name="Layout" size={16} /></span>
-          <div className="leading-tight">
-            <div className="text-sm font-semibold">صفحه‌ساز صفحه اصلی</div>
-            <div className="text-2xs text-base-content/60">{dirty ? "تغییرات ذخیره‌نشده" : "پیش‌نویس ذخیره شده"}{publishedAt ? ` • آخرین انتشار: ${new Date(publishedAt).toLocaleString("fa-IR")}` : ""}</div>
-          </div>
+    <div className={fullscreen ? "fixed inset-0 z-50 flex flex-col gap-3 bg-base-200 p-3" : "flex flex-col gap-4 lg:h-[calc(100dvh-8.5rem)]"}>
+      {/* Toolbar */}
+      <div className="card shrink-0 flex-row flex-wrap items-center gap-x-4 gap-y-2 bg-base-100 px-4 py-3">
+        <div className="me-auto min-w-0">
+          <h1 className="ds-title text-base-content">صفحه‌ساز صفحه اصلی</h1>
+          <p className="ds-small text-base-content/70" role="status">
+            {saving ? "در حال ذخیره پیش‌نویس…" : dirty ? "تغییرات ذخیره‌نشده" : "پیش‌نویس ذخیره شده"}
+            {publishedAt ? <span suppressHydrationWarning> • آخرین انتشار {new Date(publishedAt).toLocaleString("fa-IR", { dateStyle: "short", timeStyle: "short" })}</span> : null}
+          </p>
         </div>
-        <div className="mx-auto flex items-center gap-1 rounded-full border border-base-300 bg-base-200/60 p-1">
-          <button onClick={undo} disabled={!past.length} className="btn btn-circle btn-xs" title="بازگشت (Ctrl+Z)"><Icon name="ArrowRight2" size={14} /></button>
-          <button onClick={redo} disabled={!future.length} className="btn btn-circle btn-xs" title="جلو (Ctrl+Shift+Z)"><Icon name="ArrowLeft2" size={14} /></button>
+        <div className="flex gap-1">
+          <ToolButton icon="Undo" label="بازگشت (Ctrl+Z)" onClick={undo} disabled={!canUndo} />
+          <ToolButton icon="Redo" label="انجام دوباره (Ctrl+Shift+Z)" onClick={redo} disabled={!canRedo} />
         </div>
-        <div className="flex items-center gap-1 rounded-full border border-base-300 bg-base-200/60 p-1">
-          {([["desktop", "Desktop"], ["tablet", "Tablet"], ["mobile", "Mobile"]] as const).map(([d, label]) => (
-            <button key={d} onClick={() => setDevice(d)} className={`rounded-full px-3 py-1 text-xs font-medium ${device === d ? "bg-primary text-primary-content" : "text-base-content/70"}`}>{label}</button>
-          ))}
+        <div className="flex gap-1" role="group" aria-label="اندازه پیش‌نمایش">
+          {DEVICES.map((d) => <ToolButton key={d.key} icon={d.icon} label={d.label} active={device === d.key} onClick={() => setDevice(d.key)} />)}
+          <ToolButton icon="Fullscreen" label={fullscreen ? "خروج از تمام‌صفحه" : "ویرایش تمام‌صفحه"} active={fullscreen} onClick={() => setFullscreen((v) => !v)} />
         </div>
-        <a href="/" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">مشاهده سایت</a>
-        <button onClick={() => void saveDraft()} disabled={saving || !dirty} className="btn btn-outline btn-sm">{saving ? "در حال ذخیره…" : "ذخیره پیش‌نویس"}</button>
-        <button onClick={() => void publish()} disabled={publishing} className="btn btn-primary btn-sm">{publishing ? "در حال انتشار…" : "انتشار"}</button>
-        {notice ? <span className="text-xs font-medium text-success">{notice}</span> : null}
+        <div className="flex flex-wrap gap-2">
+          <a href="/" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">مشاهده سایت</a>
+          <button type="button" onClick={() => void save(true)} disabled={saving || !dirty} className="btn btn-primary btn-soft btn-sm">ذخیره پیش‌نویس</button>
+          <button type="button" onClick={() => void publish()} disabled={publishing} className="btn btn-primary btn-sm">{publishing ? "در حال انتشار…" : "انتشار"}</button>
+        </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 lg:flex-row">
-        {/* ─── Elements panel (right in RTL) ─── */}
-        <aside className="w-full shrink-0 rounded-box shadow-md bg-base-100 p-3 lg:w-64">
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon name="AddSquare" size={16} /> المان‌ها</div>
-          <p className="mb-3 text-xs leading-5 text-base-content/60">المان را به بوم بکشید یا روی آن کلیک کنید تا اضافه شود.</p>
-          <div className="space-y-1">
-            {CATEGORIES.map((cat) => {
-              const items = WIDGETS.filter((w) => w.category === cat.key);
-              const open = openCategory === cat.key;
-              return (
-                <div key={cat.key}>
-                  <button onClick={() => setOpenCategory(open ? "" : cat.key)} className="flex w-full items-center justify-between rounded-field px-2 py-1.5 text-xs font-medium text-base-content/80 hover:bg-base-200">
-                    {cat.label}<span className={open ? "rotate-45 transition" : "transition"}>+</span>
-                  </button>
-                  {open ? (
-                    <div className="grid grid-cols-2 gap-1.5 px-1 pb-1">
-                      {items.map((w) => (
-                        <button
-                          key={w.type}
-                          draggable
-                          onDragStart={(e) => { setPayload(e, { source: "panel", type: w.type }); setDragging(true); }}
-                          onDragEnd={() => { setDragging(false); setIndicator(null); }}
-                          onClick={() => addFromPanel(w.type)}
-                          title={w.description}
-                          className="flex flex-col items-center gap-1.5 rounded-box shadow-md bg-base-100 px-2 py-3 text-center transition hover:border-primary/40 hover:bg-primary/5"
-                        >
-                          <Icon name={w.icon as never} size={20} className="text-primary" />
-                          <span className="text-2xs font-medium leading-4 text-base-content/80">{w.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-          <button onClick={() => addFromPanel("section")} className="btn btn-outline btn-block btn-sm mt-3">+ بخش جدید در انتها</button>
-        </aside>
-
-        {/* ─── Canvas ─── */}
-        <main
-          className={`min-w-0 flex-1 rounded-box border bg-base-200/60 p-4 transition lg:p-6 ${dragging ? "border-primary/60 border-dashed" : "border-base-300"}`}
-          onClick={(e) => { if ((e.target as HTMLElement).closest("[data-canvas]")) setSelection(null); }}
-        >
-          <div data-canvas className="mx-auto transition-all" style={{ maxWidth: deviceWidth }}>
-            {doc.sections.map((section, si) => (
-              <div key={section.id} className="relative">
-                <SectionGap index={si} active={indicator?.kind === "section" && indicator.index === si} dragging={dragging}
-                  onOver={() => setIndicator({ kind: "section", index: si })}
-                  onDrop={(e) => { const p = readPayload(e); if (p) dropSectionAt(p, si); setIndicator(null); setDragging(false); }} />
-                <SectionView
-                  section={section}
-                  selected={selection?.id === section.id && selection.kind === "section"}
-                  onSelect={() => setSelection({ kind: "section", id: section.id })}
-                  onSelectWidget={(id) => setSelection({ kind: "widget", id })}
-                  selectedWidgetId={selectedWidget?.id}
-                  indicator={indicator}
-                  dragging={dragging}
-                  previewData={previewData}
-                  onDropWidget={dropWidgetAt}
-                  onOverColumn={(col, index) => setIndicator({ kind: "column", sectionId: section.id, col, index })}
-                  onClearIndicator={() => setIndicator(null)}
-                />
-              </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
+        {/* One side panel for elements and settings leaves the width to the canvas. */}
+        <aside className="card order-2 min-h-0 w-full shrink-0 bg-base-100 lg:order-1 lg:w-72">
+          <div role="tablist" aria-label="پنل صفحه‌ساز" className="grid shrink-0 grid-cols-2 gap-1 p-3">
+            {([["add", "المان‌ها"], ["settings", "تنظیمات"]] as const).map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={panel === key} onClick={() => setPanel(key)} className={`btn btn-sm ${panel === key ? "btn-primary" : "btn-ghost"}`}>{label}</button>
             ))}
-            <SectionGap index={doc.sections.length} active={indicator?.kind === "section" && indicator.index === doc.sections.length} dragging={dragging}
-              onOver={() => setIndicator({ kind: "section", index: doc.sections.length })}
-              onDrop={(e) => { const p = readPayload(e); if (p) dropSectionAt(p, doc.sections.length); setIndicator(null); setDragging(false); }} />
-            {doc.sections.length === 0 ? (
-              <div
-                className="rounded-box border-2 border-dashed border-base-300 bg-base-100 p-14 text-center text-sm text-base-content/60"
-                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-                onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p?.source === "panel" && p.type !== "section") { const next = addSection(doc, 0); commit(addWidget(next, next.sections[0].id, 0, 0, p.type)); } setDragging(false); }}
-              >
-                صفحه خالی است — یک المان را از پنل بکشید و رها کنید.
-              </div>
-            ) : null}
           </div>
-        </main>
-
-        {/* ─── Inspector (left in RTL) ─── */}
-        <aside className="w-full shrink-0 rounded-box shadow-md bg-base-100 p-3 lg:w-80">
-          {selectedWidget ? (
-            <WidgetInspector
-              widget={selectedWidget}
-              onChangeProps={(key, value) => edit(patchWidgetProps(doc, selectedWidget.id, key, value))}
-              onChangeStyle={(key, value) => edit(patchWidgetStyle(doc, selectedWidget.id, key, value))}
-              onToggleHidden={() => commit(removeAndToggleWidget(doc, selectedWidget.id))}
-              onDuplicate={() => commit(duplicateWidget(doc, selectedWidget.id))}
-              onDelete={() => { commit(removeWidget(doc, selectedWidget.id)); setSelection(null); }}
-            />
-          ) : selectedSection ? (
-            <SectionInspector
-              section={selectedSection}
-              onChangeLayout={(key, value) => edit(patchSectionLayout(doc, selectedSection.id, key, value))}
-              onChangeColumns={(columns) => commit(setColumnLayout(doc, selectedSection.id, columns))}
-              onToggleHidden={() => commit(updateSection(doc, selectedSection.id, { hidden: !selectedSection.hidden }))}
-              onDuplicate={() => commit(duplicateSection(doc, selectedSection.id))}
-              onDelete={() => { commit(removeSection(doc, selectedSection.id)); setSelection(null); }}
-              onMoveUp={() => { const i = doc.sections.findIndex((s) => s.id === selectedSection.id); if (i > 0) commit(moveSection(doc, selectedSection.id, i - 1)); }}
-              onMoveDown={() => { const i = doc.sections.findIndex((s) => s.id === selectedSection.id); if (i < doc.sections.length - 1) commit(moveSection(doc, selectedSection.id, i + 1)); }}
-            />
-          ) : (
-            <div className="space-y-3 text-xs leading-6 text-base-content/70">
-              <div className="flex items-center gap-2 text-sm font-semibold text-base-content"><Icon name="Setting2" size={16} /> تنظیمات صفحه</div>
-              <p>یک بخش یا ویدجت را از بوم انتخاب کنید تا تنظیمات آن اینجا نمایش داده شود.</p>
-              <ul className="list-disc space-y-1 pr-4">
-                <li>دراگ المان از پنل به بوم برای افزودن</li>
-                <li>دراگ دسته ویدجت برای جابه‌جایی بین ستون‌ها</li>
-                <li>Ctrl+Z بازگشت، Ctrl+S ذخیره پیش‌نویس</li>
-                <li>انتشار جداگانه است؛ تا زمانی که «انتشار» را نزده‌اید سایت تغییری نمی‌کند.</li>
-              </ul>
-              <div className="rounded-box bg-base-200/70 p-3">
-                <div className="font-medium text-base-content">بخش‌ها: {doc.sections.length} • ویدجت‌ها: {doc.sections.reduce((n, s) => n + s.columns.flat().length, 0)}</div>
-                <div className="mt-1">وضعیت: {dirty ? "تغییرات ذخیره‌نشده" : "ذخیره‌شده"} • آخرین انتشار: {publishedAt ? new Date(publishedAt).toLocaleString("fa-IR") : "—"}</div>
-              </div>
-            </div>
-          )}
-        </aside>
-      </div>
-    </div>
-  );
-}
-
-function removeAndToggleWidget(doc: PageDocument, id: string): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
-  if (found) found.widget.hidden = !found.widget.hidden;
-  return next;
-}
-
-function SectionGap({ index, active, dragging, onOver, onDrop }: { index: number; active: boolean; dragging: boolean; onOver: () => void; onDrop: (e: React.DragEvent) => void }) {
-  return (
-    <div
-      onDragOver={(e) => { e.preventDefault(); onOver(); }}
-      onDrop={(e) => { e.preventDefault(); onDrop(e); }}
-      className={`flex items-center justify-center transition-all ${active ? "h-10" : dragging ? "h-4" : "h-2"}`}
-    >
-      {active ? <span className="h-1 w-full rounded bg-primary shadow-md" /> : null}
-    </div>
-  );
-}
-
-function SectionView({
-  section, selected, onSelect, onSelectWidget, selectedWidgetId, indicator, dragging, previewData, onDropWidget, onOverColumn, onClearIndicator,
-}: {
-  section: SectionNode;
-  selected: boolean;
-  onSelect: () => void;
-  onSelectWidget: (id: string) => void;
-  selectedWidgetId?: string;
-  indicator: DropIndicator;
-  dragging: boolean;
-  previewData: PreviewData | null;
-  onDropWidget: (payload: DragPayload, sectionId: string, col: number, index: number) => void;
-  onOverColumn: (col: number, index: number) => void;
-  onClearIndicator: () => void;
-}) {
-  return (
-    <div
-      onClick={(e) => { e.stopPropagation(); onSelect(); }}
-      className={`relative rounded-box outline outline-2 outline-offset-2 transition ${selected ? "outline-primary" : "outline-transparent hover:outline-primary/40"}`}
-      data-section={section.id}
-    >
-      <div className="absolute -top-2.5 right-3 z-20 flex items-center gap-1 rounded-full bg-base-content px-2 py-0.5 text-2xs font-medium text-base-100 shadow">
-        <Icon name="Layout" size={11} /> بخش • {section.layout.columns.length} ستون
-      </div>
-      <div className="pointer-events-none absolute inset-0 z-10 rounded-box ring-1 ring-base-300/60" />
-      <div
-        className="rounded-box bg-base-100"
-        style={{ background: section.layout.background || undefined, opacity: section.hidden ? 0.5 : 1 }}
-      >
-        <div
-          dir={section.layout.direction ?? "rtl"}
-          className={`relative grid ${section.layout.container === "full" ? "w-full" : "mx-auto w-full max-w-7xl"} px-4 py-6 sm:px-6 lg:px-8`}
-          style={{ gridTemplateColumns: section.layout.columns.map((c) => `${c}fr`).join(" "), gap: section.layout.gap ?? 24 }}
-        >
-          {section.columns.map((col, ci) => (
-            <div
-              key={ci}
-              className="relative min-h-[72px] rounded-box border border-dashed border-base-300/80 bg-base-200/40 p-2"
-              onDragOver={(e) => { e.preventDefault(); onOverColumn(ci, col.length); }}
-              onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, col.length); onClearIndicator(); }}
-            >
-              <div className="pointer-events-none absolute -top-2 right-2 z-10 rounded bg-base-300 px-1.5 py-px text-2xs font-medium text-base-content/70">{section.layout.columns[ci]}%</div>
-              {col.map((w, wi) => (
-                <div key={w.id} className="relative">
-                  <ColumnDropStrip active={indicator?.kind === "column" && indicator.sectionId === section.id && indicator.col === ci && indicator.index === wi} dragging={dragging}
-                    onOver={() => onOverColumn(ci, wi)}
-                    onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, wi); onClearIndicator(); }} />
-                  <div
-                    onClick={(e) => { e.stopPropagation(); onSelectWidget(w.id); }}
-                    className={`relative rounded-box outline outline-2 outline-offset-1 transition ${selectedWidgetId === w.id ? "outline-primary" : "outline-transparent hover:outline-primary/50"} ${w.hidden ? "opacity-40" : ""}`}
-                  >
-                    <div className="absolute -top-3 right-2 z-20 flex items-center gap-0.5 rounded-full bg-base-content py-0.5 pr-1 pl-2 text-2xs font-medium text-base-100 shadow">
-                      <button
-                        draggable
-                        onDragStart={(e) => { e.stopPropagation(); setPayload(e, { source: "widget", id: w.id }); }}
-                        onDragEnd={() => onClearIndicator()}
-                        className="grid h-4 w-4 cursor-grab place-items-center active:cursor-grabbing"
-                        title="کشیدن برای جابه‌جایی"
-                      >
-                        <span className="text-2xs">⋮⋮</span>
-                      </button>
-                      {WIDGET_MAP[w.type]?.label ?? w.type}
-                    </div>
-                    <div className="pointer-events-none [&_a]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none [&_select]:pointer-events-none">
-                      <WidgetView widget={w} data={previewData} />
-                    </div>
-                  </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4" key={panel === "add" ? "add" : selection?.id ?? "none"}>
+            {panel === "add" ? (
+              <>
+                <p className="mb-4 ds-small text-base-content/70">المان را روی بوم بکشید، یا کلیک کنید تا کنار بخش انتخاب‌شده اضافه شود.</p>
+                <div className="space-y-5">
+                  {CATEGORIES.map((category) => (
+                    <section key={category.key}>
+                      <h2 className="mb-2 ds-small font-medium text-base-content">{category.label}</h2>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+                        {WIDGETS.filter((w) => w.category === category.key).map((w) => (
+                          <button
+                            key={w.type} type="button" draggable title={w.description}
+                            onDragStart={(e) => { setPayload(e, { source: "panel", type: w.type }); setDragging(true); }}
+                            onDragEnd={() => { setDragging(false); setTarget(null); }}
+                            onClick={() => addFromPanel(w.type)}
+                            className="flex cursor-grab flex-col items-center gap-2 rounded-field border border-base-300 px-1 py-3 text-center text-xs text-base-content/85 transition-colors hover:border-primary hover:bg-primary/8 hover:text-primary"
+                          >
+                            <Icon name={w.icon as IconProps["name"]} size={24} className="text-primary" />{w.label}
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
                 </div>
-              ))}
-              <ColumnDropStrip active={indicator?.kind === "column" && indicator.sectionId === section.id && indicator.col === ci && indicator.index === col.length} dragging={dragging}
-                onOver={() => onOverColumn(ci, col.length)}
-                onDrop={(e) => { e.preventDefault(); const p = readPayload(e); if (p) onDropWidget(p, section.id, ci, col.length); onClearIndicator(); }} />
-              {col.length === 0 ? <div className="pointer-events-none grid h-16 place-items-center text-xs text-base-content/65">اینجا رها کنید</div> : null}
+              </>
+            ) : widget ? (
+              <WidgetInspector
+                widget={widget}
+                onChangeProps={(key, value) => commit((d) => patchWidgetProps(d, widget.id, key, value), `${widget.id}.${key}`)}
+                onChangeStyle={(key, value) => commit((d) => patchWidgetStyle(d, widget.id, key, value), `${widget.id}.style.${key}`)}
+                onToggleHidden={() => commit((d) => updateWidget(d, widget.id, (w) => ({ ...w, hidden: !w.hidden })))}
+                onDuplicate={() => actions.duplicate({ kind: "widget", id: widget.id })}
+                onDelete={() => remove({ kind: "widget", id: widget.id })}
+              />
+            ) : section ? (
+              <SectionInspector
+                section={section}
+                onChangeLayout={(key, value) => commit((d) => patchSectionLayout(d, section.id, key, value), `${section.id}.${key}`)}
+                onChangeColumns={(columns) => commit((d) => setColumnLayout(d, section.id, columns))}
+                onToggleHidden={() => commit((d) => updateSection(d, section.id, { hidden: !section.hidden }))}
+                onDuplicate={() => actions.duplicate({ kind: "section", id: section.id })}
+                onDelete={() => remove({ kind: "section", id: section.id })}
+                onMoveUp={() => { if (sectionIndex > 0) commit((d) => moveSection(d, section.id, sectionIndex - 1)); }}
+                onMoveDown={() => { if (sectionIndex < doc.sections.length - 1) commit((d) => moveSection(d, section.id, sectionIndex + 2)); }}
+              />
+            ) : (
+              <div className="space-y-3 pt-2 ds-body text-base-content/80">
+                <p>برای ویرایش، یک بخش یا المان را روی بوم انتخاب کنید.</p>
+                <ul className="list-disc space-y-1.5 ps-5 ds-small">
+                  <li>دستگیره کنار نام المان، آن را جابه‌جا می‌کند.</li>
+                  <li>پیش‌نویس خودکار ذخیره می‌شود؛ سایت فقط با «انتشار» تغییر می‌کند.</li>
+                  <li>کلید Delete المان انتخاب‌شده را حذف می‌کند.</li>
+                </ul>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <div className="card order-1 h-[70dvh] min-w-0 overflow-hidden bg-base-100 lg:order-2 lg:h-auto lg:flex-1">
+          <CanvasFrame width={width} onKeyDown={onKeyDown}>
+            <div className="min-h-screen pb-10" onClick={() => setSelection(null)}>
+              {data ? doc.sections.map((s, i) => (
+                <div key={s.id}>
+                  <SectionGap index={i} active={target?.kind === "section" && target.index === i} dragging={dragging} actions={actions} />
+                  <CanvasSection
+                    section={s} data={data} dragging={dragging} actions={actions}
+                    selectedId={selection && (selection.id === s.id || s.columns.some((c) => c.some((w) => w.id === selection.id))) ? selection.id : null}
+                    target={target?.kind === "column" && target.sectionId === s.id ? target : null}
+                  />
+                </div>
+              )) : <div className="skeleton m-6 h-screen" />}
+              <SectionGap index={doc.sections.length} active={target?.kind === "section" && target.index === doc.sections.length} dragging={dragging} actions={actions} />
+              {doc.sections.length === 0 && !dragging ? <p className="m-6 rounded-box border-2 border-dashed border-base-content/25 p-14 text-center text-base-content/70">صفحه خالی است؛ یک المان را از پنل به اینجا بکشید.</p> : null}
             </div>
-          ))}
+          </CanvasFrame>
         </div>
       </div>
+
+      {notice ? <div className="toast toast-center z-60"><div role="status" className={`alert ${notice.ok ? "alert-success" : "alert-error"}`}>{notice.text}</div></div> : null}
     </div>
   );
 }
 
-function ColumnDropStrip({ active, dragging, onOver, onDrop }: { active: boolean; dragging: boolean; onOver: () => void; onDrop: (e: React.DragEvent) => void }) {
+function ToolButton({ icon, label, active, disabled, onClick }: { icon: IconProps["name"]; label: string; active?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
-    <div
-      onDragOver={(e) => { e.preventDefault(); onOver(); }}
-      onDrop={onDrop}
-      className={`flex items-center transition-all ${active ? "h-3" : dragging ? "h-1.5" : "h-0.5"}`}
-    >
-      {active ? <span className="h-1 w-full rounded bg-primary" /> : null}
-    </div>
-  );
-}
-
-// ─── Inspector components ───
-
-function FieldRow({ def, value, onChange }: { def: FieldDef; value: unknown; onChange: (v: unknown) => void }) {
-  const common = { placeholder: def.placeholder ?? "" };
-  switch (def.type) {
-    case "text":
-      return <TextInput value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} {...common} className="w-full" />;
-    case "textarea":
-      return <TextareaInput value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} {...common} rows={3} className="w-full" />;
-    case "number":
-      return <TextInput type="number" value={String(value ?? "")} min={def.min} max={def.max} onChange={(e) => onChange(Number(e.target.value))} className="w-full" />;
-    case "select":
-      return (
-        <SelectInput value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className="w-full">
-          {(def.options ?? []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </SelectInput>
-      );
-    case "switch":
-      return <CheckboxField checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} label="" />;
-    case "color":
-      return (
-        <div className="flex items-center gap-2">
-          <input type="color" value={typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#ffffff"} onChange={(e) => onChange(e.target.value)} className="h-9 w-10 cursor-pointer rounded-field border border-base-300 bg-base-100" />
-          <TextInput value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className="w-full" />
-        </div>
-      );
-    case "image":
-      return <TextInput value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder="https://… یا /uploads/…" className="w-full ltr:dir-ltr" dir="ltr" />;
-    default:
-      return null;
-  }
-}
-
-function StyleFields({ widget, onChange }: { widget: WidgetNode; onChange: (key: string, value: unknown) => void }) {
-  const s = widget.style;
-  const num = (key: keyof WidgetStyle, label: string) => (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-base-content/70">{label}</span>
-      <TextInput type="number" value={String(s[key] ?? "")} placeholder="خالی = پیش‌فرض" onChange={(e) => onChange(key, e.target.value === "" ? undefined : Number(e.target.value))} className="w-full" />
-    </label>
-  );
-  return (
-    <div className="space-y-3">
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-base-content/70">تراز افقی</span>
-        <SelectInput value={s.align ?? "start"} onChange={(e) => onChange("align", e.target.value)} className="w-full">
-          <option value="start">راست / شروع</option><option value="center">وسط</option><option value="end">چپ / پایان</option>
-        </SelectInput>
-      </label>
-      <div className="grid grid-cols-2 gap-2">
-        {num("paddingTop", "فاصله بالا")}
-        {num("paddingBottom", "فاصله پایین")}
-        {num("paddingX", "فاصله افقی")}
-        {num("marginBottom", "حاشیه پایین")}
-        {num("fontSize", "سایز فونت")}
-        {num("fontWeight", "ضخامت فونت")}
-        {num("borderRadius", "گردی گوشه")}
-      </div>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-base-content/70">پس‌زمینه</span>
-        <FieldRow def={{ key: "background", label: "", type: "color" }} value={s.background ?? ""} onChange={(v) => onChange("background", v || "")} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-base-content/70">رنگ متن</span>
-        <FieldRow def={{ key: "color", label: "", type: "color" }} value={s.color ?? ""} onChange={(v) => onChange("color", v || "")} />
-      </label>
-    </div>
-  );
-}
-
-function WidgetInspector({ widget, onChangeProps, onChangeStyle, onToggleHidden, onDuplicate, onDelete }: {
-  widget: WidgetNode;
-  onChangeProps: (key: string, value: unknown) => void;
-  onChangeStyle: (key: string, value: unknown) => void;
-  onToggleHidden: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-}) {
-  const def = WIDGET_MAP[widget.type];
-  const [tab, setTab] = useState<"content" | "style" | "advanced">("content");
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-field bg-primary/10 text-primary"><Icon name={def?.icon as never ?? "Layout"} size={16} /></span>
-        <div className="leading-tight">
-          <div className="text-sm font-semibold">{def?.label ?? widget.type}</div>
-          <div className="text-2xs text-base-content/60">ویدجت انتخاب‌شده</div>
-        </div>
-      </div>
-      <div className="flex gap-1 rounded-full bg-base-200/70 p-1 text-xs font-medium">
-        {([["content", "محتوا"], ["style", "استایل"], ["advanced", "پیشرفته"]] as const).map(([key, label]) => (
-          <button key={key} onClick={() => setTab(key)} className={`flex-1 rounded-full py-1 ${tab === key ? "bg-primary text-primary-content" : "text-base-content/70"}`}>{label}</button>
-        ))}
-      </div>
-      {tab === "content" ? (
-        <div className="space-y-3">
-          {(def?.fields ?? []).map((f) => (
-            <label key={f.key} className="block">
-              <span className="mb-1 block text-xs font-medium text-base-content/70">{f.label}</span>
-              <FieldRow def={f} value={widget.props[f.key]} onChange={(v) => onChangeProps(f.key, v)} />
-            </label>
-          ))}
-          {!def?.fields.length ? <p className="text-xs text-base-content/60">این ویدجت فیلد محتوایی ندارد.</p> : null}
-        </div>
-      ) : tab === "style" ? (
-        <StyleFields widget={widget} onChange={onChangeStyle} />
-      ) : (
-        <div className="space-y-2">
-          <button onClick={onToggleHidden} className="btn btn-outline btn-sm btn-block">{widget.hidden ? "نمایش ویدجت" : "مخفی کردن ویدجت"}</button>
-          <button onClick={onDuplicate} className="btn btn-outline btn-sm btn-block">تکثیر ویدجت</button>
-          <button onClick={onDelete} className="btn btn-error btn-outline btn-sm btn-block">حذف ویدجت</button>
-          <p className="text-xs leading-5 text-base-content/60">نکته: ویدجت‌های مخفی در پیش‌نمایش و سایت نمایش داده نمی‌شوند.</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SectionInspector({ section, onChangeLayout, onChangeColumns, onToggleHidden, onDuplicate, onDelete, onMoveUp, onMoveDown }: {
-  section: SectionNode;
-  onChangeLayout: (key: string, value: unknown) => void;
-  onChangeColumns: (columns: number[]) => void;
-  onToggleHidden: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-}) {
-  const l = section.layout;
-  const num = (key: string, label: string, value: number | undefined) => (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-base-content/70">{label}</span>
-      <TextInput type="number" value={String(value ?? "")} placeholder="پیش‌فرض" onChange={(e) => onChangeLayout(key, e.target.value === "" ? undefined : Number(e.target.value))} className="w-full" />
-    </label>
-  );
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-field bg-primary/10 text-primary"><Icon name="Layout" size={16} /></span>
-        <div className="leading-tight"><div className="text-sm font-semibold">بخش</div><div className="text-2xs text-base-content/60">{section.columns.length} ستون • {section.columns.flat().length} ویدجت</div></div>
-      </div>
-      <div>
-        <span className="mb-1 block text-xs font-medium text-base-content/70">چیدمان ستون‌ها</span>
-        <div className="grid grid-cols-2 gap-1.5">
-          {COLUMN_PRESETS.map((preset) => (
-            <button key={preset.label} onClick={() => onChangeColumns(preset.columns)} className={`rounded-field border px-2 py-1.5 text-xs font-medium ${JSON.stringify(l.columns) === JSON.stringify(preset.columns) ? "border-primary bg-primary/10 text-primary" : "border-base-300 text-base-content/70"}`}>{preset.label}</button>
-          ))}
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        {num("gap", "فاصله ستون‌ها", l.gap)}
-        {num("paddingTop", "فاصله بالا", l.paddingTop)}
-        {num("paddingBottom", "فاصله پایین", l.paddingBottom)}
-        {num("paddingX", "فاصله افقی", l.paddingX)}
-      </div>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-base-content/70">رنگ پس‌زمینه</span>
-        <FieldRow def={{ key: "background", label: "", type: "color" }} value={l.background ?? ""} onChange={(v) => onChangeLayout("background", v || "")} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-xs font-medium text-base-content/70">تصویر پس‌زمینه (اختیاری)</span>
-        <TextInput value={l.backgroundImage ?? ""} onChange={(e) => onChangeLayout("backgroundImage", e.target.value)} placeholder="https://…" dir="ltr" className="w-full" />
-      </label>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-base-content/70">ظرف</span>
-          <SelectInput value={l.container ?? "boxed"} onChange={(e) => onChangeLayout("container", e.target.value)} className="w-full">
-            <option value="boxed">مرکزی (حداکثر عرض)</option><option value="full">تمام عرض</option>
-          </SelectInput>
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-xs font-medium text-base-content/70">جهت</span>
-          <SelectInput value={l.direction ?? "rtl"} onChange={(e) => onChangeLayout("direction", e.target.value)} className="w-full">
-            <option value="rtl">راست به چپ</option><option value="ltr">چپ به راست</option>
-          </SelectInput>
-        </label>
-      </div>
-      <div className="grid grid-cols-2 gap-1.5 pt-1">
-        <button onClick={onMoveUp} className="btn btn-outline btn-sm">بالا بردن</button>
-        <button onClick={onMoveDown} className="btn btn-outline btn-sm">پایین بردن</button>
-        <button onClick={onToggleHidden} className="btn btn-outline btn-sm">{section.hidden ? "نمایش بخش" : "مخفی کردن بخش"}</button>
-        <button onClick={onDuplicate} className="btn btn-outline btn-sm">تکثیر بخش</button>
-      </div>
-      <button onClick={onDelete} className="btn btn-error btn-outline btn-sm btn-block">حذف بخش</button>
-    </div>
+    <button type="button" title={label} aria-label={label} aria-pressed={active} disabled={disabled} onClick={onClick} className={`btn btn-sm btn-square ${active ? "btn-primary btn-soft" : "btn-ghost"}`}>
+      <Icon name={icon} size={20} />
+    </button>
   );
 }

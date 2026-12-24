@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/db";
@@ -90,8 +91,7 @@ export default async function DailyListingsAdminPage({ searchParams }: { searchP
                   <div className="flex items-center gap-2">
                     <div className="h-10 w-14 shrink-0 overflow-hidden rounded bg-base-200">
                       {p.coverImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.coverImage} alt="" className="h-full w-full object-cover" />
+                        <Thumb src={p.coverImage} width={96} height={72} className="h-full w-full" />
                       ) : null}
                     </div>
                     <div>

@@ -217,6 +217,28 @@ export function Table({ head, children, tableClassName = "" }: { head: ReactNode
   );
 }
 
+/** daisyUI join pager. `href` builds the link for a page, keeping active filters. */
+export function Pagination({ page, total, perPage, href }: { page: number; total: number; perPage: number; href: (page: number) => string }) {
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  if (pages === 1) return null;
+  const near = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages);
+  return (
+    <nav aria-label="صفحه‌بندی" className="flex flex-wrap items-center justify-between gap-3">
+      <span className="ds-small font-num text-base-content/70">نمایش {toFa((page - 1) * perPage + 1)} تا {toFa(Math.min(page * perPage, total))} از {toFa(total)}</span>
+      <div className="flex flex-wrap gap-1">
+        {page > 1 ? <Link href={href(page - 1)} prefetch={false} aria-label="صفحه قبل" className="btn btn-sm btn-square"><Icon name="ArrowRight2" size={16} /></Link> : null}
+        {near.map((n, i) => (
+          <span key={n} className="contents">
+            {i > 0 && n - near[i - 1] > 1 ? <span className="px-1 text-base-content/50">…</span> : null}
+            <Link href={href(n)} prefetch={false} aria-current={n === page ? "page" : undefined} className={`btn btn-sm min-w-7.5 px-2 font-num ${n === page ? "btn-primary" : ""}`}>{toFa(n)}</Link>
+          </span>
+        ))}
+        {page < pages ? <Link href={href(page + 1)} prefetch={false} aria-label="صفحه بعد" className="btn btn-sm btn-square"><Icon name="ArrowLeft2" size={16} /></Link> : null}
+      </div>
+    </nav>
+  );
+}
+
 export function TH({ children, className = "" }: { children?: ReactNode; className?: string }) {
   return <th className={`whitespace-nowrap ${className}`}>{children}</th>;
 }

@@ -1,3 +1,5 @@
+import { Thumb } from "@/components/Thumb";
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/db";
@@ -12,11 +14,15 @@ import { bookingSlices, BreakdownCard, RevenueGrowthCard, signed, WelcomeCard } 
 import IncomeTabs from "@/components/IncomeTabs";
 import { getBookingStats } from "@/lib/stats";
 import { growth } from "@/lib/series";
+import { parsePeriod } from "@/lib/reports";
+import { ReportsSkeleton } from "@/components/reports";
+import HostReports from "./HostReports";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "پنل میزبان", robots: { index: false } };
 
-export default async function HostHome() {
+export default async function HostHome({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  const days = parsePeriod((await searchParams).days);
   const user = (await getSessionUser())!;
 
   const myProps = await db
@@ -102,6 +108,10 @@ export default async function HostHome() {
         </Panel>
       </div>
 
+      <div id="reports" className="scroll-mt-24 pt-4">
+        <Suspense key={days} fallback={<ReportsSkeleton />}><HostReports days={days} hostId={user.role === "admin" ? null : user.id} /></Suspense>
+      </div>
+
       <Panel title="رزروهای اخیر" subtitle="آخرین درخواست‌های مهمانان" link={{ href: "/host/bookings", label: "همه رزروها" }} padding={false}>
         {recentBookings.length === 0 ? <EmptyState title="هنوز رزروی دریافت نکرده‌اید" icon="Calendar1" /> : (
           <Table head={<tr><TH>مهمان</TH><TH>ورود و خروج</TH><TH>شب</TH><TH>سهم شما</TH><TH>وضعیت</TH></tr>}>
@@ -130,8 +140,7 @@ export default async function HostHome() {
               <Link key={p.id} href={`/host/calendar?propertyId=${p.id}`} className="group flex items-center gap-4">
                 <span className="block h-16 w-20 shrink-0 overflow-hidden rounded-field bg-base-200">
                   {p.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.cover} alt="" className="size-full object-cover" />
+                    <Thumb src={p.cover} width={80} height={64} className="h-full w-full" />
                   ) : null}
                 </span>
                 <span className="min-w-0">

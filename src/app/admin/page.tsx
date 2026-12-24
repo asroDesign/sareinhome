@@ -1,3 +1,5 @@
+import { Thumb } from "@/components/Thumb";
+import { Suspense } from "react";
 import Link from "next/link";
 import { desc, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -11,6 +13,9 @@ import { Icon, type IconProps } from "@/components/Icon";
 import { DashboardCard, RoundDelta } from "@/components/ui";
 import { BreakupDonut, ChartLegend, HighlightBarChart, MiniBarChart, Sparkline } from "@/components/charts";
 import { CHART_COLORS } from "@/lib/chart-colors";
+import { parsePeriod } from "@/lib/reports";
+import { ReportsSkeleton } from "@/components/reports";
+import AdminReports from "./AdminReports";
 import RevenueUpdates, { type RevenueRow } from "./RevenueUpdates";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +43,8 @@ const TILE = {
  * switches DaisyUI to the `modernize` theme, so every token below it
  * (colours, 7px radii, elevation shadow) comes from that template.
  */
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  const days = parsePeriod((await searchParams).days);
   const [t, series, topListings, events] = await Promise.all([
     getDashboardTotals(),
     getDashboardSeries(),
@@ -51,13 +57,13 @@ export default async function AdminDashboardPage() {
     getRecentEvents(),
   ]);
 
-  const { months, days } = series;
+  const { months, days: lastDays } = series;
   const thisMonth = months[months.length - 1];
   const lastMonth = months[months.length - 2];
   const toRevenue = (r: { label: string; commission: number; orderTotal: number }): RevenueRow => ({ label: r.label, commission: r.commission, orders: r.orderTotal });
   const monthIncome = thisMonth.commission + thisMonth.orderTotal;
   const lastIncome = lastMonth.commission + lastMonth.orderTotal;
-  const recentInquiries = days.reduce((s, d) => s + d.inquiries, 0);
+  const recentInquiries = lastDays.reduce((s, d) => s + d.inquiries, 0);
   const answerRate = t.inquiries ? Math.round((t.inquiriesAnswered / t.inquiries) * 100) : 0;
 
   return (
@@ -76,7 +82,7 @@ export default async function AdminDashboardPage() {
 
       {/* Revenue Updates + Yearly Breakup + Monthly Earnings */}
       <div className="grid gap-6 xl:grid-cols-3">
-        <RevenueUpdates className="xl:col-span-2" months={months.map(toRevenue)} days={days.map(toRevenue)} />
+        <RevenueUpdates className="xl:col-span-2" months={months.map(toRevenue)} days={lastDays.map(toRevenue)} />
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-1">
           <DashboardCard title={`درآمد سال ${toFa(series.year)}`}>
             <div className="flex items-center justify-between gap-4">
@@ -122,7 +128,7 @@ export default async function AdminDashboardPage() {
         <div className="grid gap-6 sm:grid-cols-2">
           <DashboardCard
             padding={false}
-            footer={<Sparkline name="استعلام" height={72} data={days.map((d) => ({ label: d.label, value: d.inquiries }))} />}
+            footer={<Sparkline name="استعلام" height={72} data={lastDays.map((d) => ({ label: d.label, value: d.inquiries }))} />}
           >
             <div className="px-6 pt-6">
               <div className="text-sm text-base-content/75">استعلام‌ها</div>
@@ -135,7 +141,7 @@ export default async function AdminDashboardPage() {
               <div className="text-sm text-base-content/75">رزروهای این ماه</div>
               <div className="mt-1 text-xl font-semibold font-num text-base-content">{toFa(formatNumber(thisMonth.bookings))}</div>
               <div className="mb-5 mt-2"><RoundDelta value={growth(thisMonth.bookings, lastMonth.bookings)} /></div>
-              <MiniBarChart height={64} name="رزرو" data={days.map((d) => ({ label: d.label, value: d.bookings }))} />
+              <MiniBarChart height={64} name="رزرو" data={lastDays.map((d) => ({ label: d.label, value: d.bookings }))} />
             </div>
           </DashboardCard>
           <DashboardCard padding={false} className="sm:col-span-2">
@@ -212,8 +218,7 @@ export default async function AdminDashboardPage() {
                     <tr key={p.id}>
                       <td>
                         <Link href={propertyHref(p.slug)} className="flex max-w-56 items-center gap-3 text-base-content hover:text-primary">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {p.cover ? <img src={p.cover} alt="" className="size-10 shrink-0 rounded-field object-cover" /> : <span className="grid size-10 shrink-0 place-items-center rounded-field bg-primary/12 text-primary"><Icon name="House2" size={20} /></span>}
+                          {p.cover ? <Thumb src={p.cover} width={40} height={40} className="size-10 shrink-0 rounded-field" /> : <span className="grid size-10 shrink-0 place-items-center rounded-field bg-primary/12 text-primary"><Icon name="House2" size={20} /></span>}
                           <span className="truncate font-semibold">{p.title}</span>
                         </Link>
                       </td>
@@ -240,6 +245,10 @@ export default async function AdminDashboardPage() {
           <Attention href="/admin/host-requests" icon="People" tone="success" label="درخواست میزبانی" count={t.hostRequests} />
         </div>
       </DashboardCard>
+
+      <div id="reports" className="scroll-mt-24 pt-4">
+        <Suspense key={days} fallback={<ReportsSkeleton />}><AdminReports days={days} /></Suspense>
+      </div>
     </div>
   );
 }
@@ -247,13 +256,19 @@ export default async function AdminDashboardPage() {
 type Tone = keyof typeof TILE;
 type IconName = IconProps["name"];
 
+/** Text tones for the pattern tiles; the utility derives surface and lattice from them. */
+const TILE_TEXT: Record<Tone, string> = {
+  primary: "text-primary", warning: "text-warning", secondary: "text-secondary",
+  error: "text-error", success: "text-success", info: "text-info",
+};
+
 function Tile({ tone, icon, label, value, href }: { tone: Tone; icon: IconName; label: string; value: number; href: string }) {
   return (
-    <Link href={href} className="rounded-box bg-base-100 transition hover:-translate-y-0.5">
-      <span className={`flex h-full flex-col items-center rounded-box px-3 py-7 text-center ${TILE[tone]}`}>
-      <Icon name={icon} size={44} />
-      <span className="mt-3 text-sm font-semibold">{label}</span>
-      <span className="mt-1 text-lg font-semibold font-num">{toFa(formatNumber(value))}</span>
+    <Link href={href} className="rounded-box bg-base-100 shadow-modernize transition hover:-translate-y-0.5">
+      <span className={`tile-pattern flex h-full flex-col items-center rounded-box px-3 py-7 text-center ${TILE_TEXT[tone]}`}>
+        <Icon name={icon} size={44} />
+        <span className="mt-3 text-sm font-medium text-base-content/80">{label}</span>
+        <span className="mt-1 text-xl font-semibold font-num text-base-content">{toFa(formatNumber(value))}</span>
       </span>
     </Link>
   );

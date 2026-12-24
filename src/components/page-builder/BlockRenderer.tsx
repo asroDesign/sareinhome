@@ -1,3 +1,8 @@
+/**
+ * The one renderer behind both the public homepage and the builder canvas, so
+ * what the admin sees is what gets published. It has no server-only imports.
+ */
+import { memo } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { OptimizedImage } from "@/components/OptimizedImage";
@@ -6,8 +11,7 @@ import { SelectInput, TextInput } from "@/components/forms";
 import { formatNumber } from "@/lib/format";
 import { propertyHref } from "@/lib/property-url";
 import type { HomeData } from "@/lib/page-builder/home-data";
-import type { PageDocument, SectionNode, WidgetNode, WidgetStyle } from "@/lib/page-builder/types";
-import { sanitizeCustomHtml } from "@/lib/rich-html";
+import type { PageDocument, SectionLayout, SectionNode, WidgetNode, WidgetStyle } from "@/lib/page-builder/types";
 
 const stockPhoto = (id: string, width: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=78`;
 const categoryPhotos = [
@@ -57,45 +61,54 @@ function PropertyGrid({ items, limit }: { items: HomeData["latest"]["items"]; li
   );
 }
 
+/** Column grid of a section; the builder canvas uses the same geometry. */
+export function sectionGrid(layout: SectionLayout): { className: string; style: React.CSSProperties } {
+  return {
+    className: `grid grid-cols-1 md:grid-cols-[var(--cols)] ${layout.container === "full" ? "w-full" : "mx-auto w-full max-w-7xl"}`,
+    style: {
+      // Columns only apply from md up; phones always get a single stack.
+      ["--cols" as string]: layout.columns.map((c) => `minmax(0,${c}fr)`).join(" "),
+      gap: layout.gap ?? 24,
+      paddingTop: layout.paddingTop ?? 48,
+      paddingBottom: layout.paddingBottom ?? 48,
+      paddingInline: layout.paddingX ?? 16,
+      background: layout.background || undefined,
+      ...(layout.backgroundImage ? { backgroundImage: `url(${JSON.stringify(layout.backgroundImage)})`, backgroundSize: "cover", backgroundPosition: "center" } : {}),
+    },
+  };
+}
+
 export function BlockRenderer({ doc, data }: { doc: PageDocument; data: HomeData }) {
   return (
     <>
-      {doc.sections.filter((s) => !s.hidden).map((section) => <SectionView key={section.id} section={section} data={data} />)}
+      {doc.sections.filter((s) => !s.hidden).map((section, i) => <SectionView key={section.id} section={section} data={data} deferred={i > 0} />)}
     </>
   );
 }
 
-function SectionView({ section, data }: { section: SectionNode; data: HomeData }) {
-  const l = section.layout;
-  const inner = (
-    <div
-      dir={l.direction ?? "rtl"}
-      className={`grid grid-cols-1 md:grid-cols-[var(--cols)] ${l.container === "full" ? "w-full" : "mx-auto w-full max-w-7xl"} px-4 sm:px-6 lg:px-8`}
-      style={{
-        // Columns only apply from md up; phones always get a single stack.
-        ["--cols" as string]: l.columns.map((c) => `minmax(0,${c}fr)`).join(" "),
-        gap: l.gap ?? 24,
-        paddingTop: l.paddingTop ?? 48,
-        paddingBottom: l.paddingBottom ?? 48,
-        paddingLeft: l.paddingX ?? 16,
-        paddingRight: l.paddingX ?? 16,
-        background: l.background || undefined,
-        backgroundImage: l.backgroundImage ? `url(${l.backgroundImage})` : undefined,
-        backgroundSize: l.backgroundImage ? "cover" : undefined,
-        backgroundPosition: l.backgroundImage ? "center" : undefined,
-      }}
-    >
-      {section.columns.map((col, ci) => (
-        <div key={ci} className="min-w-0 space-y-4">
-          {col.filter((w) => !w.hidden).map((w) => <WidgetView key={w.id} widget={w} data={data} />)}
-        </div>
-      ))}
-    </div>
+function SectionView({ section, data, deferred }: { section: SectionNode; data: HomeData; deferred: boolean }) {
+  const grid = sectionGrid(section.layout);
+  return (
+    // Sections below the first are laid out and painted only near the viewport.
+    <section className={`relative overflow-hidden ${deferred ? "[contain-intrinsic-size:auto_600px] [content-visibility:auto]" : ""}`}>
+      <div dir={section.layout.direction ?? "rtl"} className={grid.className} style={grid.style}>
+        {section.columns.map((col, ci) => (
+          <div key={ci} className="min-w-0 space-y-4">
+            {col.filter((w) => !w.hidden).map((w) => <WidgetView key={w.id} widget={w} data={data} />)}
+          </div>
+        ))}
+      </div>
+    </section>
   );
-  return <section className="relative overflow-hidden">{inner}</section>;
 }
 
-function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
+/** Builder-only stand-in for a widget the public page would leave out. */
+function Empty({ preview, label }: { preview?: boolean; label: string }) {
+  if (!preview) return null;
+  return <div className="rounded-box border border-dashed border-base-content/25 bg-base-200 p-6 text-center text-sm text-base-content/70">{label}</div>;
+}
+
+export const WidgetView = memo(function WidgetView({ widget, data, preview }: { widget: WidgetNode; data: HomeData; preview?: boolean }) {
   const p = widget.props as Record<string, string | number | boolean>;
   const css = styleToCss(widget.style);
   switch (widget.type) {
@@ -106,6 +119,7 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
     case "text":
       return <p style={{ ...css, lineHeight: 2, fontSize: widget.style.fontSize ?? 14 }} className="whitespace-pre-wrap">{String(p.text ?? "")}</p>;
     case "image": {
+      if (!p.src) return <Empty preview={preview} label="آدرس تصویر را در تنظیمات وارد کنید." />;
       const img = (
         <div className="relative overflow-hidden rounded-box" style={{ borderRadius: widget.style.borderRadius ?? 16 }}>
           <OptimizedImage src={String(p.src ?? "")} alt={String(p.alt ?? "")} width={1200} height={700} sizes="(max-width: 1024px) 100vw, 1200px" className="h-auto w-full object-cover" />
@@ -206,10 +220,9 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
         </div>
       );
     case "html":
-      return <div style={css} dangerouslySetInnerHTML={{ __html: sanitizeCustomHtml(String(p.html ?? "")) }} />;
+      // Sanitized when the page document is loaded (see lib/page-builder/sanitize).
+      return <div style={css} dangerouslySetInnerHTML={{ __html: String(p.html ?? "") }} />;
     case "categoryGrid": {
-      const featuredIds = new Set(data.featured.items.map((x) => x.id));
-      void featuredIds;
       const categoryImage = (name: string, index: number) =>
         data.cats.find((c) => c.name === name)?.coverImage ||
         [...data.featured.items, ...data.latest.items].find((x) => x.categoryName === name && x.coverImage)?.coverImage ||
@@ -237,7 +250,7 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
     }
     case "featuredList": {
       const items = data.featured.items;
-      if (!items.length) return null;
+      if (!items.length) return <Empty preview={preview} label="آگهی ویژه‌ای برای نمایش وجود ندارد." />;
       return (
         <div>
           <SectionHeader title={p.title ? String(p.title) : undefined} subtitle={p.subtitle ? String(p.subtitle) : undefined} action={p.showAction ? { href: "/properties?featuredOnly=1", label: "دیدن همه منتخب‌ها" } : undefined} />
@@ -246,9 +259,8 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
       );
     }
     case "latestList": {
-      const featuredIds = new Set(data.featured.items.map((x) => x.id));
-      const items = data.latest.items.filter((x) => !featuredIds.has(x.id));
-      if (!items.length) return null;
+      const items = data.latest.items;
+      if (!items.length) return <Empty preview={preview} label="آگهی تازه‌ای برای نمایش وجود ندارد." />;
       return (
         <div>
           <SectionHeader title={p.title ? String(p.title) : undefined} subtitle={p.subtitle ? String(p.subtitle) : undefined} action={p.showAction ? { href: "/properties", label: "مشاهده همه آگهی‌ها" } : undefined} />
@@ -258,7 +270,7 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
     }
     case "blogList": {
       const posts = data.blogRows.slice(0, Number(p.limit ?? 3));
-      if (!posts.length) return null;
+      if (!posts.length) return <Empty preview={preview} label="مقاله منتشرشده‌ای وجود ندارد." />;
       return (
         <div>
           <SectionHeader title={p.title ? String(p.title) : undefined} subtitle={p.subtitle ? String(p.subtitle) : undefined} action={p.showAction ? { href: "/blog", label: "همه مقالات" } : undefined} />
@@ -277,7 +289,7 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
       );
     }
     case "faqList": {
-      if (!data.faqRows.length) return null;
+      if (!data.faqRows.length) return <Empty preview={preview} label="پرسش متداولی ثبت نشده است." />;
       return (
         <div className="grid gap-8 lg:grid-cols-[.7fr_1.3fr]">
           <div>
@@ -302,7 +314,7 @@ function WidgetView({ widget, data }: { widget: WidgetNode; data: HomeData }) {
     default:
       return <div className="rounded-box border border-dashed border-base-300 p-4 text-xs text-base-content/65">ویدجت ناشناخته: {widget.type}</div>;
   }
-}
+});
 
 function HeroWidget({ widget, data }: { widget: WidgetNode; data: HomeData }) {
   const p = widget.props as Record<string, string | number | boolean>;

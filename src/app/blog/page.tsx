@@ -99,8 +99,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
             {featured.map((p) => (
               <Link key={p.id} href={`/blog/${p.slug}`} className="card-hover group relative overflow-hidden rounded-box bg-primary text-white">
                 {p.coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.coverImage} alt={p.title} className="absolute inset-0 h-full w-full object-cover opacity-60 transition group-hover:scale-105 group-hover:opacity-80" />
+                  <OptimizedImage src={p.coverImage} alt={p.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-60 transition group-hover:scale-105 group-hover:opacity-80" />
                 ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
                 <div className="relative z-10 flex min-h-[280px] flex-col justify-end p-6">
@@ -131,8 +130,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
             {all.map((p) => (
               <Link key={p.id} href={`/blog/${p.slug}`} className="card-hover group overflow-hidden rounded-box shadow-md bg-base-100">
                 {p.coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.coverImage} alt={p.title} className="aspect-video w-full object-cover transition group-hover:scale-105" />
+                  <OptimizedImage src={p.coverImage} alt={p.title} width={640} height={360} loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="aspect-video w-full object-cover transition group-hover:scale-105" />
                 ) : (
                   <div className="grid aspect-video place-items-center bg-base-200 text-base-content/60"><Icon name="DocumentText" size={38} /></div>
                 )}

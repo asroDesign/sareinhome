@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import { PageHeader } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -44,8 +45,7 @@ export default async function ChatsPage() {
             <Link key={c.id} href={propSlug ? propertyHref(propSlug) : "#"} className="flex items-center gap-3 rounded-box shadow-md bg-base-100 p-3 transition hover:shadow-lg">
               <div className="h-16 w-20 shrink-0 overflow-hidden rounded-field bg-base-200">
                 {propCover ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={propCover} alt="" className="h-full w-full object-cover" />
+                  <Thumb src={propCover} width={96} height={72} className="h-full w-full" />
                 ) : null}
               </div>
               <div className="min-w-0 flex-1">

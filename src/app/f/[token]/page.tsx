@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -90,8 +91,7 @@ export default async function CaseFileSharePage({ params }: { params: Promise<{ 
               <div key={it.i.id} className="overflow-hidden rounded-box shadow-md bg-base-100">
                 <div className="md:flex">
                   {it.p.coverImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={it.p.coverImage} alt={it.p.title} className="h-56 w-full object-cover md:h-auto md:w-72" />
+                    <Thumb src={it.p.coverImage} alt={it.p.title} width={640} height={480} className="h-56 w-full md:h-auto md:w-72" />
                   ) : null}
                   <div className="flex-1 p-5">
                     <div className="mb-2 flex items-center justify-between">

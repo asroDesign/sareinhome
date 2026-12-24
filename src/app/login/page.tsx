@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LoginForm from "./LoginForm";
 import { getSessionUser } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const sp = await searchParams;
   const user = await getSessionUser();
-  if (user) redirect(sp.next || defaultLandingByRole(user.role));
+  const next = safeNext(sp.next);
+  // Pages that need a confirmed phone send unverified sessions here. Bouncing
+  // them back would loop, so they stay and confirm the number with a new code.
+  if (user?.isVerified) redirect(next ?? defaultLandingByRole(user.role));
 
   return (
     <div className="grid min-h-screen place-items-center overflow-hidden bg-base-200 px-4 py-10">
@@ -28,7 +32,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Link>
           <h1 className="ds-title mb-1 text-base-content">خوش آمدید</h1>
           <p className="ds-body text-base-content/80">برای ورود یا ثبت‌نام، شماره موبایل خود را وارد کنید تا کد یک‌بارمصرف ارسال شود.</p>
-          <LoginForm nextUrl={sp.next} />
+          {user ? (
+            <div role="status" className="alert alert-soft alert-warning mt-5">
+              <Icon name="ShieldTick" size={20} />
+              <span>شماره موبایل حساب شما هنوز تأیید نشده است. با دریافت کد یک‌بارمصرف آن را تأیید کنید تا ادامه دهید.</span>
+            </div>
+          ) : null}
+          <LoginForm nextUrl={next ?? undefined} />
         </section>
       </div>
     </div>

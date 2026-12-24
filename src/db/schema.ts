@@ -200,6 +200,8 @@ export const properties = pgTable(
     index("properties_category_idx").on(t.categoryId),
     index("properties_city_idx").on(t.cityId),
     index("properties_status_idx").on(t.status),
+    index("properties_user_idx").on(t.userId),
+    index("properties_published_idx").on(t.publishedAt),
   ]
 );
 
@@ -256,7 +258,7 @@ export const reviews = pgTable("reviews", {
   comment: text("comment").notNull(),
   isVerified: boolean("is_verified").notNull().default(false), // verified guest review
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("reviews_property_idx").on(t.propertyId)]);
 
 // ─── Faqs ──────────────────────────────────────────────────────────
 export const faqs = pgTable("faqs", {
@@ -366,7 +368,7 @@ export const orders = pgTable("orders", {
   gatewayRefId: varchar("gateway_ref_id", { length: 80 }),
   status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | paid | failed
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("orders_created_idx").on(t.createdAt)]);
 
 // ─── Wallet Transactions ───────────────────────────────────────────
 export const walletTx = pgTable("wallet_transactions", {
@@ -378,7 +380,7 @@ export const walletTx = pgTable("wallet_transactions", {
   description: text("description"),
   refId: varchar("ref_id", { length: 80 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("wallet_transactions_user_idx").on(t.userId)]);
 
 // ─── Double-entry accounting ──────────────────────────────────────
 export const financeAccounts = pgTable("finance_accounts", {
@@ -509,7 +511,11 @@ export const bookings = pgTable(
     refundAmount: bigint("refund_amount", { mode: "number" }).notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("bookings_prop_idx").on(t.propertyId), uniqueIndex("bookings_reservation_code_uq").on(t.reservationCode)]
+  (t) => [
+    index("bookings_prop_idx").on(t.propertyId), uniqueIndex("bookings_reservation_code_uq").on(t.reservationCode),
+    index("bookings_created_idx").on(t.createdAt), index("bookings_status_idx").on(t.status), index("bookings_host_idx").on(t.hostId),
+    index("bookings_guest_phone_idx").on(t.guestPhone), index("bookings_check_in_idx").on(t.checkIn),
+  ]
 );
 
 // ─── Host booking cancellation requests ──────────────────────────
@@ -546,7 +552,7 @@ export const inquiries = pgTable("inquiries", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull().defaultNow(),
   notifiedCount: integer("notified_count").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("inquiries_created_idx").on(t.createdAt)]);
 
 export const inquiryResponses = pgTable("inquiry_responses", {
   id: serial("id").primaryKey(),
@@ -560,7 +566,7 @@ export const inquiryResponses = pgTable("inquiry_responses", {
   /** Host-set validity window: the guest may book at this price only until this instant. */
   expiresAt: timestamp("expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("inquiry_responses_inquiry_idx").on(t.inquiryId)]);
+}, (t) => [index("inquiry_responses_inquiry_idx").on(t.inquiryId), index("inquiry_responses_property_idx").on(t.propertyId)]);
 
 /** Short, token-based invite sent to a host by SMS — no login required. */
 export const inquiryInvites = pgTable("inquiry_invites", {

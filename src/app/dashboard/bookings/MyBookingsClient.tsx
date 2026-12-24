@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -48,8 +49,7 @@ function BookingCard({ row: b }: { row: MyBooking }) {
       <div className="relative h-48 bg-base-200 md:h-full md:min-h-56">
         {b.propCover ? <>
           <span className="sr-only">تصویر {b.propTitle ?? "اقامتگاه"}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.propCover} alt={b.propTitle ?? "اقامتگاه"} className="h-full w-full object-cover" />
+          <Thumb src={b.propCover} alt={b.propTitle ?? "اقامتگاه"} width={320} height={240} className="h-full w-full" />
         </> : <div className="grid h-full place-items-center text-sm text-base-content/65">تصویر اقامتگاه</div>}
         <div className="absolute right-3 top-3"><Status status={b.status} /></div>
       </div>

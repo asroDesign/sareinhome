@@ -24,6 +24,10 @@ export type PropertyFilters = {
   maxArea?: number;
   rooms?: number;
   featuredOnly?: boolean;
+  /** Leaves featured listings out (they have their own block on the homepage). */
+  excludeFeatured?: boolean;
+  /** Skips the count query when the caller does not paginate. */
+  withTotal?: boolean;
   verifiedOnly?: boolean;
   sort?: string;
   limit?: number;
@@ -65,6 +69,7 @@ export async function listProperties(filters: PropertyFilters = {}) {
   if (typeof filters.minArea === "number") wheres.push(gte(properties.area, filters.minArea));
   if (typeof filters.maxArea === "number") wheres.push(lte(properties.area, filters.maxArea));
   if (typeof filters.rooms === "number") wheres.push(gte(properties.rooms, filters.rooms));
+  if (filters.excludeFeatured) wheres.push(eq(properties.isFeatured, false));
   if (filters.featuredOnly) wheres.push(eq(properties.isFeatured, true));
   if (filters.verifiedOnly) wheres.push(eq(properties.isVerified, true));
 
@@ -118,6 +123,8 @@ export async function listProperties(filters: PropertyFilters = {}) {
     .orderBy(desc(properties.isFeatured), orderBy)
     .limit(filters.limit ?? 24)
     .offset(filters.offset ?? 0);
+
+  if (filters.withTotal === false) return { items: rows, total: rows.length };
 
   const countRes = await db
     .select({ c: sql<number>`count(*)::int` })

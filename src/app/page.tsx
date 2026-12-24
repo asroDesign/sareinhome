@@ -12,11 +12,8 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getStats, listCategories, listProperties } from "@/lib/queries";
 import { propertyHref } from "@/lib/property-url";
 import { SelectInput, TextInput } from "@/components/forms";
-import { pageBuilderDocs } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { parseDocument } from "@/lib/page-builder/types";
 import { BlockRenderer } from "@/components/page-builder/BlockRenderer";
-import { getHomeData } from "@/lib/page-builder/home-data";
+import { getCachedHomeData, getPublishedHomeDoc, homeNeeds } from "@/lib/page-builder/home-data";
 
 export const dynamic = "force-dynamic";
 
@@ -43,12 +40,10 @@ function stockPhoto(id: string, width: number) {
 }
 
 export default async function HomePage() {
-  const SITE_URL = await getSiteUrl();
-  const settings = await getSiteSettings();
+  const [SITE_URL, settings, published] = await Promise.all([getSiteUrl(), getSiteSettings(), loadPublishedHome()]);
 
   // Page-builder published document takes precedence; fall back to the
   // legacy hardcoded layout when no document has been published yet.
-  const published = await loadPublishedHome();
   if (published) {
     const structuredData = [
       {
@@ -214,11 +209,10 @@ export default async function HomePage() {
 }
 
 /** Load the published page-builder document + its data, or null on any failure. */
-async function loadPublishedHome(): Promise<{ doc: ReturnType<typeof parseDocument>; data: Awaited<ReturnType<typeof getHomeData>> } | null> {
+async function loadPublishedHome() {
   try {
-    const [docRow] = await db.select().from(pageBuilderDocs).where(eq(pageBuilderDocs.slug, "home")).limit(1);
-    if (!docRow || !docRow.publishedDoc || Object.keys(docRow.publishedDoc as object).length === 0) return null;
-    return { doc: parseDocument(docRow.publishedDoc), data: await getHomeData() };
+    const doc = await getPublishedHomeDoc();
+    return doc ? { doc, data: await getCachedHomeData(homeNeeds(doc)) } : null;
   } catch {
     return null;
   }

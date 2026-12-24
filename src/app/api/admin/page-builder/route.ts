@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { pageBuilderDocs } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { DEFAULT_HOME_DOC, parseDocument, type PageDocument } from "@/lib/page-builder/types";
-import { sanitizePageDocument } from "@/lib/page-builder/doc";
+import { sanitizePageDocument } from "@/lib/page-builder/sanitize";
 
 export const dynamic = "force-dynamic";
 

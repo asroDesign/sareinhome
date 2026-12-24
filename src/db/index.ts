@@ -22,9 +22,7 @@ function getPool(): Pool {
     throw new Error("DATABASE_URL is required");
   }
   const pool = new Pool({ connectionString: databaseUrl });
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__arenaNextJsPostgresqlPool = pool;
-  }
+  globalForDb.__arenaNextJsPostgresqlPool = pool;
   return pool;
 }
 

@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import { PageHeader } from "@/components/ui";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -49,8 +50,7 @@ export default async function MyListingsPage() {
             <div key={p.id} className="overflow-hidden rounded-box shadow-md bg-base-100 transition ">
               <div className="relative aspect-video bg-base-200">
                 {p.coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.coverImage} alt={p.title} className="h-full w-full object-cover" />
+                  <Thumb src={p.coverImage} alt={p.title} width={320} height={240} className="h-full w-full" />
                 ) : null}
                 <div className="absolute top-2 right-2">
                   {p.status === "published" ? (

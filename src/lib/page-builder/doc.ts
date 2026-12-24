@@ -1,27 +1,18 @@
+/**
+ * Pure document operations for the page builder. Each one copies only the
+ * path it changes, so untouched sections and widgets keep their identity and
+ * the memoised canvas re-renders just the edited part.
+ */
 import { createSection, createWidget, uid, type PageDocument, type SectionNode, type WidgetNode } from "./types";
 import { WIDGET_MAP } from "./catalog";
-import { sanitizeCustomHtml } from "@/lib/rich-html";
 
-/**
- * Sanitize every custom-HTML widget in a document before persisting it, so
- * raw HTML stored in the draft/published doc can never become stored XSS.
- * Returns a new document; the input is left untouched.
- */
-export function sanitizePageDocument(doc: PageDocument): PageDocument {
-  const next = structuredClone(doc);
-  for (const section of next.sections) {
-    for (const column of section.columns) {
-      for (const widget of column) {
-        if (widget.type === "html" && typeof widget.props.html === "string") {
-          widget.props.html = sanitizeCustomHtml(widget.props.html);
-        }
-      }
-    }
-  }
-  return next;
-}
+const clamp = (value: number, max: number) => Math.max(0, Math.min(value, max));
+const insertAt = <T,>(list: T[], index: number, item: T): T[] => {
+  const at = clamp(index, list.length);
+  return [...list.slice(0, at), item, ...list.slice(at)];
+};
 
-/** Locate a widget by id across all sections/columns. Returns live references. */
+/** Locate a widget by id across all sections/columns. */
 export function locateWidget(doc: PageDocument, id: string): { section: SectionNode; colIndex: number; index: number; widget: WidgetNode } | null {
   for (const section of doc.sections) {
     for (let c = 0; c < section.columns.length; c++) {
@@ -32,133 +23,97 @@ export function locateWidget(doc: PageDocument, id: string): { section: SectionN
   return null;
 }
 
-export function findSection(doc: PageDocument, id: string): SectionNode | null {
-  return doc.sections.find((s) => s.id === id) ?? null;
+function mapSection(doc: PageDocument, id: string, change: (section: SectionNode) => SectionNode): PageDocument {
+  if (!doc.sections.some((s) => s.id === id)) return doc;
+  return { ...doc, sections: doc.sections.map((s) => (s.id === id ? change(s) : s)) };
+}
+
+function mapColumn(doc: PageDocument, sectionId: string, colIndex: number, change: (widgets: WidgetNode[]) => WidgetNode[]): PageDocument {
+  return mapSection(doc, sectionId, (s) => (s.columns[colIndex] ? { ...s, columns: s.columns.map((col, i) => (i === colIndex ? change(col) : col)) } : s));
+}
+
+export function updateWidget(doc: PageDocument, id: string, change: (widget: WidgetNode) => WidgetNode): PageDocument {
+  const found = locateWidget(doc, id);
+  if (!found) return doc;
+  return mapColumn(doc, found.section.id, found.colIndex, (col) => col.map((w) => (w.id === id ? change(w) : w)));
 }
 
 export function addSection(doc: PageDocument, atIndex: number, columns: number[] = [100]): PageDocument {
-  const next = structuredClone(doc);
-  next.sections.splice(Math.min(atIndex, next.sections.length), 0, createSection(columns));
-  return next;
+  return { ...doc, sections: insertAt(doc.sections, atIndex, createSection(columns)) };
 }
 
 export function addWidget(doc: PageDocument, sectionId: string, colIndex: number, atIndex: number, type: string): PageDocument {
-  const next = structuredClone(doc);
-  const section = findSection(next, sectionId);
-  if (!section) return doc;
-  const def = WIDGET_MAP[type];
-  const widget = createWidget(type, def?.defaults ?? {});
-  section.columns[colIndex]?.splice(atIndex, 0, widget);
-  return next;
-}
-
-export function updateWidget(doc: PageDocument, id: string, patch: Partial<WidgetNode>): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
-  if (!found) return doc;
-  Object.assign(found.widget, patch);
-  return next;
+  const widget = createWidget(type, WIDGET_MAP[type]?.defaults ?? {});
+  return mapColumn(doc, sectionId, colIndex, (col) => insertAt(col, atIndex, widget));
 }
 
 export function updateSection(doc: PageDocument, id: string, patch: Partial<SectionNode>): PageDocument {
-  const next = structuredClone(doc);
-  const section = findSection(next, id);
-  if (!section) return doc;
-  Object.assign(section, patch);
-  return next;
+  return mapSection(doc, id, (s) => ({ ...s, ...patch }));
 }
 
 export function removeWidget(doc: PageDocument, id: string): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
+  const found = locateWidget(doc, id);
   if (!found) return doc;
-  found.section.columns[found.colIndex].splice(found.index, 1);
-  return next;
+  return mapColumn(doc, found.section.id, found.colIndex, (col) => col.filter((w) => w.id !== id));
 }
 
 export function removeSection(doc: PageDocument, id: string): PageDocument {
-  const next = structuredClone(doc);
-  next.sections = next.sections.filter((s) => s.id !== id);
-  return next;
+  return { ...doc, sections: doc.sections.filter((s) => s.id !== id) };
 }
 
 export function moveWidget(doc: PageDocument, id: string, toSectionId: string, toCol: number, toIndex: number): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
-  const target = findSection(next, toSectionId);
-  if (!found || !target) return doc;
-  const [widget] = found.section.columns[found.colIndex].splice(found.index, 1);
-  // Adjust index if moving within the same column and the source was before target.
-  let insertAt = toIndex;
-  if (found.section.id === toSectionId && found.colIndex === toCol && found.index < toIndex) insertAt -= 1;
-  target.columns[toCol]?.splice(Math.max(0, Math.min(insertAt, target.columns[toCol].length)), 0, widget);
-  return next;
+  const found = locateWidget(doc, id);
+  const target = doc.sections.find((s) => s.id === toSectionId);
+  if (!found || !target?.columns[toCol]) return doc;
+  // Removing the widget first shifts later positions of the same column by one.
+  const sameColumn = found.section.id === toSectionId && found.colIndex === toCol;
+  const index = sameColumn && found.index < toIndex ? toIndex - 1 : toIndex;
+  if (sameColumn && index === found.index) return doc;
+  return mapColumn(removeWidget(doc, id), toSectionId, toCol, (col) => insertAt(col, index, found.widget));
 }
 
+/** `toIndex` is a gap between sections as shown on the canvas (0 = before the first). */
 export function moveSection(doc: PageDocument, id: string, toIndex: number): PageDocument {
-  const next = structuredClone(doc);
-  const from = next.sections.findIndex((s) => s.id === id);
+  const from = doc.sections.findIndex((s) => s.id === id);
   if (from < 0) return doc;
-  const [section] = next.sections.splice(from, 1);
-  next.sections.splice(Math.max(0, Math.min(toIndex, next.sections.length)), 0, section);
-  return next;
+  const index = from < toIndex ? toIndex - 1 : toIndex;
+  if (index === from) return doc;
+  return { ...doc, sections: insertAt(doc.sections.filter((s) => s.id !== id), index, doc.sections[from]) };
 }
 
 export function duplicateWidget(doc: PageDocument, id: string): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
+  const found = locateWidget(doc, id);
   if (!found) return doc;
-  const copy: WidgetNode = structuredClone(found.widget);
-  copy.id = uid("w");
-  found.section.columns[found.colIndex].splice(found.index + 1, 0, copy);
-  return next;
+  const copy: WidgetNode = { ...structuredClone(found.widget), id: uid("w") };
+  return mapColumn(doc, found.section.id, found.colIndex, (col) => insertAt(col, found.index + 1, copy));
 }
 
 export function duplicateSection(doc: PageDocument, id: string): PageDocument {
-  const next = structuredClone(doc);
-  const from = next.sections.findIndex((s) => s.id === id);
+  const from = doc.sections.findIndex((s) => s.id === id);
   if (from < 0) return doc;
-  const copy: SectionNode = structuredClone(next.sections[from]);
-  copy.id = uid("sec");
-  const remap = (w: WidgetNode) => ({ ...w, id: uid("w") });
-  copy.columns = copy.columns.map((col) => col.map(remap));
-  next.sections.splice(from + 1, 0, copy);
-  return next;
+  const copy: SectionNode = { ...structuredClone(doc.sections[from]), id: uid("sec") };
+  copy.columns = copy.columns.map((col) => col.map((w) => ({ ...w, id: uid("w") })));
+  return { ...doc, sections: insertAt(doc.sections, from + 1, copy) };
 }
 
-/** Change a section's column layout, preserving widgets as far as possible. */
+/** Change a section's column layout; widgets of dropped columns move to the last kept one. */
 export function setColumnLayout(doc: PageDocument, sectionId: string, columns: number[]): PageDocument {
-  const next = structuredClone(doc);
-  const section = findSection(next, sectionId);
-  if (!section) return doc;
-  const kept = section.columns.slice(0, columns.length);
-  while (kept.length < columns.length) kept.push([]);
-  section.columns = kept;
-  section.layout = { ...section.layout, columns: [...columns] };
-  return next;
+  return mapSection(doc, sectionId, (s) => {
+    const next = columns.map((_, i) => s.columns[i] ?? []);
+    const overflow = s.columns.slice(columns.length).flat();
+    if (overflow.length) next[next.length - 1] = [...next[next.length - 1], ...overflow];
+    return { ...s, columns: next, layout: { ...s.layout, columns: [...columns] } };
+  });
 }
 
-/** Merge incoming style/props from a field change into a cloned doc. */
 export function patchWidgetProps(doc: PageDocument, id: string, key: string, value: unknown): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
-  if (!found) return doc;
-  (found.widget.props as Record<string, unknown>)[key] = value;
-  return next;
+  return updateWidget(doc, id, (w) => ({ ...w, props: { ...w.props, [key]: value } as WidgetNode["props"] }));
 }
 
 export function patchWidgetStyle(doc: PageDocument, id: string, key: string, value: unknown): PageDocument {
-  const next = structuredClone(doc);
-  const found = locateWidget(next, id);
-  if (!found) return doc;
-  (found.widget.style as Record<string, unknown>)[key] = value;
-  return next;
+  return updateWidget(doc, id, (w) => ({ ...w, style: { ...w.style, [key]: value } }));
 }
 
 export function patchSectionLayout(doc: PageDocument, id: string, key: string, value: unknown): PageDocument {
-  const next = structuredClone(doc);
-  const section = findSection(next, id);
-  if (!section) return doc;
-  (section.layout as Record<string, unknown>)[key] = value;
-  return next;
+  return mapSection(doc, id, (s) => ({ ...s, layout: { ...s.layout, [key]: value } }));
 }

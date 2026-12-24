@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/Thumb";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -106,8 +107,7 @@ function ItemRow({ item, busy, onRemove, onSaveNote }: {
       <div className="flex flex-wrap items-start gap-3">
         <div className="h-24 w-32 shrink-0 overflow-hidden rounded-box bg-base-200">
           {item.cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.cover} alt="" className="h-full w-full object-cover" />
+            <Thumb src={item.cover} width={160} height={120} className="h-full w-full" />
           ) : null}
         </div>
         <div className="min-w-0 flex-1">

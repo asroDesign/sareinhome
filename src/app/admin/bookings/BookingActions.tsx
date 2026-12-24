@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Icon } from "@/components/Icon";
 
 export default function BookingActions({ id, status, cancellation }: { id: number; status: string; cancellation?: { id: number; status: string; reason: string } | null }) {
   const router = useRouter();
@@ -52,9 +51,6 @@ export default function BookingActions({ id, status, cancellation }: { id: numbe
       {status !== "cancelled" ? (
         <button onClick={() => act("cancelled")} disabled={busy} className="btn btn-error btn-sm">لغو</button>
       ) : null}
-      <button className="grid h-6 w-6 place-items-center rounded-field border border-base-300 text-base-content/60">
-        <Icon name="More" size={12} color="#64748b" />
-      </button>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export async function uploadMediaFile(file: File, purpose: string, packageId?: n
 
 type Props = {
   label: string;
-  purpose: "property" | "property-video" | "property-pdf" | "blog" | "category" | "blog-category";
+  purpose: "property" | "property-video" | "property-pdf" | "blog" | "category" | "blog-category" | "page";
   value: string | string[];
   onChange: (value: string | string[]) => void;
   multiple?: boolean;

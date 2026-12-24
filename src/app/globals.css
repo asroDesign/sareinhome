@@ -164,6 +164,8 @@ html[data-theme="sarein-dark"] [data-theme="modernize"] {
   --color-base-300: #3a4a63;
   --color-base-content: #eaeff4;
 }
+[data-theme="modernize"] .card { box-shadow: var(--shadow-modernize); }
+.card .card { box-shadow: none !important; }
 [data-theme="modernize"] { background: transparent; color: var(--color-base-content); }
 
 /* ─── Base ─── */
@@ -469,6 +471,19 @@ body { font-size: 0.9375rem; line-height: 1.6; font-feature-settings: "ss01", "s
 @utility ds-small { font-size: 0.8125rem; line-height: 1.5; }
 @utility ds-caption { font-size: 0.8125rem; line-height: 1.5; }
 /* Dashed section marker before sidebar group titles (Sneat .menu-header) */
+/* Pastel tile surface: a pale wash under an eight-point star lattice drawn in
+   the tile's own tone. The lattice fades out behind the icon and the number. */
+@utility tile-pattern {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in oklab, currentColor 9%, transparent), color-mix(in oklab, currentColor 4%, transparent));
+  &::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0.13;
+    --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23000'%3E%3Cpath d='M22 4l5.3 5.3h7.4v7.4L40 22l-5.3 5.3v7.4h-7.4L22 40l-5.3-5.3H9.300v-7.4L4 22l5.300-5.300V9.300h7.400z'/%3E%3Cpath d='M22 0v4M22 40v4M0 22h4M40 22h4M0 0l9.300 9.300M44 0l-9.300 9.300M0 44l9.300-9.300M44 44l-9.300-9.300'/%3E%3C/svg%3E");
+    mask-image: var(--star), radial-gradient(75% 65% at 50% 50%, rgb(0 0 0 / 0.15), #000);
+    mask-size: 44px 44px, 100% 100%; mask-position: center; mask-composite: intersect;
+  }
+}
+
 @utility menu-rule { position: relative; &::before { content: ""; position: absolute; inset-inline-start: 0; top: 50%; width: 1rem; height: 1px; background: var(--color-base-300); } }
 /* 4px marker on the outer edge of the active nav item (Sneat .menu-item.active::before) */
 @utility menu-active-mark { position: relative; &::before { content: ""; position: absolute; inset-inline-end: -1rem; top: 0; width: 0.25rem; height: 100%; background: var(--color-primary); border-start-start-radius: 0.375rem; border-end-start-radius: 0.375rem; } }

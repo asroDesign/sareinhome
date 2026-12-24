@@ -1,3 +1,4 @@
+import { Thumb } from "@/components/Thumb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/db";
@@ -98,8 +99,7 @@ export default async function AgencyHomePage() {
               <div key={p.id} className="flex items-center gap-3">
                 <span className="block size-9.5 shrink-0 overflow-hidden rounded-field bg-base-200">
                   {p.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.cover} alt="" className="size-full object-cover" />
+                    <Thumb src={p.cover} width={96} height={72} className="h-full w-full" />
                   ) : null}
                 </span>
                 <span className="min-w-0 flex-1 truncate ds-body text-base-content">{p.title}</span>

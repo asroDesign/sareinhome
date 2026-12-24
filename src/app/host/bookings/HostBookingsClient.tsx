@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/Thumb";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
@@ -34,8 +35,7 @@ function BookingCard({ row, onOpen }: { row: HostBookingRow; onOpen: () => void 
       <div className="flex flex-wrap items-start gap-3">
         <div className="h-20 w-24 shrink-0 overflow-hidden rounded-box bg-base-200">
           {row.propCover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={row.propCover} alt="" className="h-full w-full object-cover" />
+            <Thumb src={row.propCover} width={160} height={120} className="h-full w-full" />
           ) : <span className="grid h-full place-items-center text-base-content/60"><Icon name="House2" size={28} /></span>}
         </div>
         <div className="min-w-0 flex-1">
