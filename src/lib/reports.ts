@@ -20,9 +20,11 @@ export type Pair = { now: number; before: number };
 
 const rows = <T extends Record<string, unknown>>(query: SQL) => db.execute<T>(query).then((r) => r.rows);
 const since = (days: number) => sql`now() - make_interval(days => ${days}::int)`;
+/** A host's daily-rental listings, the same set the host panel lists. */
+const hostListings = (hostId: number) => sql`(select id from properties where user_id = ${hostId} and category_id in (select id from categories where deal_type = 'daily'))`;
 /** Limits a query to one host's listings; null means the whole platform. */
 const ownBookings = (hostId: number | null, alias = "b") =>
-  hostId === null ? sql`true` : sql`${sql.raw(alias)}.property_id in (select id from properties where user_id = ${hostId})`;
+  hostId === null ? sql`true` : sql`${sql.raw(alias)}.property_id in ${hostListings(hostId)}`;
 
 /** Turns the "current / previous" row pair of a grouped query into Pairs. */
 function pairs<K extends string>(data: ({ current: boolean } & Record<K, number>)[], keys: readonly K[]): Record<K, Pair> {
@@ -161,13 +163,13 @@ export const getListingReport = (days: number, hostId: number | null = null, lim
     from bookings where status in ('confirmed', 'completed') and check_out > now() and check_in < now() + interval '30 days' group by 1
   ) o on o.property_id = p.id
   left join (select property_id, avg(rating)::float8 as rating from reviews group by 1) r on r.property_id = p.id
-  where ${hostId === null ? sql`p.status = 'published'` : sql`p.user_id = ${hostId} and p.category_id in (select id from categories where deal_type = 'daily')`}
+  where ${hostId === null ? sql`p.status = 'published'` : sql`p.id in ${hostListings(hostId)}`}
   order by ${order === "views" ? sql`p.views desc` : sql`revenue desc, p.views desc`} limit ${limit}`);
 
 export async function getRatingReport(hostId: number | null = null) {
   const data = await rows<{ rating: number; count: number }>(sql`
     select rating, count(*)::int as count from reviews
-    where ${hostId === null ? sql`true` : sql`property_id in (select id from properties where user_id = ${hostId})`}
+    where ${hostId === null ? sql`true` : sql`property_id in ${hostListings(hostId)}`}
     group by 1`);
   const stars = [5, 4, 3, 2, 1].map((star) => ({ star, count: data.find((r) => r.rating === star)?.count ?? 0 }));
   const count = stars.reduce((s, r) => s + r.count, 0);
