@@ -13,6 +13,7 @@ import {
   jsonb,
   index,
   uniqueIndex,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 // ─── Users ─────────────────────────────────────────────────────────
@@ -244,6 +245,18 @@ export const favorites = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("fav_user_property_uq").on(t.userId, t.propertyId)]
+);
+
+// ─── Property views (one row per visitor per listing) ──────────────
+// viewerKey is "u:<userId>" for signed-in users and "ip:<hash>" for guests.
+export const propertyViews = pgTable(
+  "property_views",
+  {
+    propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+    viewerKey: varchar("viewer_key", { length: 80 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.propertyId, t.viewerKey] })]
 );
 
 // ─── Reviews ───────────────────────────────────────────────────────

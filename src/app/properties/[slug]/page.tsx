@@ -25,6 +25,7 @@ import { expireStaleResponses, isResponseBookable } from "@/lib/inquiry";
 import { getSessionUser } from "@/lib/auth";
 import { renderStoredRichContent, richTextToPlainText } from "@/lib/rich-html";
 import { categoryProfile } from "@/lib/category-profile";
+import { recordPropertyView, visitorKey } from "@/lib/property-views";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +85,8 @@ export default async function PropertyPage({ params, searchParams }: { params: P
 
   // Increment view count (fire-and-forget)
   if (!isPreview) {
-    after(async () => { await db.update(properties).set({ views: sql`${properties.views} + 1` }).where(eq(properties.id, p.id)); });
+    const viewer = await visitorKey(currentUser?.id ?? null);
+    after(() => recordPropertyView(p.id, viewer).catch((err) => console.error("view count failed", err)));
   }
 
   const relatedPromise = getRelatedProperties(p.id, cat.id, p.cityId, 4);
@@ -306,7 +308,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-base-content/60">
               <span className="flex items-center gap-1.5"><Icon name="MapPin" size={16} className="text-primary" />{row.neighborhood?.name}، {row.city?.name}، {row.province?.name}</span>
               {row.city ? <Link href={`/city/${row.city.slug}/${cat.slug}`} className="font-medium text-primary hover:underline">{cat.name} در {row.city.name}</Link> : null}
-              <span className="flex items-center gap-1.5"><Icon name="Eye" size={15} />{toFa(formatNumber(p.views + 1))} بازدید</span>
+              <span className="flex items-center gap-1.5"><Icon name="Eye" size={15} />{toFa(formatNumber(p.views))} بازدید</span>
               <span className="flex items-center gap-1.5"><Icon name="Heart" size={15} />{toFa(formatNumber(p.favoritesCount))} علاقه‌مندی</span>
               <span className="flex items-center gap-1.5"><Icon name="Clock" size={15} />{timeAgo(p.publishedAt)}</span>
             </div>
