@@ -4,6 +4,7 @@ import { agencies, blogPosts, blogCategories, categories, properties } from "@/d
 import { and, eq, sql } from "drizzle-orm";
 import { getSiteUrl } from "@/lib/site-url";
 import { propertyHref } from "@/lib/property-url";
+import { getCityCategoryPairs } from "@/lib/city-seo";
 
 // Property and blog URLs come from PostgreSQL, which may not be available
 // during a production build. Generate the sitemap when it is requested instead.
@@ -11,13 +12,16 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const SITE_URL = await getSiteUrl();
-  const [propRows, agencyRows, catRows, postRows, blogCatRows] = await Promise.all([
+  const [propRows, agencyRows, catRows, postRows, blogCatRows, cityPairs] = await Promise.all([
     db.select({ slug: properties.slug, updated: properties.publishedAt }).from(properties).where(and(eq(properties.status, "published"), sql`(${properties.expiresAt} is null or ${properties.expiresAt} > now())`)),
     db.select({ slug: agencies.slug }).from(agencies),
     db.select({ slug: categories.slug }).from(categories),
     db.select({ slug: blogPosts.slug, updated: blogPosts.updatedAt }).from(blogPosts).where(and(eq(blogPosts.isPublished, true), eq(blogPosts.noIndex, false))),
     db.select({ slug: blogCategories.slug }).from(blogCategories),
+    getCityCategoryPairs(),
   ]);
+  // City landing pages exist only for cities and categories that have live listings.
+  const cityOnly = [...new Set(cityPairs.map((r) => r.citySlug))];
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, priority: 1, changeFrequency: "daily" },
@@ -57,6 +61,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/blog?cat=${c.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.6,
+    })),
+    ...cityOnly.map((slug) => ({
+      url: `${SITE_URL}/city/${slug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
+    ...cityPairs.map((r) => ({
+      url: `${SITE_URL}/city/${r.citySlug}/${r.categorySlug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
     })),
     ...postRows.map((p) => ({
       url: `${SITE_URL}/blog/${p.slug}`,

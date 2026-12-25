@@ -84,7 +84,8 @@ export async function listProperties(filters: PropertyFilters = {}) {
       case "popular":
         return desc(properties.views);
       default:
-        return desc(properties.publishedAt);
+        // Newest first; listings without a publish date fall back to their creation date.
+        return sql`coalesce(${properties.publishedAt}, ${properties.createdAt}) desc nulls last, ${properties.id} desc`;
     }
   })();
 

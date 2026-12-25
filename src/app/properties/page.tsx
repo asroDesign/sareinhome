@@ -108,6 +108,9 @@ export default async function PropertiesPage({
           <h1 className="mt-3 text-2xl font-semibold text-base-content">آگهی‌های املاک</h1>
           <p className="mt-1 text-sm text-base-content/70">
             {toFa(formatNumber(result.total))} آگهی مطابق فیلترهای شما
+            {sp.citySlug ? (
+              <> · <Link href={sp.categorySlug ? `/city/${sp.citySlug}/${sp.categorySlug}` : `/city/${sp.citySlug}`} className="font-medium text-primary hover:underline">صفحه اختصاصی این شهر</Link></>
+            ) : null}
           </p>
         </div>
       </div>

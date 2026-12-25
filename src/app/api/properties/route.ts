@@ -8,6 +8,8 @@ import { getSessionUser } from "@/lib/auth";
 import { hostCanOperate } from "@/lib/host-access";
 import { aparatEmbedUrl } from "@/lib/rich-content";
 import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
+import { applyCategoryFields } from "@/lib/category-profile";
+import { keepCategoryFeatures } from "@/lib/category-features";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,7 @@ type SubmitPayload = {
   documentType?: string;
   direction?: string;
   price?: number;
+  pricePerMeter?: number;
   rentPrice?: number;
   mortgagePrice?: number;
   dailyPrice?: number;
@@ -146,6 +149,26 @@ export async function POST(req: Request) {
     }
   }
 
+  // Spec fields that do not apply to this category are stored as null.
+  const specs = applyCategoryFields(cat.slug, {
+    area: raw.area ?? null,
+    landArea: raw.landArea ?? null,
+    rooms: raw.rooms ?? null,
+    bathrooms: raw.bathrooms ?? null,
+    floor: raw.floor ?? null,
+    totalFloors: raw.totalFloors ?? null,
+    yearBuilt: raw.yearBuilt ?? null,
+    documentType: raw.documentType ?? null,
+    direction: raw.direction ?? null,
+  });
+  // Sale price: either the total or the per-meter price (the other one is derived).
+  const isSale = cat.dealType === "sale" || cat.dealType === "preSale";
+  const salePrice = isSale
+    ? Number(raw.price) || (Number(raw.pricePerMeter) && specs.area ? Math.round(Number(raw.pricePerMeter) * specs.area) : 0)
+    : 0;
+  const pricePerMeter = salePrice && specs.area ? Math.round(salePrice / specs.area) : null;
+  const features = await keepCategoryFeatures(cat.id, raw.features ?? []);
+
   const slug = `${slugify(title).slice(0, 60)}-${Date.now().toString(36)}`;
   const now = new Date();
   const expiresAt = new Date(+now + durationDays * 86400000);
@@ -162,17 +185,9 @@ export async function POST(req: Request) {
       agencyId: effectiveAgencyId,
       userId: user.id,
       address: raw.address ?? null,
-      area: raw.area ?? null,
-      landArea: raw.landArea ?? null,
-      rooms: raw.rooms ?? null,
-      bathrooms: raw.bathrooms ?? null,
-      floor: raw.floor ?? null,
-      totalFloors: raw.totalFloors ?? null,
-      yearBuilt: raw.yearBuilt ?? null,
-      documentType: raw.documentType ?? null,
-      direction: raw.direction ?? null,
-      price: raw.price || null,
-      pricePerMeter: raw.price && raw.area ? Math.round(raw.price / raw.area) : null,
+      ...specs,
+      price: salePrice || null,
+      pricePerMeter,
       rentPrice: raw.rentPrice || null,
       mortgagePrice: raw.mortgagePrice || null,
       dailyPrice: raw.dailyPrice || null,
@@ -181,7 +196,7 @@ export async function POST(req: Request) {
       maxCars: cat.dealType === "daily" ? raw.maxCars ?? null : null,
       askGuestCount: cat.dealType === "daily" ? raw.askGuestCount ?? true : false,
       askCarCount: cat.dealType === "daily" ? raw.askCarCount ?? false : false,
-      features: raw.features ?? [],
+      features,
       coverImage:
         raw.coverImage ??
         "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&auto=format&fit=crop",

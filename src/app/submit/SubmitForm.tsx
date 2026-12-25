@@ -13,6 +13,7 @@ import { propertyHref } from "@/lib/property-url";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon, resolveIconName } from "@/components/Icon";
 import { Field, SelectInput, TextInput } from "@/components/forms";
+import { categoryProfile } from "@/lib/category-profile";
 
 type Opt = {
   id: number; name: string; slug: string; dealType: string;
@@ -66,13 +67,13 @@ export default function SubmitForm({
   const [aparatUrl, setAparatUrl] = useState("");
   const [mediaError, setMediaError] = useState("");
 
-  const [form, setForm] = useState<Record<string, string | number | boolean | string[]>>({
+  const [form, setForm] = useState<Record<string, string | number | boolean | string[]>>(() => withDerivedPerMeter({
     categoryId: categories[0]?.id ?? 1,
     cityId: cities[0]?.id ?? 1,
     title: "", description: "", address: "",
     area: 100, landArea: 0, rooms: 2, bathrooms: 1, floor: 3, totalFloors: 5, yearBuilt: 1400,
     documentType: "تک برگ", direction: "جنوبی",
-    price: 0, rentPrice: 0, mortgagePrice: 0, dailyPrice: 0, bookingCommissionRate: 10,
+    price: 0, pricePerMeter: 0, rentPrice: 0, mortgagePrice: 0, dailyPrice: 0, bookingCommissionRate: 10,
     // Daily-rental capacity options
     maxGuests: 6, maxCars: 2, askGuestCount: true, askCarCount: false,
     features: [],
@@ -80,13 +81,16 @@ export default function SubmitForm({
     virtualTourUrl: "", floorPlanUrl: "", threeDModelUrl: "", brochureUrl: "",
     ownerName: initialAdminOwner?.name ?? currentUser.name, ownerPhone: initialAdminOwner?.phone ?? currentUser.phone,
     ...initialForm,
-  });
+  }));
+  // Which price the user typed last decides which of the two is derived when the area changes.
+  const [priceBasis, setPriceBasis] = useState<"total" | "meter">("total");
 
   const currentCategory = useMemo(
     () => categories.find((c) => c.id === Number(form.categoryId)),
     [categories, form.categoryId]
   );
   const currentPackage = useMemo(() => packages.find((p) => p.id === packageId), [packages, packageId]);
+  const profile = useMemo(() => categoryProfile(currentCategory?.slug), [currentCategory]);
 
   // Load dynamic features for the selected category
   const [dynamicFeatures, setDynamicFeatures] = useState<Record<string, DynamicFeature[]>>({});
@@ -97,12 +101,42 @@ export default function SubmitForm({
     (async () => {
       const r = await fetch(`/api/categories/${catId}/features`);
       const d = await r.json();
-      if (!cancelled && d.ok) setDynamicFeatures(d.groups ?? {});
+      if (!cancelled && d.ok) {
+        const groups: Record<string, DynamicFeature[]> = d.groups ?? {};
+        const allowed = new Set(Object.values(groups).flat().map((f) => f.key));
+        setDynamicFeatures(groups);
+        // Amenities chosen for another category do not apply here.
+        setForm((f) => ({ ...f, features: ((f.features as string[]) ?? []).filter((key) => allowed.has(key)) }));
+      }
     })();
     return () => { cancelled = true; };
   }, [form.categoryId]);
 
   const update = <K extends string>(k: K, v: unknown) => setForm((f) => ({ ...f, [k]: v as never }));
+
+  // Total price and price per meter are two views of one value: each edit derives the other from the area.
+  const setTotalPrice = (v: number) => {
+    setPriceBasis("total");
+    setForm((f) => {
+      const area = Number(f.area) || 0;
+      return { ...f, price: v, pricePerMeter: area && v ? Math.round(v / area) : 0 };
+    });
+  };
+  const setPerMeterPrice = (v: number) => {
+    setPriceBasis("meter");
+    setForm((f) => {
+      const area = Number(f.area) || 0;
+      return { ...f, pricePerMeter: v, price: area && v ? v * area : 0 };
+    });
+  };
+  const setArea = (v: number) => {
+    setForm((f) => {
+      const next = { ...f, area: v };
+      if (priceBasis === "meter" && Number(f.pricePerMeter) && v) return { ...next, price: Number(f.pricePerMeter) * v };
+      if (Number(f.price) && v) return { ...next, pricePerMeter: Math.round(Number(f.price) / v) };
+      return next;
+    });
+  };
   const toggleFeature = (key: string) => {
     const current = (form.features as string[]) ?? [];
     update("features", current.includes(key) ? current.filter((x) => x !== key) : [...current, key]);
@@ -319,31 +353,50 @@ export default function SubmitForm({
           </div>
         )}
         {step === 2 && (
-          <div className="grid gap-4 md:grid-cols-3">
-            <NumField label="متراژ (متر)" v={form.area as number} on={(v) => update("area", v)} />
-            <NumField label="متراژ زمین (متر)" v={form.landArea as number} on={(v) => update("landArea", v)} />
-            <NumField label="تعداد خواب" v={form.rooms as number} on={(v) => update("rooms", v)} />
-            <NumField label="تعداد سرویس" v={form.bathrooms as number} on={(v) => update("bathrooms", v)} />
-            <NumField label="طبقه" v={form.floor as number} on={(v) => update("floor", v)} />
-            <NumField label="تعداد کل طبقات" v={form.totalFloors as number} on={(v) => update("totalFloors", v)} />
-            <NumField label="سال ساخت (شمسی)" v={form.yearBuilt as number} on={(v) => update("yearBuilt", v)} />
-            <Field label="نوع سند">
-              <SelectInput value={form.documentType as string} onChange={(e) => update("documentType", e.target.value)} className="w-full">
-                {["تک برگ", "شش دانگ", "قولنامه‌ای", "وکالتی", "سرقفلی", "مشاع"].map((d) => <option key={d} value={d}>{d}</option>)}
-              </SelectInput>
-            </Field>
-            <Field label="جهت">
-              <SelectInput value={form.direction as string} onChange={(e) => update("direction", e.target.value)} className="w-full">
-                {["شمالی", "جنوبی", "شرقی", "غربی", "دو نبش"].map((d) => <option key={d} value={d}>{d}</option>)}
-              </SelectInput>
-            </Field>
+          <div className="space-y-4">
+            {currentCategory ? (
+              <div className="rounded-field bg-base-200/60 p-3 text-xs text-base-content/70">
+                مشخصات نمایش‌داده‌شده مخصوص «{currentCategory.name}» است؛ فیلدهایی که برای این دسته معنی ندارند پنهان شده‌اند.
+              </div>
+            ) : null}
+            <div className="grid gap-4 md:grid-cols-3">
+              <NumField label={profile.areaLabel} v={form.area as number} on={setArea} />
+              {profile.fields.has("landArea") ? <NumField label="متراژ عرصه (متر)" v={form.landArea as number} on={(v) => update("landArea", v)} /> : null}
+              {profile.fields.has("rooms") ? <NumField label="تعداد خواب" v={form.rooms as number} on={(v) => update("rooms", v)} /> : null}
+              {profile.fields.has("bathrooms") ? <NumField label="تعداد سرویس" v={form.bathrooms as number} on={(v) => update("bathrooms", v)} /> : null}
+              {profile.fields.has("floor") ? <NumField label="طبقه" v={form.floor as number} on={(v) => update("floor", v)} /> : null}
+              {profile.fields.has("totalFloors") ? <NumField label="تعداد کل طبقات" v={form.totalFloors as number} on={(v) => update("totalFloors", v)} /> : null}
+              {profile.fields.has("yearBuilt") ? <NumField label="سال ساخت (شمسی)" v={form.yearBuilt as number} on={(v) => update("yearBuilt", v)} /> : null}
+              {profile.fields.has("documentType") ? (
+                <Field label="نوع سند">
+                  <SelectInput value={form.documentType as string} onChange={(e) => update("documentType", e.target.value)} className="w-full">
+                    {["تک برگ", "شش دانگ", "قولنامه‌ای", "وکالتی", "سرقفلی", "مشاع"].map((d) => <option key={d} value={d}>{d}</option>)}
+                  </SelectInput>
+                </Field>
+              ) : null}
+              {profile.fields.has("direction") ? (
+                <Field label="جهت">
+                  <SelectInput value={form.direction as string} onChange={(e) => update("direction", e.target.value)} className="w-full">
+                    {["شمالی", "جنوبی", "شرقی", "غربی", "دو نبش"].map((d) => <option key={d} value={d}>{d}</option>)}
+                  </SelectInput>
+                </Field>
+              ) : null}
+            </div>
           </div>
         )}
         {step === 3 && (
           <div className="space-y-6">
             <div className="grid gap-4 md:grid-cols-3">
               {(currentCategory?.dealType === "sale" || currentCategory?.dealType === "preSale") && (
-                <NumField label="قیمت فروش (تومان)" v={form.price as number} on={(v) => update("price", v)} currency />
+                <>
+                  <NumField label="قیمت کل فروش (تومان)" v={form.price as number} on={setTotalPrice} currency />
+                  <NumField label="قیمت هر متر (تومان)" v={form.pricePerMeter as number} on={setPerMeterPrice} currency />
+                  <div className="col-span-full rounded-field bg-base-200/60 p-2 text-xs text-base-content/70">
+                    {Number(form.area) > 0
+                      ? "یکی از دو مقدار را وارد کنید؛ دیگری بر اساس متراژ محاسبه می‌شود."
+                      : <><Icon name="Lightbulb" size={13} className="ml-1 inline-block align-middle" /> برای محاسبه خودکار قیمت هر متر، ابتدا متراژ را در مرحله «مشخصات» وارد کنید.</>}
+                  </div>
+                </>
               )}
               {currentCategory?.dealType === "rent" && (
                 <>
@@ -590,4 +643,12 @@ function UrlListField({
       )}
     </div>
   );
+}
+
+/** Fills the per-meter price from the total when an existing listing has only the total stored. */
+function withDerivedPerMeter<T extends Record<string, string | number | boolean | string[]>>(form: T): T {
+  const price = Number(form.price) || 0;
+  const area = Number(form.area) || 0;
+  if (!Number(form.pricePerMeter) && price && area) return { ...form, pricePerMeter: Math.round(price / area) };
+  return form;
 }

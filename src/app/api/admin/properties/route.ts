@@ -7,6 +7,8 @@ import { getSessionUser } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { aparatEmbedUrl } from "@/lib/rich-content";
 import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
+import { applyCategoryFields } from "@/lib/category-profile";
+import { keepCategoryFeatures } from "@/lib/category-features";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +66,7 @@ export async function POST(req: Request) {
   const commissionRate = optionalInteger(data.bookingCommissionRate, 100);
   const maxGuests = optionalInteger(data.maxGuests, 2_147_483_647);
   const maxCars = optionalInteger(data.maxCars, 2_147_483_647);
+  const enteredPricePerMeter = optionalInteger(data.pricePerMeter) ?? 0;
   const status = typeof data.status === "string" ? data.status : "pending";
 
   if (title.length < 6 || title.length > 240) return NextResponse.json({ ok: false, error: "عنوان آگهی باید بین ۶ تا ۲۴۰ نویسه باشد." }, { status: 400 });
@@ -132,7 +135,14 @@ export async function POST(req: Request) {
   const slug = (slugify(title).slice(0, 60) || "property") + "-" + randomUUID().slice(0, 8);
   const resolvedCover = coverImage as string | null ?? DEFAULT_COVER;
   const dealType = category.dealType;
-  const salePrice = dealType === "sale" || dealType === "preSale" ? price ?? null : null;
+  const specs = applyCategoryFields(category.slug, {
+    area: area ?? null, landArea: landArea ?? null, rooms: rooms ?? null, bathrooms: bathrooms ?? null,
+    floor: floor ?? null, totalFloors: totalFloors ?? null, yearBuilt: yearBuilt ?? null,
+    documentType, direction,
+  });
+  const isSale = dealType === "sale" || dealType === "preSale";
+  const salePrice = isSale ? (price || (enteredPricePerMeter && specs.area ? enteredPricePerMeter * specs.area : null)) || null : null;
+  const finalFeatures = await keepCategoryFeatures(category.id, features as string[]);
   const actualRent = dealType === "rent" ? rentPrice ?? null : null;
   const actualMortgage = dealType === "rent" || dealType === "mortgage" ? mortgagePrice ?? null : null;
   const actualDailyPrice = dealType === "daily" ? dailyPrice ?? null : null;
@@ -149,19 +159,11 @@ export async function POST(req: Request) {
       cityId,
       address,
       price: salePrice,
-      pricePerMeter: salePrice && area ? Math.round(salePrice / area) : null,
+      pricePerMeter: salePrice && specs.area ? Math.round(salePrice / specs.area) : null,
       rentPrice: actualRent,
       mortgagePrice: actualMortgage,
       dailyPrice: actualDailyPrice,
-      area: area ?? null,
-      landArea: landArea ?? null,
-      rooms: rooms ?? null,
-      bathrooms: bathrooms ?? null,
-      floor: floor ?? null,
-      totalFloors: totalFloors ?? null,
-      yearBuilt: yearBuilt ?? null,
-      documentType,
-      direction,
+      ...specs,
       bookingCommissionRate: dealType === "daily" ? commissionRate ?? 10 : null,
       maxGuests: dealType === "daily" ? maxGuests ?? null : null,
       maxCars: dealType === "daily" ? maxCars ?? null : null,
@@ -174,7 +176,7 @@ export async function POST(req: Request) {
       floorPlanUrl: floorPlanUrl as string | null,
       threeDModelUrl: threeDModelUrl as string | null,
       brochureUrl: brochureUrl as string | null,
-      features: features as string[],
+      features: finalFeatures,
       hasTour: Boolean(allowVirtualTour && virtualTourUrl),
       status,
       publishedAt: status === "published" ? now : null,

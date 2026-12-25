@@ -77,7 +77,7 @@ export default async function HomePage() {
   try {
     const [featured, latest, cats, stats, faqRows] = await Promise.all([
       listProperties({ featuredOnly: true, limit: 8 }),
-      listProperties({ limit: 16, sort: "recent" }),
+      listProperties({ limit: 16, sort: "recent", excludeFeatured: true }),
       listCategories(),
       getStats(),
       db.select().from(faqs).orderBy(faqs.sortOrder),

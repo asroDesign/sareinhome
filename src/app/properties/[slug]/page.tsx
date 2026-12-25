@@ -24,6 +24,7 @@ import { and, asc, inArray, lte } from "drizzle-orm";
 import { expireStaleResponses, isResponseBookable } from "@/lib/inquiry";
 import { getSessionUser } from "@/lib/auth";
 import { renderStoredRichContent, richTextToPlainText } from "@/lib/rich-html";
+import { categoryProfile } from "@/lib/category-profile";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
     }
   }
   const cat = row.category;
+  const specProfile = categoryProfile(row.category.slug);
   const isPreview = row.isPreview;
 
   // Increment view count (fire-and-forget)
@@ -303,6 +305,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
             <h1 className="max-w-3xl text-2xl font-semibold leading-[1.6] tracking-tight text-base-content sm:text-3xl">{p.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-base-content/60">
               <span className="flex items-center gap-1.5"><Icon name="MapPin" size={16} className="text-primary" />{row.neighborhood?.name}، {row.city?.name}، {row.province?.name}</span>
+              {row.city ? <Link href={`/city/${row.city.slug}/${cat.slug}`} className="font-medium text-primary hover:underline">{cat.name} در {row.city.name}</Link> : null}
               <span className="flex items-center gap-1.5"><Icon name="Eye" size={15} />{toFa(formatNumber(p.views + 1))} بازدید</span>
               <span className="flex items-center gap-1.5"><Icon name="Heart" size={15} />{toFa(formatNumber(p.favoritesCount))} علاقه‌مندی</span>
               <span className="flex items-center gap-1.5"><Icon name="Clock" size={15} />{timeAgo(p.publishedAt)}</span>
@@ -323,14 +326,15 @@ export default async function PropertyPage({ params, searchParams }: { params: P
               <span className="rounded-full bg-base-200 px-3 py-1 text-xs font-medium text-base-content/60">کد آگهی {toFa(p.id)}</span>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Spec icon="Ruler" label="متراژ" value={formatArea(p.area)} />
-              <Spec icon="BedDouble" label="اتاق خواب" value={p.rooms ? `${toFa(p.rooms)} خواب` : "—"} />
-              <Spec icon="Bath" label="سرویس" value={p.bathrooms ? toFa(p.bathrooms) : "—"} />
-              <Spec icon="Buildings2" label="طبقه" value={p.floor !== null ? `${toFa(p.floor)} از ${toFa(p.totalFloors)}` : "—"} />
-              <Spec icon="Calendar1" label="سال ساخت" value={p.yearBuilt ? toFa(p.yearBuilt) : "—"} />
-              <Spec icon="Compass" label="جهت" value={p.direction ?? "—"} />
-              <Spec icon="FileCheck2" label="نوع سند" value={p.documentType ?? "—"} />
-              <Spec icon="LandPlot" label="مساحت زمین" value={formatArea(p.landArea)} />
+              {/* Only the specs that apply to this category are shown. */}
+              {specProfile.fields.has("area") ? <Spec icon="Ruler" label={specProfile.kind === "land" ? "مساحت زمین" : specProfile.kind === "oldHouse" ? "متراژ بنا" : "متراژ"} value={formatArea(p.area)} /> : null}
+              {specProfile.fields.has("rooms") ? <Spec icon="BedDouble" label="اتاق خواب" value={p.rooms ? `${toFa(p.rooms)} خواب` : "—"} /> : null}
+              {specProfile.fields.has("bathrooms") ? <Spec icon="Bath" label="سرویس" value={p.bathrooms ? toFa(p.bathrooms) : "—"} /> : null}
+              {specProfile.fields.has("floor") ? <Spec icon="Buildings2" label="طبقه" value={p.floor !== null ? `${toFa(p.floor)} از ${toFa(p.totalFloors)}` : "—"} /> : null}
+              {specProfile.fields.has("yearBuilt") ? <Spec icon="Calendar1" label="سال ساخت" value={p.yearBuilt ? toFa(p.yearBuilt) : "—"} /> : null}
+              {specProfile.fields.has("direction") ? <Spec icon="Compass" label="جهت" value={p.direction ?? "—"} /> : null}
+              {specProfile.fields.has("documentType") ? <Spec icon="FileCheck2" label="نوع سند" value={p.documentType ?? "—"} /> : null}
+              {specProfile.fields.has("landArea") ? <Spec icon="LandPlot" label="مساحت زمین" value={formatArea(p.landArea)} /> : null}
             </div>
           </section>
 
@@ -410,7 +414,7 @@ export default async function PropertyPage({ params, searchParams }: { params: P
             <div className="bg-primary p-6 text-white">
               <div className="text-xs font-medium text-white/80">قیمت پیشنهادی فروشنده</div>
               <div className="mt-2 text-xl font-semibold leading-9 font-num">{priceLabel}</div>
-              {p.pricePerMeter && cat.dealType === "sale" ? <div className="mt-1 text-xs text-white/80">هر متر {formatPrice(p.pricePerMeter)}</div> : null}
+              {p.pricePerMeter && (cat.dealType === "sale" || cat.dealType === "preSale") ? <div className="mt-1 text-xs text-white/80">هر متر {formatPrice(p.pricePerMeter)}</div> : null}
             </div>
             <div className="space-y-2 p-4">
               {isPreview ? <p className="text-sm leading-7 text-warning">راه‌های تماس و ثبت علاقه‌مندی پس از انتشار آگهی فعال می‌شود.</p> : <>

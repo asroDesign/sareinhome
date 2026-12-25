@@ -5,6 +5,8 @@ import { agencies, categories, cities, packages as packageTable, properties, use
 import { getSessionUser } from "@/lib/auth";
 import { aparatEmbedUrl } from "@/lib/rich-content";
 import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
+import { applyCategoryFields } from "@/lib/category-profile";
+import { keepCategoryFeatures } from "@/lib/category-features";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +40,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const update: Record<string, unknown> = {};
     if (typeof data.status === "string" && statuses.has(data.status)) {
       update.status = data.status;
-      update.publishedAt = data.status === "published" ? existing.publishedAt ?? new Date() : null;
+      // A listing that becomes published now is new to visitors: its date starts from approval.
+      update.publishedAt = data.status === "published" ? (existing.status === "published" && existing.publishedAt ? existing.publishedAt : new Date()) : null;
       if (data.status === "draft") update.expiresAt = null;
     }
     for (const key of ["isFeatured", "isVerified", "isUrgent", "isLadder", "manualPriceOverride"] as const) {
@@ -140,7 +143,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
   if (images.length > maxImages || videos.length > maxVideos) return NextResponse.json({ ok: false, error: "تعداد رسانه‌ها از سقف پکیج انتخاب‌شده بیشتر است." }, { status: 400 });
   const now = new Date();
-  const salePrice = category.dealType === "sale" || category.dealType === "preSale" ? fields.price ?? null : null;
+  const specs = applyCategoryFields(category.slug, {
+    area: fields.area ?? null, landArea: fields.landArea ?? null, rooms: fields.rooms ?? null,
+    bathrooms: fields.bathrooms ?? null, floor: fields.floor ?? null, totalFloors: fields.totalFloors ?? null,
+    yearBuilt: fields.yearBuilt ?? null, documentType: documentType || null, direction: direction || null,
+  });
+  const isSale = category.dealType === "sale" || category.dealType === "preSale";
+  const enteredPricePerMeter = (optionalInteger(data.pricePerMeter) ?? 0);
+  const salePrice = isSale ? (fields.price || (enteredPricePerMeter && specs.area ? enteredPricePerMeter * specs.area : null)) || null : null;
+  const finalFeatures = await keepCategoryFeatures(category.id, features as string[]);
   const [property] = await db.update(properties).set({
     title,
     description,
@@ -151,25 +162,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     userId: ownerId,
     address: address || null,
     price: salePrice,
-    pricePerMeter: salePrice && fields.area ? Math.round(salePrice / fields.area) : null,
+    pricePerMeter: salePrice && specs.area ? Math.round(salePrice / specs.area) : null,
     rentPrice: category.dealType === "rent" ? fields.rentPrice ?? null : null,
     mortgagePrice: category.dealType === "rent" || category.dealType === "mortgage" ? fields.mortgagePrice ?? null : null,
     dailyPrice: category.dealType === "daily" ? fields.dailyPrice ?? null : null,
-    area: fields.area ?? null,
-    landArea: fields.landArea ?? null,
-    rooms: fields.rooms ?? null,
-    bathrooms: fields.bathrooms ?? null,
-    floor: fields.floor ?? null,
-    totalFloors: fields.totalFloors ?? null,
-    yearBuilt: fields.yearBuilt ?? null,
-    documentType: documentType || null,
-    direction: direction || null,
+    ...specs,
     bookingCommissionRate: category.dealType === "daily" ? fields.commissionRate ?? 10 : null,
     maxGuests: category.dealType === "daily" ? fields.maxGuests ?? null : null,
     maxCars: category.dealType === "daily" ? fields.maxCars ?? null : null,
     askGuestCount: category.dealType === "daily" ? Boolean(data.askGuestCount) : false,
     askCarCount: category.dealType === "daily" ? Boolean(data.askCarCount) : false,
-    features: features as string[],
+    features: finalFeatures,
     coverImage: coverImage as string | null,
     images: images as string[],
     videos: videos as string[],
@@ -179,7 +182,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     brochureUrl: brochureUrl as string | null,
     hasTour: Boolean(allowVirtualTour && virtualTourUrl),
     status,
-    publishedAt: status === "published" ? existing.publishedAt ?? now : null,
+    publishedAt: status === "published" ? (existing.status === "published" && existing.publishedAt ? existing.publishedAt : now) : null,
     expiresAt: status === "draft" ? null : existing.expiresAt ?? new Date(now.getTime() + durationDays * 86400000),
     metaTitle: `${title} | املاک‌یاب`.slice(0, 240),
     metaDescription: richTextToPlainText(description).slice(0, 155),

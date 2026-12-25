@@ -7,6 +7,7 @@ import { parseAmount, toFa } from "@/lib/format";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon } from "@/components/Icon";
 import { SelectInput, TextInput } from "@/components/forms";
+import { categoryProfile } from "@/lib/category-profile";
 
 type Opt = { id: number; name: string; slug: string };
 type CityOpt = Opt & { provinceName: string };
@@ -20,6 +21,9 @@ export default function FilterPanel({
   const [showAdvanced, setShowAdvanced] = useState(hasAdvanced);
   const [minPrice, setMinPrice] = useState(() => parseAmount(sp.minPrice));
   const [maxPrice, setMaxPrice] = useState(() => parseAmount(sp.maxPrice));
+  // Filters follow the chosen category: a land plot has no bedroom filter.
+  const [categorySlug, setCategorySlug] = useState(sp.categorySlug ?? "");
+  const profile = categoryProfile(categorySlug || null);
 
   return (
     <form className="space-y-4 rounded-box shadow-md bg-base-100 p-5">
@@ -43,7 +47,7 @@ export default function FilterPanel({
       </div>
       <div>
         <label className="mb-2 block text-xs font-medium text-base-content">نوع ملک</label>
-        <SelectInput name="categorySlug" defaultValue={sp.categorySlug ?? ""} className="w-full outline-none">
+        <SelectInput name="categorySlug" value={categorySlug} onChange={(e) => setCategorySlug(e.target.value)} className="w-full outline-none">
           <option value="">همه</option>
           {categories.map((c) => (
             <option key={c.id} value={c.slug}>{c.name}</option>
@@ -94,7 +98,7 @@ export default function FilterPanel({
                 <TextInput name="maxArea" defaultValue={sp.maxArea ?? ""} className="w-full font-num" />
               </div>
             </div>
-            <div>
+            {profile.fields.has("rooms") ? <div>
               <label className="mb-2 block text-xs font-medium text-base-content">حداقل تعداد خواب</label>
               <div className="flex gap-1">
                 {[1, 2, 3, 4].map((r) => (
@@ -106,7 +110,7 @@ export default function FilterPanel({
                   </label>
                 ))}
               </div>
-            </div>
+            </div> : null}
             <div className="space-y-2">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-base-content">
                 <input type="checkbox" name="featuredOnly" value="1" defaultChecked={sp.featuredOnly === "1"} className="checkbox checkbox-primary" />
