@@ -26,6 +26,7 @@ import { getSessionUser } from "@/lib/auth";
 import { renderStoredRichContent, richTextToPlainText } from "@/lib/rich-html";
 import { categoryProfile } from "@/lib/category-profile";
 import { recordPropertyView, visitorKey } from "@/lib/property-views";
+import ViewingRequest from "@/components/ViewingRequest";
 
 export const dynamic = "force-dynamic";
 
@@ -426,6 +427,19 @@ export default async function PropertyPage({ params, searchParams }: { params: P
               </>}
             </div>
           </div>
+          {!isPreview ? (
+            <div className="rounded-box bg-base-100 p-5 shadow-md">
+              <div className="mb-3 text-xs font-medium text-base-content">این آگهی چه چیزی را نشان می‌دهد؟</div>
+              <ul className="space-y-2 text-xs leading-6 text-base-content/75">
+                <li className="flex items-start gap-2"><Icon name={p.isVerified ? "TickCircle" : "CloseCircle"} size={15} className={`mt-1 shrink-0 ${p.isVerified ? "text-success" : "text-base-content/40"}`} /><span>{p.isVerified ? "تأیید شده: مشخصات این آگهی توسط تیم املاک‌یاب بررسی و تأیید شده است." : "این آگهی هنوز تأیید ویژهٔ تیم املاک‌یاب را ندارد؛ مشخصات را با ثبت‌کننده تطبیق دهید."}</span></li>
+                <li className="flex items-start gap-2"><Icon name={row.agency ? "TickCircle" : "User"} size={15} className={`mt-1 shrink-0 ${row.agency ? "text-success" : "text-base-content/60"}`} /><span>{row.agency ? "ثبت‌کنندهٔ این آگهی یک آژانس است؛ نظرات و امتیاز آژانس را در صفحهٔ آن ببینید." : "این آگهی توسط مالک شخصی ثبت شده است."}</span></li>
+              </ul>
+              <Link href="/faq" className="mt-3 inline-block text-xs font-medium text-primary hover:underline">پرسش‌های متداول دربارهٔ تأیید آگهی‌ها</Link>
+            </div>
+          ) : null}
+          {!isPreview && cat.dealType !== "daily" && p.userId !== currentUser?.id ? (
+            <ViewingRequest propertyId={p.id} loggedIn={Boolean(currentUser)} loginHref={`/login?next=${encodeURIComponent(propertyHref(p.slug))}`} />
+          ) : null}
           {row.agency ? (
             <div className="rounded-box shadow-md bg-base-100 p-5">
               <div className="mb-3 text-xs font-medium text-base-content/60">ثبت کننده آگهی</div>

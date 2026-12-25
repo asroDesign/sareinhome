@@ -1017,3 +1017,76 @@ export const financeAudit = pgTable("finance_audit", {
  detail: jsonb("detail").$type<Record<string, unknown>>().notNull(),
  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ─── Property viewings (قرار بازدید) ────────────────────────────────
+// status: requested | confirmed | cancelled | done
+export const propertyViewings = pgTable(
+  "property_viewings",
+  {
+    id: serial("id").primaryKey(),
+    propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+    requesterId: integer("requester_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("requested"),
+    note: text("note"),
+    reminderSent: boolean("reminder_sent").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("viewings_owner_idx").on(t.ownerId, t.scheduledAt), index("viewings_requester_idx").on(t.requesterId)]
+);
+
+// ─── CRM for agents (پیگیری مشتریان) ───────────────────────────────
+export const crmContacts = pgTable(
+  "crm_contacts",
+  {
+    id: serial("id").primaryKey(),
+    ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }), // linked account, if any
+    name: varchar("name", { length: 128 }).notNull(),
+    phone: varchar("phone", { length: 32 }),
+    // new | visited | interested | negotiating | won | lost
+    category: varchar("category", { length: 16 }).notNull().default("new"),
+    source: varchar("source", { length: 16 }).notNull().default("manual"), // manual | visitor | favorite | viewing
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("crm_contacts_owner_idx").on(t.ownerId, t.category)]
+);
+
+export const crmContactProperties = pgTable(
+  "crm_contact_properties",
+  {
+    contactId: integer("contact_id").notNull().references(() => crmContacts.id, { onDelete: "cascade" }),
+    propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.contactId, t.propertyId] })]
+);
+
+export const crmContactCaseFiles = pgTable(
+  "crm_contact_case_files",
+  {
+    contactId: integer("contact_id").notNull().references(() => crmContacts.id, { onDelete: "cascade" }),
+    caseFileId: integer("case_file_id").notNull().references(() => caseFiles.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.contactId, t.caseFileId] })]
+);
+
+// kind: note | task | reminder | meeting. Tasks, reminders and meetings may carry a due time that triggers an SMS to the agent.
+export const crmActivities = pgTable(
+  "crm_activities",
+  {
+    id: serial("id").primaryKey(),
+    contactId: integer("contact_id").notNull().references(() => crmContacts.id, { onDelete: "cascade" }),
+    ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 12 }).notNull(),
+    body: text("body").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    done: boolean("done").notNull().default(false),
+    reminderSent: boolean("reminder_sent").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("crm_activities_due_idx").on(t.ownerId, t.dueAt)]
+);
+
