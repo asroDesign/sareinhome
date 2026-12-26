@@ -34,7 +34,7 @@ export async function GET(req: Request) {
     const claimed = await db.update(propertyViewings).set({ reminderSent: true }).where(and(eq(propertyViewings.id, v.id), eq(propertyViewings.reminderSent, false))).returning({ id: propertyViewings.id });
     if (claimed.length === 0) continue;
     const [prop] = await db.select({ title: properties.title }).from(properties).where(eq(properties.id, v.propertyId)).limit(1);
-    const people = await db.select({ id: users.id, phone: users.phone }).from(users).where(inArray(users.id, [v.requesterId, v.ownerId]));
+    const people = await db.select({ id: users.id, phone: users.phone, name: users.name }).from(users).where(inArray(users.id, [v.requesterId, v.ownerId]));
     const when = formatTehran(v.scheduledAt);
     for (const person of people) {
       await alertUser({
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
         title: "یادآوری قرار بازدید",
         body: `بازدید «${prop?.title ?? ""}» ساعت ${when} است.`,
         url: "/dashboard/viewings",
-        sms: true,
+        sms: { key: "viewing_reminder", vars: { name: person.name, propertyTitle: prop?.title ?? "", when } },
       });
     }
     viewings++;
@@ -58,7 +58,7 @@ export async function GET(req: Request) {
   for (const a of alarmsDue) {
     const claimed = await db.update(crmActivities).set({ reminderSent: true }).where(and(eq(crmActivities.id, a.id), eq(crmActivities.reminderSent, false))).returning({ id: crmActivities.id });
     if (claimed.length === 0) continue;
-    const [agent] = await db.select({ phone: users.phone }).from(users).where(eq(users.id, a.ownerId)).limit(1);
+    const [agent] = await db.select({ phone: users.phone, name: users.name }).from(users).where(eq(users.id, a.ownerId)).limit(1);
     const [contact] = await db.select({ name: crmContacts.name }).from(crmContacts).where(eq(crmContacts.id, a.contactId)).limit(1);
     const label = a.kind === "meeting" ? "قرار ملاقات" : a.kind === "task" ? "تسک" : "آلارم پیگیری";
     await alertUser({
@@ -68,7 +68,7 @@ export async function GET(req: Request) {
       title: `${label}: ${contact?.name ?? "مشتری"}`,
       body: a.body.slice(0, 160),
       url: `/dashboard/crm/${a.contactId}`,
-      sms: true,
+      sms: { key: "crm_alarm", vars: { name: agent?.name ?? "", label, contactName: contact?.name ?? "مشتری", detail: a.body.slice(0, 120) } },
     });
     alarms++;
   }

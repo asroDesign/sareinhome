@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     .values({ propertyId, requesterId: user.id, ownerId: property.userId, scheduledAt: when, note: note || null })
     .returning({ id: propertyViewings.id });
 
-  const [owner] = await db.select({ phone: users.phone }).from(users).where(eq(users.id, property.userId)).limit(1);
+  const [owner] = await db.select({ phone: users.phone, name: users.name }).from(users).where(eq(users.id, property.userId)).limit(1);
   await alertUser({
     userId: property.userId,
     phone: owner?.phone,
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
     title: "درخواست قرار بازدید",
     body: `${user.name} برای «${property.title}» در ${formatTehran(when)} درخواست بازدید داده است. از بخش بازدیدها تأیید یا لغو کنید.`,
     url: "/dashboard/viewings",
-    sms: true,
+    sms: { key: "viewing_requested", vars: { name: owner?.name ?? "", propertyTitle: property.title, when: formatTehran(when) } },
   });
 
   return NextResponse.json({ ok: true, id: row.id, propertyHref: propertyHref(property.slug) });

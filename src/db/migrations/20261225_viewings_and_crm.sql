@@ -51,3 +51,22 @@ create table if not exists crm_activities (
   created_at timestamptz not null default now()
 );
 create index if not exists crm_activities_due_idx on crm_activities(owner_id, due_at);
+
+-- SMS templates for viewings and CRM reminders (idempotent: keeps admin edits).
+INSERT INTO sms_templates (key, label, provider, method, body, variables, is_active, description) VALUES
+('viewing_requested', 'درخواست بازدید', 'sms.ir', 'send',
+ '{{name}} عزیز، برای آگهی «{{propertyTitle}}» در {{when}} درخواست بازدید ثبت شد. از بخش بازدیدها تأیید یا لغو کنید.',
+ '["name","propertyTitle","when"]'::jsonb, true, 'به مالک هنگام ثبت درخواست بازدید'),
+('viewing_confirmed', 'تأیید بازدید', 'sms.ir', 'send',
+ '{{name}} عزیز، قرار بازدید «{{propertyTitle}}» در {{when}} تأیید شد.',
+ '["name","propertyTitle","when"]'::jsonb, true, 'به بازدیدکننده پس از تأیید مالک'),
+('viewing_cancelled', 'لغو بازدید', 'sms.ir', 'send',
+ '{{name}} عزیز، قرار بازدید «{{propertyTitle}}» در {{when}} لغو شد.',
+ '["name","propertyTitle","when"]'::jsonb, true, 'به طرف مقابل هنگام لغو بازدید'),
+('viewing_reminder', 'یادآوری بازدید', 'sms.ir', 'send',
+ '{{name}} عزیز، یادآوری: بازدید «{{propertyTitle}}» ساعت {{when}} است.',
+ '["name","propertyTitle","when"]'::jsonb, true, 'یادآوری قبل از بازدید برای هر دو طرف'),
+('crm_alarm', 'آلارم CRM', 'sms.ir', 'send',
+ '{{name}} عزیز، {{label}} برای «{{contactName}}»: {{detail}}',
+ '["name","label","contactName","detail"]'::jsonb, true, 'یادآور وظیفه، پیگیری یا قرار ملاقات CRM برای مشاور')
+ON CONFLICT (key) DO NOTHING;

@@ -39,7 +39,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // Tell the other side. The owner is informed of cancellations by the visitor, and the visitor of confirmations and owner cancellations.
   const [prop] = await db.select({ title: properties.title }).from(properties).where(eq(properties.id, viewing.propertyId)).limit(1);
   const otherId = isVisitor ? viewing.ownerId : viewing.requesterId;
-  const [other] = await db.select({ phone: users.phone }).from(users).where(eq(users.id, otherId)).limit(1);
+  const [other] = await db.select({ phone: users.phone, name: users.name }).from(users).where(eq(users.id, otherId)).limit(1);
   const when = formatTehran(viewing.scheduledAt);
   const texts: Record<string, string> = {
     confirmed: `قرار بازدید «${prop?.title ?? ""}» در ${when} تأیید شد.`,
@@ -47,7 +47,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     done: `بازدید «${prop?.title ?? ""}» انجام شد.`,
   };
   if (data.status !== "done" || isOwner) {
-    await alertUser({ userId: otherId, phone: other?.phone, kind: `viewing_${data.status}`, title: "به‌روزرسانی قرار بازدید", body: texts[data.status], url: "/dashboard/viewings", sms: data.status !== "done" });
+    await alertUser({
+      userId: otherId, phone: other?.phone, kind: `viewing_${data.status}`, title: "به‌روزرسانی قرار بازدید", body: texts[data.status], url: "/dashboard/viewings",
+      sms: data.status !== "done" ? { key: `viewing_${data.status}`, vars: { name: other?.name ?? "", propertyTitle: prop?.title ?? "", when } } : undefined,
+    });
   }
   return NextResponse.json({ ok: true, status: data.status });
 }
