@@ -3,18 +3,21 @@ import { PropertyCard, type PropertyCardData } from "@/components/PropertyCard";
 import { Icon } from "@/components/Icon";
 import { DEAL_LABELS, SITE_URL } from "@/lib/constants";
 import { formatPrice, formatNumber, toFa } from "@/lib/format";
+import { ListingsMap, type MapPin } from "@/components/map/ListingsMap";
+import { HoverListItem, MapHoverProvider } from "@/components/map/MapHover";
 
 type CountRow = { slug: string; name: string; count: number };
 type Item = PropertyCardData & { id: number };
 
 export function CityPageShell({
-  city, category, summary, counts, items, page, perPage, basePath,
+  city, category, summary, counts, items, mapPoints, page, perPage, basePath,
 }: {
   city: { name: string; slug: string; provinceName: string };
   category?: { name: string; slug: string; dealType: string };
   summary: { total: number; minPrice: number | null; avgPerMeter: number | null };
   counts: CountRow[];
   items: Item[];
+  mapPoints: MapPin[];
   page: number;
   perPage: number;
   basePath: string;
@@ -90,10 +93,30 @@ export function CityPageShell({
           </div>
         ) : null}
 
-        {items.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((p) => <PropertyCard key={p.id} p={p} />)}
-          </div>
+        {items.length > 0 || mapPoints.length > 0 ? (
+          // Map first: in this RTL page that puts the map on the right and the list on the left.
+          <MapHoverProvider>
+            <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+              <div className="lg:sticky lg:top-24">
+                <div className="mb-2 text-xs text-base-content/65">
+                  {mapPoints.length > 0 ? <>{toFa(mapPoints.length)} آگهی روی نقشه. </> : null}
+                  با هاور روی پین، آگهی متناظر در فهرست مشخص می‌شود و با کلیک روی پین، صفحهٔ آگهی باز می‌شود.
+                </div>
+                <ListingsMap points={mapPoints} heightClassName="h-[55vh] lg:h-[calc(100vh-9rem)] lg:min-h-[420px]" />
+              </div>
+              <div>
+                {items.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {items.map((p) => (
+                      <HoverListItem key={p.id} id={p.id}>
+                        <PropertyCard p={p} />
+                      </HoverListItem>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </MapHoverProvider>
         ) : null}
 
         {totalPages > 1 ? (

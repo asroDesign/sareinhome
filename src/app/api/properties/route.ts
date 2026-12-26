@@ -10,6 +10,7 @@ import { aparatEmbedUrl } from "@/lib/rich-content";
 import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
 import { applyCategoryFields } from "@/lib/category-profile";
 import { keepCategoryFeatures } from "@/lib/category-features";
+import { GEO_ERROR, parseGeoPoint } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,8 @@ type SubmitPayload = {
   title?: string;
   description?: string;
   address?: string;
+  lat?: number | string | null;
+  lng?: number | string | null;
   area?: number;
   landArea?: number;
   rooms?: number;
@@ -169,6 +172,9 @@ export async function POST(req: Request) {
   const pricePerMeter = salePrice && specs.area ? Math.round(salePrice / specs.area) : null;
   const features = await keepCategoryFeatures(cat.id, raw.features ?? []);
 
+  const geo = parseGeoPoint(raw.lat, raw.lng);
+  if (!geo.ok) return NextResponse.json({ ok: false, error: GEO_ERROR }, { status: 400 });
+
   const slug = `${slugify(title).slice(0, 60)}-${Date.now().toString(36)}`;
   const now = new Date();
   const expiresAt = new Date(+now + durationDays * 86400000);
@@ -185,6 +191,8 @@ export async function POST(req: Request) {
       agencyId: effectiveAgencyId,
       userId: user.id,
       address: raw.address ?? null,
+      lat: geo.value?.lat ?? null,
+      lng: geo.value?.lng ?? null,
       ...specs,
       price: salePrice || null,
       pricePerMeter,

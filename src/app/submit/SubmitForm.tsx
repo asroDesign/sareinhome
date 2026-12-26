@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatPrice, toFa } from "@/lib/format";
@@ -14,6 +14,7 @@ import { CurrencyInput } from "@/components/CurrencyInput";
 import { Icon, resolveIconName } from "@/components/Icon";
 import { Field, SelectInput, TextInput } from "@/components/forms";
 import { categoryProfile } from "@/lib/category-profile";
+import { LocationPicker, type LatLng } from "@/components/map/LocationPicker";
 
 type Opt = {
   id: number; name: string; slug: string; dealType: string;
@@ -70,7 +71,7 @@ export default function SubmitForm({
   const [form, setForm] = useState<Record<string, string | number | boolean | string[]>>(() => withDerivedPerMeter({
     categoryId: categories[0]?.id ?? 1,
     cityId: cities[0]?.id ?? 1,
-    title: "", description: "", address: "",
+    title: "", description: "", address: "", lat: "", lng: "",
     area: 100, landArea: 0, rooms: 2, bathrooms: 1, floor: 3, totalFloors: 5, yearBuilt: 1400,
     documentType: "تک برگ", direction: "جنوبی",
     price: 0, pricePerMeter: 0, rentPrice: 0, mortgagePrice: 0, dailyPrice: 0, bookingCommissionRate: 10,
@@ -113,6 +114,15 @@ export default function SubmitForm({
   }, [form.categoryId]);
 
   const update = <K extends string>(k: K, v: unknown) => setForm((f) => ({ ...f, [k]: v as never }));
+
+  // Optional map location. Empty strings in the form mean "no location".
+  const geoValue = useMemo<LatLng | null>(
+    () => (typeof form.lat === "number" && typeof form.lng === "number" ? { lat: form.lat, lng: form.lng } : null),
+    [form.lat, form.lng]
+  );
+  const setGeo = useCallback((v: LatLng | null) => {
+    setForm((f) => ({ ...f, lat: v ? v.lat : "", lng: v ? v.lng : "" }));
+  }, []);
 
   // Total price and price per meter are two views of one value: each edit derives the other from the area.
   const setTotalPrice = (v: number) => {
@@ -341,6 +351,9 @@ export default function SubmitForm({
             </Field>
             <Field label="آدرس کامل" className="md:col-span-2">
               <TextInput value={form.address as string} onChange={(e) => update("address", e.target.value)} className="w-full" placeholder="مثلاً: ولنجک، خیابان شهید عربی، کوچه دوم" />
+            </Field>
+            <Field label="موقعیت روی نقشه (اختیاری)" className="md:col-span-2" hint="اگر موقعیت ملک را روی نقشه مشخص کنید، آگهی روی نقشه شهر نمایش داده می‌شود.">
+              <LocationPicker value={geoValue} onChange={setGeo} />
             </Field>
             <Field label="عنوان آگهی" className="md:col-span-2">
               <TextInput value={form.title as string} onChange={(e) => update("title", e.target.value)} className="w-full" placeholder="مثلاً: آپارتمان ۱۲۰ متری نوساز با ویو" />

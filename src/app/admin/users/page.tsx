@@ -71,8 +71,56 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
           <h2 className="font-semibold text-base-content">فهرست کاربران</h2>
           <span className="badge badge-ghost px-3 py-3">نمایش {toFa(list.length)} از {toFa(stats.total)} حساب</span>
         </div>
+        {list.length ? (
+          <div className="hidden overflow-x-auto rounded-box bg-base-100 shadow-md lg:block">
+            <table className="table table-sm">
+              <thead>
+                <tr className="text-xs text-base-content/65">
+                  <th className="font-medium">کاربر</th>
+                  <th className="font-medium">نقش</th>
+                  <th className="font-medium">تماس</th>
+                  <th className="font-medium">وضعیت تایید</th>
+                  <th className="font-medium">موجودی کیف پول</th>
+                  <th className="font-medium">عضویت</th>
+                  <th className="font-medium text-left">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((user) => (
+                  <tr key={user.id} className="hover:bg-base-200/50">
+                    <td>
+                      <div className="flex items-center gap-3">
+                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-box bg-primary/10 font-semibold text-primary">{user.name.trim().slice(0, 1) || "؟"}</div>
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-base-content">{user.name}</div>
+                          <div className="text-2xs text-base-content/60 font-num">شناسه {toFa(user.id)}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><RoleBadge role={user.role} /></td>
+                    <td>
+                      <div className="text-xs"><b dir="ltr" className="font-mono font-num text-base-content/80">{user.phone}</b></div>
+                      <div className="max-w-56 truncate text-2xs text-base-content/60" dir="ltr">{user.email ?? "ایمیل ثبت نشده"}</div>
+                    </td>
+                    <td>
+                      {user.isVerified ? <span className="badge badge-success badge-outline badge-sm gap-1"><Icon name="BadgeCheck" size={13} /> تایید شده</span> : <span className="badge badge-warning badge-outline badge-sm">نیازمند تایید</span>}
+                    </td>
+                    <td className="text-xs font-semibold font-num whitespace-nowrap">{formatMoney(user.walletBalance)}</td>
+                    <td className="text-xs whitespace-nowrap font-num">{new Date(user.createdAt).toLocaleDateString("fa-IR")}</td>
+                    <td>
+                      <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                        <Link href={`/admin/users/${user.id}/edit`} className="btn btn-primary btn-sm"><Icon name="Edit2" size={15} /> ویرایش</Link>
+                        <UserActions id={user.id} isVerified={user.isVerified} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
         {list.length ? list.map((user) => (
-          <article key={user.id} className="group rounded-box shadow-md bg-base-100 transition hover:shadow-lg">
+          <article key={user.id} className="group lg:hidden rounded-box shadow-md bg-base-100 transition hover:shadow-lg">
             <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
               <div className="flex min-w-0 flex-1 items-start gap-4">
                 <div className="grid h-14 w-14 shrink-0 place-items-center rounded-box bg-primary/10 text-xl font-semibold text-primary ring-1 ring-primary/10">{user.name.trim().slice(0, 1) || "؟"}</div>

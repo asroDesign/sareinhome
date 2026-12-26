@@ -9,6 +9,7 @@ import { aparatEmbedUrl } from "@/lib/rich-content";
 import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
 import { applyCategoryFields } from "@/lib/category-profile";
 import { keepCategoryFeatures } from "@/lib/category-features";
+import { GEO_ERROR, parseGeoPoint } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,8 @@ export async function POST(req: Request) {
   const documentType = optionalText(data.documentType, 40);
   const direction = optionalText(data.direction, 40);
   if (address === undefined || documentType === undefined || direction === undefined) return NextResponse.json({ ok: false, error: "متن نشانی یا مشخصات ملک معتبر نیست." }, { status: 400 });
+  const geo = parseGeoPoint(data.lat, data.lng);
+  if (!geo.ok) return NextResponse.json({ ok: false, error: GEO_ERROR }, { status: 400 });
 
   const coverImage = data.coverImage == null || data.coverImage === "" ? null : data.coverImage;
   const floorPlanUrl = data.floorPlanUrl == null || data.floorPlanUrl === "" ? null : data.floorPlanUrl;
@@ -158,6 +161,8 @@ export async function POST(req: Request) {
       provinceId: city.provinceId,
       cityId,
       address,
+      lat: geo.value?.lat ?? null,
+      lng: geo.value?.lng ?? null,
       price: salePrice,
       pricePerMeter: salePrice && specs.area ? Math.round(salePrice / specs.area) : null,
       rentPrice: actualRent,

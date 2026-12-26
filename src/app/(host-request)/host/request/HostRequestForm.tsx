@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Spinner } from "@/components/Loading";
+import { Icon } from "@/components/Icon";
 import { Field, SelectField, TextField, TextareaField } from "@/components/forms";
 
 export default function HostRequestForm({ defaults }: { defaults: { fullName: string; phone: string } }) {
-  const router = useRouter();
   const [form, setForm] = useState({
     fullName: defaults.fullName || "", phone: defaults.phone || "", email: "",
     propertyType: "villa", city: "", address: "", experience: "", message: "",
@@ -35,12 +34,22 @@ export default function HostRequestForm({ defaults }: { defaults: { fullName: st
         setError(d?.error ?? "ارسال درخواست انجام نشد. لطفاً دوباره تلاش کنید.");
         return;
       }
+      // Shown locally. router.refresh() would re-fetch every prefetched route and made submit feel slow.
       setSubmitted(true);
-      router.refresh();
     } catch {
       setError("ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.");
     } finally { setBusy(false); }
   };
+
+  if (submitted) {
+    return (
+      <div role="status" className="card mt-6 p-6 text-center">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-box bg-warning/10 text-warning"><Icon name="Clock" size={24} /></div>
+        <div className="mt-3 text-lg font-semibold text-base-content">درخواست شما در حال بررسی است</div>
+        <p className="mt-2 text-sm leading-7 text-base-content/70">درخواست شما ثبت و برای مدیر ارسال شد. پس از تأیید، پنل میزبانی برای شما فعال می‌شود.</p>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={submit} aria-busy={busy} className="card mt-6 p-6">

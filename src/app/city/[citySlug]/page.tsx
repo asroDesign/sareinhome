@@ -4,6 +4,7 @@ import { listProperties } from "@/lib/queries";
 import { SITE_URL } from "@/lib/constants";
 import { formatNumber, toFa } from "@/lib/format";
 import { getCityBySlug, getCityCategoryCounts, getCitySummary } from "@/lib/city-seo";
+import { cityMapPins } from "@/lib/city-map";
 import { CityPageShell } from "../CityPageShell";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +37,11 @@ export default async function CityPage({ params, searchParams }: { params: Param
   if (!city) notFound();
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
 
-  const [result, counts, summary] = await Promise.all([
+  const [result, counts, summary, mapPoints] = await Promise.all([
     listProperties({ citySlug: city.slug, sort: "recent", limit: PER_PAGE, offset: (page - 1) * PER_PAGE }),
     getCityCategoryCounts(city.id),
     getCitySummary(city.id),
+    cityMapPins({ citySlug: city.slug }),
   ]);
 
   return (
@@ -48,6 +50,7 @@ export default async function CityPage({ params, searchParams }: { params: Param
       summary={summary}
       counts={counts}
       items={result.items}
+      mapPoints={mapPoints}
       page={page}
       perPage={PER_PAGE}
       basePath={`/city/${city.slug}`}

@@ -2,7 +2,7 @@ import { db } from "@/db";
 import { categories, properties } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { toFa } from "@/lib/format";
-import { Card, PageHeader, TD, TH, Table } from "../_ui";
+import { PageHeader, TD, TH, Table } from "../_ui";
 import CategoryForm from "./CategoryForm";
 import CategoryActions from "./CategoryActions";
 import { OptimizedImage } from "@/components/OptimizedImage";
@@ -31,10 +31,9 @@ export default async function CategoriesAdminPage() {
     <div className="space-y-6">
       <PageHeader title="مدیریت دسته‌بندی‌ها" icon="Category2" subtitle={`${toFa(rows.length)} دسته فعال`} />
 
-      <Card>
-        <div className="mb-3 font-medium text-base-content">افزودن دسته جدید</div>
+      <div className="flex justify-end">
         <CategoryForm />
-      </Card>
+      </div>
 
       <Table
         head={

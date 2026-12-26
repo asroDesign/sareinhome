@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toFa } from "@/lib/format";
 import { Icon, type IconProps, resolveIconName } from "@/components/Icon";
@@ -9,9 +8,14 @@ import { SelectInput, TextInput } from "@/components/forms";
 type Feat = { id: number; key: string; label: string; groupName: string; icon: string | null };
 type Cat = { id: number; name: string; slug: string; icon: string | null; features: number[] };
 
-export default function FeaturesManager({ features, categories }: { features: Feat[]; categories: Cat[] }) {
-  const router = useRouter();
-  const [activeCat, setActiveCat] = useState<number>(categories[0]?.id ?? 0);
+// The page keeps its own copy of the data. Each change is applied at once and sent to the API;
+// router.refresh() is not used because it re-fetches every prefetched admin route (about 25 requests).
+export default function FeaturesManager({ features: initialFeatures, categories: initialCategories }: { features: Feat[]; categories: Cat[] }) {
+  const [features, setFeatures] = useState<Feat[]>(initialFeatures);
+  const [categories, setCategories] = useState<Cat[]>(initialCategories);
+  const [activeCat, setActiveCat] = useState<number>(initialCategories[0]?.id ?? 0);
+  const [error, setError] = useState("");
+
   const [busy, setBusy] = useState(false);
 
   // New feature form
@@ -32,63 +36,74 @@ export default function FeaturesManager({ features, categories }: { features: Fe
   const activeCatObj = categories.find((c) => c.id === activeCat);
   const linked = new Set(activeCatObj?.features ?? []);
 
+  const setCatFeatures = (catId: number, update: (current: number[]) => number[]) => {
+    setCategories((list) => list.map((c) => (c.id === catId ? { ...c, features: update(c.features) } : c)));
+  };
+
+  const post = async (body: Record<string, unknown>) => {
+    const r = await fetch("/api/admin/features/link", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    return r.ok;
+  };
+
   const toggle = async (featureId: number) => {
     if (!activeCat) return;
-    setBusy(true);
-    try {
-      await fetch("/api/admin/features/link", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categoryId: activeCat, featureId, action: linked.has(featureId) ? "unlink" : "link" }),
-      });
-      router.refresh();
-    } finally { setBusy(false); }
+    const wasLinked = linked.has(featureId);
+    setError("");
+    setCatFeatures(activeCat, (cur) => (wasLinked ? cur.filter((id) => id !== featureId) : [...cur, featureId]));
+    const ok = await post({ categoryId: activeCat, featureId, action: wasLinked ? "unlink" : "link" });
+    if (!ok) {
+      setCatFeatures(activeCat, (cur) => (wasLinked ? [...cur, featureId] : cur.filter((id) => id !== featureId)));
+      setError("ذخیره نشد. دوباره تلاش کنید.");
+    }
   };
 
   const addFeature = async () => {
     if (!nfKey.trim() || !nfLabel.trim()) return;
     setBusy(true);
+    setError("");
     try {
       const r = await fetch("/api/admin/features", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: nfKey.trim(), label: nfLabel.trim(), groupName: nfGroup.trim() || "عمومی", icon: nfIcon || null }),
       });
       const d = await r.json();
-      if (d.ok) {
+      if (d.ok && d.feature) {
+        const row = d.feature as { id: number; key: string; label: string; groupName: string; icon: string | null };
+        setFeatures((list) => [...list, { id: row.id, key: row.key, label: row.label, groupName: row.groupName, icon: row.icon }]);
         setNfKey(""); setNfLabel(""); setNfIcon("House2");
-        router.refresh();
-      } else alert(d.error ?? "خطا");
+      } else setError(d.error ?? "خطا");
     } finally { setBusy(false); }
   };
 
   const removeFeature = async (id: number) => {
     if (!confirm("این امکان حذف شود؟ از تمام دسته‌ها نیز حذف می‌شود.")) return;
-    setBusy(true);
-    try {
-      await fetch(`/api/admin/features/${id}`, { method: "DELETE" });
-      router.refresh();
-    } finally { setBusy(false); }
+    setError("");
+    const before = features;
+    const beforeCats = categories;
+    setFeatures((list) => list.filter((f) => f.id !== id));
+    setCategories((list) => list.map((c) => ({ ...c, features: c.features.filter((x) => x !== id) })));
+    const r = await fetch(`/api/admin/features/${id}`, { method: "DELETE" });
+    if (!r.ok) {
+      setFeatures(before);
+      setCategories(beforeCats);
+      setError("حذف انجام نشد.");
+    }
   };
 
-  const selectAll = async () => {
-    setBusy(true);
-    try {
-      await fetch("/api/admin/features/link", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categoryId: activeCat, all: true, action: "link" }),
-      });
-      router.refresh();
-    } finally { setBusy(false); }
+  const bulk = async (action: "link" | "unlink") => {
+    if (!activeCat) return;
+    setError("");
+    const before = categories;
+    setCatFeatures(activeCat, () => (action === "link" ? features.map((f) => f.id) : []));
+    const ok = await post({ categoryId: activeCat, all: true, action });
+    if (!ok) { setCategories(before); setError("ذخیره نشد. دوباره تلاش کنید."); }
   };
-  const clearAll = async () => {
+  const selectAll = () => bulk("link");
+  const clearAll = () => {
     if (!confirm("همه امکانات از این دسته حذف شود؟")) return;
-    setBusy(true);
-    try {
-      await fetch("/api/admin/features/link", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categoryId: activeCat, all: true, action: "unlink" }),
-      });
-      router.refresh();
-    } finally { setBusy(false); }
+    bulk("unlink");
   };
 
   return (
@@ -119,6 +134,8 @@ export default function FeaturesManager({ features, categories }: { features: Fe
 
       {/* Features grid */}
       <div className="space-y-4">
+        {error ? <div role="alert" className="rounded-box bg-error/10 p-3 text-xs text-error">{error}</div> : null}
+
         {/* Add-new form */}
         <div className="rounded-box border border-dashed border-primary/30 bg-primary/10 p-4">
           <div className="mb-2 text-xs font-medium text-primary">+ افزودن امکان جدید</div>

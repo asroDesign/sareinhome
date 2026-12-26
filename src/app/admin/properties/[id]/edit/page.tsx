@@ -57,6 +57,8 @@ export default async function EditPropertyAdminPage({ params }: { params: Promis
           title: property.title,
           description: property.description,
           address: property.address ?? "",
+          lat: property.lat ?? "",
+          lng: property.lng ?? "",
           area: property.area ?? 0,
           landArea: property.landArea ?? 0,
           rooms: property.rooms ?? 0,

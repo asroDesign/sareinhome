@@ -3,10 +3,8 @@ import { db } from "@/db";
 import { blogCategories, blogPosts } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { toFa } from "@/lib/format";
-import { Badge, Card, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
-import BlogCategoryForm from "./BlogCategoryForm";
+import { Badge, EmptyState, PageHeader, TD, TH, Table } from "../_ui";
 import BlogRowActions from "./BlogRowActions";
-import { OptimizedImage } from "@/components/OptimizedImage";
 import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
@@ -21,17 +19,11 @@ export default async function BlogAdminPage() {
     <div className="space-y-6">
       <PageHeader title="مدیریت بلاگ" icon="DocumentText" subtitle={`${toFa(posts.length)} مقاله در ${toFa(cats.length)} دسته`} action={{ href: "/admin/blog/new", label: "مقاله جدید" }} />
 
-      <Card>
-        <div className="mb-3 font-medium text-base-content">دسته‌بندی‌های بلاگ</div>
-        <BlogCategoryForm />
-        <div className="mt-4 flex flex-wrap gap-2">
-          {cats.map((c) => (
-            <span key={c.id} className="inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-xs font-medium text-primary">
-              {c.coverImage ? <OptimizedImage src={c.coverImage} alt="" width={28} height={28} sizes="28px" className="h-7 w-7 rounded-full object-cover" /> : null}{c.name}
-            </span>
-          ))}
-        </div>
-      </Card>
+      <div className="flex justify-end">
+        <Link href="/admin/blog/categories" className="btn btn-secondary btn-outline btn-sm">
+          <Icon name="Category2" size={15} /> دسته‌بندی‌های بلاگ ({toFa(cats.length)})
+        </Link>
+      </div>
 
       {posts.length === 0 ? <EmptyState title="مقاله‌ای ثبت نشده" icon="DocumentText" /> : (
         <Table

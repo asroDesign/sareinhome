@@ -1,6 +1,10 @@
 "use client";
 
+import "leaflet/dist/leaflet.css";
 import { Thumb } from "@/components/Thumb";
+import { CityCombobox, type CityOption } from "@/components/CityCombobox";
+import { loadLeaflet } from "@/components/map/leaflet-client";
+import { listingPriceLabel } from "@/lib/listing-price";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -51,16 +55,9 @@ type LeafletMap = { fitBounds: (bounds: unknown) => void; remove: () => void; se
 type LeafletMarker = { on: (evt: string, cb: () => void) => LeafletMarker; remove: () => void };
 type LeafletIcon = unknown;
 
-function priceOf(p: Point): string {
-  if (p.dealType === "daily" && p.dailyPrice) return `${formatPrice(p.dailyPrice)}/شب`;
-  if (p.dealType === "rent" && (p.mortgagePrice || p.rentPrice)) {
-    return `ود ${formatPrice(p.mortgagePrice)}`;
-  }
-  if (p.dealType === "mortgage" && p.mortgagePrice) return formatPrice(p.mortgagePrice);
-  return formatPrice(p.price);
-}
+const priceOf = (p: Point) => listingPriceLabel(p);
 
-export default function MapView({ points, fixedDealType }: { points: Point[]; fixedDealType?: string }) {
+export default function MapView({ points, fixedDealType, cities }: { points: Point[]; fixedDealType?: string; cities?: CityOption[] }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<LeafletMap | null>(null);
   const markersRef = useRef<Array<{ remove: () => void }>>([]);
@@ -70,11 +67,13 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
   const [cityFilter, setCityFilter] = useState<string>("");
   const [search, setSearch] = useState<string>("");
 
-  const availableCities = useMemo(() => {
-    const set = new Map<string, string>();
-    for (const p of points) if (p.cityName) set.set(p.cityName, p.cityName);
-    return Array.from(set.keys()).sort();
-  }, [points]);
+  // All cities from the database, so the live search can find any city.
+  const cityOptions = useMemo<CityOption[]>(() => {
+    if (cities && cities.length > 0) return cities;
+    const set = new Set<string>();
+    for (const p of points) if (p.cityName) set.add(p.cityName);
+    return Array.from(set).sort().map((name) => ({ name, slug: name }));
+  }, [cities, points]);
 
   const filteredPoints = useMemo(() => {
     return points.filter((p) => {
@@ -85,31 +84,19 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
     });
   }, [points, dealFilter, cityFilter, search]);
 
-  // Load Leaflet from CDN
+  // Load Leaflet from the npm package (client only).
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    let cancelled = false;
     if (window.L) {
+      queueMicrotask(() => { if (!cancelled) setReady(true); });
+      return () => { cancelled = true; };
+    }
+    loadLeaflet().then((L) => {
+      if (cancelled) return;
+      Object.assign(window, { L }); // the local Window.L type is set here; see the declaration above
       setReady(true);
-      return;
-    }
-    const cssId = "leaflet-css";
-    if (!document.getElementById(cssId)) {
-      const l = document.createElement("link");
-      l.id = cssId;
-      l.rel = "stylesheet";
-      l.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.appendChild(l);
-    }
-    const scriptId = "leaflet-js";
-    if (!document.getElementById(scriptId)) {
-      const s = document.createElement("script");
-      s.id = scriptId;
-      s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      s.onload = () => setReady(true);
-      document.body.appendChild(s);
-    } else {
-      setReady(true);
-    }
+    });
+    return () => { cancelled = true; };
   }, []);
 
   // Initialize map once
@@ -172,12 +159,7 @@ export default function MapView({ points, fixedDealType }: { points: Point[]; fi
             ))}
           </SelectInput>
         ) : null}
-        <SelectInput className="w-full sm:w-48" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} >
-          <option value="">همه شهرها</option>
-          {availableCities.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </SelectInput>
+        <CityCombobox cities={cityOptions} value={cityFilter} onChange={setCityFilter} className="w-full sm:w-64" />
         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
           {toFa(filteredPoints.length)} آگهی
         </span>

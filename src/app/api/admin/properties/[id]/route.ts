@@ -7,6 +7,7 @@ import { aparatEmbedUrl } from "@/lib/rich-content";
 import { richTextToPlainText, sanitizeRichHtml } from "@/lib/rich-html";
 import { applyCategoryFields } from "@/lib/category-profile";
 import { keepCategoryFeatures } from "@/lib/category-features";
+import { GEO_ERROR, parseGeoPoint } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +100,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const documentType = typeof data.documentType === "string" ? data.documentType.trim() : "";
   const direction = typeof data.direction === "string" ? data.direction.trim() : "";
   if (address.length > 2000 || documentType.length > 40 || direction.length > 40) return NextResponse.json({ ok: false, error: "یکی از مشخصات ملک بیش از حد مجاز است." }, { status: 400 });
+  const geo = parseGeoPoint(data.lat, data.lng);
+  if (!geo.ok) return NextResponse.json({ ok: false, error: GEO_ERROR }, { status: 400 });
   const coverImage = data.coverImage == null || data.coverImage === "" ? null : data.coverImage;
   const floorPlanUrl = data.floorPlanUrl == null || data.floorPlanUrl === "" ? null : data.floorPlanUrl;
   const virtualTourUrl = data.virtualTourUrl == null || data.virtualTourUrl === "" ? null : data.virtualTourUrl;
@@ -161,6 +164,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     agencyId: selectedAgency?.id ?? null,
     userId: ownerId,
     address: address || null,
+    lat: geo.value?.lat ?? null,
+    lng: geo.value?.lng ?? null,
     price: salePrice,
     pricePerMeter: salePrice && specs.area ? Math.round(salePrice / specs.area) : null,
     rentPrice: category.dealType === "rent" ? fields.rentPrice ?? null : null,
