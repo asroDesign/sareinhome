@@ -9,6 +9,7 @@ import { PageHeader, Panel, EmptyState, Badge } from "@/components/ui";
 import { formatTehran, tehranDayStart } from "@/lib/viewings";
 import { toFa } from "@/lib/format";
 import { ActivityRow } from "../CrmClient";
+import { CrmTabs } from "../CrmTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "برنامه پیگیری", robots: { index: false } };
@@ -51,11 +52,7 @@ export default async function AgendaPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="برنامه پیگیری" icon="Calendar1" subtitle={`${toFa(open.length)} کار باز · آلارم و قرار ملاقات با پیامک برای شما ارسال می‌شود`} />
-      <nav className="tabs tabs-box w-fit" aria-label="بخش‌های پیگیری">
-        <Link href="/dashboard/crm" className="tab">مشتریان</Link>
-        <Link href="/dashboard/crm/agenda" className="tab tab-active">برنامه و آلارم‌ها</Link>
-        <Link href="/dashboard/crm/listings" className="tab">آگهی‌ها و فایل‌ها</Link>
-      </nav>
+      <CrmTabs active="agenda" />
 
       {open.length === 0 ? (
         <EmptyState title="کار بازی ندارید" description="از صفحهٔ هر مشتری می‌توانید تسک، آلارم یا قرار ملاقات ثبت کنید." icon="Calendar1" action={{ href: "/dashboard/crm", label: "مشتریان" }} />

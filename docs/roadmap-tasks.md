@@ -35,7 +35,7 @@
 |---|---|---|---|
 | 5.1 | امتیاز کامل بودن آگهی | todo | محاسبه از تصویر، گالری، ویدیو، پلان، تور، توضیحات؛ نمایش در داشبورد مالک |
 | 5.2 | نشانهٔ تور و ویدیو روی کارت | todo | آیکن روی `PropertyCard` از `hasTour` و `videos` |
-| 5.3 | پیگیری مشتریان (CRM) برای مشاور | done | جدول‌های `crm_contacts`، `crm_contact_properties`، `crm_contact_case_files`، `crm_activities`. صفحات `/dashboard/crm` (جستجو، فیلتر مرحله/آگهی/فایل، خروجی CSV)، `/dashboard/crm/agenda` (عقب‌افتاده، امروز، ۷ روز، بدون زمان، تیک انجام)، `/dashboard/crm/listings` (مشتریان هر آگهی و فایل به تفکیک مرحله). آلارم پیامکی به مشاور از `/api/cron/reminders` |
+| 5.3 | پیگیری مشتریان (CRM) برای مشاور | done | جدول‌های `crm_contacts`، `crm_contact_properties`، `crm_contact_case_files`، `crm_activities`. داشبورد `/dashboard/crm` (شاخص‌ها، نمودار ۱۲ ماهه، نرخ موفقیت، مراحل، منابع، آگهی‌های برتر، قرار بازدیدهای پیش رو، برنامهٔ نزدیک، فعالیت‌های اخیر؛ محاسبه در `src/lib/crm-dashboard.ts`). فهرست `/dashboard/crm/contacts` (جستجو، فیلتر مرحله/آگهی/فایل، خروجی CSV)، `/dashboard/crm/agenda` (عقب‌افتاده، امروز، ۷ روز، بدون زمان، تیک انجام)، `/dashboard/crm/listings` (مشتریان هر آگهی و فایل به تفکیک مرحله). آلارم پیامکی به مشاور از `/api/cron/reminders` |
 | 5.4 | قرار بازدید بین بازدیدکننده و آگهی‌دهنده | done | ساعت‌های بازدید هفتگی مالک (`viewing_availability`، `/api/viewings/availability`)؛ انتخاب اسلات آزاد (`/api/viewings/slots`، `ViewingRequest.tsx`)؛ جلوگیری از رزرو دوبار با ایندکس یکتای `viewings_owner_slot_uq`؛ پیشنهاد زمان جدید توسط مالک و پذیرش/رد توسط بازدیدکننده؛ یادآوری ۲۴ ساعت و ۱ ساعت قبل برای هر دو طرف (اعلان + پیامک از `sms_templates`)؛ فایل تقویم `/api/viewings/[id]/ics`. منطق خالص: `src/lib/viewing-slots.ts` |
 
 ## ۶. روزانه (اقامتگاه)

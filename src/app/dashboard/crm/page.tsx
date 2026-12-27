@@ -1,163 +1,200 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, count, eq, isNotNull, sql, desc, gte, asc } from "drizzle-orm";
-import { db } from "@/db";
-import { caseFiles, crmActivities, crmContacts, properties } from "@/db/schema";
-import { contactWhere, filterQuery, parseFilters } from "@/lib/crm-filters";
 import { getSessionUser } from "@/lib/auth";
-import { CRM_CATEGORIES, getCrmSuggestions } from "@/lib/crm";
-import { PageHeader, Panel, EmptyState, Table, TH, TD, Badge, StatCard } from "@/components/ui";
+import { getCrmSuggestions } from "@/lib/crm";
+import { getCrmOverview } from "@/lib/crm-dashboard";
+import { CRM_CATEGORIES, ACTIVITY_KINDS } from "@/lib/crm-constants";
+import { PageHeader, Panel, EmptyState, StatCard, Table, TH, TD, Badge } from "@/components/ui";
+import { BreakupDonut, ChartLegend, GrowthRadial, MirrorBarChart } from "@/components/charts";
+import { CHART_COLORS } from "@/lib/chart-colors";
 import { formatTehran } from "@/lib/viewings";
 import { toFa } from "@/lib/format";
-import { AddSuggestionButton, NewContactForm } from "./CrmClient";
+import { AddSuggestionButton, ActivityRow } from "./CrmClient";
+import { CrmTabs } from "./CrmTabs";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "پیگیری مشتریان", robots: { index: false } };
+export const metadata: Metadata = { title: "داشبورد CRM", robots: { index: false } };
 
-const CATEGORY_TONE = Object.fromEntries(CRM_CATEGORIES.map((c) => [c.key, c.tone])) as Record<string, "neutral" | "info" | "primary" | "warning" | "success" | "error">;
-const CATEGORY_LABEL = Object.fromEntries(CRM_CATEGORIES.map((c) => [c.key, c.label]));
+const KIND_LABEL = Object.fromEntries(ACTIVITY_KINDS.map((k) => [k.key, k.label]));
+const VIEWING_STATUS: Record<string, { label: string; tone: "warning" | "success" | "info" }> = {
+  requested: { label: "در انتظار تأیید", tone: "warning" },
+  confirmed: { label: "تأیید شده", tone: "success" },
+  reschedule_proposed: { label: "زمان جدید پیشنهاد شده", tone: "info" },
+};
+const PALETTE = [CHART_COLORS.primary, CHART_COLORS.info, CHART_COLORS.success, CHART_COLORS.warning, CHART_COLORS.secondary];
 
-export default async function CrmPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function CrmDashboardPage() {
   const user = (await getSessionUser())!;
-  const sp = await searchParams;
   const now = new Date();
-  const recent = new Date(now.getTime() - 6 * 3_600_000);
-  const filters = parseFilters(sp);
-  const filter = CRM_CATEGORIES.some((c) => c.key === filters.cat) ? filters.cat : undefined;
-  const categoryKeys = new Set(CRM_CATEGORIES.map((c) => c.key));
+  const [o, suggestions] = await Promise.all([getCrmOverview(user.id, now), getCrmSuggestions(user.id)]);
+  const { totals, activity } = o;
 
-  const [contacts, counts, openAlarms, upcoming, suggestions, myListings, myFiles] = await Promise.all([
-    db.select({
-      id: crmContacts.id, name: crmContacts.name, phone: crmContacts.phone, category: crmContacts.category,
-      source: crmContacts.source, createdAt: crmContacts.createdAt,
-      propertyCount: sql<number>`(select count(*)::int from crm_contact_properties cp where cp.contact_id = ${crmContacts.id})`,
-      caseFileCount: sql<number>`(select count(*)::int from crm_contact_case_files cf where cf.contact_id = ${crmContacts.id})`,
-      nextDue: sql<Date | null>`(select min(a.due_at) from crm_activities a where a.contact_id = ${crmContacts.id} and a.done = false and a.due_at > now())`,
-    })
-      .from(crmContacts)
-      .where(contactWhere(user.id, filters, categoryKeys))
-      .orderBy(desc(crmContacts.updatedAt))
-      .limit(300),
-    db.select({ category: crmContacts.category, n: count() }).from(crmContacts).where(eq(crmContacts.ownerId, user.id)).groupBy(crmContacts.category),
-    db.select({ n: count() }).from(crmActivities).where(and(eq(crmActivities.ownerId, user.id), eq(crmActivities.done, false), isNotNull(crmActivities.dueAt), gte(crmActivities.dueAt, recent))),
-    db.select({ id: crmActivities.id, contactId: crmActivities.contactId, kind: crmActivities.kind, body: crmActivities.body, dueAt: crmActivities.dueAt, name: crmContacts.name })
-      .from(crmActivities).innerJoin(crmContacts, eq(crmActivities.contactId, crmContacts.id))
-      .where(and(eq(crmActivities.ownerId, user.id), eq(crmActivities.done, false), isNotNull(crmActivities.dueAt), gte(crmActivities.dueAt, now)))
-      .orderBy(crmActivities.dueAt).limit(5),
-    getCrmSuggestions(user.id),
-    db.select({ id: properties.id, title: properties.title }).from(properties).where(eq(properties.userId, user.id)).orderBy(asc(properties.title)).limit(200),
-    db.select({ id: caseFiles.id, title: caseFiles.title }).from(caseFiles).where(eq(caseFiles.ownerUserId, user.id)).orderBy(asc(caseFiles.title)).limit(200),
-  ]);
-
-  const countBy = Object.fromEntries(counts.map((c) => [c.category, c.n]));
-  const total = counts.reduce((s, c) => s + c.n, 0);
+  const sourceData = o.sources.map((s, i) => ({ name: s.name, value: s.value, color: PALETTE[i % PALETTE.length] }));
+  const pipelineTotal = o.pipeline.reduce((s, p) => s + p.n, 0);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="پیگیری مشتریان" icon="People" subtitle="مشتریان بازدیدکننده و علاقه‌مند، یادداشت، تسک و آلارم پیامکی" />
+      <PageHeader title="داشبورد CRM" icon="People" subtitle="مشتری‌ها، قرار بازدیدها و پیگیری‌های شما در یک نگاه" />
 
-      <nav className="tabs tabs-box w-fit" aria-label="بخش‌های پیگیری">
-        <Link href="/dashboard/crm" className="tab tab-active">مشتریان</Link>
-        <Link href="/dashboard/crm/agenda" className="tab">برنامه و آلارم‌ها</Link>
-        <Link href="/dashboard/crm/listings" className="tab">آگهی‌ها و فایل‌ها</Link>
-      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CrmTabs active="dashboard" />
+        <div className="flex flex-wrap gap-2">
+          <Link href="/dashboard/crm/contacts#new-contact" className="btn btn-primary btn-sm">مشتری جدید</Link>
+          <Link href="/dashboard/crm/agenda" className="btn btn-outline btn-sm">برنامه امروز</Link>
+          <a href="/api/crm/export" className="btn btn-ghost btn-sm">خروجی CSV</a>
+        </div>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="کل مشتریان" value={toFa(total)} icon="People" tone="primary" href="/dashboard/crm" />
-        <StatCard label="بازدید کرده / علاقه‌مند" value={toFa((countBy.visited ?? 0) + (countBy.interested ?? 0))} icon="Eye" tone="info" href="/dashboard/crm?cat=interested" />
-        <StatCard label="در حال مذاکره" value={toFa(countBy.negotiating ?? 0)} icon="Messages2" tone="warning" href="/dashboard/crm?cat=negotiating" />
-        <StatCard label="آلارم‌های باز" value={toFa(openAlarms[0]?.n ?? 0)} icon="Notification" tone="error" />
+        <StatCard label="کل مشتریان" value={toFa(totals.total)} icon="People" tone="primary" delta={`+${toFa(totals.new30)}`} caption="در ۳۰ روز گذشته" href="/dashboard/crm/contacts" />
+        <StatCard label="در حال مذاکره" value={toFa(totals.negotiating)} icon="Messages2" tone="warning" caption={`${toFa(totals.won)} مشتری موفق`} href="/dashboard/crm/contacts?cat=negotiating" />
+        <StatCard label="قرار بازدید در انتظار" value={toFa(o.pendingViewings)} icon="Calendar1" tone="info" caption={`${toFa(o.viewings.length)} قرار پیش رو`} href="/dashboard/viewings" />
+        <StatCard label="کار عقب‌افتاده" value={toFa(activity.overdue)} icon="Notification" tone="error" caption={`${toFa(activity.today)} کار برای امروز`} href="/dashboard/crm/agenda" />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-6">
-          <form action="/dashboard/crm" method="get" className="grid gap-2 md:grid-cols-[minmax(0,1fr)_200px_200px_auto]">
-            {filter ? <input type="hidden" name="cat" value={filter} /> : null}
-            <input type="search" name="q" defaultValue={filters.q ?? ""} placeholder="جستجوی نام یا شماره موبایل" aria-label="جستجوی مشتری" className="input input-sm w-full" />
-            <select name="property" defaultValue={filters.property ?? ""} aria-label="فیلتر بر اساس آگهی" className="select select-sm w-full">
-              <option value="">همهٔ آگهی‌ها</option>
-              {myListings.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-            </select>
-            <select name="file" defaultValue={filters.file ?? ""} aria-label="فیلتر بر اساس فایل" className="select select-sm w-full">
-              <option value="">همهٔ فایل‌ها</option>
-              {myFiles.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
-            </select>
-            <button type="submit" className="btn btn-primary btn-sm">اعمال</button>
-          </form>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/dashboard/crm${filterQuery({ ...filters, cat: undefined })}`} className={`btn btn-sm ${!filter ? "btn-primary" : "btn-outline"}`}>همه</Link>
-            {CRM_CATEGORIES.map((c) => (
-              <Link key={c.key} href={`/dashboard/crm${filterQuery({ ...filters, cat: c.key })}`} className={`btn btn-sm ${filter === c.key ? "btn-primary" : "btn-outline"}`}>
-                {c.label} <span className="font-num">({toFa(countBy[c.key] ?? 0)})</span>
-              </Link>
-            ))}
-            <a href={`/api/crm/export${filterQuery(filters)}`} className="btn btn-ghost btn-sm ms-auto">خروجی CSV</a>
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Panel title="مشتری جدید و موفق در ۱۲ ماه" subtitle="بر اساس ماه ثبت مشتری" className="xl:col-span-2">
+          <MirrorBarChart data={o.months} height={280} upLabel="مشتری جدید" downLabel="موفق" variant="sneat" />
+        </Panel>
+        <Panel title="نرخ موفقیت" subtitle="سهم مشتریان موفق از کل">
+          <div className="flex flex-col items-center gap-4">
+            <GrowthRadial value={o.conversion} label="موفقیت" size={170} />
+            <dl className="grid w-full grid-cols-3 gap-2 text-center text-xs">
+              <div className="rounded-field bg-base-200/60 p-2"><dt className="text-base-content/60">کل</dt><dd className="font-num text-base font-semibold">{toFa(totals.total)}</dd></div>
+              <div className="rounded-field bg-base-200/60 p-2"><dt className="text-base-content/60">موفق</dt><dd className="font-num text-base font-semibold text-success">{toFa(totals.won)}</dd></div>
+              <div className="rounded-field bg-base-200/60 p-2"><dt className="text-base-content/60">منصرف</dt><dd className="font-num text-base font-semibold text-error">{toFa(totals.lost)}</dd></div>
+            </dl>
           </div>
-
-          <Panel title="مشتریان" padding={false}>
-            {contacts.length === 0 ? (
-              <div className="p-6"><EmptyState title="مشتری‌ای در این بخش نیست" description="از پیشنهادهای کنار صفحه استفاده کنید یا مشتری را دستی ثبت کنید." icon="People" /></div>
-            ) : (
-              <Table head={<tr><TH>نام</TH><TH>دسته‌بندی</TH><TH>آگهی / فایل</TH><TH>یادآور بعدی</TH></tr>}>
-                {contacts.map((c) => (
-                  <tr key={c.id}>
-                    <TD>
-                      <Link href={`/dashboard/crm/${c.id}`} className="font-medium text-primary hover:underline">{c.name}</Link>
-                      {c.phone ? <div className="font-num text-xs text-base-content/60" dir="ltr">{c.phone}</div> : null}
-                    </TD>
-                    <TD><Badge tone={CATEGORY_TONE[c.category] ?? "neutral"}>{CATEGORY_LABEL[c.category] ?? c.category}</Badge></TD>
-                    <TD className="font-num">{toFa(c.propertyCount)} آگهی · {toFa(c.caseFileCount)} فایل</TD>
-                    <TD className="font-num text-xs">{c.nextDue ? formatTehran(c.nextDue) : "—"}</TD>
-                  </tr>
-                ))}
-              </Table>
-            )}
-          </Panel>
-        </div>
-
-        <div className="space-y-6">
-          <Panel title="پیشنهاد از فعالیت آگهی‌هایتان" subtitle="کاربرانی که آگهی شما را دیده، ذخیره یا بازدید درخواست کرده‌اند.">
-            {suggestions.length === 0 ? (
-              <p className="text-xs leading-6 text-base-content/65">فعلاً فعالیت تازه‌ای از کاربران ثبت‌نام‌شده برای آگهی‌های شما نیست.</p>
-            ) : (
-              <ul className="space-y-3">
-                {suggestions.slice(0, 30).map((s) => (
-                  <li key={s.userId} className="flex items-start justify-between gap-3 rounded-field border border-base-300 p-3">
-                    <div className="min-w-0 text-xs">
-                      <div className="font-medium text-base-content">{s.name}</div>
-                      <div className="mt-1 text-base-content/60">{s.sources.includes("viewing") ? "درخواست بازدید" : s.sources.includes("favorite") ? "ذخیره آگهی" : "بازدید آگهی"} · {s.propertyTitles[0]}{s.propertyTitles.length > 1 ? ` و ${toFa(s.propertyTitles.length - 1)} آگهی دیگر` : ""}</div>
-                    </div>
-                    <AddSuggestionButton userId={s.userId} propertyIds={s.propertyIds} source={s.sources.includes("viewing") ? "viewing" : s.sources.includes("favorite") ? "favorite" : "visitor"} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-
-          <Panel title="یادآورهای پیش رو" subtitle="تسک‌ها، آلارم‌ها و قرارها با زمان مشخص.">
-            {upcoming.length === 0 ? (
-              <p className="text-xs text-base-content/65">یادآوری زمان‌داری ثبت نشده است.</p>
-            ) : (
-              <ul className="space-y-2">
-                {upcoming.map((a) => (
-                  <li key={a.id}>
-                    <Link href={`/dashboard/crm/${a.contactId}`} className="block rounded-field bg-base-200/60 p-3 text-xs hover:bg-base-200">
-                      <div className="font-medium text-base-content">{a.name} · {a.kind === "meeting" ? "قرار ملاقات" : a.kind === "task" ? "تسک" : "آلارم"}</div>
-                      <div className="mt-1 font-num text-base-content/60">{formatTehran(a.dueAt!)}</div>
-                      <div className="mt-1 line-clamp-2 text-base-content/75">{a.body}</div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-
-          <Panel title="افزودن مشتری دستی">
-            <NewContactForm />
-          </Panel>
-        </div>
+        </Panel>
       </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="مراحل پیگیری" subtitle="تعداد مشتری در هر مرحله">
+          <ul className="space-y-4">
+            {o.pipeline.map((p) => (
+              <li key={p.key}>
+                <Link href={`/dashboard/crm/contacts?cat=${p.key}`} className="flex items-center justify-between text-sm hover:text-primary">
+                  <span>{p.label}</span>
+                  <span className="font-num text-base-content/70">{toFa(p.n)}</span>
+                </Link>
+                <progress className={`progress progress-${p.tone} mt-2 w-full`} value={p.n} max={Math.max(pipelineTotal, 1)} aria-label={p.label} />
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <Panel title="منبع مشتریان" subtitle="از کجا وارد پیگیری شده‌اند">
+          {sourceData.length === 0 ? (
+            <EmptyState title="هنوز مشتری ثبت نشده" description="از فهرست مشتریان یا پیشنهادهای آگهی‌ها شروع کنید." icon="People" />
+          ) : (
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-around">
+              <BreakupDonut data={sourceData} size={150} />
+              <ChartLegend items={sourceData.map((s) => ({ label: `${s.name} (${toFa(s.value)})`, color: s.color }))} />
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Panel title="آگهی‌ها با بیشترین مشتری" subtitle="آگهی‌هایی که بیشترین مشتری پیگیری را دارند" padding={false}>
+          {o.topProperties.length === 0 ? (
+            <div className="p-6"><EmptyState title="آگهی‌ای مرتبط نیست" description="مشتری را به یک آگهی وصل کنید تا اینجا دیده شود." icon="Buildings2" /></div>
+          ) : (
+            <Table head={<tr><TH>آگهی</TH><TH>مشتریان</TH><TH /></tr>}>
+              {o.topProperties.map((p) => (
+                <tr key={p.id}>
+                  <TD><Link href={`/properties/${p.slug}`} className="font-medium text-primary hover:underline">{p.title}</Link></TD>
+                  <TD className="font-num">{toFa(p.n)}</TD>
+                  <TD><Link href={`/dashboard/crm/contacts?property=${p.id}`} className="btn btn-outline btn-xs">مشتریان</Link></TD>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+
+        <Panel title="قرار بازدیدهای پیش رو" subtitle="درخواست‌های در انتظار و تأیید شده" padding={false}>
+          {o.viewings.length === 0 ? (
+            <div className="p-6"><EmptyState title="قرار بازدیدی نیست" description="وقتی بازدیدکننده‌ای قرار بگذارد، اینجا می‌بینید." icon="Calendar1" /></div>
+          ) : (
+            <Table head={<tr><TH>آگهی / بازدیدکننده</TH><TH>زمان</TH><TH>وضعیت</TH></tr>}>
+              {o.viewings.map((v) => (
+                <tr key={v.id}>
+                  <TD>
+                    <div className="font-medium">{v.title}</div>
+                    <div className="text-xs text-base-content/60">{v.requesterName} · <span dir="ltr" className="font-num">{v.requesterPhone}</span></div>
+                  </TD>
+                  <TD className="font-num text-xs">{formatTehran(v.scheduledAt)}</TD>
+                  <TD><Badge tone={VIEWING_STATUS[v.status]?.tone ?? "neutral"}>{VIEWING_STATUS[v.status]?.label ?? v.status}</Badge></TD>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Panel title="برنامهٔ نزدیک" subtitle="کارهای عقب‌افتاده و هفتهٔ آینده" className="xl:col-span-2" padding={false}>
+          {o.agenda.length === 0 ? (
+            <div className="p-6"><EmptyState title="کار بازی ندارید" description="تسک یا آلارم با زمان ثبت کنید تا اینجا دیده شود." icon="Calendar1" /></div>
+          ) : (
+            <ul className="divide-y divide-base-300">
+              {o.agenda.map((a) => {
+                const overdue = a.dueAt !== null && a.dueAt < now;
+                return (
+                  <li key={a.id} className="flex flex-wrap items-start justify-between gap-3 px-6 py-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <Link href={`/dashboard/crm/${a.contactId}`} className="font-medium text-primary hover:underline">{a.name}</Link>
+                        <Badge tone={overdue ? "error" : "info"}>{overdue ? "عقب‌افتاده" : KIND_LABEL[a.kind] ?? a.kind}</Badge>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs text-base-content/75">{a.body}</p>
+                      <div className="mt-1 font-num text-xs text-base-content/60">{a.dueAt ? formatTehran(a.dueAt) : ""}</div>
+                    </div>
+                    <ActivityRow id={a.id} done={false} />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="پیشنهاد از فعالیت آگهی‌ها" subtitle="کاربرانی که آگهی شما را دیده یا ذخیره کرده‌اند">
+          {suggestions.length === 0 ? (
+            <p className="text-xs leading-6 text-base-content/65">فعلاً فعالیت تازه‌ای نیست.</p>
+          ) : (
+            <ul className="space-y-3">
+              {suggestions.slice(0, 6).map((s) => (
+                <li key={s.userId} className="flex items-start justify-between gap-3 rounded-field border border-base-300 p-3">
+                  <div className="min-w-0 text-xs">
+                    <div className="font-medium text-base-content">{s.name}</div>
+                    <div className="mt-1 text-base-content/60">{s.sources.includes("viewing") ? "درخواست بازدید" : s.sources.includes("favorite") ? "ذخیره آگهی" : "بازدید آگهی"} · {s.propertyTitles[0]}</div>
+                  </div>
+                  <AddSuggestionButton userId={s.userId} propertyIds={s.propertyIds} source={s.sources.includes("viewing") ? "viewing" : s.sources.includes("favorite") ? "favorite" : "visitor"} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="فعالیت‌های اخیر" subtitle="آخرین یادداشت‌ها، تسک‌ها و آلارم‌هایی که ثبت کرده‌اید" padding={false}>
+        {o.recent.length === 0 ? (
+          <div className="p-6"><EmptyState title="فعالیتی ثبت نشده" description="از صفحهٔ هر مشتری یادداشت یا تسک ثبت کنید." icon="Notification" /></div>
+        ) : (
+          <ul className="divide-y divide-base-300">
+            {o.recent.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
+                <div className="min-w-0">
+                  <Link href={`/dashboard/crm/${r.contactId}`} className="font-medium text-primary hover:underline">{r.name}</Link>
+                  <span className="mx-2 text-xs text-base-content/60">{KIND_LABEL[r.kind] ?? r.kind}</span>
+                  <span className="text-xs text-base-content/75">{r.body.slice(0, 120)}</span>
+                </div>
+                <span className="font-num text-xs text-base-content/60">{formatTehran(r.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
     </div>
   );
 }

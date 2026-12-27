@@ -53,8 +53,8 @@ export default async function CrmContactPage({ params }: { params: Promise<{ id:
         tone="primary"
         subtitle={[contact.phone, CATEGORY_LABEL[contact.category]].filter(Boolean).join(" · ")}
       />
-      <Link href="/dashboard/crm" className="-mt-4 inline-flex items-center gap-1 text-xs text-primary hover:underline">
-        <Icon name="ArrowRight2" size={13} /> بازگشت به پیگیری مشتریان
+      <Link href="/dashboard/crm/contacts" className="-mt-4 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+        <Icon name="ArrowRight2" size={13} /> بازگشت به لیست مشتریان
       </Link>
 
       <Panel title="مشخصات و دسته‌بندی">

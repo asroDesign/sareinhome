@@ -6,6 +6,7 @@ import { agencies, caseFiles, crmContactCaseFiles, crmContactProperties, crmCont
 import { getSessionUser } from "@/lib/auth";
 import { CRM_CATEGORIES } from "@/lib/crm-constants";
 import { PageHeader, Panel, EmptyState, Table, TH, TD, Badge } from "@/components/ui";
+import { CrmTabs } from "../CrmTabs";
 import { toFa } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -59,11 +60,7 @@ export default async function CrmListingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="آگهی‌ها و فایل‌ها در پیگیری" icon="Buildings2" subtitle="مشتریان هر آگهی یا فایل را ببینید و با یک کلیک فیلتر کنید" />
-      <nav className="tabs tabs-box w-fit" aria-label="بخش‌های پیگیری">
-        <Link href="/dashboard/crm" className="tab">مشتریان</Link>
-        <Link href="/dashboard/crm/agenda" className="tab">برنامه و آلارم‌ها</Link>
-        <Link href="/dashboard/crm/listings" className="tab tab-active">آگهی‌ها و فایل‌ها</Link>
-      </nav>
+      <CrmTabs active="listings" />
 
       <Panel title="آگهی‌های من" subtitle="بر اساس مرحلهٔ مشتریان دسته‌بندی شده‌اند.">
         {myProps.length === 0 ? (
@@ -74,7 +71,7 @@ export default async function CrmListingsPage() {
               <tr key={p.id}>
                 <TD><Link href={`/properties/${p.slug}`} className="font-medium text-primary hover:underline">{p.title}</Link></TD>
                 <TD>{renderStats(byProp.get(p.id))}</TD>
-                <TD><Link href={`/dashboard/crm?property=${p.id}`} className="btn btn-outline btn-xs">مشتریان این آگهی</Link></TD>
+                <TD><Link href={`/dashboard/crm/contacts?property=${p.id}`} className="btn btn-outline btn-xs">مشتریان این آگهی</Link></TD>
               </tr>
             ))}
           </Table>
@@ -90,7 +87,7 @@ export default async function CrmListingsPage() {
               <tr key={f.id}>
                 <TD><div className="font-medium">{f.title}</div>{f.clientName ? <div className="text-xs text-base-content/60">{f.clientName}</div> : null}</TD>
                 <TD>{renderStats(byFile.get(f.id))}</TD>
-                <TD><Link href={`/dashboard/crm?file=${f.id}`} className="btn btn-outline btn-xs">مشتریان این فایل</Link></TD>
+                <TD><Link href={`/dashboard/crm/contacts?file=${f.id}`} className="btn btn-outline btn-xs">مشتریان این فایل</Link></TD>
               </tr>
             ))}
           </Table>

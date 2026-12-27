@@ -106,7 +106,7 @@ export function DeleteContactButton({ id }: { id: number }) {
       onClick={async () => {
         if (!confirm("این مشتری و یادداشت‌هایش حذف شود؟")) return;
         const data = await send(`/api/crm/contacts/${id}`, "DELETE");
-        if (data.ok) router.push("/dashboard/crm");
+        if (data.ok) router.push("/dashboard/crm/contacts");
       }}
     >
       <Icon name="Trash" size={14} /> حذف مشتری
