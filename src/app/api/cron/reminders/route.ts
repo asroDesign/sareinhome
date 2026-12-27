@@ -8,6 +8,12 @@ import { REMINDER_MAX_LATE_HOURS, VIEWING_REMINDER_LEAD_MINUTES, formatTehran } 
 
 export const dynamic = "force-dynamic";
 
+const DAY_LEAD_MINUTES = 24 * 60;
+const VIEWING_STAGES = [
+  { flag: "day" as const, leadMinutes: DAY_LEAD_MINUTES, kind: "viewing_reminder_day", key: "viewing_reminder_day", title: "یادآوری بازدید فردا" },
+  { flag: "hour" as const, leadMinutes: VIEWING_REMINDER_LEAD_MINUTES, kind: "viewing_reminder", key: "viewing_reminder", title: "یادآوری قرار بازدید" },
+];
+
 /**
  * Sends due reminders. Call every few minutes from a scheduler:
  *   GET /api/cron/reminders   with header  Authorization: Bearer $CRON_SECRET
@@ -25,29 +31,37 @@ export async function GET(req: Request) {
   let viewings = 0;
   let alarms = 0;
 
-  // 1) Visit reminders, both sides.
-  const due = await db
-    .select()
-    .from(propertyViewings)
-    .where(and(eq(propertyViewings.status, "confirmed"), eq(propertyViewings.reminderSent, false), lte(propertyViewings.scheduledAt, horizon), gt(propertyViewings.scheduledAt, earliest)));
-  for (const v of due) {
-    const claimed = await db.update(propertyViewings).set({ reminderSent: true }).where(and(eq(propertyViewings.id, v.id), eq(propertyViewings.reminderSent, false))).returning({ id: propertyViewings.id });
-    if (claimed.length === 0) continue;
-    const [prop] = await db.select({ title: properties.title }).from(properties).where(eq(properties.id, v.propertyId)).limit(1);
-    const people = await db.select({ id: users.id, phone: users.phone, name: users.name }).from(users).where(inArray(users.id, [v.requesterId, v.ownerId]));
-    const when = formatTehran(v.scheduledAt);
-    for (const person of people) {
-      await alertUser({
-        userId: person.id,
-        phone: person.phone,
-        kind: "viewing_reminder",
-        title: "یادآوری قرار بازدید",
-        body: `بازدید «${prop?.title ?? ""}» ساعت ${when} است.`,
-        url: "/dashboard/viewings",
-        sms: { key: "viewing_reminder", vars: { name: person.name, propertyTitle: prop?.title ?? "", when } },
-      });
+  // 1) Visit reminders, both sides: one day before and one hour before. Each stage has its own flag.
+  for (const stage of VIEWING_STAGES) {
+    const due = await db
+      .select()
+      .from(propertyViewings)
+      .where(and(eq(propertyViewings.status, "confirmed"), eq(stage.flag === "day" ? propertyViewings.reminderDaySent : propertyViewings.reminderSent, false), lte(propertyViewings.scheduledAt, new Date(now.getTime() + stage.leadMinutes * 60_000)), gt(propertyViewings.scheduledAt, earliest)));
+    for (const v of due) {
+      const claimed = await db
+        .update(propertyViewings)
+        .set(stage.flag === "day" ? { reminderDaySent: true } : { reminderSent: true })
+        .where(and(eq(propertyViewings.id, v.id), eq(stage.flag === "day" ? propertyViewings.reminderDaySent : propertyViewings.reminderSent, false)))
+        .returning({ id: propertyViewings.id });
+      if (claimed.length === 0) continue;
+      // Too close for a day-before reminder: the hour reminder covers it, so do not send a second one.
+      if (stage.flag === "day" && v.scheduledAt.getTime() <= now.getTime() + VIEWING_REMINDER_LEAD_MINUTES * 60_000) continue;
+      const [prop] = await db.select({ title: properties.title }).from(properties).where(eq(properties.id, v.propertyId)).limit(1);
+      const people = await db.select({ id: users.id, phone: users.phone, name: users.name }).from(users).where(inArray(users.id, [v.requesterId, v.ownerId]));
+      const when = formatTehran(v.scheduledAt);
+      for (const person of people) {
+        await alertUser({
+          userId: person.id,
+          phone: person.phone,
+          kind: stage.kind,
+          title: stage.title,
+          body: stage.flag === "day" ? `بازدید «${prop?.title ?? ""}» تا کمتر از ۲۴ ساعت دیگر، در ${when} است.` : `بازدید «${prop?.title ?? ""}» ساعت ${when} است.`,
+          url: "/dashboard/viewings",
+          sms: { key: stage.key, vars: { name: person.name, propertyTitle: prop?.title ?? "", when } },
+        });
+      }
+      viewings++;
     }
-    viewings++;
   }
 
   // 2) CRM alarms: tasks, reminders and meetings whose time has come.

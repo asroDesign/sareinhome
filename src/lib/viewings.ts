@@ -19,3 +19,9 @@ export function formatTehran(date: Date | string): string {
 export const VIEWING_REMINDER_LEAD_MINUTES = 60;
 /** Reminders older than this are dropped instead of sent late (e.g. after an outage). */
 export const REMINDER_MAX_LATE_HOURS = 6;
+
+/** Instant of Tehran midnight `offsetDays` after the Tehran calendar day of `now`. */
+export function tehranDayStart(now: Date, offsetDays: number): Date {
+  const local = new Date(now.getTime() + 210 * 60_000);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + offsetDays) - 210 * 60_000);
+}

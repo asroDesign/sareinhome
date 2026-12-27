@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, count, eq, isNotNull, sql, desc, gte } from "drizzle-orm";
+import { and, count, eq, isNotNull, sql, desc, gte, asc } from "drizzle-orm";
 import { db } from "@/db";
-import { crmActivities, crmContacts } from "@/db/schema";
+import { caseFiles, crmActivities, crmContacts, properties } from "@/db/schema";
+import { contactWhere, filterQuery, parseFilters } from "@/lib/crm-filters";
 import { getSessionUser } from "@/lib/auth";
 import { CRM_CATEGORIES, getCrmSuggestions } from "@/lib/crm";
 import { PageHeader, Panel, EmptyState, Table, TH, TD, Badge, StatCard } from "@/components/ui";
@@ -16,14 +17,16 @@ export const metadata: Metadata = { title: "پیگیری مشتریان", robots
 const CATEGORY_TONE = Object.fromEntries(CRM_CATEGORIES.map((c) => [c.key, c.tone])) as Record<string, "neutral" | "info" | "primary" | "warning" | "success" | "error">;
 const CATEGORY_LABEL = Object.fromEntries(CRM_CATEGORIES.map((c) => [c.key, c.label]));
 
-export default async function CrmPage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
+export default async function CrmPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = (await getSessionUser())!;
   const sp = await searchParams;
   const now = new Date();
   const recent = new Date(now.getTime() - 6 * 3_600_000);
-  const filter = CRM_CATEGORIES.some((c) => c.key === sp.cat) ? sp.cat : undefined;
+  const filters = parseFilters(sp);
+  const filter = CRM_CATEGORIES.some((c) => c.key === filters.cat) ? filters.cat : undefined;
+  const categoryKeys = new Set(CRM_CATEGORIES.map((c) => c.key));
 
-  const [contacts, counts, openAlarms, upcoming, suggestions] = await Promise.all([
+  const [contacts, counts, openAlarms, upcoming, suggestions, myListings, myFiles] = await Promise.all([
     db.select({
       id: crmContacts.id, name: crmContacts.name, phone: crmContacts.phone, category: crmContacts.category,
       source: crmContacts.source, createdAt: crmContacts.createdAt,
@@ -32,7 +35,7 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
       nextDue: sql<Date | null>`(select min(a.due_at) from crm_activities a where a.contact_id = ${crmContacts.id} and a.done = false and a.due_at > now())`,
     })
       .from(crmContacts)
-      .where(and(eq(crmContacts.ownerId, user.id), filter ? eq(crmContacts.category, filter) : undefined))
+      .where(contactWhere(user.id, filters, categoryKeys))
       .orderBy(desc(crmContacts.updatedAt))
       .limit(300),
     db.select({ category: crmContacts.category, n: count() }).from(crmContacts).where(eq(crmContacts.ownerId, user.id)).groupBy(crmContacts.category),
@@ -42,6 +45,8 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
       .where(and(eq(crmActivities.ownerId, user.id), eq(crmActivities.done, false), isNotNull(crmActivities.dueAt), gte(crmActivities.dueAt, now)))
       .orderBy(crmActivities.dueAt).limit(5),
     getCrmSuggestions(user.id),
+    db.select({ id: properties.id, title: properties.title }).from(properties).where(eq(properties.userId, user.id)).orderBy(asc(properties.title)).limit(200),
+    db.select({ id: caseFiles.id, title: caseFiles.title }).from(caseFiles).where(eq(caseFiles.ownerUserId, user.id)).orderBy(asc(caseFiles.title)).limit(200),
   ]);
 
   const countBy = Object.fromEntries(counts.map((c) => [c.category, c.n]));
@@ -50,6 +55,12 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-6">
       <PageHeader title="پیگیری مشتریان" icon="People" subtitle="مشتریان بازدیدکننده و علاقه‌مند، یادداشت، تسک و آلارم پیامکی" />
+
+      <nav className="tabs tabs-box w-fit" aria-label="بخش‌های پیگیری">
+        <Link href="/dashboard/crm" className="tab tab-active">مشتریان</Link>
+        <Link href="/dashboard/crm/agenda" className="tab">برنامه و آلارم‌ها</Link>
+        <Link href="/dashboard/crm/listings" className="tab">آگهی‌ها و فایل‌ها</Link>
+      </nav>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="کل مشتریان" value={toFa(total)} icon="People" tone="primary" href="/dashboard/crm" />
@@ -60,13 +71,28 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard/crm" className={`btn btn-sm ${!filter ? "btn-primary" : "btn-outline"}`}>همه</Link>
+          <form action="/dashboard/crm" method="get" className="grid gap-2 md:grid-cols-[minmax(0,1fr)_200px_200px_auto]">
+            {filter ? <input type="hidden" name="cat" value={filter} /> : null}
+            <input type="search" name="q" defaultValue={filters.q ?? ""} placeholder="جستجوی نام یا شماره موبایل" aria-label="جستجوی مشتری" className="input input-sm w-full" />
+            <select name="property" defaultValue={filters.property ?? ""} aria-label="فیلتر بر اساس آگهی" className="select select-sm w-full">
+              <option value="">همهٔ آگهی‌ها</option>
+              {myListings.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+            <select name="file" defaultValue={filters.file ?? ""} aria-label="فیلتر بر اساس فایل" className="select select-sm w-full">
+              <option value="">همهٔ فایل‌ها</option>
+              {myFiles.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+            </select>
+            <button type="submit" className="btn btn-primary btn-sm">اعمال</button>
+          </form>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/dashboard/crm${filterQuery({ ...filters, cat: undefined })}`} className={`btn btn-sm ${!filter ? "btn-primary" : "btn-outline"}`}>همه</Link>
             {CRM_CATEGORIES.map((c) => (
-              <Link key={c.key} href={`/dashboard/crm?cat=${c.key}`} className={`btn btn-sm ${filter === c.key ? "btn-primary" : "btn-outline"}`}>
+              <Link key={c.key} href={`/dashboard/crm${filterQuery({ ...filters, cat: c.key })}`} className={`btn btn-sm ${filter === c.key ? "btn-primary" : "btn-outline"}`}>
                 {c.label} <span className="font-num">({toFa(countBy[c.key] ?? 0)})</span>
               </Link>
             ))}
+            <a href={`/api/crm/export${filterQuery(filters)}`} className="btn btn-ghost btn-sm ms-auto">خروجی CSV</a>
           </div>
 
           <Panel title="مشتریان" padding={false}>

@@ -1028,13 +1028,35 @@ export const propertyViewings = pgTable(
     requesterId: integer("requester_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
-    status: varchar("status", { length: 16 }).notNull().default("requested"),
+    status: varchar("status", { length: 20 }).notNull().default("requested"),
+    // Owner's counter-proposal while status = reschedule_proposed (visitor accepts or declines).
+    proposedAt: timestamp("proposed_at", { withTimezone: true }),
     note: text("note"),
-    reminderSent: boolean("reminder_sent").notNull().default(false),
+    reminderSent: boolean("reminder_sent").notNull().default(false), // 1 hour before
+    reminderDaySent: boolean("reminder_day_sent").notNull().default(false), // 24 hours before
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("viewings_owner_idx").on(t.ownerId, t.scheduledAt), index("viewings_requester_idx").on(t.requesterId)]
+  (t) => [
+    index("viewings_owner_idx").on(t.ownerId, t.scheduledAt),
+    index("viewings_requester_idx").on(t.requesterId),
+    // One live visit per owner and time: two visitors can never hold the same slot.
+    uniqueIndex("viewings_owner_slot_uq").on(t.ownerId, t.scheduledAt).where(sql`status in ('requested','confirmed','reschedule_proposed')`),
+  ]
+);
+
+// Owner's weekly visiting hours. weekday: 0 = Saturday … 6 = Friday (Iranian week). Minutes are Tehran local time.
+export const viewingAvailability = pgTable(
+  "viewing_availability",
+  {
+    id: serial("id").primaryKey(),
+    ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    weekday: integer("weekday").notNull(),
+    startMinute: integer("start_minute").notNull(),
+    endMinute: integer("end_minute").notNull(),
+    slotMinutes: integer("slot_minutes").notNull().default(30),
+  },
+  (t) => [index("viewing_availability_owner_idx").on(t.ownerId)]
 );
 
 // ─── CRM for agents (پیگیری مشتریان) ───────────────────────────────
