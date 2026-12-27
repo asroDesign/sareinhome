@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { getCrmSuggestions } from "@/lib/crm";
 import { getCrmOverview } from "@/lib/crm-dashboard";
+import { getTodayBoard } from "@/lib/crm-followup";
+import { phoneLinks } from "@/lib/crm-constants";
 import { CRM_CATEGORIES, ACTIVITY_KINDS } from "@/lib/crm-constants";
 import { PageHeader, Panel, EmptyState, StatCard, Table, TH, TD, Badge } from "@/components/ui";
 import { BreakupDonut, ChartLegend, GrowthRadial, MirrorBarChart } from "@/components/charts";
@@ -26,7 +28,7 @@ const PALETTE = [CHART_COLORS.primary, CHART_COLORS.info, CHART_COLORS.success, 
 export default async function CrmDashboardPage() {
   const user = (await getSessionUser())!;
   const now = new Date();
-  const [o, suggestions] = await Promise.all([getCrmOverview(user.id, now), getCrmSuggestions(user.id)]);
+  const [o, suggestions, board] = await Promise.all([getCrmOverview(user.id, now), getCrmSuggestions(user.id), getTodayBoard(user.id, now)]);
   const { totals, activity } = o;
 
   const sourceData = o.sources.map((s, i) => ({ name: s.name, value: s.value, color: PALETTE[i % PALETTE.length] }));
@@ -133,24 +135,33 @@ export default async function CrmDashboardPage() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <Panel title="برنامهٔ نزدیک" subtitle="کارهای عقب‌افتاده و هفتهٔ آینده" className="xl:col-span-2" padding={false}>
-          {o.agenda.length === 0 ? (
-            <div className="p-6"><EmptyState title="کار بازی ندارید" description="تسک یا آلارم با زمان ثبت کنید تا اینجا دیده شود." icon="Calendar1" /></div>
+        <Panel title="کارهای امروز" subtitle="به ترتیب اولویت: عقب‌افتاده، پیگیری امروز، بازدید امروز، و مشتری‌هایی که مدتی است تماس نگرفته‌اید" className="xl:col-span-2" padding={false}>
+          {board.length === 0 ? (
+            <div className="p-6"><EmptyState title="کار امروز ندارید" description="همه پیگیری‌ها انجام شده است. مشتری‌های بی‌پاسخ بعد از ۷ روز اینجا می‌آیند." icon="Calendar1" /></div>
           ) : (
             <ul className="divide-y divide-base-300">
-              {o.agenda.map((a) => {
-                const overdue = a.dueAt !== null && a.dueAt < now;
+              {board.map((b) => {
+                const links = phoneLinks(b.phone);
+                const tone = b.priority === 0 ? "error" : b.priority === 2 ? "info" : b.priority === 3 ? "warning" : "primary";
+                const label = b.priority === 0 ? "عقب‌افتاده" : b.priority === 1 ? "امروز" : b.priority === 2 ? "بازدید" : "بی‌پاسخ";
                 return (
-                  <li key={a.id} className="flex flex-wrap items-start justify-between gap-3 px-6 py-3">
+                  <li key={b.key} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-sm">
-                        <Link href={`/dashboard/crm/${a.contactId}`} className="font-medium text-primary hover:underline">{a.name}</Link>
-                        <Badge tone={overdue ? "error" : "info"}>{overdue ? "عقب‌افتاده" : KIND_LABEL[a.kind] ?? a.kind}</Badge>
+                        <Link href={b.href} className="font-medium text-primary hover:underline">{b.name}</Link>
+                        <Badge tone={tone}>{label}</Badge>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-base-content/75">{a.body}</p>
-                      <div className="mt-1 font-num text-xs text-base-content/60">{a.dueAt ? formatTehran(a.dueAt) : ""}</div>
+                      <p className="mt-1 text-xs leading-6 text-base-content/75">{b.reason}</p>
                     </div>
-                    <ActivityRow id={a.id} done={false} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {links ? (
+                        <>
+                          <a href={links.tel} className="btn btn-primary btn-outline btn-xs">تماس</a>
+                          <a href={links.wa} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-outline btn-xs">واتساپ</a>
+                        </>
+                      ) : null}
+                      {b.activityId ? <ActivityRow id={b.activityId} done={false} /> : null}
+                    </div>
                   </li>
                 );
               })}

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { count, eq, inArray, or } from "drizzle-orm";
+import { and, count, eq, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, caseFiles, crmContactCaseFiles, crmContactProperties, crmContacts, properties } from "@/db/schema";
+import { agencies, caseFiles, categories, crmContactCaseFiles, crmContactProperties, crmContacts, properties } from "@/db/schema";
+import { clientMatchesListing, clientsForListingsSnapshot } from "@/lib/crm-match";
 import { getSessionUser } from "@/lib/auth";
 import { CRM_CATEGORIES } from "@/lib/crm-constants";
 import { PageHeader, Panel, EmptyState, Table, TH, TD, Badge } from "@/components/ui";
@@ -21,7 +22,7 @@ export default async function CrmListingsPage() {
   const myAgencies = await db.select({ id: agencies.id }).from(agencies).where(eq(agencies.ownerId, user.id));
   const agencyIds = myAgencies.map((a) => a.id);
 
-  const [myProps, myFiles, propStats, fileStats] = await Promise.all([
+  const [myProps, myFiles, propStats, fileStats, facts, clients] = await Promise.all([
     db.select({ id: properties.id, title: properties.title, slug: properties.slug, status: properties.status })
       .from(properties).where(eq(properties.userId, user.id)).limit(300),
     db.select({ id: caseFiles.id, title: caseFiles.title, clientName: caseFiles.clientName })
@@ -36,7 +37,19 @@ export default async function CrmListingsPage() {
       .innerJoin(crmContacts, eq(crmContactCaseFiles.contactId, crmContacts.id))
       .where(eq(crmContacts.ownerId, user.id))
       .groupBy(crmContactCaseFiles.caseFileId, crmContacts.category),
+    db.select({
+      id: properties.id, dealType: categories.dealType, cityId: properties.cityId, rooms: properties.rooms, area: properties.area,
+      price: sql<number | null>`case ${categories.dealType} when 'sale' then ${properties.price} when 'rent' then ${properties.rentPrice} when 'mortgage' then ${properties.mortgagePrice} when 'daily' then ${properties.dailyPrice} end`.mapWith((v) => (v === null ? null : Number(v))),
+    })
+      .from(properties).innerJoin(categories, eq(properties.categoryId, categories.id))
+      .where(eq(properties.userId, user.id)).limit(300),
+    clientsForListingsSnapshot(user.id),
   ]);
+  // Clients whose preferences fit each listing, by listing id.
+  const matchedByProp = new Map<number, { id: number; name: string }[]>();
+  for (const f of facts) {
+    matchedByProp.set(f.id, clients.filter((c) => clientMatchesListing(c, f)).map((c) => ({ id: c.id, name: c.name })));
+  }
 
   const summarize = (rows: { category: string; n: number }[]) => {
     const total = rows.reduce((s, r) => s + r.n, 0);
@@ -66,11 +79,23 @@ export default async function CrmListingsPage() {
         {myProps.length === 0 ? (
           <EmptyState title="آگهی‌ای ندارید" description="پس از ثبت آگهی، مشتریان مرتبط اینجا دیده می‌شوند." icon="Buildings2" />
         ) : (
-          <Table head={<tr><TH>آگهی</TH><TH>مشتریان به تفکیک مرحله</TH><TH>عملیات</TH></tr>}>
+          <Table head={<tr><TH>آگهی</TH><TH>مشتریان به تفکیک مرحله</TH><TH>مشتری مناسب</TH><TH>عملیات</TH></tr>}>
             {myProps.map((p) => (
               <tr key={p.id}>
                 <TD><Link href={`/properties/${p.slug}`} className="font-medium text-primary hover:underline">{p.title}</Link></TD>
                 <TD>{renderStats(byProp.get(p.id))}</TD>
+                <TD>
+                  {(() => {
+                    const m = matchedByProp.get(p.id) ?? [];
+                    if (m.length === 0) return <span className="text-xs text-base-content/50">مشتری مناسبی نیست</span>;
+                    return (
+                      <div className="space-y-1 text-xs">
+                        <div className="font-medium text-success">{toFa(m.length)} مشتری مناسب</div>
+                        <div className="text-base-content/65">{m.slice(0, 3).map((c) => c.name).join("، ")}{m.length > 3 ? ` و ${toFa(m.length - 3)} نفر دیگر` : ""}</div>
+                      </div>
+                    );
+                  })()}
+                </TD>
                 <TD><Link href={`/dashboard/crm/contacts?property=${p.id}`} className="btn btn-outline btn-xs">مشتریان این آگهی</Link></TD>
               </tr>
             ))}

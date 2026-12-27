@@ -1071,6 +1071,16 @@ export const crmContacts = pgTable(
     // new | visited | interested | negotiating | won | lost
     category: varchar("category", { length: 16 }).notNull().default("new"),
     source: varchar("source", { length: 16 }).notNull().default("manual"), // manual | visitor | favorite | viewing
+    // What the client is looking for (drives property matching).
+    dealType: varchar("deal_type", { length: 24 }), // sale | rent | mortgage | daily
+    cityId: integer("city_id").references(() => cities.id, { onDelete: "set null" }),
+    budgetMax: bigint("budget_max", { mode: "number" }), // tomans, for the price of the chosen deal
+    roomsMin: integer("rooms_min"),
+    areaMin: integer("area_min"),
+    // Follow-up cadence.
+    lastContactedAt: timestamp("last_contacted_at", { withTimezone: true }),
+    nextActionAt: timestamp("next_action_at", { withTimezone: true }),
+    nextAction: varchar("next_action", { length: 200 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -1104,6 +1114,7 @@ export const crmActivities = pgTable(
     ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     kind: varchar("kind", { length: 12 }).notNull(),
     body: text("body").notNull(),
+    outcome: varchar("outcome", { length: 24 }), // for call | message: answered | no_answer | callback | interested | not_interested | visit_set
     dueAt: timestamp("due_at", { withTimezone: true }),
     done: boolean("done").notNull().default(false),
     reminderSent: boolean("reminder_sent").notNull().default(false),

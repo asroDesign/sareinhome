@@ -32,6 +32,11 @@ export async function POST(req: Request) {
   }
   if (!name) return NextResponse.json({ ok: false, error: "نام مشتری را وارد کنید." }, { status: 400 });
   if (phone && !isValidIranianMobile(phone)) return NextResponse.json({ ok: false, error: "شماره موبایل معتبر نیست." }, { status: 400 });
+  if (phone) {
+    // One client per phone for each agent: the same number is never entered twice.
+    const [same] = await db.select({ id: crmContacts.id, name: crmContacts.name }).from(crmContacts).where(and(eq(crmContacts.ownerId, user.id), eq(crmContacts.phone, phone))).limit(1);
+    if (same) return NextResponse.json({ ok: false, error: `این شماره قبلاً برای «${same.name}» ثبت شده است.`, existingId: same.id }, { status: 409 });
+  }
 
   const [row] = await db
     .insert(crmContacts)

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
-import { agencies, caseFiles, crmActivities, crmContactCaseFiles, crmContactProperties, crmContacts, properties } from "@/db/schema";
+import { agencies, caseFiles, cities, crmActivities, crmContactCaseFiles, crmContactProperties, crmContacts, properties } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
-import { ACTIVITY_KINDS, CRM_CATEGORIES } from "@/lib/crm";
+import { ACTIVITY_KINDS, CRM_CATEGORIES, CONTACT_OUTCOME_LABEL, phoneLinks } from "@/lib/crm";
+import { matchPropertiesForClient } from "@/lib/crm-match";
+import { formatNumber, toFa } from "@/lib/format";
+import { ClientPreferences, ContactLogForm } from "./ClientPanels";
 import { ownContact } from "@/lib/crm-access";
 import { Panel, PageHeader, Badge, EmptyState } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -25,7 +28,7 @@ export default async function CrmContactPage({ params }: { params: Promise<{ id:
   const contact = await ownContact(id, user.id);
   if (!contact) notFound();
 
-  const [linkedProps, myProps, agencyRows, linkedCases, activities] = await Promise.all([
+  const [linkedProps, myProps, agencyRows, linkedCases, activities, cityOptions, matches] = await Promise.all([
     db.select({ id: properties.id, title: properties.title, slug: properties.slug })
       .from(crmContactProperties).innerJoin(properties, eq(crmContactProperties.propertyId, properties.id))
       .where(eq(crmContactProperties.contactId, id)),
@@ -34,7 +37,9 @@ export default async function CrmContactPage({ params }: { params: Promise<{ id:
     db.select({ id: caseFiles.id, title: caseFiles.title, clientName: caseFiles.clientName })
       .from(crmContactCaseFiles).innerJoin(caseFiles, eq(crmContactCaseFiles.caseFileId, caseFiles.id))
       .where(eq(crmContactCaseFiles.contactId, id)),
-    db.select().from(crmActivities).where(and(eq(crmActivities.contactId, id), eq(crmActivities.ownerId, user.id))).orderBy(asc(crmActivities.dueAt)),
+    db.select().from(crmActivities).where(and(eq(crmActivities.contactId, id), eq(crmActivities.ownerId, user.id))).orderBy(desc(crmActivities.createdAt)).limit(200),
+    db.select({ id: cities.id, name: cities.name }).from(cities).orderBy(asc(cities.name)).limit(600),
+    matchPropertiesForClient(contact),
   ]);
 
   // Case files this agent may link: own files, or files of an agency they own.
@@ -53,14 +58,57 @@ export default async function CrmContactPage({ params }: { params: Promise<{ id:
         tone="primary"
         subtitle={[contact.phone, CATEGORY_LABEL[contact.category]].filter(Boolean).join(" · ")}
       />
-      <Link href="/dashboard/crm/contacts" className="-mt-4 inline-flex items-center gap-1 text-xs text-primary hover:underline">
-        <Icon name="ArrowRight2" size={13} /> بازگشت به لیست مشتریان
-      </Link>
+      <div className="-mt-4 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/dashboard/crm/contacts" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+          <Icon name="ArrowRight2" size={13} /> بازگشت به لیست مشتریان
+        </Link>
+        {phoneLinks(contact.phone) ? (
+          <div className="flex flex-wrap gap-2">
+            <a href={phoneLinks(contact.phone)!.tel} className="btn btn-primary btn-sm">تماس</a>
+            <a href={phoneLinks(contact.phone)!.wa} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-outline btn-sm">واتساپ</a>
+          </div>
+        ) : <span className="text-xs text-warning">شماره موبایل ثبت نشده است</span>}
+      </div>
 
       <Panel title="مشخصات و دسته‌بندی">
         <ContactEditor id={contact.id} name={contact.name} phone={contact.phone} category={contact.category} />
         <div className="mt-4 flex justify-end"><DeleteContactButton id={contact.id} /></div>
       </Panel>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Panel title="آنچه مشتری می‌خواهد" subtitle="با این ترجیحات، آگهی‌های مناسب به‌طور خودکار پیشنهاد می‌شوند." className="xl:col-span-2">
+          <ClientPreferences
+            contactId={contact.id}
+            dealType={contact.dealType}
+            cityId={contact.cityId}
+            budgetMax={contact.budgetMax}
+            roomsMin={contact.roomsMin}
+            areaMin={contact.areaMin}
+            cities={cityOptions}
+          />
+        </Panel>
+        <Panel title="آگهی‌های مناسب" subtitle={contact.dealType ? "آگهی‌های منتشرشده که با ترجیحات مشتری می‌خوانند" : "ابتدا نوع معامله را مشخص کنید"}>
+          {matches.length === 0 ? (
+            <p className="text-xs leading-6 text-base-content/65">{contact.dealType ? "فعلاً آگهی مناسبی پیدا نشد. سقف بودجه یا شهر را بازبینی کنید." : "با انتخاب نوع معامله، آگهی‌های مناسب نمایش داده می‌شوند."}</p>
+          ) : (
+            <ul className="space-y-2">
+              {matches.map((m) => (
+                <li key={m.id}>
+                  <Link href={propertyHref(m.slug)} className="block rounded-field bg-base-200/60 p-3 text-xs hover:bg-base-200">
+                    <div className="font-medium text-base-content">{m.title}</div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 text-base-content/65">
+                      {m.price ? <span className="font-num">{formatNumber(m.price)} تومان</span> : null}
+                      {m.rooms ? <span className="font-num">{toFa(m.rooms)} خواب</span> : null}
+                      {m.area ? <span className="font-num">{toFa(m.area)} متر</span> : null}
+                      {m.isVerified ? <span className="text-success">تأیید شده</span> : null}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="آگهی‌ها و فایل‌های مرتبط" subtitle="آگهی‌ها و پرونده‌هایی که این مشتری به آن‌ها علاقه دارد.">
@@ -93,6 +141,10 @@ export default async function CrmContactPage({ params }: { params: Promise<{ id:
         </Panel>
       </div>
 
+      <Panel title="ثبت تماس یا پیام" subtitle="نتیجهٔ هر تماس را ثبت کنید؛ تاریخ آخرین تماس و پیگیری بعدی با همین فرم به‌روز می‌شود.">
+        <ContactLogForm contactId={contact.id} />
+      </Panel>
+
       <Panel title="تاریخچه پیگیری">
         {activities.length === 0 ? (
           <EmptyState title="هنوز یادداشتی ثبت نشده است" icon="DocumentText" />
@@ -103,6 +155,7 @@ export default async function CrmContactPage({ params }: { params: Promise<{ id:
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={a.kind === "meeting" ? "info" : a.kind === "note" ? "neutral" : "warning"}>{KIND_LABEL[a.kind] ?? a.kind}</Badge>
+                    {a.outcome ? <Badge tone="primary">{CONTACT_OUTCOME_LABEL[a.outcome] ?? a.outcome}</Badge> : null}
                     {a.dueAt ? <span className="font-num text-xs text-base-content/65">{formatTehran(a.dueAt)}</span> : null}
                     {a.done ? <span className="text-xs text-success">انجام شد</span> : null}
                   </div>
